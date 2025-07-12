@@ -1,0 +1,39 @@
+# EditorConfig: https://editorconfig.org
+# Aplica a todos os arquivos
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Arquivos TypeScript / JavaScript / JSON / YAML
+[*.{js,ts,jsx,tsx,json,yml,yaml}]
+indent_size = 2
+quote_type = double
+
+# Arquivos Kotlin
+[*.kt]
+indent_size = 4
+continuation_indent_size = 4
+insert_final_newline = true
+
+# Arquivos Java (se houver)
+[*.java]
+indent_size = 4
+continuation_indent_size = 4
+
+# Arquivos XML (ex: pom.xml)
+[*.xml]
+indent_size = 2
+
+# Markdown (não remove espaços ao final de linha)
+[*.md]
+trim_trailing_whitespace = false
+
+# Gitignore
+[.gitignore]
+insert_final_newline = false
