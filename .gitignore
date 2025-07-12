@@ -1,17 +1,82 @@
+# === GERAL ===
+*.log
+*.tmp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+
+# === IDEs ===
+.idea/
+.vscode/
+*.iml
+
+# === SISTEMAS ===
+node_modules/
+dist/
+build/
+out/
+coverage/
 target/
+lib/
+
+# === MAVEN ===
+*.class
+.mvn/
+.settings/
+dependency-reduced-pom.xml
+release.properties
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
 pom.xml.next
-release.properties
-dependency-reduced-pom.xml
-buildNumber.properties
-.mvn/timing.properties
-# https://maven.apache.org/wrapper/#usage-without-binary-jar
-.mvn/wrapper/maven-wrapper.jar
+test-output/
+*.war
+*.jar
 
-# Eclipse m2e generated files
-# Eclipse Core
-.project
-# JDT-specific (Eclipse Java Development Tools)
-.classpath
+# === FRONTEND (React, TypeScript) ===
+/frontend/node_modules/
+/frontend/.next/
+/frontend/.turbo/
+/frontend/.cache/
+/frontend/.eslintcache
+/frontend/.env.local
+/frontend/.env.development.local
+/frontend/.env.test.local
+/frontend/.env.production.local
+
+# === BACKEND (Kotlin, Spring Boot) ===
+/**/build/
+/**/target/
+/**/out/
+/**/.env
+/*.log
+
+# === DATABASE & MIGRAÇÕES ===
+/**/database/changelog/*-generated.sql
+
+# === DOCKER / TEMP ===
+*.pid
+*.seed
+*.lock
+docker-compose.override.yml
+
+# === TESTES ===
+/**/__snapshots__/
+/**/__tests__/fixtures/
+/**/test-results/
+/**/test-output/
+
+# === CI/CD ===
+/.husky/_/
+/.nyc_output/
+coverage/
+
+# === ARQUIVOS TEMPORÁRIOS DE SISTEMAS OPERACIONAIS ===
+ehthumbs.db
+Icon?
+.Spotlight-V100
+.Trashes
