@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class DeMoDashBackendApplication
 
 fun main(args: Array<String>) {
-	runApplication<DeMoDashBackendApplication>(*args)
+    runApplication<DeMoDashBackendApplication>(*args)
 }
