@@ -25,7 +25,6 @@ lib/
 
 # === MAVEN ===
 *.class
-.mvn/
 .settings/
 dependency-reduced-pom.xml
 release.properties
