@@ -1,10 +1,10 @@
 # ESTÁGIO 1: Build
 FROM azul/zulu-openjdk:21 AS builder
 WORKDIR /app
-COPY backend/.mvn/ .mvn
-COPY backend/mvnw backend/pom.xml ./
+COPY .mvn/ .mvn
+COPY mvnw pom.xml ./
 RUN ./mvnw dependency:go-offline
-COPY backend/src ./src
+COPY src ./src
 RUN ./mvnw clean install -DskipTests
 
 # ESTÁGIO 2: Runtime
