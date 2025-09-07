@@ -1,0 +1,33 @@
+# Ignorar arquivos globais
+.git
+.gitignore
+*.md
+.idea/
+*.iml
+.vscode/
+
+# Ignorar arquivos de sistema operacional
+.DS_Store
+Thumbs.db
+
+# --- REGRAS PARA O BACKEND ---
+# Ignorar pasta de build local do backend
+/backend/target/
+/backend/build/
+
+# Ignorar logs do backend
+/backend/*.log
+
+# --- REGRAS PARA O FRONTEND ---
+# Ignorar dependências do frontend
+/frontend/node_modules/
+
+# Ignorar pastas de build do frontend
+/frontend/.next/
+/frontend/build/
+/frontend/dist/
+/frontend/.vercel/
+
+# Ignorar logs e arquivos de cache do frontend
+/frontend/npm-debug.log*
+/frontend/yarn-error.log
