@@ -12,7 +12,7 @@ data class StatusResponse(
 )
 
 @RestController
-@RequestMapping("/api/status")
+@RequestMapping("/status")
 class HealthController {
     @GetMapping
     fun getStatus(): ResponseEntity<StatusResponse> {
