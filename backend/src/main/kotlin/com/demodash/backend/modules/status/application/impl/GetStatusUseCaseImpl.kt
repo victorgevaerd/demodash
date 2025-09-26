@@ -8,12 +8,11 @@ import java.time.ZonedDateTime
 
 @Service
 class GetStatusUseCaseImpl(
-    private val clock: Clock
+    private val clock: Clock,
 ) : GetStatusUseCase {
-    override fun execute(): Status {
-        return Status(
+    override fun execute(): Status =
+        Status(
             status = "OK",
-            timestamp = ZonedDateTime.now(clock)
+            timestamp = ZonedDateTime.now(clock),
         )
-    }
 }

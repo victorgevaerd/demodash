@@ -10,7 +10,6 @@ import org.springframework.http.HttpStatus
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class StatusControllerIT {
-
     @Autowired
     private lateinit var restTemplate: TestRestTemplate
 

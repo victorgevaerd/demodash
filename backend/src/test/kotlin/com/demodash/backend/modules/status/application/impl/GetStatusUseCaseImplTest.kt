@@ -8,7 +8,6 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 class GetStatusUseCaseImplTest {
-
     private val fixedClock = Clock.fixed(Instant.parse("2025-09-15T12:00:00Z"), ZoneId.of("UTC"))
     private val getStatusUseCase = GetStatusUseCaseImpl(clock = fixedClock)
 

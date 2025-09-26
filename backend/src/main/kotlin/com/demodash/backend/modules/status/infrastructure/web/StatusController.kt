@@ -9,16 +9,17 @@ import java.time.format.DateTimeFormatter
 
 @RestController
 class StatusController(
-    private val getStatusUseCase: GetStatusUseCase
+    private val getStatusUseCase: GetStatusUseCase,
 ) {
     @GetMapping("/v1/status")
     fun getStatus(): ResponseEntity<StatusResponse> {
         val status = getStatusUseCase.execute()
 
-        val response = StatusResponse(
-            status = status.status,
-            time = status.timestamp.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-        )
+        val response =
+            StatusResponse(
+                status = status.status,
+                time = status.timestamp.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
+            )
 
         return ResponseEntity.ok(response)
     }
