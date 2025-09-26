@@ -1,3 +1,8 @@
+# Arquivos de ambiente - Ignora todos, exceto o de exemplo
+.env
+.env.*
+!.env.example
+
 # Arquivos de Build do Maven
 target/
 
