@@ -1,7 +1,7 @@
 package com.demodash.backend.modules.status.infrastructure.web
 
 import com.demodash.backend.modules.status.application.port.GetStatusUseCase
-import com.demodash.backend.modules.status.infrastructure.dto.StatusResponse
+import com.demodash.backend.modules.status.infrastructure.web.dto.StatusResponse
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController

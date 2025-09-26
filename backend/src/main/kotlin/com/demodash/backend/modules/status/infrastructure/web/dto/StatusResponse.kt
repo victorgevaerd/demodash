@@ -1,4 +1,4 @@
-package com.demodash.backend.modules.status.infrastructure.dto
+package com.demodash.backend.modules.status.infrastructure.web.dto
 
 data class StatusResponse(
     val status: String,

@@ -1,6 +1,6 @@
 package com.demodash.backend.modules.status.infrastructure.web
 
-import com.demodash.backend.modules.status.infrastructure.dto.StatusResponse
+import com.demodash.backend.modules.status.infrastructure.web.dto.StatusResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
