@@ -1,0 +1,51 @@
+package com.demodash.backend.modules.status.infrastructure.web.mapper
+
+import com.demodash.backend.modules.status.domain.model.DatabaseStatus
+import com.demodash.backend.modules.status.domain.model.DependenciesStatus
+import com.demodash.backend.modules.status.domain.model.SystemStatus
+import com.demodash.backend.modules.status.domain.model.WebserverStatus
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import org.mapstruct.factory.Mappers
+import java.time.ZonedDateTime
+
+class StatusMapperTest {
+    private val statusMapper = Mappers.getMapper(StatusMapper::class.java)
+
+    @Test
+    fun `deve mapear corretamente o objeto de dominio para o DTO de resposta`() {
+        val updatedAt = ZonedDateTime.now()
+        val domainObject =
+            SystemStatus(
+                updatedAt = updatedAt,
+                dependencies =
+                    DependenciesStatus(
+                        database = DatabaseStatus("healthy", 100, 5, 15.5, "15.0"),
+                        webserver =
+                            WebserverStatus(
+                                "healthy",
+                                "test-provider",
+                                "test",
+                                "test-timezone",
+                                "test-version",
+                            ),
+                    ),
+            )
+
+        val responseDto = statusMapper.toResponse(domainObject)
+
+        assertThat(responseDto.updatedAt).isEqualTo(updatedAt)
+
+        assertThat(responseDto.dependencies.database.status).isEqualTo("healthy")
+        assertThat(responseDto.dependencies.database.maxConnections).isEqualTo(100)
+        assertThat(responseDto.dependencies.database.openedConnections).isEqualTo(5)
+        assertThat(responseDto.dependencies.database.latency).isEqualTo(15.5)
+        assertThat(responseDto.dependencies.database.version).isEqualTo("15.0")
+
+        assertThat(responseDto.dependencies.webserver.status).isEqualTo("healthy")
+        assertThat(responseDto.dependencies.webserver.provider).isEqualTo("test-provider")
+        assertThat(responseDto.dependencies.webserver.environment).isEqualTo("test")
+        assertThat(responseDto.dependencies.webserver.timezone).isEqualTo("test-timezone")
+        assertThat(responseDto.dependencies.webserver.version).isEqualTo("test-version")
+    }
+}

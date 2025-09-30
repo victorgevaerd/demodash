@@ -1,19 +1,41 @@
 package com.demodash.backend.modules.status.infrastructure.web
 
 import com.demodash.backend.BaseIntegrationTest
-import com.demodash.backend.modules.status.infrastructure.web.dto.StatusResponse
+import com.demodash.backend.modules.status.infrastructure.web.dto.SystemStatusResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpStatus
+import org.springframework.test.context.TestPropertySource
 
+@TestPropertySource(
+    properties = [
+        "app.env.provider=render-test",
+        "app.env.environment=test-integration",
+        "app.env.timezone=test-timezone",
+        "app.env.version=test-version",
+    ],
+)
 class StatusControllerIT : BaseIntegrationTest() {
     @Test
-    fun `GET para v1_status deve retornar HTTP 200 OK e o status do banco de dados como OK`() {
-        val response = restTemplate.getForEntity("/v1/status", StatusResponse::class.java)
+    fun `GET para v1_status deve retornar HTTP 200 OK e a estrutura completa de status`() {
+        val response = restTemplate.getForEntity("/v1/status", SystemStatusResponse::class.java)
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body).isNotNull()
-        assertThat(response.body?.status).isEqualTo("OK")
-        assertThat(response.body?.databaseStatus).isEqualTo("OK")
+
+        val body = response.body
+        assertThat(body).isNotNull()
+
+        assertThat(body?.updatedAt).isNotNull()
+
+        val db = body?.dependencies?.database
+        assertThat(db?.status).isEqualTo("healthy")
+        assertThat(db?.version).startsWith("18")
+
+        val webserver = body?.dependencies?.webserver
+        assertThat(webserver?.status).isEqualTo("healthy")
+        assertThat(webserver?.provider).isEqualTo("render-test")
+        assertThat(webserver?.environment).isEqualTo("test-integration")
+        assertThat(webserver?.timezone).isEqualTo("test-timezone")
+        assertThat(webserver?.version).isEqualTo("test-version")
     }
 }

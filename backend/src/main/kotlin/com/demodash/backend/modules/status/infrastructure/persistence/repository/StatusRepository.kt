@@ -1,5 +1,7 @@
 package com.demodash.backend.modules.status.infrastructure.persistence.repository
 
-interface StatusRepository {
-    fun getDbStatus(): String
+import com.demodash.backend.modules.status.domain.model.DatabaseStatus
+
+fun interface StatusRepository {
+    fun getDatabaseStatus(): DatabaseStatus
 }

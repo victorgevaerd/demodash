@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    # Lembre-se de manter esta imagem sincronizada com a do compose.yaml
+    url: jdbc:tc:postgresql:18.0-alpine3.22:///testdb
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop

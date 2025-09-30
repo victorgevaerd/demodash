@@ -1,29 +1,22 @@
 package com.demodash.backend.modules.status.infrastructure.web
 
-import com.demodash.backend.modules.status.application.port.GetStatusUseCase
-import com.demodash.backend.modules.status.infrastructure.web.dto.StatusResponse
+import com.demodash.backend.modules.status.application.port.GetSystemStatusUseCase
+import com.demodash.backend.modules.status.infrastructure.web.dto.SystemStatusResponse
+import com.demodash.backend.modules.status.infrastructure.web.mapper.StatusMapper
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import java.time.format.DateTimeFormatter
 
 @RestController
 @RequestMapping("/v1")
 class StatusController(
-    private val getStatusUseCase: GetStatusUseCase,
+    private val getSystemStatusUseCase: GetSystemStatusUseCase,
+    private val statusMapper: StatusMapper,
 ) {
     @GetMapping("/status")
-    fun getStatus(): ResponseEntity<StatusResponse> {
-        val status = getStatusUseCase.execute()
-
-        val response =
-            StatusResponse(
-                status = status.status,
-                time = status.timestamp.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
-                databaseStatus = status.dbStatus,
-            )
-
-        return ResponseEntity.ok(response)
+    fun getStatus(): ResponseEntity<SystemStatusResponse> {
+        val systemStatus = getSystemStatusUseCase.execute()
+        return ResponseEntity.ok(statusMapper.toResponse(systemStatus))
     }
 }
