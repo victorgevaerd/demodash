@@ -29,7 +29,7 @@ class StatusControllerIT : BaseIntegrationTest() {
 
         val db = body?.dependencies?.database
         assertThat(db?.status).isEqualTo("healthy")
-        assertThat(db?.version).startsWith("18")
+        assertThat(db?.version).isEqualTo("18.0")
 
         val webserver = body?.dependencies?.webserver
         assertThat(webserver?.status).isEqualTo("healthy")

@@ -17,7 +17,7 @@ class StatusRepositoryImpl(
 
             val latencyNanos =
                 measureNanoTime {
-                    version = jdbcTemplate.queryForObject("SELECT version();", String::class.java) ?: ""
+                    version = jdbcTemplate.queryForObject("SHOW server_version;", String::class.java) ?: ""
                 }
             val latencyMs = latencyNanos / 1_000_000.0
 
@@ -38,15 +38,10 @@ class StatusRepositoryImpl(
                 maxConnections = maxConnections,
                 openedConnections = openedConnections,
                 latency = latencyMs,
-                version = formatVersion(version),
+                version = version,
             )
         } catch (_: Exception) {
             return DatabaseStatus("unhealthy", 0, 0, 0.0, "")
         }
-    }
-
-    private fun formatVersion(versionString: String): String {
-        // Exemplo: "PostgreSQL 14.7 (Debian 14.7-1.pgdg110+1) on x86_64..." -> "14.7"
-        return versionString.split(" ")[1]
     }
 }
