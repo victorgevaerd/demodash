@@ -17,11 +17,11 @@ class StatusRepositoryImpl(
 
             val latencyNanos =
                 measureNanoTime {
-                    version = jdbcTemplate.queryForObject("SELECT version()", String::class.java) ?: ""
+                    version = jdbcTemplate.queryForObject("SELECT version();", String::class.java) ?: ""
                 }
             val latencyMs = latencyNanos / 1_000_000.0
 
-            jdbcTemplate.queryForObject("SHOW max_connections", String::class.java)?.let {
+            jdbcTemplate.queryForObject("SHOW max_connections;", String::class.java)?.let {
                 maxConnections = it.toInt()
             }
 
