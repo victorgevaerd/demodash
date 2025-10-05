@@ -1,35 +1,41 @@
 package com.demodash.backend.modules.status.application.impl
 
+import com.demodash.backend.config.AppEnvProperties
 import com.demodash.backend.modules.status.application.port.GetSystemStatusUseCase
 import com.demodash.backend.modules.status.domain.model.DependenciesStatus
 import com.demodash.backend.modules.status.domain.model.SystemStatus
 import com.demodash.backend.modules.status.domain.model.WebserverStatus
 import com.demodash.backend.modules.status.infrastructure.persistence.repository.StatusRepository
-import org.springframework.beans.factory.annotation.Value
+import org.springframework.boot.info.BuildProperties
+import org.springframework.core.env.Environment
 import org.springframework.stereotype.Service
 import java.time.Clock
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 @Service
 class GetSystemStatusUseCaseImpl(
     private val clock: Clock,
     private val statusRepository: StatusRepository,
-    // Injeta valores das variáveis de ambiente ou application.yml
-    @Value("\${app.env.provider:local}") private val provider: String?,
-    @Value("\${app.env.environment:development}") private val environment: String?,
-    @Value("\${app.env.timezone:UTC}") private val timezone: String?,
-    @Value("\${app.env.version:N/A}") private val version: String?,
+    env: Environment,
+    buildProperties: BuildProperties,
+    appEnvProperties: AppEnvProperties,
 ) : GetSystemStatusUseCase {
+    private val provider: String = appEnvProperties.provider
+    private val environment: String = env.activeProfiles.ifEmpty { arrayOf("default") }.joinToString(", ")
+    private val timezone: String = ZoneId.systemDefault().id
+    private val version: String = buildProperties.version
+
     override fun execute(): SystemStatus {
         val dbStatus = statusRepository.getDatabaseStatus()
 
         val webserverStatus =
             WebserverStatus(
                 status = "healthy",
-                provider = provider,
-                environment = environment,
-                timezone = timezone,
-                version = version,
+                provider = this.provider,
+                environment = this.environment,
+                timezone = this.timezone,
+                version = this.version,
             )
 
         return SystemStatus(
