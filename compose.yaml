@@ -2,7 +2,11 @@ services:
   database:
     # Lembre-se de manter esta imagem sincronizada com a de BaseIntegrationTest.kt
     image: "postgres:18.0-alpine3.22"
+    env_file:
+      - ./backend/.env
     environment:
-      POSTGRES_PASSWORD: "local_password"
+      POSTGRES_DB: ${POSTGRES_DB:-local_db}
+      POSTGRES_USER: ${POSTGRES_USER:-local_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_password}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
