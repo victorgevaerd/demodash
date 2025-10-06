@@ -7,9 +7,9 @@ app:
     provider: local
 spring:
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST:-localhost}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-local_db}
-    username: ${POSTGRES_USER:-local_user}
-    password: ${POSTGRES_PASSWORD:-local_password}
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:local_db}
+    username: ${POSTGRES_USER:local_user}
+    password: ${POSTGRES_PASSWORD:local_password}
   jpa:
     show-sql: true
     properties:
