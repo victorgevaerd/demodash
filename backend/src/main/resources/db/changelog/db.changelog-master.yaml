@@ -1,0 +1,4 @@
+databaseChangeLog:
+  # Inclui o changelog da versão 0.1.0
+  - include:
+      file: db/changelog/v0.1.0/changelog-v0.1.0.yaml
