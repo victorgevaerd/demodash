@@ -1,7 +1,8 @@
 services:
   database:
-    # Lembre-se de manter esta imagem sincronizada com a de pplication-integration-test.yml
+    # Lembre-se de manter esta imagem sincronizada com a de application-integration-test.yml
     image: "postgres:17.0-alpine"
+    container_name: demodash-postgres
     env_file:
       - ./backend/.env
     environment:
