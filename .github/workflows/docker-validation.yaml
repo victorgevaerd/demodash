@@ -1,0 +1,36 @@
+name: Docker and Config Validation
+
+on:
+  pull_request:
+    paths:
+      - '**/*Dockerfile*'
+      - 'compose.yaml'
+  push:
+    branches: [ main, staging ]
+    paths:
+      - '**/*Dockerfile*'
+      - 'compose.yaml'
+
+jobs:
+  validate-docker-config:
+    name: Validar Configuração Docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Instalar Hadolint
+        run: |
+          sudo wget -O /bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
+          sudo chmod +x /bin/hadolint
+
+      - name: Fazer Lint de todos os Dockerfiles
+        run: find . -type f -name "*Dockerfile*" -print0 | xargs -0 -L1 hadolint
+
+      - name: Criar arquivo .env vazio para validação
+        run: touch ./backend/.env
+
+      - name: Validar compose.yaml
+        if: success() && hashFiles('compose.yaml') != ''
+        run: docker compose -f compose.yaml config
