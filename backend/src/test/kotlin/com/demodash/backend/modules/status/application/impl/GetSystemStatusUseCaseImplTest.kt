@@ -31,7 +31,12 @@ class GetSystemStatusUseCaseImplTest {
     @Mock
     private lateinit var appEnvProperties: AppEnvProperties
 
-    private val fixedClock = Clock.fixed(Instant.parse("2025-09-30T02:02:23Z"), ZoneId.of("UTC"))
+    companion object {
+        private val FAKE_INSTANT = Instant.parse("2025-10-22T17:00:00Z")
+        private val FAKE_ZONE_ID = ZoneId.of("UTC")
+    }
+
+    private val fixedClock = Clock.fixed(FAKE_INSTANT, FAKE_ZONE_ID)
 
     private lateinit var getStatusUseCase: GetSystemStatusUseCaseImpl
 
@@ -55,7 +60,6 @@ class GetSystemStatusUseCaseImplTest {
     fun `deve montar o SystemStatus completo com dados do repositorio e do ambiente`() {
         val dbStatusMock = DatabaseStatus("healthy", 200, 10, 25.0, "15.1")
         whenever(statusRepository.getDatabaseStatus()).thenReturn(dbStatusMock)
-        val expectedTimezone = ZoneId.systemDefault().id
 
         val systemStatus = getStatusUseCase.execute()
 
@@ -65,7 +69,7 @@ class GetSystemStatusUseCaseImplTest {
 
         assertThat(systemStatus.dependencies.webserver.provider).isEqualTo("test-provider")
         assertThat(systemStatus.dependencies.webserver.environment).isEqualTo("test-env")
-        assertThat(systemStatus.dependencies.webserver.timezone).isEqualTo(expectedTimezone)
+        assertThat(systemStatus.dependencies.webserver.timezone).isEqualTo("UTC")
         assertThat(systemStatus.dependencies.webserver.version).isEqualTo("test-version")
     }
 }

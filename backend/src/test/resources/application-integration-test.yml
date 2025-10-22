@@ -3,8 +3,6 @@ spring:
     # Lembre-se de manter esta imagem sincronizada com a do compose.yaml
     url: jdbc:tc:postgresql:17.0-alpine:///testdb
     driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
-    hikari:
-      maximum-pool-size: 1
   jpa:
     hibernate:
       ddl-auto: validate

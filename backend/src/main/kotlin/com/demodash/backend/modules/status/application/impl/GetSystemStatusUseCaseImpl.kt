@@ -10,7 +10,6 @@ import org.springframework.boot.info.BuildProperties
 import org.springframework.core.env.Environment
 import org.springframework.stereotype.Service
 import java.time.Clock
-import java.time.ZoneId
 import java.time.ZonedDateTime
 
 @Service
@@ -21,10 +20,10 @@ class GetSystemStatusUseCaseImpl(
     buildProperties: BuildProperties,
     appEnvProperties: AppEnvProperties,
 ) : GetSystemStatusUseCase {
-    private val provider: String = appEnvProperties.provider
-    private val environment: String = env.activeProfiles.ifEmpty { arrayOf("default") }.joinToString(", ")
-    private val timezone: String = ZoneId.systemDefault().id
-    private val version: String = buildProperties.version
+    private val provider: String by lazy { appEnvProperties.provider }
+    private val environment: String by lazy { env.activeProfiles.ifEmpty { arrayOf("default") }.joinToString(", ") }
+    private val timezone: String by lazy { clock.zone.id }
+    private val version: String by lazy { buildProperties.version }
 
     override fun execute(): SystemStatus {
         val dbStatus = statusRepository.getDatabaseStatus()

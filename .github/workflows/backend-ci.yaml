@@ -2,8 +2,8 @@ name: Backend CI
 
 on:
   pull_request:
-  #    paths:
-  #      - 'backend/**'
+    paths:
+      - 'backend/**'
   push:
     branches: [ main, staging ]
     paths:
@@ -33,4 +33,4 @@ jobs:
           cache: 'maven'
 
       - name: Rodar Linter e Testes
-        run: mvn -B verify
+        run: ./mvnw -B verify
