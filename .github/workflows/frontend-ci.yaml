@@ -31,6 +31,9 @@ jobs:
       - name: Instalar Dependências
         run: npm ci
 
+      - name: Verificar Formatação (Prettier)
+        run: npm run format:check
+
       - name: Rodar Testes
         run: npm test
 
