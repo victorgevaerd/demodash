@@ -6,8 +6,8 @@ on:
   #      - 'frontend/**'
   push:
     branches: [ main, staging ]
-#    paths:
-#      - 'frontend/**'
+    paths:
+      - 'frontend/**'
 
 jobs:
   build-and-test-frontend:

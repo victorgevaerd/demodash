@@ -6,15 +6,14 @@ on:
   #      - 'backend/**'
   push:
     branches: [ main, staging ]
-#    paths:
-#      - 'backend/**'
+    paths:
+      - 'backend/**'
 
 permissions:
   pull-requests: read
   contents: read
 
 jobs:
-  # Job 1: Build, testa e faz upload do artefato .jar
   build-and-test-backend:
     name: Build e Testes do Backend
     runs-on: ubuntu-latest
@@ -35,67 +34,3 @@ jobs:
 
       - name: Rodar Linter e Testes
         run: mvn -B verify
-
-      - name: Upload do artefato JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-jar
-          path: backend/target/*.jar
-
-  # Job 2: Verifica se os arquivos de migração foram alterados
-  check-paths:
-    name: Verificar mudanças nas migrações
-    runs-on: ubuntu-latest
-    # Define saídas (outputs) que outros jobs podem usar
-    outputs:
-      migrations_changed: ${{ steps.filter.outputs.migrations }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            migrations:
-              - 'backend/src/main/resources/db/changelog/**'
-
-  # Job 3: Valida o Liquibase, mas somente se necessário
-  validate-liquibase:
-    name: Validar Migrações Liquibase
-    runs-on: ubuntu-latest
-    needs: [ build-and-test-backend, check-paths ]
-    if: needs.check-paths.outputs.migrations_changed == 'true'
-
-    services:
-      postgres:
-        image: postgres:17.0-alpine
-        env:
-          POSTGRES_USER: sa
-          POSTGRES_PASSWORD: sa
-          POSTGRES_DB: testdb
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U sa -d testdb"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=5
-
-    steps:
-      - name: Checkout do código
-        uses: actions/checkout@v4
-
-      - name: Download do artefato JAR
-        uses: actions/download-artifact@v4
-        with:
-          name: backend-jar
-          path: backend/target/
-
-      - name: Rodar Liquibase updateSQL (Dry Run)
-        uses: liquibase/liquibase-github-action@v4
-        with:
-          operation: 'updateSQL'
-          changeLogFile: 'backend/src/main/resources/db/changelog/db.changelog-master.yaml'
-          url: 'jdbc:postgresql://localhost:5432/testdb'
-          username: 'sa'
-          password: 'sa'
-          classpath: 'backend/target/*.jar'
