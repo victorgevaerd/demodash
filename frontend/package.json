@@ -9,8 +9,8 @@
     "test": "jest --runInBand --verbose",
     "test:watch": "jest --watchAll --runInBand --verbose",
     "lint": "next lint",
-    "lint:fix": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,md}\"",
-    "lint:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,md}\""
+    "lint:prettier:fix": "prettier --write .",
+    "lint:prettier:check": "prettier --check ."
   },
   "dependencies": {
     "next": "^15.5.2",
