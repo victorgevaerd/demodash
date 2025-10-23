@@ -32,7 +32,10 @@ jobs:
         run: npm ci
 
       - name: Verificar Formatação (Prettier)
-        run: npm run format:check
+        run: npm run lint:prettier:check
+
+      - name: Verificar Qualidade do Código (ESLint)
+        run: npm run lint:eslint:check
 
       - name: Rodar Testes
         run: npm test
