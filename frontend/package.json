@@ -8,9 +8,10 @@
     "start": "next start",
     "test": "jest --runInBand --verbose",
     "test:watch": "jest --watchAll --runInBand --verbose",
-    "lint": "next lint",
-    "lint:fix": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,md}\"",
-    "lint:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,md}\""
+    "lint:prettier:fix": "prettier --write .",
+    "lint:prettier:check": "prettier --check .",
+    "lint:eslint:fix": "eslint . --fix",
+    "lint:eslint:check": "eslint . --max-warnings=0"
   },
   "dependencies": {
     "next": "^15.5.2",
@@ -18,16 +19,22 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/jest": "^30.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "15.3.5",
+    "@typescript-eslint/eslint-plugin": "^8.46.2",
+    "@typescript-eslint/parser": "^8.46.2",
+    "eslint": "^9.38.0",
+    "eslint-config-next": "^16.0.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-jest": "^29.0.1",
+    "eslint-plugin-simple-import-sort": "^12.1.1",
+    "eslint-plugin-unused-imports": "^4.3.0",
     "jest": "^30.2.0",
     "prettier": "^3.6.2",
+    "prettier-plugin-tailwindcss": "^0.7.1",
     "tailwindcss": "^4",
     "ts-jest": "^29.4.5",
     "typescript": "^5"

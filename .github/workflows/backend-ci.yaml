@@ -1,0 +1,36 @@
+name: Backend CI
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+  push:
+    branches: [ main, staging ]
+    paths:
+      - 'backend/**'
+
+permissions:
+  pull-requests: read
+  contents: read
+
+jobs:
+  build-and-test-backend:
+    name: Build e Testes do Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'zulu'
+          cache: 'maven'
+
+      - name: Rodar Linter e Testes
+        run: ./mvnw -B verify
