@@ -12,7 +12,8 @@
     "lint:prettier:check": "prettier --check .",
     "lint:eslint:fix": "eslint . --fix",
     "lint:eslint:check": "eslint . --max-warnings=0",
-    "prepare": "cd .. && husky install"
+    "prepare": "cd .. && husky",
+    "commit": "cz"
   },
   "dependencies": {
     "next": "^15.5.2",
@@ -29,6 +30,8 @@
     "@types/react-dom": "^19",
     "@typescript-eslint/eslint-plugin": "^8.46.2",
     "@typescript-eslint/parser": "^8.46.2",
+    "commitizen": "^4.3.1",
+    "cz-conventional-changelog": "^3.3.0",
     "eslint": "^9.38.0",
     "eslint-config-next": "^16.0.0",
     "eslint-config-prettier": "^10.1.8",
@@ -42,5 +45,10 @@
     "tailwindcss": "^4",
     "ts-jest": "^29.4.5",
     "typescript": "^5"
+  },
+  "config": {
+    "commitizen": {
+      "path": "./frontend/node_modules/cz-conventional-changelog"
+    }
   }
 }
