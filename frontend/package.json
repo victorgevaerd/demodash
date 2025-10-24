@@ -11,7 +11,9 @@
     "lint:prettier:fix": "prettier --write .",
     "lint:prettier:check": "prettier --check .",
     "lint:eslint:fix": "eslint . --fix",
-    "lint:eslint:check": "eslint . --max-warnings=0"
+    "lint:eslint:check": "eslint . --max-warnings=0",
+    "prepare": "cd .. && husky",
+    "commit": "cz"
   },
   "dependencies": {
     "next": "^15.5.2",
@@ -19,6 +21,8 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@commitlint/cli": "^20.1.0",
+    "@commitlint/config-conventional": "^20.0.0",
     "@tailwindcss/postcss": "^4",
     "@types/jest": "^30.0.0",
     "@types/node": "^20",
@@ -26,17 +30,25 @@
     "@types/react-dom": "^19",
     "@typescript-eslint/eslint-plugin": "^8.46.2",
     "@typescript-eslint/parser": "^8.46.2",
+    "commitizen": "^4.3.1",
+    "cz-conventional-changelog": "^3.3.0",
     "eslint": "^9.38.0",
     "eslint-config-next": "^16.0.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jest": "^29.0.1",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "eslint-plugin-unused-imports": "^4.3.0",
+    "husky": "^9.1.7",
     "jest": "^30.2.0",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.7.1",
     "tailwindcss": "^4",
     "ts-jest": "^29.4.5",
     "typescript": "^5"
+  },
+  "config": {
+    "commitizen": {
+      "path": "./frontend/node_modules/cz-conventional-changelog"
+    }
   }
 }
