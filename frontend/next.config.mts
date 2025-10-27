@@ -1,7 +1,14 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: 'https://api.demodash.com.br/:path*',
+      },
+    ]
+  },
 }
 
 export default nextConfig
