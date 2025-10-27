@@ -1,3 +1,4 @@
+import js from '@eslint/js'
 import tsPlugin from '@typescript-eslint/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
 import { defineConfig, globalIgnores } from 'eslint/config'
@@ -5,36 +6,45 @@ import nextConfig from 'eslint-config-next'
 import prettier from 'eslint-config-prettier'
 import jest from 'eslint-plugin-jest'
 import simpleImportSort from 'eslint-plugin-simple-import-sort'
-import unusedImports from 'eslint-plugin-unused-imports'
+import ts from 'typescript-eslint'
 
 const eslintConfig = defineConfig([
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  // Configuração base para JavaScript
+  js.configs.recommended,
+
+  // Ordenação de imports com `simple-import-sort`
   {
-    files: ['**/*.ts', '**/*.tsx'],
+    plugins: {
+      'simple-import-sort': simpleImportSort,
+    },
+    rules: {
+      'simple-import-sort/imports': 'error',
+      'simple-import-sort/exports': 'error',
+    },
+  },
+
+  // Configuração para Next.js
+  nextConfig,
+
+  // Configurações do TypeScript
+  {
+    files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
-        project: true,
+        project: ['./tsconfig.json'],
+        sourceType: 'module',
       },
     },
     plugins: {
       '@typescript-eslint': tsPlugin,
     },
-    ...tsPlugin.configs.strictTypeChecking,
+    extends: [ts.configs.strictTypeChecked, ts.configs.stylisticTypeChecked],
     rules: {
+      '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
-    },
-  },
-  {
-    plugins: {
-      'simple-import-sort': simpleImportSort,
-      'unused-imports': unusedImports,
-    },
-    rules: {
-      'simple-import-sort/imports': 'error',
-      'simple-import-sort/exports': 'error',
-      'unused-imports/no-unused-imports': 'error',
-      'unused-imports/no-unused-vars': [
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': [
         'warn',
         {
           vars: 'all',
@@ -45,18 +55,26 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  ...nextConfig,
+
+  // Configuração para Jest
   {
     files: [
-      '**/*.test.ts',
-      '**/*.test.tsx',
-      '**/*.spec.ts',
-      '**/*.spec.tsx',
-      'jest.config.ts',
-      'jest.setup.ts',
+      '**/__tests__/**/*.{ts,tsx,js,jsx}',
+      '**/*.test.{ts,tsx,js,jsx}',
+      '**/*.spec.{ts,tsx,js,jsx}',
+      'jest.config.{ts,tsx,js,jsx}',
+      'jest.setup.{ts,tsx,js,jsx}',
     ],
-    ...jest.configs['flat/recommended'],
+    plugins: {
+      jest,
+    },
+    extends: [jest.configs['flat/recommended']],
   },
+
+  // Ignora arquivos gerados
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'node_modules/', 'dist/']),
+
+  // Prettier deve ser a última configuração para evitar conflitos
   prettier,
 ])
 
