@@ -13,6 +13,8 @@ jobs:
   build-and-test-frontend:
     name: Build e Testes do Frontend
     runs-on: ubuntu-latest
+    env:
+      API_PROXY_URL: http://localhost:8080
     defaults:
       run:
         working-directory: ./frontend

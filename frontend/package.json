@@ -18,7 +18,8 @@
   "dependencies": {
     "next": "16.0.0",
     "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react-dom": "19.2.0",
+    "zod": "4.1.12"
   },
   "devDependencies": {
     "@commitlint/cli": "20.1.0",
