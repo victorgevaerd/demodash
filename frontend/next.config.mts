@@ -2,13 +2,19 @@ import type { NextConfig } from 'next'
 
 import { env } from './env.mts'
 
+const isDev = process.env.NODE_ENV === 'development'
+
 const nextConfig: NextConfig = {
   rewrites() {
     return [
-      {
-        source: '/api/:path*',
-        destination: `${env.API_PROXY_URL}/:path*`,
-      },
+      ...(isDev
+        ? [
+            {
+              source: '/api/:path*',
+              destination: `${env.SERVER_API_URL}/:path*`,
+            },
+          ]
+        : []),
     ]
   },
 }

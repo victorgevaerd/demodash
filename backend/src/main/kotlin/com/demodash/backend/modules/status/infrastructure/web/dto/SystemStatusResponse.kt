@@ -23,7 +23,7 @@ data class DatabaseResponse(
 data class WebserverResponse(
     val status: String,
     val provider: String?,
-    val environment: String?,
-    val timezone: String?,
-    val version: String?,
+    val environment: String,
+    val timezone: String,
+    val version: String,
 )
