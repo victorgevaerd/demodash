@@ -11,7 +11,6 @@ const config: Config = {
   arrowParens: 'avoid',
   endOfLine: 'lf',
   plugins: ['prettier-plugin-tailwindcss'],
-  ignorePatterns: ['node_modules', '.next', 'out', 'build', 'dist', '.cache', 'package-lock.json'],
   singleAttributePerLine: true,
   tailwindFunctions: ['clsx', 'cn'],
   overrides: [
