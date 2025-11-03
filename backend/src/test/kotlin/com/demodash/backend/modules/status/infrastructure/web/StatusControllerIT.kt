@@ -34,7 +34,7 @@ class StatusControllerIT : BaseIntegrationTest() {
 
     @Test
     fun `GET para v1_status deve retornar HTTP 200 OK e a estrutura completa de status`() {
-        val response = restTemplate.getForEntity("/v1/status", SystemStatusResponse::class.java)
+        val response = restTemplate.getForEntity("/v1/health/status", SystemStatusResponse::class.java)
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
 
