@@ -20,3 +20,8 @@ spring:
     database-change-log-lock-table: TB_MIGRACAO_TRAVA
   jackson:
     property-naming-strategy: SNAKE_CASE
+  web:
+    resources:
+      add-mappings: false
+  mvc:
+    throw-exception-if-no-handler-found: true

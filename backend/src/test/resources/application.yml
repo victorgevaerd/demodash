@@ -8,3 +8,10 @@ spring:
     hibernate:
       ddl-auto: create-drop
     open-in-view: false
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  web:
+    resources:
+      add-mappings: false
+  mvc:
+    throw-exception-if-no-handler-found: true
