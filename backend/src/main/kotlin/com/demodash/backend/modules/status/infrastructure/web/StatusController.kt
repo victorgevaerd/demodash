@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/v1")
+@RequestMapping("/v1/health")
 class StatusController(
     private val getSystemStatusUseCase: GetSystemStatusUseCase,
     private val statusMapper: StatusMapper,

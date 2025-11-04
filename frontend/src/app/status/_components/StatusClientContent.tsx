@@ -14,7 +14,7 @@ import { StatusLoading } from './StatusLoading'
 import { StatusRow } from './StatusRow'
 
 export function StatusClientContent() {
-  const { statusData, error, isLoading } = useSystemStatus()
+  const { data: statusData, error, isLoading } = useSystemStatus()
 
   if (error) {
     return <StatusError message={error.message} />

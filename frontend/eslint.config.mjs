@@ -1,11 +1,10 @@
 import js from '@eslint/js'
-import tsPlugin from '@typescript-eslint/eslint-plugin'
-import tsParser from '@typescript-eslint/parser'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import nextConfig from 'eslint-config-next'
 import prettier from 'eslint-config-prettier'
 import jest from 'eslint-plugin-jest'
 import simpleImportSort from 'eslint-plugin-simple-import-sort'
+import globals from 'globals'
 import ts from 'typescript-eslint'
 
 const eslintConfig = defineConfig([
@@ -27,19 +26,16 @@ const eslintConfig = defineConfig([
   nextConfig,
 
   // Configurações do TypeScript
+  ...ts.configs.strictTypeChecked,
+  ...ts.configs.stylisticTypeChecked,
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
     languageOptions: {
-      parser: tsParser,
       parserOptions: {
         project: ['./tsconfig.json'],
         sourceType: 'module',
       },
     },
-    plugins: {
-      '@typescript-eslint': tsPlugin,
-    },
-    extends: [ts.configs.strictTypeChecked, ts.configs.stylisticTypeChecked],
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
@@ -53,6 +49,16 @@ const eslintConfig = defineConfig([
           argsIgnorePattern: '^_',
         },
       ],
+    },
+  },
+  // Desabilita regras que exigem "tipos" para arquivos de config JavaScript
+  {
+    files: ['**/*.js', '**/*.jsx', '**/*.mjs', '**/*.cjs'],
+    ...ts.configs.disableTypeChecked,
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
     },
   },
 
