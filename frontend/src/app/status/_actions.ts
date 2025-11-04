@@ -2,8 +2,9 @@
 
 import { env } from 'env.mts'
 
+import type { InternalError } from '@/lib/api/errors'
 import { ApiError, ClientError } from '@/lib/api/errors'
-import type { ApiErrorResponse, ServerActionResponse } from '@/lib/api/types'
+import { isApiErrorResponse, type ServerActionResponse } from '@/lib/api/types'
 
 import type { SystemStatusResponse } from './types'
 
@@ -13,23 +14,35 @@ export async function getSystemStatus(): Promise<ServerActionResponse<SystemStat
     const response = await fetch(`${env.SERVER_API_URL}${endpoint}`)
 
     if (!response.ok) {
-      const errorPayload = (await response.json()) as ApiErrorResponse
-      const fieldErrors = errorPayload.details?.reduce(
-        (acc, { field, message }) => {
-          acc[field] = message
-          return acc
-        },
-        {} as Record<string, string>
-      )
-      const error = new ApiError(
-        errorPayload.error_code,
-        errorPayload.message,
-        errorPayload.status_code,
-        errorPayload.user_action,
-        fieldErrors
-      )
+      const errorPayload: unknown = await response.json()
+      let error: InternalError
+      if (isApiErrorResponse(errorPayload)) {
+        const fieldErrors = errorPayload.details?.reduce(
+          (acc, { field, message }) => {
+            acc[field] = message
+            return acc
+          },
+          {} as Record<string, string>
+        )
+        error = new ApiError(
+          errorPayload.error_code,
+          errorPayload.message,
+          errorPayload.status_code,
+          errorPayload.user_action,
+          fieldErrors,
+          { cause: errorPayload }
+        )
+      } else {
+        error = new ApiError(
+          'UNKNOWN_API_ERROR',
+          `API retornou ${response.status.toString()} com formato JSON de erro inesperado.`,
+          response.status,
+          'O servidor de API retornou um formato de erro inesperado.',
+          undefined,
+          { cause: errorPayload }
+        )
+      }
       console.error(`[${error.name} - ${error.errorCode}] Falha da API:`, error)
-
       return { success: false, error: error.toJSON() }
     }
 

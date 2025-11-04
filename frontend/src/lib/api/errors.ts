@@ -44,9 +44,10 @@ export class ApiError extends InternalError {
     message: string,
     statusCode: number,
     userAction?: string,
-    fieldErrors?: Record<string, string>
+    fieldErrors?: Record<string, string>,
+    options?: { cause: unknown }
   ) {
-    super(ApiError.name, errorCode, message, userAction)
+    super(ApiError.name, errorCode, message, userAction, options)
     this.statusCode = statusCode
     this.fieldErrors = fieldErrors
   }

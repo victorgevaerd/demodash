@@ -19,6 +19,24 @@ export type ApiErrorResponse = {
 }
 
 /**
+ * Verifica se um objeto desconhecido tem o formato de um ApiErrorResponse.
+ */
+export function isApiErrorResponse(payload: unknown): payload is ApiErrorResponse {
+  if (!payload || typeof payload !== 'object') return false
+
+  const obj = payload as Record<string, unknown>
+
+  return (
+    'error_code' in obj &&
+    typeof obj.error_code === 'string' &&
+    'message' in obj &&
+    typeof obj.message === 'string' &&
+    'status_code' in obj &&
+    typeof obj.status_code === 'number'
+  )
+}
+
+/**
  * A estrutura de erro padronizada do server do Next.js.
  * Este é o "wire format" (formato do JSON).
  */
