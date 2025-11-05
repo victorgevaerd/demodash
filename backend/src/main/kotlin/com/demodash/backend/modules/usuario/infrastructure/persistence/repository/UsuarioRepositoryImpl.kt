@@ -1,0 +1,28 @@
+package com.demodash.backend.modules.usuario.infrastructure.persistence.repository
+
+import com.demodash.backend.modules.usuario.domain.model.Usuario
+import com.demodash.backend.modules.usuario.domain.repository.UsuarioRepository
+import com.demodash.backend.modules.usuario.infrastructure.persistence.mapper.UsuarioPersistenceMapper
+import org.springframework.stereotype.Repository
+
+@Repository("usuarioRepositoryImpl")
+class UsuarioRepositoryImpl(
+    private val jpaRepository: UsuarioJpaRepository,
+    private val mapper: UsuarioPersistenceMapper,
+) : UsuarioRepository {
+    override fun save(usuario: Usuario): Usuario {
+        val entity = mapper.toEntity(usuario)
+        val savedEntity = jpaRepository.save(entity)
+        return mapper.toDomain(savedEntity)
+    }
+
+    override fun findByUsername(username: String): Usuario? {
+        val entity = jpaRepository.findByUsernameIgnoreCase(username)
+        return entity?.let { mapper.toDomain(it) }
+    }
+
+    override fun findByEmail(email: String): Usuario? {
+        val entity = jpaRepository.findByEmailIgnoreCase(email)
+        return entity?.let { mapper.toDomain(it) }
+    }
+}

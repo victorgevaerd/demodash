@@ -1,0 +1,14 @@
+package com.demodash.backend.modules.usuario.infrastructure.web.mapper
+
+import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
+import com.demodash.backend.modules.usuario.domain.model.Usuario
+import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
+import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
+import org.mapstruct.Mapper
+
+@Mapper(componentModel = "spring")
+interface UsuarioWebMapper {
+    fun toCommand(request: CriarUsuarioRequest): CriarUsuarioUseCase.CriarUsuarioCommand
+
+    fun toResponse(domain: Usuario): UsuarioResponse
+}
