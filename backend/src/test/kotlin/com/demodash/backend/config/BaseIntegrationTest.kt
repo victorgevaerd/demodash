@@ -1,4 +1,4 @@
-package com.demodash.backend
+package com.demodash.backend.config
 
 import com.demodash.backend.annotation.IntegrationTest
 import org.springframework.beans.factory.annotation.Autowired
