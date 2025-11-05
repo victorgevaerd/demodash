@@ -2,7 +2,7 @@ package com.demodash.backend.modules.status.application.impl
 
 import com.demodash.backend.config.AppEnvProperties
 import com.demodash.backend.modules.status.domain.model.DatabaseStatus
-import com.demodash.backend.modules.status.infrastructure.persistence.repository.StatusRepository
+import com.demodash.backend.modules.status.domain.repository.StatusRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

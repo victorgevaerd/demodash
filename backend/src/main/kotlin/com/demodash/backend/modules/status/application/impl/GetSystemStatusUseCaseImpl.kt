@@ -5,7 +5,7 @@ import com.demodash.backend.modules.status.application.port.GetSystemStatusUseCa
 import com.demodash.backend.modules.status.domain.model.DependenciesStatus
 import com.demodash.backend.modules.status.domain.model.SystemStatus
 import com.demodash.backend.modules.status.domain.model.WebserverStatus
-import com.demodash.backend.modules.status.infrastructure.persistence.repository.StatusRepository
+import com.demodash.backend.modules.status.domain.repository.StatusRepository
 import org.springframework.boot.info.BuildProperties
 import org.springframework.core.env.Environment
 import org.springframework.stereotype.Service

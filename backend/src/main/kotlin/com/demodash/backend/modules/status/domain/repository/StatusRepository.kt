@@ -1,4 +1,4 @@
-package com.demodash.backend.modules.status.infrastructure.persistence.repository
+package com.demodash.backend.modules.status.domain.repository
 
 import com.demodash.backend.modules.status.domain.model.DatabaseStatus
 
