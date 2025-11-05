@@ -1,10 +1,13 @@
 package com.demodash.backend.modules.usuario.infrastructure.web
 
+import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import com.demodash.backend.modules.usuario.infrastructure.web.mapper.UsuarioWebMapper
 import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/v1/users")
 class UsuarioController(
     private val criarUsuarioUseCase: CriarUsuarioUseCase,
+    private val consultarUsuarioUseCase: ConsultarUsuarioUseCase,
     private val webMapper: UsuarioWebMapper,
 ) {
     @PostMapping
@@ -24,6 +28,15 @@ class UsuarioController(
     ): UsuarioResponse {
         val command = webMapper.toCommand(request)
         val usuarioDomain = criarUsuarioUseCase.execute(command)
+        return webMapper.toResponse(usuarioDomain)
+    }
+
+    @GetMapping("/{username}")
+    @ResponseStatus(HttpStatus.OK)
+    fun consultarUsuarioPorUsername(
+        @PathVariable username: String,
+    ): UsuarioResponse {
+        val usuarioDomain = consultarUsuarioUseCase.execute(username)
         return webMapper.toResponse(usuarioDomain)
     }
 }
