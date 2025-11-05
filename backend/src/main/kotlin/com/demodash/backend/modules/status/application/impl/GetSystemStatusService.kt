@@ -13,7 +13,7 @@ import java.time.Clock
 import java.time.ZonedDateTime
 
 @Service
-class GetSystemStatusUseCaseImpl(
+class GetSystemStatusService(
     private val clock: Clock,
     private val statusRepository: StatusRepository,
     env: Environment,

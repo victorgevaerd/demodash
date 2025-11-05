@@ -1,8 +1,10 @@
-package com.demodash.backend.modules.status.application.impl
+package com.demodash.backend.modules.status.application.port
 
 import com.demodash.backend.config.AppEnvProperties
+import com.demodash.backend.modules.status.application.impl.GetSystemStatusService
 import com.demodash.backend.modules.status.domain.model.DatabaseStatus
 import com.demodash.backend.modules.status.domain.repository.StatusRepository
+import org.assertj.core.api.Assertions
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -18,7 +20,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 @ExtendWith(MockitoExtension::class)
-class GetSystemStatusUseCaseImplTest {
+class GetSystemStatusUseCaseTest {
     @Mock
     private lateinit var statusRepository: StatusRepository
 
@@ -38,7 +40,7 @@ class GetSystemStatusUseCaseImplTest {
 
     private val fixedClock = Clock.fixed(FAKE_INSTANT, FAKE_ZONE_ID)
 
-    private lateinit var getStatusUseCase: GetSystemStatusUseCaseImpl
+    private lateinit var getStatusUseCase: GetSystemStatusUseCase
 
     @BeforeEach
     fun setUp() {
@@ -47,7 +49,7 @@ class GetSystemStatusUseCaseImplTest {
         whenever(appEnvProperties.provider).thenReturn("test-provider")
 
         getStatusUseCase =
-            GetSystemStatusUseCaseImpl(
+            GetSystemStatusService(
                 clock = fixedClock,
                 statusRepository = statusRepository,
                 env = environment,
@@ -65,11 +67,14 @@ class GetSystemStatusUseCaseImplTest {
 
         assertThat(systemStatus.updatedAt).isEqualTo(ZonedDateTime.now(fixedClock))
 
-        assertThat(systemStatus.dependencies.database).isEqualTo(dbStatusMock)
-
-        assertThat(systemStatus.dependencies.webserver.provider).isEqualTo("test-provider")
-        assertThat(systemStatus.dependencies.webserver.environment).isEqualTo("test-env")
-        assertThat(systemStatus.dependencies.webserver.timezone).isEqualTo("UTC")
-        assertThat(systemStatus.dependencies.webserver.version).isEqualTo("test-version")
+        assertThat(systemStatus.dependencies).satisfies({ dependencies ->
+            assertThat(dependencies.database).isEqualTo(dbStatusMock)
+            assertThat(dependencies.webserver).satisfies({ webserver ->
+                assertThat(webserver.provider).isEqualTo("test-provider")
+                assertThat(webserver.environment).isEqualTo("test-env")
+                assertThat(webserver.timezone).isEqualTo("UTC")
+                assertThat(webserver.version).isEqualTo("test-version")
+            })
+        })
     }
 }
