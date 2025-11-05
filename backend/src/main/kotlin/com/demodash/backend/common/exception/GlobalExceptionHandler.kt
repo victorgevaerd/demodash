@@ -1,5 +1,8 @@
 package com.demodash.backend.common.exception
 
+import com.demodash.backend.common.exception.domain.ApiException
+import com.demodash.backend.common.exception.dto.ApiErrorResponse
+import com.demodash.backend.common.exception.dto.ValidationErrorDetail
 import jakarta.validation.ConstraintViolationException
 import org.slf4j.LoggerFactory
 import org.springframework.core.env.Environment
@@ -34,6 +37,7 @@ class GlobalExceptionHandler(
     @ExceptionHandler(ApiException::class)
     fun handleApiException(ex: ApiException): ResponseEntity<ApiErrorResponse> {
         if (log.isWarnEnabled) log.warn("Falha controlada [${ex.errorCode}]: ${ex.message}", ex)
+        val details = ex.details?.map { ValidationErrorDetail(field = it.key, message = it.value) }
 
         val errorResponse =
             ApiErrorResponse(
@@ -41,6 +45,7 @@ class GlobalExceptionHandler(
                 errorCode = ex.errorCode,
                 message = ex.message,
                 userAction = ex.userAction,
+                details = details,
             )
         return ResponseEntity(errorResponse, ex.httpStatus)
     }

@@ -1,4 +1,4 @@
-package com.demodash.backend.common.exception
+package com.demodash.backend.common.exception.dto
 
 /**
  * DTO para detalhar um erro de validação de campo específico.

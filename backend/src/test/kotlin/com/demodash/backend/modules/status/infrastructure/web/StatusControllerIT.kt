@@ -1,6 +1,6 @@
 package com.demodash.backend.modules.status.infrastructure.web
 
-import com.demodash.backend.common.exception.ApiErrorResponse
+import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
 import com.demodash.backend.modules.status.infrastructure.web.dto.SystemStatusResponse
 import org.assertj.core.api.Assertions.assertThat
