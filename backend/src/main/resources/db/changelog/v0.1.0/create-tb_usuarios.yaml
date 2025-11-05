@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tb_usuarios
+      author: Desenvolvimento
+      changes:
+        - createTable:
+            applyOnTa: true
+            tableName: TB_USUARIOS
+            remarks: Tabela contendo usuários do sistema.
+            columns:
+              - column:
+                  name: ID
+                  type: uuid
+                  remarks: Identificador único universal do Usuário. Chave primária.
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: PK_USUARIOS
+                    nullable: false
+              - column:
+                  name: USERNAME
+                  type: varchar(30)  # Para referência, o GitHub limita tamanho do username em 39
+                  remarks: Apelido do usuário. Utilizado nas interfaces.
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: EMAIL
+                  type: varchar(254)  # Por que tamanho 254? https://stackoverflow.com/a/1199238
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: PASSWORD
+                  type: varchar(60)  # Por que tamanho 60? https://www.npmjs.com/package/bcrypt#hash-info
+                  constraints:
+                    nullable: false
+              - column:
+                  name: CREATED_AT
+                  type: timestamptz  # Por que timestamp com timezone? https://justatheory.com/2012/04/postgres-use-timestamptz/
+                  remarks: Instante que o registro foi criado.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
+              - column:
+                  name: UPDATED_AT
+                  type: timestamptz
+                  remarks: Instante que o registro foi atualizado pela última vez.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false

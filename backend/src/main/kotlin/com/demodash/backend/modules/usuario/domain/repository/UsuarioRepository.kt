@@ -1,0 +1,11 @@
+package com.demodash.backend.modules.usuario.domain.repository
+
+import com.demodash.backend.modules.usuario.domain.model.Usuario
+
+interface UsuarioRepository {
+    fun save(usuario: Usuario): Usuario
+
+    fun findByUsername(username: String): Usuario?
+
+    fun findByEmail(email: String): Usuario?
+}

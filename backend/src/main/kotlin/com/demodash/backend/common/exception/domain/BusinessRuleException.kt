@@ -1,4 +1,4 @@
-package com.demodash.backend.common.exception
+package com.demodash.backend.common.exception.domain
 
 import org.springframework.http.HttpStatus
 
@@ -10,7 +10,7 @@ class BusinessRuleException(
     userAction: String = "A operação não pôde ser concluída. Verifique os dados e tente novamente.",
 ) : ApiException(
         message = message,
-        httpStatus = HttpStatus.UNPROCESSABLE_ENTITY,
+        httpStatus = HttpStatus.UNPROCESSABLE_ENTITY, // 422
         errorCode = "BUSINESS_RULE_VIOLATION",
         userAction = userAction,
     )

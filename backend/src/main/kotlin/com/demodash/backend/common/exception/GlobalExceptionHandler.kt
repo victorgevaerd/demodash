@@ -1,5 +1,8 @@
 package com.demodash.backend.common.exception
 
+import com.demodash.backend.common.exception.domain.ApiException
+import com.demodash.backend.common.exception.dto.ApiErrorResponse
+import com.demodash.backend.common.exception.dto.ValidationErrorDetail
 import jakarta.validation.ConstraintViolationException
 import org.slf4j.LoggerFactory
 import org.springframework.core.env.Environment
@@ -9,9 +12,11 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.web.HttpMediaTypeNotAcceptableException
 import org.springframework.web.HttpMediaTypeNotSupportedException
 import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.MissingPathVariableException
 import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -32,6 +37,7 @@ class GlobalExceptionHandler(
     @ExceptionHandler(ApiException::class)
     fun handleApiException(ex: ApiException): ResponseEntity<ApiErrorResponse> {
         if (log.isWarnEnabled) log.warn("Falha controlada [${ex.errorCode}]: ${ex.message}", ex)
+        val details = ex.details?.map { ValidationErrorDetail(field = it.key, message = it.value) }
 
         val errorResponse =
             ApiErrorResponse(
@@ -39,6 +45,7 @@ class GlobalExceptionHandler(
                 errorCode = ex.errorCode,
                 message = ex.message,
                 userAction = ex.userAction,
+                details = details,
             )
         return ResponseEntity(errorResponse, ex.httpStatus)
     }
@@ -112,7 +119,7 @@ class GlobalExceptionHandler(
         val errorResponse =
             ApiErrorResponse(
                 status = status,
-                errorCode = "INTERNAL_SERVER_ERROR",
+                errorCode = status.name,
                 message = debugMessage,
                 userAction = mapStatusToUserAction(status),
             )
@@ -131,21 +138,22 @@ class GlobalExceptionHandler(
         status: HttpStatusCode,
         request: WebRequest,
     ): ResponseEntity<Any>? {
-        if (log.isErrorEnabled) log.error("Erro interceptado [${ex.javaClass.simpleName}]: ${ex.message}", ex)
-
-        val isProd = env.acceptsProfiles(Profiles.of("prod"))
-        val safeDebugMessage = "Ocorreu um erro interno inesperado no servidor."
-        val devDebugMessage = "Erro [${ex.javaClass.simpleName}]: ${ex.message}"
-        val debugMessage = if (isProd) safeDebugMessage else devDebugMessage
+        if (log.isErrorEnabled) {
+            log.error(
+                "Erro de framework [${ex.javaClass.simpleName}] com status [$status]: ${ex.message}",
+                ex,
+            )
+        }
 
         val errorCode = mapExceptionToErrorName(ex, status)
+        val message = mapStatusToMessage(status, ex)
         val userAction = mapStatusToUserAction(status)
 
         val errorResponse =
             ApiErrorResponse(
                 statusCode = status.value(),
                 errorCode = errorCode,
-                message = debugMessage,
+                message = message,
                 userAction = userAction,
             )
 
@@ -160,28 +168,81 @@ class GlobalExceptionHandler(
         status: HttpStatusCode,
     ): String =
         when (ex) {
-            is HttpMessageNotReadableException -> "INVALID_JSON_BODY"
-            is MethodArgumentTypeMismatchException -> "INVALID_PATH_VARIABLE_TYPE"
+            is HttpMessageNotReadableException -> "INVALID_REQUEST_BODY"
+            is MethodArgumentTypeMismatchException -> "INVALID_PARAMETER_TYPE"
+            is MissingPathVariableException -> "MISSING_PATH_VARIABLE"
+            is MissingServletRequestParameterException -> "MISSING_REQUEST_PARAMETER"
             is NoHandlerFoundException -> "ENDPOINT_NOT_FOUND"
             is HttpRequestMethodNotSupportedException -> "METHOD_NOT_ALLOWED"
             is HttpMediaTypeNotSupportedException -> "UNSUPPORTED_MEDIA_TYPE"
-            is MissingServletRequestParameterException -> "MISSING_REQUEST_PARAM"
-            else -> status.asErrorName()
+            is HttpMediaTypeNotAcceptableException -> "NOT_ACCEPTABLE_MEDIA_TYPE"
+            else -> status.asErrorName() // Fallback para o nome do status
         }
 
     // Helper para converter HttpStatus em um nome de erro genérico
     private fun HttpStatusCode.asErrorName(): String =
         when (this) {
-            is HttpStatus -> this.name
+            is HttpStatus -> this.name // ex: "NOT_FOUND", "INTERNAL_SERVER_ERROR"
             else -> "UNHANDLED_FRAMEWORK_ERROR"
         }
 
-    // Helper para mapear status para uma mensagem de usuário genérica
+    /**
+     * Helper para mapear status para uma mensagem técnica (para o desenvolvedor).
+     */
+    private fun mapStatusToMessage(
+        status: HttpStatusCode,
+        ex: Exception,
+    ): String =
+        when (status) {
+            HttpStatus.NOT_FOUND ->
+                "O recurso solicitado não foi encontrado. Nenhum handler mapeado para a URL e método."
+
+            HttpStatus.BAD_REQUEST ->
+                if (ex is HttpMessageNotReadableException && ex.cause != null) {
+                    "A requisição não pôde ser lida. Causa provável: ${ex.cause?.message}"
+                } else {
+                    "A requisição está malformada, contém sintaxe inválida ou parâmetros incorretos."
+                }
+
+            HttpStatus.METHOD_NOT_ALLOWED ->
+                "O método HTTP (${(ex as? HttpRequestMethodNotSupportedException)?.method}) não é suportado para este recurso."
+
+            HttpStatus.UNSUPPORTED_MEDIA_TYPE ->
+                "O tipo de mídia (Content-Type) da requisição não é suportado por este endpoint."
+
+            HttpStatus.NOT_ACCEPTABLE ->
+                "O servidor não pode gerar uma resposta com o tipo de mídia solicitado no cabeçalho 'Accept'."
+
+            HttpStatus.INTERNAL_SERVER_ERROR ->
+                "Ocorreu um erro interno inesperado no servidor. O erro foi registrado para análise."
+
+            else -> "Ocorreu um erro de framework não catalogado ao processar a requisição: ${ex.javaClass.simpleName}"
+        }
+
+    /**
+     * Helper para mapear status para uma mensagem de ação (para o usuário final).
+     */
     private fun mapStatusToUserAction(status: HttpStatusCode): String =
         when (status) {
-            HttpStatus.NOT_FOUND -> "O recurso solicitado não existe ou foi movido."
-            HttpStatus.BAD_REQUEST -> "A solicitação não pôde ser processada. Verifique os dados enviados."
-            HttpStatus.INTERNAL_SERVER_ERROR -> "Ocorreu um problema inesperado. Por favor, tente novamente mais tarde."
-            else -> "Ocorreu um problema ao processar sua solicitação."
+            HttpStatus.NOT_FOUND ->
+                "Verifique se a URL está correta. Se estiver, o recurso que você está tentando acessar não existe ou foi movido."
+
+            HttpStatus.BAD_REQUEST ->
+                "Por favor, revise os dados enviados em sua solicitação e tente novamente. Verifique se falta algum campo obrigatório ou se os tipos de dados estão corretos."
+
+            HttpStatus.METHOD_NOT_ALLOWED ->
+                "Esta ação não é permitida para o recurso solicitado. Consulte a documentação da API para verificar os métodos HTTP válidos."
+
+            HttpStatus.UNSUPPORTED_MEDIA_TYPE ->
+                "O formato dos dados enviados (como JSON, XML, etc.) não é aceito. Verifique o cabeçalho 'Content-Type' da sua requisição."
+
+            HttpStatus.NOT_ACCEPTABLE ->
+                "Não podemos fornecer uma resposta no formato que você solicitou. Verifique o cabeçalho 'Accept' da sua requisição."
+
+            HttpStatus.INTERNAL_SERVER_ERROR ->
+                "Ocorreu um problema inesperado em nossos sistemas. Nossa equipe já foi notificada. Por favor, tente novamente mais tarde."
+
+            else ->
+                "Ocorreu um problema ao processar sua solicitação. Se o erro persistir, entre em contato com o suporte."
         }
 }

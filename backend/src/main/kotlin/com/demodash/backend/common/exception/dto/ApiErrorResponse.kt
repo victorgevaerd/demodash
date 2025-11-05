@@ -1,4 +1,4 @@
-package com.demodash.backend.common.exception
+package com.demodash.backend.common.exception.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import org.springframework.http.HttpStatus

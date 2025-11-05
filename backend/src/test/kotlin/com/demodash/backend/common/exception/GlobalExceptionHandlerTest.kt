@@ -1,5 +1,7 @@
 package com.demodash.backend.common.exception
 
+import com.demodash.backend.common.exception.domain.BusinessRuleException
+import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
@@ -102,6 +104,9 @@ class GlobalExceptionHandlerTest {
             .andExpect(status().isNotFound)
             .andExpect(jsonPath("$.error_code").value("RESOURCE_NOT_FOUND"))
             .andExpect(jsonPath("$.message").value("Recurso 'Item' com identificador '123' não foi encontrado."))
+            .andExpect(
+                jsonPath("$.user_action").value("O item que você está tentando acessar não existe ou foi movido."),
+            )
     }
 
     @Test
@@ -162,7 +167,9 @@ class GlobalExceptionHandlerTest {
             .andExpect(jsonPath("$.message").value("Erro [NullPointerException]: Erro 500 simulado"))
             .andExpect(
                 jsonPath("$.user_action")
-                    .value("Ocorreu um problema inesperado. Por favor, tente novamente mais tarde."),
+                    .value(
+                        "Ocorreu um problema inesperado em nossos sistemas. Nossa equipe já foi notificada. Por favor, tente novamente mais tarde.",
+                    ),
             )
     }
 
@@ -175,7 +182,13 @@ class GlobalExceptionHandlerTest {
             .andExpect(jsonPath("$.error_code").value("METHOD_NOT_ALLOWED"))
             .andExpect(
                 jsonPath("$.message")
-                    .value("Erro [HttpRequestMethodNotSupportedException]: Request method 'GET' is not supported"),
+                    .value("O método HTTP (GET) não é suportado para este recurso."),
+            ).andExpect(
+                jsonPath(
+                    "$.user_action",
+                ).value(
+                    "Esta ação não é permitida para o recurso solicitado. Consulte a documentação da API para verificar os métodos HTTP válidos.",
+                ),
             )
     }
 
@@ -186,15 +199,20 @@ class GlobalExceptionHandlerTest {
             .perform(get("/api/rota-que-nao-existe"))
             .andExpect(status().isNotFound)
             .andExpect(jsonPath("$.error_code").value("ENDPOINT_NOT_FOUND"))
-            .andExpect(jsonPath("$.user_action").value("O recurso solicitado não existe ou foi movido."))
             .andExpect(
                 jsonPath("$.message")
-                    .value("Erro [NoHandlerFoundException]: No endpoint GET /api/rota-que-nao-existe."),
+                    .value("O recurso solicitado não foi encontrado. Nenhum handler mapeado para a URL e método."),
+            ).andExpect(
+                jsonPath(
+                    "$.user_action",
+                ).value(
+                    "Verifique se a URL está correta. Se estiver, o recurso que você está tentando acessar não existe ou foi movido.",
+                ),
             )
     }
 
     @Test
-    @DisplayName("Deve retornar 400 (INVALID_JSON_BODY) para JSON malformado")
+    @DisplayName("Deve retornar 400 (INVALID_REQUEST_BODY) para JSON malformado")
     fun `deve retornar 400 para HttpMessageNotReadableException`() {
         val malformedJson = """
             { "name": "Teste", "email": "teste@teste.com" // <-- vírgula faltando
@@ -206,37 +224,41 @@ class GlobalExceptionHandlerTest {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(malformedJson),
             ).andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.error_code").value("INVALID_JSON_BODY"))
+            .andExpect(jsonPath("$.error_code").value("INVALID_REQUEST_BODY"))
             .andExpect(
                 jsonPath(
                     "$.message",
                     containsString(
-                        "Erro [HttpMessageNotReadableException]: JSON parse error: Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)",
+                        "A requisição não pôde ser lida. Causa provável: ",
                     ),
                 ),
             ).andExpect(
                 jsonPath("$.user_action")
-                    .value("A solicitação não pôde ser processada. Verifique os dados enviados."),
+                    .value(
+                        "Por favor, revise os dados enviados em sua solicitação e tente novamente. Verifique se falta algum campo obrigatório ou se os tipos de dados estão corretos.",
+                    ),
             )
     }
 
     @Test
-    @DisplayName("Deve retornar 400 (INVALID_PATH_VARIABLE_TYPE) para tipo errado na URL")
+    @DisplayName("Deve retornar 400 (INVALID_PARAMETER_TYPE) para tipo errado na URL")
     fun `deve retornar 400 para MethodArgumentTypeMismatchException`() {
         mockMvc
             .perform(get("/test/type-mismatch/abc"))
             .andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.error_code").value("INVALID_PATH_VARIABLE_TYPE"))
+            .andExpect(jsonPath("$.error_code").value("INVALID_PARAMETER_TYPE"))
             .andExpect(
                 jsonPath(
                     "$.message",
                     containsString(
-                        "Erro [MethodArgumentTypeMismatchException]: Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \"abc\"",
+                        "A requisição está malformada, contém sintaxe inválida ou parâmetros incorretos.",
                     ),
                 ),
             ).andExpect(
                 jsonPath("$.user_action")
-                    .value("A solicitação não pôde ser processada. Verifique os dados enviados."),
+                    .value(
+                        "Por favor, revise os dados enviados em sua solicitação e tente novamente. Verifique se falta algum campo obrigatório ou se os tipos de dados estão corretos.",
+                    ),
             )
     }
 
@@ -254,29 +276,37 @@ class GlobalExceptionHandlerTest {
                 jsonPath(
                     "$.message",
                     containsString(
-                        "Erro [HttpMediaTypeNotSupportedException]: Content-Type 'application/xml' is not supported",
+                        "O tipo de mídia (Content-Type) da requisição não é suportado por este endpoint.",
                     ),
                 ),
-            ).andExpect(jsonPath("$.user_action").value("Ocorreu um problema ao processar sua solicitação."))
+            ).andExpect(
+                jsonPath(
+                    "$.user_action",
+                ).value(
+                    "O formato dos dados enviados (como JSON, XML, etc.) não é aceito. Verifique o cabeçalho 'Content-Type' da sua requisição.",
+                ),
+            )
     }
 
     @Test
-    @DisplayName("Deve retornar 400 (MISSING_REQUEST_PARAM) para parâmetro obrigatório faltando")
+    @DisplayName("Deve retornar 400 (MISSING_REQUEST_PARAMETER) para parâmetro obrigatório faltando")
     fun `deve retornar 400 para MissingServletRequestParameterException`() {
         mockMvc
             .perform(get("/test/missing-param"))
             .andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.error_code").value("MISSING_REQUEST_PARAM"))
+            .andExpect(jsonPath("$.error_code").value("MISSING_REQUEST_PARAMETER"))
             .andExpect(
                 jsonPath(
                     "$.message",
                     containsString(
-                        "Erro [MissingServletRequestParameterException]: Required request parameter 'query' for method parameter type String is not present",
+                        "A requisição está malformada, contém sintaxe inválida ou parâmetros incorretos.",
                     ),
                 ),
             ).andExpect(
                 jsonPath("$.user_action")
-                    .value("A solicitação não pôde ser processada. Verifique os dados enviados."),
+                    .value(
+                        "Por favor, revise os dados enviados em sua solicitação e tente novamente. Verifique se falta algum campo obrigatório ou se os tipos de dados estão corretos.",
+                    ),
             )
     }
 }
