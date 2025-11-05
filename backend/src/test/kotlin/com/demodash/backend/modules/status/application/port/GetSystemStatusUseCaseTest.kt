@@ -3,8 +3,7 @@ package com.demodash.backend.modules.status.application.port
 import com.demodash.backend.config.AppEnvProperties
 import com.demodash.backend.modules.status.application.impl.GetSystemStatusService
 import com.demodash.backend.modules.status.domain.model.DatabaseStatus
-import com.demodash.backend.modules.status.domain.repository.StatusRepository
-import org.assertj.core.api.Assertions
+import com.demodash.backend.modules.status.domain.repository.SystemStatusRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -22,7 +21,7 @@ import java.time.ZonedDateTime
 @ExtendWith(MockitoExtension::class)
 class GetSystemStatusUseCaseTest {
     @Mock
-    private lateinit var statusRepository: StatusRepository
+    private lateinit var systemStatusRepository: SystemStatusRepository
 
     @Mock
     private lateinit var environment: Environment
@@ -51,7 +50,7 @@ class GetSystemStatusUseCaseTest {
         getStatusUseCase =
             GetSystemStatusService(
                 clock = fixedClock,
-                statusRepository = statusRepository,
+                systemStatusRepository = systemStatusRepository,
                 env = environment,
                 buildProperties = buildProperties,
                 appEnvProperties = appEnvProperties,
@@ -61,7 +60,7 @@ class GetSystemStatusUseCaseTest {
     @Test
     fun `deve montar o SystemStatus completo com dados do repositorio e do ambiente`() {
         val dbStatusMock = DatabaseStatus("healthy", 200, 10, 25.0, "15.1")
-        whenever(statusRepository.getDatabaseStatus()).thenReturn(dbStatusMock)
+        whenever(systemStatusRepository.getDatabaseStatus()).thenReturn(dbStatusMock)
 
         val systemStatus = getStatusUseCase.execute()
 

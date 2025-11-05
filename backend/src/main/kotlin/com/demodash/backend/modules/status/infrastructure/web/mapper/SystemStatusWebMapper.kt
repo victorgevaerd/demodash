@@ -5,6 +5,6 @@ import com.demodash.backend.modules.status.infrastructure.web.dto.SystemStatusRe
 import org.mapstruct.Mapper
 
 @Mapper(componentModel = "spring")
-fun interface StatusMapper {
+fun interface SystemStatusWebMapper {
     fun toResponse(domain: SystemStatus): SystemStatusResponse
 }

@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test
 import org.mapstruct.factory.Mappers
 import java.time.ZonedDateTime
 
-class StatusMapperTest {
-    private val statusMapper = Mappers.getMapper(StatusMapper::class.java)
+class SystemStatusWebMapperTest {
+    private val systemStatusWebMapper = Mappers.getMapper(SystemStatusWebMapper::class.java)
 
     @Test
     fun `deve mapear corretamente o objeto de dominio para o DTO de resposta`() {
@@ -32,7 +32,7 @@ class StatusMapperTest {
                     ),
             )
 
-        val responseDto = statusMapper.toResponse(domainObject)
+        val responseDto = systemStatusWebMapper.toResponse(domainObject)
 
         assertThat(responseDto.updatedAt).isEqualTo(updatedAt)
 

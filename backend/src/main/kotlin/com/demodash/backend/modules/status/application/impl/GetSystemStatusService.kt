@@ -5,7 +5,7 @@ import com.demodash.backend.modules.status.application.port.GetSystemStatusUseCa
 import com.demodash.backend.modules.status.domain.model.DependenciesStatus
 import com.demodash.backend.modules.status.domain.model.SystemStatus
 import com.demodash.backend.modules.status.domain.model.WebserverStatus
-import com.demodash.backend.modules.status.domain.repository.StatusRepository
+import com.demodash.backend.modules.status.domain.repository.SystemStatusRepository
 import org.springframework.boot.info.BuildProperties
 import org.springframework.core.env.Environment
 import org.springframework.stereotype.Service
@@ -15,7 +15,7 @@ import java.time.ZonedDateTime
 @Service
 class GetSystemStatusService(
     private val clock: Clock,
-    private val statusRepository: StatusRepository,
+    private val systemStatusRepository: SystemStatusRepository,
     env: Environment,
     buildProperties: BuildProperties,
     appEnvProperties: AppEnvProperties,
@@ -26,7 +26,7 @@ class GetSystemStatusService(
     private val version: String by lazy { buildProperties.version }
 
     override fun execute(): SystemStatus {
-        val dbStatus = statusRepository.getDatabaseStatus()
+        val dbStatus = systemStatusRepository.getDatabaseStatus()
 
         val webserverStatus =
             WebserverStatus(

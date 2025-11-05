@@ -2,6 +2,6 @@ package com.demodash.backend.modules.status.domain.repository
 
 import com.demodash.backend.modules.status.domain.model.DatabaseStatus
 
-fun interface StatusRepository {
+fun interface SystemStatusRepository {
     fun getDatabaseStatus(): DatabaseStatus
 }
