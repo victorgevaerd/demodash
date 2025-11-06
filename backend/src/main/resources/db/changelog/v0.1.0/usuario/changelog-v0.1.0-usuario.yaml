@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/v0.1.0/usuario/create-tb_usuarios.yaml
+  - include:
+      file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-password.yaml

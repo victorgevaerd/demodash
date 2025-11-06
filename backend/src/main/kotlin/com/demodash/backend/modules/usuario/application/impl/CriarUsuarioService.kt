@@ -31,7 +31,7 @@ class CriarUsuarioService(
             Usuario.create(
                 username = command.username,
                 email = command.email,
-                password = command.password, // Senha em texto puro por enquanto
+                passwordHash = command.password, // Senha em texto puro por enquanto
                 clock = clock,
             )
 

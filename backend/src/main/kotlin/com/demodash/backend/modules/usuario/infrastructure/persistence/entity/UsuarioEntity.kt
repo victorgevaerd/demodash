@@ -17,8 +17,8 @@ data class UsuarioEntity(
     val username: String,
     @Column(name = "EMAIL")
     val email: String,
-    @Column(name = "PASSWORD")
-    val password: String,
+    @Column(name = "PASSWORD_HASH")
+    val passwordHash: String,
     @Column(name = "CREATED_AT", updatable = false)
     val createdAt: Instant,
     @Column(name = "UPDATED_AT")

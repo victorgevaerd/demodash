@@ -63,7 +63,7 @@ class CriarUsuarioUseCaseTest {
         assertThat(usuarioCriado).isNotNull()
         assertThat(usuarioCriado.username).isEqualTo("novoUsuario")
         assertThat(usuarioCriado.email).isEqualTo("novo@email.com")
-        assertThat(usuarioCriado.password).isEqualTo("senha123")
+        assertThat(usuarioCriado.passwordHash).isEqualTo("senha123")
         assertThat(usuarioCriado.createdAt).isEqualTo(FAKE_INSTANT)
         assertThat(usuarioCriado.updatedAt).isEqualTo(FAKE_INSTANT)
 
@@ -85,7 +85,7 @@ class CriarUsuarioUseCaseTest {
                 id = FAKE_UUID,
                 username = "usuarioExistente",
                 email = "existente@email.com",
-                password = "outrasenha",
+                passwordHash = "outrasenha",
                 createdAt = FAKE_INSTANT.minusSeconds(1000),
                 updatedAt = FAKE_INSTANT.minusSeconds(1000),
             )
@@ -121,7 +121,7 @@ class CriarUsuarioUseCaseTest {
                 id = FAKE_UUID,
                 username = "outroUsuario",
                 email = "email.existente@email.com",
-                password = "outrasenha",
+                passwordHash = "outrasenha",
                 createdAt = FAKE_INSTANT.minusSeconds(1000),
                 updatedAt = FAKE_INSTANT.minusSeconds(1000),
             )

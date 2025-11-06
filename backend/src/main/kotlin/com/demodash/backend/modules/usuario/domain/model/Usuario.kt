@@ -8,7 +8,7 @@ class Usuario(
     val id: UUID,
     val username: String,
     val email: String,
-    val password: String,
+    val passwordHash: String,
     val createdAt: Instant,
     val updatedAt: Instant,
 ) {
@@ -16,7 +16,7 @@ class Usuario(
         fun create(
             username: String,
             email: String,
-            password: String,
+            passwordHash: String,
             clock: Clock,
         ): Usuario {
             val now = clock.instant()
@@ -26,7 +26,7 @@ class Usuario(
                 id = id,
                 username = username,
                 email = email,
-                password = password,
+                passwordHash = passwordHash,
                 createdAt = now,
                 updatedAt = now,
             )

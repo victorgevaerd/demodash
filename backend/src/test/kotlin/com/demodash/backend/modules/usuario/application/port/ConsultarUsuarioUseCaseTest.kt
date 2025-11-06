@@ -43,7 +43,7 @@ class ConsultarUsuarioUseCaseTest {
                 id = FAKE_UUID,
                 username = username,
                 email = "existente@email.com",
-                password = "senha123",
+                passwordHash = "senha123",
                 createdAt = FAKE_INSTANT,
                 updatedAt = FAKE_INSTANT,
             )
