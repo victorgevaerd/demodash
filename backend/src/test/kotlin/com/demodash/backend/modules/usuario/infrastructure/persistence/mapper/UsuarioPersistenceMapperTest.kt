@@ -23,7 +23,7 @@ class UsuarioPersistenceMapperTest {
                 id = FAKE_UUID,
                 username = "teste",
                 email = "teste@email.com",
-                password = "senha123",
+                passwordHash = "senha123",
                 createdAt = FAKE_INSTANT,
                 updatedAt = FAKE_INSTANT,
             )
@@ -36,7 +36,7 @@ class UsuarioPersistenceMapperTest {
         assertThat(domain.id).isEqualTo(FAKE_UUID)
         assertThat(domain.username).isEqualTo("teste")
         assertThat(domain.email).isEqualTo("teste@email.com")
-        assertThat(domain.password).isEqualTo("senha123")
+        assertThat(domain.passwordHash).isEqualTo("senha123")
         assertThat(domain.createdAt).isEqualTo(FAKE_INSTANT)
         assertThat(domain.updatedAt).isEqualTo(FAKE_INSTANT)
     }
@@ -48,7 +48,7 @@ class UsuarioPersistenceMapperTest {
                 id = FAKE_UUID,
                 username = "teste",
                 email = "teste@email.com",
-                password = "senha123",
+                passwordHash = "senha123",
                 createdAt = FAKE_INSTANT,
                 updatedAt = FAKE_INSTANT,
             )
@@ -61,7 +61,7 @@ class UsuarioPersistenceMapperTest {
         assertThat(entity.id).isEqualTo(FAKE_UUID)
         assertThat(entity.username).isEqualTo("teste")
         assertThat(entity.email).isEqualTo("teste@email.com")
-        assertThat(entity.password).isEqualTo("senha123")
+        assertThat(entity.passwordHash).isEqualTo("senha123")
         assertThat(entity.createdAt).isEqualTo(FAKE_INSTANT)
         assertThat(entity.updatedAt).isEqualTo(FAKE_INSTANT)
     }

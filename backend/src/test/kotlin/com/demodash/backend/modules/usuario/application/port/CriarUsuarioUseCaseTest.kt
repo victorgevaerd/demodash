@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.usuario.application.port
 
+import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.modules.usuario.application.impl.CriarUsuarioService
 import com.demodash.backend.modules.usuario.domain.model.Usuario
@@ -26,6 +27,9 @@ class CriarUsuarioUseCaseTest {
     @Mock
     private lateinit var usuarioRepository: UsuarioRepository
 
+    @Mock
+    private lateinit var passwordEncoderPort: PasswordEncoderPort
+
     private lateinit var criarUsuarioUseCase: CriarUsuarioUseCase
 
     companion object {
@@ -38,7 +42,7 @@ class CriarUsuarioUseCaseTest {
 
     @BeforeEach
     fun setupMocks() {
-        criarUsuarioUseCase = CriarUsuarioService(usuarioRepository, fixedClock)
+        criarUsuarioUseCase = CriarUsuarioService(usuarioRepository, passwordEncoderPort, fixedClock)
     }
 
     @Test
@@ -53,6 +57,7 @@ class CriarUsuarioUseCaseTest {
 
         whenever(usuarioRepository.findByUsername("novoUsuario")).thenReturn(null)
         whenever(usuarioRepository.findByEmail("novo@email.com")).thenReturn(null)
+        whenever(passwordEncoderPort.encode("senha123")).thenReturn("HASH-SENHA123")
 
         whenever(usuarioRepository.save(any<Usuario>())).thenAnswer {
             it.getArgument(0)
@@ -63,7 +68,7 @@ class CriarUsuarioUseCaseTest {
         assertThat(usuarioCriado).isNotNull()
         assertThat(usuarioCriado.username).isEqualTo("novoUsuario")
         assertThat(usuarioCriado.email).isEqualTo("novo@email.com")
-        assertThat(usuarioCriado.password).isEqualTo("senha123")
+        assertThat(usuarioCriado.passwordHash).isEqualTo("HASH-SENHA123")
         assertThat(usuarioCriado.createdAt).isEqualTo(FAKE_INSTANT)
         assertThat(usuarioCriado.updatedAt).isEqualTo(FAKE_INSTANT)
 
@@ -85,7 +90,7 @@ class CriarUsuarioUseCaseTest {
                 id = FAKE_UUID,
                 username = "usuarioExistente",
                 email = "existente@email.com",
-                password = "outrasenha",
+                passwordHash = "outrasenha",
                 createdAt = FAKE_INSTANT.minusSeconds(1000),
                 updatedAt = FAKE_INSTANT.minusSeconds(1000),
             )
@@ -121,7 +126,7 @@ class CriarUsuarioUseCaseTest {
                 id = FAKE_UUID,
                 username = "outroUsuario",
                 email = "email.existente@email.com",
-                password = "outrasenha",
+                passwordHash = "outrasenha",
                 createdAt = FAKE_INSTANT.minusSeconds(1000),
                 updatedAt = FAKE_INSTANT.minusSeconds(1000),
             )

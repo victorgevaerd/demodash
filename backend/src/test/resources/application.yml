@@ -1,3 +1,12 @@
+app:
+  security:
+    hashing:
+      argon2:
+        memory: 4096  # Memória em KiB (4096 KiB = 4 MiB)
+        iterations: 1
+        parallelism: 1
+        salt-length: 16
+        hash-length: 32
 spring:
   datasource:
     url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
