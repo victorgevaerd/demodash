@@ -5,9 +5,13 @@ import com.demodash.backend.modules.usuario.domain.model.Usuario
 interface UsuarioRepository {
     fun save(usuario: Usuario): Usuario
 
+    fun update(usuario: Usuario): Usuario
+
     fun findAll(): List<Usuario>
 
     fun findByUsername(username: String): Usuario?
+
+    fun findOneByUsername(username: String): Usuario
 
     fun findByEmail(email: String): Usuario?
 }

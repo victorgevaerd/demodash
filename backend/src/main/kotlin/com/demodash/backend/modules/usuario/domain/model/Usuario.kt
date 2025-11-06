@@ -4,7 +4,7 @@ import java.time.Clock
 import java.time.Instant
 import java.util.UUID
 
-class Usuario(
+data class Usuario(
     val id: UUID,
     val username: String,
     val email: String,

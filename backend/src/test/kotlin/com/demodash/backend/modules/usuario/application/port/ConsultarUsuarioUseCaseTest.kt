@@ -48,7 +48,7 @@ class ConsultarUsuarioUseCaseTest {
                 updatedAt = FAKE_INSTANT,
             )
 
-        whenever(usuarioRepository.findByUsername(username)).thenReturn(usuarioMock)
+        whenever(usuarioRepository.findOneByUsername(username)).thenReturn(usuarioMock)
 
         val usuarioEncontrado = consultarUsuarioUseCase.execute(username)
 
@@ -56,7 +56,7 @@ class ConsultarUsuarioUseCaseTest {
         assertThat(usuarioEncontrado.id).isEqualTo(FAKE_UUID)
         assertThat(usuarioEncontrado.username).isEqualTo(username)
 
-        verify(usuarioRepository).findByUsername(username)
+        verify(usuarioRepository).findOneByUsername(username)
     }
 
     @Test
@@ -64,7 +64,9 @@ class ConsultarUsuarioUseCaseTest {
     fun `deve lancar ResourceNotFoundException se o usuario nao for encontrado`() {
         val username = "usuarioInexistente"
 
-        whenever(usuarioRepository.findByUsername(username)).thenReturn(null)
+        whenever(
+            usuarioRepository.findOneByUsername(username),
+        ).thenThrow(ResourceNotFoundException("Usuário", username))
 
         val exception =
             assertThrows<ResourceNotFoundException> {
@@ -78,6 +80,6 @@ class ConsultarUsuarioUseCaseTest {
             exception.userAction,
         ).isEqualTo("O item que você está tentando acessar não existe ou foi movido.")
 
-        verify(usuarioRepository).findByUsername(username)
+        verify(usuarioRepository).findOneByUsername(username)
     }
 }
