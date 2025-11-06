@@ -2,6 +2,7 @@ package com.demodash.backend.common.exception
 
 import com.demodash.backend.common.exception.domain.BusinessRuleException
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
+import com.demodash.backend.config.SecurityConfig
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
@@ -89,6 +90,7 @@ class TestController {
     classes = [
         TestController::class,
         GlobalExceptionHandler::class,
+        SecurityConfig::class,
     ],
 )
 @ActiveProfiles("dev")
