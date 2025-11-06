@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.usuario.application.impl
 
+import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
@@ -10,6 +11,7 @@ import java.time.Clock
 @Service
 class CriarUsuarioService(
     private val usuarioRepository: UsuarioRepository,
+    private val passwordEncoderPort: PasswordEncoderPort,
     private val clock: Clock,
 ) : CriarUsuarioUseCase {
     override fun execute(command: CriarUsuarioUseCase.CriarUsuarioCommand): Usuario {
@@ -27,11 +29,12 @@ class CriarUsuarioService(
             )
         }
 
+        val passwordHash = passwordEncoderPort.encode(command.password)
         val novoUsuario =
             Usuario.create(
                 username = command.username,
                 email = command.email,
-                passwordHash = command.password, // Senha em texto puro por enquanto
+                passwordHash = passwordHash,
                 clock = clock,
             )
 

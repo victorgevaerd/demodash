@@ -1,8 +1,9 @@
 package com.demodash.backend.modules.usuario.infrastructure.web
 
+import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.usuario.infrastructure.persistence.repository.UsuarioJpaRepository
+import com.demodash.backend.modules.usuario.domain.repository.UsuarioRepository
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import org.assertj.core.api.Assertions.assertThat
@@ -22,7 +23,10 @@ import java.time.temporal.ChronoUnit
 
 class UsuarioControllerIT : BaseIntegrationTest() {
     @Autowired
-    private lateinit var usuarioJpaRepository: UsuarioJpaRepository
+    private lateinit var usuarioRepository: UsuarioRepository
+
+    @Autowired
+    private lateinit var passwordEncoderPort: PasswordEncoderPort
 
     @MockitoBean
     private lateinit var clock: Clock
@@ -66,14 +70,14 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                         assertThat(body!!.id).isNotNull()
                         assertThat(body.username).isEqualTo("testUser")
                         assertThat(body.email).isEqualTo("test@user.com")
-                        assertThat(body.passwordHash).isEqualTo("plainPassword123")
                         assertThat(body.createdAt).isNotNull()
                         assertThat(body.updatedAt).isEqualTo(body.createdAt)
                     })
 
-                    val usuariosNoDb = usuarioJpaRepository.findAll()
+                    val usuariosNoDb = usuarioRepository.findAll()
                     assertThat(usuariosNoDb).hasSize(1)
                     assertThat(usuariosNoDb[0].username).isEqualTo("testUser")
+                    assertThat(passwordEncoderPort.matches(requestBody.password, usuariosNoDb[0].passwordHash)).isTrue
                 }
 
                 @Test
@@ -98,7 +102,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                         assertThat(body.message).isEqualTo("Username 'TESTUSER' já está em uso.")
                     })
 
-                    val usuariosNoDb = usuarioJpaRepository.findAll()
+                    val usuariosNoDb = usuarioRepository.findAll()
                     assertThat(usuariosNoDb).hasSize(1)
                 }
 
@@ -124,7 +128,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                         assertThat(body.message).isEqualTo("Email 'TEST@USER.COM' já está em uso.")
                     })
 
-                    val usuariosNoDb = usuarioJpaRepository.findAll()
+                    val usuariosNoDb = usuarioRepository.findAll()
                     assertThat(usuariosNoDb).hasSize(1)
                 }
             }
@@ -185,12 +189,14 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                         assertThat(body!!.id).isEqualTo(usuarioCriado.id)
                         assertThat(body.username).isEqualTo("testUser")
                         assertThat(body.email).isEqualTo("test@user.com")
-                        assertThat(body.passwordHash).isEqualTo("plainPassword123")
                         val expectedCreatedAt = usuarioCriado.createdAt.truncatedTo(ChronoUnit.MICROS)
                         val expectedUpdatedAt = usuarioCriado.updatedAt.truncatedTo(ChronoUnit.MICROS)
                         assertThat(body.createdAt).isEqualTo(expectedCreatedAt)
                         assertThat(body.updatedAt).isEqualTo(expectedUpdatedAt)
                     })
+
+                    val usuario = usuarioRepository.findByUsername("testUser")!!
+                    assertThat(passwordEncoderPort.matches(requestBody.password, usuario.passwordHash)).isTrue
                 }
 
                 @Test

@@ -16,6 +16,11 @@ class UsuarioRepositoryImpl(
         return mapper.toDomain(savedEntity)
     }
 
+    override fun findAll(): List<Usuario> {
+        val entities = jpaRepository.findAll()
+        return entities.map { mapper.toDomain(it) }
+    }
+
     override fun findByUsername(username: String): Usuario? {
         val entity = jpaRepository.findByUsernameIgnoreCase(username)
         return entity?.let { mapper.toDomain(it) }
