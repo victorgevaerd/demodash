@@ -28,7 +28,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
     private lateinit var clock: Clock
 
     companion object {
-        private const val BASE_URL = "/v1/users"
+        private const val BASE_URL = "/v1/usuarios"
         private val FAKE_INSTANT = Instant.parse("2025-10-22T17:00:00Z")
         private val FAKE_ZONE_ID = ZoneId.of("UTC")
     }
@@ -43,7 +43,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
     @DisplayName("Usuário Anônimo")
     inner class UsuarioAnonimo {
         @Nested
-        @DisplayName("Rota: /v1/users")
+        @DisplayName("Rota: $BASE_URL")
         inner class RotaBase {
             @Nested
             @DisplayName("Método HTTP POST")
@@ -156,7 +156,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
         }
 
         @Nested
-        @DisplayName("Rota: /v1/users/{username}")
+        @DisplayName("Rota: $BASE_URL/{username}")
         inner class RotaUsername {
             @Nested
             @DisplayName("Método HTTP GET")
