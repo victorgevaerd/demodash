@@ -1,3 +1,12 @@
+app:
+  security:
+    hashing:
+      argon2:
+        memory: 16384  # Memória em KiB (16384 KiB = 16 MiB)
+        iterations: 2
+        parallelism: 1
+        salt-length: 16
+        hash-length: 32
 spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}

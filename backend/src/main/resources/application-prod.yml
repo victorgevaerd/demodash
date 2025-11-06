@@ -5,3 +5,9 @@
 app:
   env:
     provider: render
+  security:
+    hashing:
+      argon2:
+        memory: 65536  # Memória em KiB (65536 KiB = 64 MiB)
+        iterations: 3
+        parallelism: 1
