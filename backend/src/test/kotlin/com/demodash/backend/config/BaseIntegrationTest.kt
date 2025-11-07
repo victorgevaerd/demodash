@@ -2,6 +2,7 @@ package com.demodash.backend.config
 
 import com.demodash.backend.annotation.IntegrationTest
 import com.demodash.backend.common.util.DatabaseCleaner
+import com.demodash.backend.modules.usuario.factory.UsuarioFactory
 import org.junit.jupiter.api.AfterEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.web.client.TestRestTemplate
@@ -15,6 +16,9 @@ abstract class BaseIntegrationTest {
 
     @Autowired
     private lateinit var databaseCleaner: DatabaseCleaner
+
+    @Autowired
+    protected lateinit var usuarioFactory: UsuarioFactory
 
     companion object {
         @DynamicPropertySource
