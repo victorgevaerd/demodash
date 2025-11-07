@@ -44,18 +44,6 @@ class UsuarioControllerIT : BaseIntegrationTest() {
         whenever(clock.zone).thenReturn(FAKE_ZONE_ID)
     }
 
-    private fun criarUsuarioPelaApi(
-        username: String,
-        email: String,
-        pass: String,
-    ): UsuarioResponse {
-        val request = CriarUsuarioRequest(username, email, pass)
-        whenever(clock.instant()).thenReturn(FAKE_INSTANT.minusSeconds(10000))
-        val response = restTemplate.postForEntity(BASE_URL, request, UsuarioResponse::class.java)
-        assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
-        return response.body!!
-    }
-
     @Nested
     @DisplayName("Rota Base: $BASE_URL")
     inner class RotaBase {
@@ -97,7 +85,9 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                 "409: Deve retornar conflito ao tentar criar usuário com username duplicado (case-insensitive)",
             )
             fun `deve retornar conflito ao tentar criar usuario com username duplicado (case-insensitive)`() {
-                criarUsuarioPelaApi("usuarioConflitoUser", "conflito.user@email.com", "pass1")
+                usuarioFactory.create {
+                    it.username.set("usuarioConflitoUser")
+                }
 
                 val request = CriarUsuarioRequest("USUARIOCONFLITOUSER", "outro.email@email.com", "pass2")
                 val response = restTemplate.postForEntity(BASE_URL, request, ApiErrorResponse::class.java)
@@ -113,7 +103,9 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             @Test
             @DisplayName("409: Deve retornar conflito ao tentar criar usuário com email duplicado (case-insensitive)")
             fun `deve retornar conflito ao tentar criar usuario com email duplicado (case-insensitive)`() {
-                criarUsuarioPelaApi("usuarioConflitoEmail", "conflito.email@email.com", "pass1")
+                usuarioFactory.create {
+                    it.email.set("conflito.email@email.com")
+                }
 
                 val request = CriarUsuarioRequest("outroUser", "CONFLITO.EMAIL@EMAIL.COM", "pass2")
                 val response = restTemplate.postForEntity(BASE_URL, request, ApiErrorResponse::class.java)
@@ -137,7 +129,11 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             @Test
             @DisplayName("200: Deve retornar um usuário existente (case-insensitive)")
             fun `deve retornar um usuario existente (case-insensitive)`() {
-                val usuarioCriado = criarUsuarioPelaApi("testUserGet", "test.get@user.com", "plainPassword123")
+                val usuarioCriado =
+                    usuarioFactory.create {
+                        it.username.set("testUserGet")
+                        it.password.set("plainPassword123")
+                    }
 
                 val url = "$BASE_URL/TESTUSERGET"
                 val responseGet = restTemplate.getForEntity(url, UsuarioResponse::class.java)
@@ -145,8 +141,8 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                 assertThat(responseGet.statusCode).isEqualTo(HttpStatus.OK)
                 assertThat(responseGet.body).isNotNull.satisfies({ body ->
                     assertThat(body!!.id).isEqualTo(usuarioCriado.id)
-                    assertThat(body.username).isEqualTo("testUserGet")
-                    assertThat(body.email).isEqualTo("test.get@user.com")
+                    assertThat(body.username).isEqualTo(usuarioCriado.username)
+                    assertThat(body.email).isEqualTo(usuarioCriado.email)
 
                     val expectedCreatedAt = usuarioCriado.createdAt.truncatedTo(ChronoUnit.MICROS)
                     val expectedUpdatedAt = usuarioCriado.updatedAt.truncatedTo(ChronoUnit.MICROS)
@@ -182,9 +178,14 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             @Test
             @DisplayName("200: Deve atualizar todos os campos (username, email, password) com sucesso")
             fun `deve atualizar todos os campos com sucesso`() {
-                val usuarioOriginal = criarUsuarioPelaApi("userPatch1", "patch1@email.com", "pass123")
+                val usuarioOriginal =
+                    usuarioFactory.create {
+                        it.username.set("userPatch1")
+                        it.email.set("patch1@email.com")
+                        it.password.set("pass123")
+                    }
 
-                val url = "$BASE_URL/userPatch1"
+                val url = "$BASE_URL/${usuarioOriginal.username}"
                 val request =
                     AtualizarUsuarioRequest(
                         username = "userPatch1_novo",
@@ -226,9 +227,14 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             @Test
             @DisplayName("200: Deve atualizar parcialmente (apenas email)")
             fun `deve atualizar parcialmente (apenas email)`() {
-                val usuarioOriginal = criarUsuarioPelaApi("userPatch2", "patch2@email.com", "pass123")
+                val usuarioOriginal =
+                    usuarioFactory.create {
+                        it.username.set("userPatch2")
+                        it.email.set("patch2@email.com")
+                        it.password.set("pass123")
+                    }
 
-                val url = "$BASE_URL/userPatch2"
+                val url = "$BASE_URL/${usuarioOriginal.username}"
                 val request =
                     AtualizarUsuarioRequest(
                         username = null,
@@ -261,7 +267,12 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             @Test
             @DisplayName("200: Deve atualizar parcialmente (apenas username, com case-insensitivity na URL)")
             fun `deve atualizar parcialmente (apenas username, com case-insensitivity na URL)`() {
-                val usuarioOriginal = criarUsuarioPelaApi("userPatch3", "patch3@email.com", "pass123")
+                val usuarioOriginal =
+                    usuarioFactory.create {
+                        it.username.set("userPatch3")
+                        it.email.set("patch3@email.com")
+                        it.password.set("pass123")
+                    }
 
                 val url = "$BASE_URL/USERPATCH3"
                 val request = AtualizarUsuarioRequest(username = "userPatch3_novo", email = null, password = null)
@@ -304,34 +315,42 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             @Test
             @DisplayName("409: Deve retornar Conflito ao tentar atualizar para um username que já existe")
             fun `deve retornar Conflito ao tentar atualizar para um username que ja existe`() {
-                criarUsuarioPelaApi("userA_Patch", "a_patch@email.com", "pass1")
-                criarUsuarioPelaApi("userB_Patch", "b_patch@email.com", "pass2")
+                val usuarios =
+                    usuarioFactory.create({
+                        it.username.set("userPatch")
+                        it.email.set("patch@email.com")
+                        it.password.set("pass123")
+                    }, 2)
 
-                val url = "$BASE_URL/userA_Patch"
-                val request = AtualizarUsuarioRequest(username = "USERB_PATCH", email = null, password = null)
+                val url = "$BASE_URL/${usuarios[0].username}"
+                val request = AtualizarUsuarioRequest(username = usuarios[1].username, email = null, password = null)
                 val requestEntity = RequestEntity.patch(url).body(request)
                 val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)
 
                 assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
                 assertThat(response.body!!.errorCode).isEqualTo("RESOURCE_CONFLICT")
-                assertThat(response.body!!.message).contains("USERB_PATCH")
+                assertThat(response.body!!.message).contains(usuarios[1].username)
                 assertThat(response.body!!.userAction).contains("nome de usuário")
             }
 
             @Test
             @DisplayName("409: Deve retornar Conflito ao tentar atualizar para um email que já existe")
             fun `deve retornar Conflito ao tentar atualizar para um email que ja existe`() {
-                criarUsuarioPelaApi("userC_Patch", "c_patch@email.com", "pass1")
-                criarUsuarioPelaApi("userD_Patch", "d_patch@email.com", "pass2")
+                val usuarios =
+                    usuarioFactory.create({
+                        it.username.set("userPatch")
+                        it.email.set("patch@email.com")
+                        it.password.set("pass123")
+                    }, 2)
 
-                val url = "$BASE_URL/userC_Patch"
-                val request = AtualizarUsuarioRequest(username = null, email = "D_PATCH@EMAIL.COM", password = null)
+                val url = "$BASE_URL/${usuarios[0].username}"
+                val request = AtualizarUsuarioRequest(username = null, email = usuarios[1].email, password = null)
                 val requestEntity = RequestEntity.patch(url).body(request)
                 val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)
 
                 assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
                 assertThat(response.body!!.errorCode).isEqualTo("RESOURCE_CONFLICT")
-                assertThat(response.body!!.message).contains("D_PATCH@EMAIL.COM")
+                assertThat(response.body!!.message).contains(usuarios[1].email)
                 assertThat(response.body!!.userAction).contains("e-mail")
             }
 
