@@ -1,0 +1,41 @@
+import forms from '@tailwindcss/forms'
+import type { Config } from 'tailwindcss'
+
+const config: Config = {
+  content: [
+    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        'brand-primary': '#A63F65',
+        'brand-secondary': '#6B72A6',
+        'brand-dark-blue': '#263240',
+        'brand-red': '#BF3F3F',
+        'brand-light-gray': '#F2F2F2',
+
+        background: '#263240',
+        surface: '#2E3D4D',
+        'text-primary': '#F2F2F2',
+        'text-secondary': '#B0B8C0',
+
+        primary: '#A63F65',
+        secondary: '#6B72A6',
+        error: '#BF3F3F',
+      },
+      animation: {
+        'star-shine': 'star-shine 2s linear infinite alternate',
+      },
+      keyframes: {
+        'star-shine': {
+          '0%': { opacity: '0.3' },
+          '100%': { opacity: '1' },
+        },
+      },
+    },
+  },
+  plugins: [forms],
+}
+export default config
