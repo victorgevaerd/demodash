@@ -22,7 +22,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body className={cn(inter.className, 'antialiased')}>{children}</body>
+      <body className={cn(inter.className, 'bg-background text-text-primary antialiased')}>
+        {children}
+      </body>
     </html>
   )
 }

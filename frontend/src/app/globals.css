@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    @apply h-full;
+  }
+
   body {
     @apply bg-background text-text-primary;
     font-family: 'Inter', sans-serif; /* Usando Inter como fonte padrão */
