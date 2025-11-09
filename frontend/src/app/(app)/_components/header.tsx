@@ -2,7 +2,8 @@
 
 import MenuOutlined from '@mui/icons-material/MenuOutlined'
 import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined'
-import Image from 'next/image'
+
+import { Logo } from '@/components/app/logo'
 
 import { UserMenu } from './user-menu'
 
@@ -24,16 +25,7 @@ export function Header({ isMobileMenuOpen, setIsMobileMenuOpen }: Readonly<Heade
         <MenuOutlined className="h-6 w-6" />
       </button>
 
-      <div className="flex flex-shrink-0 items-center gap-3">
-        <Image
-          src="/demodash-logo.svg"
-          alt="Logo DemoDash"
-          width={30}
-          height={30}
-          className="lb:h-10 rounded-full lg:w-10"
-        />
-        <span className="text-md font-bold text-text-primary lg:text-xl">DEMODASH</span>
-      </div>
+      <Logo />
 
       <div className="ml-auto flex items-center gap-4 lg:pr-2">
         <button

@@ -11,10 +11,11 @@ const BOTTOM_NAV_LINKS = Object.values(NAV_LINKS_RECORD).filter(link => link.sho
 
 export function BottomNav() {
   const pathname = usePathname()
+  const classNameColumns = `mx-auto grid max-w-lg grid-cols-${BOTTOM_NAV_LINKS.length.toString()}`
 
   return (
     <nav className="fixed bottom-0 z-30 w-full border-t border-surface bg-background">
-      <div className={`mx-auto grid max-w-lg grid-cols-${BOTTOM_NAV_LINKS.length.toString()}`}>
+      <div className={classNameColumns}>
         {BOTTOM_NAV_LINKS.map(link => {
           const isActive = pathname.startsWith(link.href) // Usando startsWith para sub-rotas
           const Icon = link.Icon

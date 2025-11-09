@@ -1,10 +1,10 @@
 'use client'
 
 import { LogoutOutlined } from '@mui/icons-material'
-import Image from 'next/image'
 import React from 'react'
 
 import { logout } from '@/app/login/_actions'
+import { Logo } from '@/components/app/logo'
 import { cn } from '@/lib/utils'
 
 import { NavLinks } from './nav-links'
@@ -38,15 +38,8 @@ export function SideNav({ isMobileMenuOpen, setIsMobileMenuOpen }: Readonly<Side
           'lg:static lg:flex lg:translate-x-0'
         )}
       >
-        <div className="flex flex-shrink-0 items-center gap-3 border-b border-surface p-4 lg:hidden">
-          <Image
-            src="/demodash-logo.svg"
-            alt="Logo DemoDash"
-            width={30}
-            height={30}
-            className="lb:h-10 rounded-full lg:w-10"
-          />
-          <span className="text-md font-bold text-text-primary lg:text-xl">DEMODASH</span>
+        <div className="border-b border-surface p-4 lg:hidden">
+          <Logo />
         </div>
 
         <div className="flex-1 overflow-y-auto p-4">
