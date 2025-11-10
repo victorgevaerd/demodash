@@ -3,6 +3,7 @@ package com.demodash.backend.common.exception
 import com.demodash.backend.common.exception.domain.BusinessRuleException
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.config.SecurityConfig
+import com.demodash.backend.config.SecurityProperties
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
@@ -10,9 +11,9 @@ import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
 import org.springframework.http.MediaType
-import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -86,6 +87,7 @@ class TestController {
 }
 
 @WebMvcTest
+@EnableConfigurationProperties(SecurityProperties::class)
 @ContextConfiguration(
     classes = [
         TestController::class,
@@ -93,7 +95,6 @@ class TestController {
         SecurityConfig::class,
     ],
 )
-@ActiveProfiles("dev")
 class GlobalExceptionHandlerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
