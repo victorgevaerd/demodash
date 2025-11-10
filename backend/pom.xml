@@ -341,6 +341,19 @@
             </configuration>
           </execution>
           <execution>
+            <id>enforce-java</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>21</version>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+          <execution>
             <id>enforce-dependency-convergence</id>
             <goals>
               <goal>enforce</goal>
