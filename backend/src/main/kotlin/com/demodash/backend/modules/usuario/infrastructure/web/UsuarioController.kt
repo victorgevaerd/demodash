@@ -8,6 +8,7 @@ import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioR
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import com.demodash.backend.modules.usuario.infrastructure.web.mapper.UsuarioWebMapper
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -18,40 +19,43 @@ import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/v1/usuarios")
+@RequestMapping("/v1")
 class UsuarioController(
     private val criarUsuarioUseCase: CriarUsuarioUseCase,
     private val consultarUsuarioUseCase: ConsultarUsuarioUseCase,
     private val atualizarUsuarioUseCase: AtualizarUsuarioUseCase,
     private val webMapper: UsuarioWebMapper,
 ) {
-    @PostMapping
+    @PostMapping("/usuarios")
     @ResponseStatus(HttpStatus.CREATED)
     fun criarUsuario(
         @RequestBody request: CriarUsuarioRequest,
-    ): UsuarioResponse {
+    ): ResponseEntity<UsuarioResponse> {
         val command = webMapper.toCommand(request)
         val usuarioDomain = criarUsuarioUseCase.execute(command)
-        return webMapper.toResponse(usuarioDomain)
+        val body = webMapper.toResponse(usuarioDomain)
+        return ResponseEntity.ok(body)
     }
 
-    @GetMapping("/{username}")
+    @GetMapping("/usuarios/{username}")
     @ResponseStatus(HttpStatus.OK)
     fun consultarUsuarioPorUsername(
         @PathVariable username: String,
-    ): UsuarioResponse {
+    ): ResponseEntity<UsuarioResponse> {
         val usuarioDomain = consultarUsuarioUseCase.execute(username)
-        return webMapper.toResponse(usuarioDomain)
+        val body = webMapper.toResponse(usuarioDomain)
+        return ResponseEntity.ok(body)
     }
 
-    @PatchMapping("/{username}")
+    @PatchMapping("/usuarios/{username}")
     @ResponseStatus(HttpStatus.OK)
     fun atualizarUsuario(
         @PathVariable username: String,
         @RequestBody request: AtualizarUsuarioRequest,
-    ): UsuarioResponse {
+    ): ResponseEntity<UsuarioResponse> {
         val command = webMapper.toCommand(request)
         val usuarioDomain = atualizarUsuarioUseCase.execute(username, command)
-        return webMapper.toResponse(usuarioDomain)
+        val body = webMapper.toResponse(usuarioDomain)
+        return ResponseEntity.ok(body)
     }
 }
