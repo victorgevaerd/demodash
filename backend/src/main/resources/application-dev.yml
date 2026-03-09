@@ -15,3 +15,17 @@ spring:
     properties:
       hibernate:
         format_sql: true
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    contexts: dev
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false
+logging:
+  level:
+    org:
+      springframework:
+        security: DEBUG

@@ -1,4 +1,4 @@
-package com.demodash.backend.config
+package com.demodash.backend.config.security.dto
 
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Min

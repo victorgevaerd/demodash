@@ -2,8 +2,8 @@ package com.demodash.backend.common.exception
 
 import com.demodash.backend.common.exception.domain.BusinessRuleException
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
-import com.demodash.backend.config.SecurityConfig
-import com.demodash.backend.config.SecurityProperties
+import com.demodash.backend.config.security.SecurityConfig
+import com.demodash.backend.config.security.dto.SecurityProperties
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank

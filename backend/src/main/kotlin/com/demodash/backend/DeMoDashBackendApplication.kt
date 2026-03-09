@@ -1,7 +1,7 @@
 package com.demodash.backend
 
 import com.demodash.backend.config.AppEnvProperties
-import com.demodash.backend.config.SecurityProperties
+import com.demodash.backend.config.security.dto.SecurityProperties
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.runApplication

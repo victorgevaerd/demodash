@@ -1,0 +1,70 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tb_sessions
+      author: Desenvolvimento
+      comment: "Cria a tabela customizada TB_SESSIONS para o Spring Session"
+      changes:
+        - createTable:
+            tableName: TB_SESSIONS
+            remarks: Tabela de controle das sessões de acesso do sistema.
+            columns:
+              - column:
+                  name: PRIMARY_ID
+                  type: CHAR(36)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: TB_SESSIONS_PK
+                    nullable: false
+              - column:
+                  name: SESSION_ID
+                  type: CHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: CREATION_TIME
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: LAST_ACCESS_TIME
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: MAX_INACTIVE_INTERVAL
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: EXPIRY_TIME
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: PRINCIPAL_NAME
+                  type: VARCHAR(100)
+
+  - changeSet:
+      id: create-indexes-tb_sessions
+      author: Desenvolvimento
+      comment: "Cria índices para TB_SESSIONS do Spring Session"
+      changes:
+        - createIndex:
+            indexName: TB_SESSIONS_IX1
+            tableName: TB_SESSIONS
+            unique: true
+            columns:
+              - column:
+                  name: SESSION_ID
+        - createIndex:
+            indexName: TB_SESSIONS_IX2
+            tableName: TB_SESSIONS
+            columns:
+              - column:
+                  name: EXPIRY_TIME
+        - createIndex:
+            indexName: TB_SESSIONS_IX3
+            tableName: TB_SESSIONS
+            columns:
+              - column:
+                  name: PRINCIPAL_NAME
