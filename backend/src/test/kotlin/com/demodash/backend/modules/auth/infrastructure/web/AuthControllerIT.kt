@@ -2,18 +2,23 @@ package com.demodash.backend.modules.auth.infrastructure.web
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
+import com.demodash.backend.modules.usuario.infrastructure.persistence.repository.UsuarioJpaRepository
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 
 class AuthControllerIT : BaseIntegrationTest() {
+    @Autowired
+    private lateinit var usuarioJpaRepository: UsuarioJpaRepository
+
     companion object {
         private const val LOGIN_URL = "/v1/auth/login"
         private const val LOGOUT_URL = "/v1/auth/logout"
@@ -187,6 +192,29 @@ class AuthControllerIT : BaseIntegrationTest() {
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
             assertThat(response.body!!.errorCode).isEqualTo("UNAUTHORIZED")
+        }
+
+        @Test
+        @DisplayName("401: Deve retornar Unauthorized e invalidar sessão se o usuário for deletado")
+        fun `deve retornar 401 e invalidar sessao se o usuario for deletado com sessao ativa`() {
+            // Simula o cenário em que um usuário é removido por um admin enquanto ainda tem
+            // uma sessão ativa. A chamada subsequente a /me deve retornar 401 (não 404) e
+            // invalidar a sessão no banco para liberar o espaço em TB_SESSIONS.
+            val authHeaders = loginAs(USER_EMAIL, USER_PASSWORD)
+
+            // Remove o usuário diretamente no banco, mantendo a sessão HTTP intacta.
+            val entity = usuarioJpaRepository.findByEmailIgnoreCase(USER_EMAIL)!!
+            usuarioJpaRepository.delete(entity)
+
+            val response =
+                restTemplate.exchange(
+                    ME_URL,
+                    HttpMethod.GET,
+                    HttpEntity<Void>(authHeaders),
+                    ApiErrorResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
         }
     }
 }

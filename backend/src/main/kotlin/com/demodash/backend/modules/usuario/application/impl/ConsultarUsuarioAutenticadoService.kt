@@ -9,8 +9,5 @@ import org.springframework.stereotype.Service
 class ConsultarUsuarioAutenticadoService(
     private val usuarioRepository: UsuarioRepository,
 ) : ConsultarUsuarioAutenticadoUseCase {
-    override fun execute(email: String): Usuario {
-        val usuario = usuarioRepository.findOneByEmail(email)
-        return usuario
-    }
+    override fun execute(email: String): Usuario? = usuarioRepository.findByEmail(email)
 }

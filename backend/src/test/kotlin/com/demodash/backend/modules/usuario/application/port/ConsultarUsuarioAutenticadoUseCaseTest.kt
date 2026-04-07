@@ -1,6 +1,5 @@
 package com.demodash.backend.modules.usuario.application.port
 
-import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.usuario.application.impl.ConsultarUsuarioAutenticadoService
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.repository.UsuarioRepository
@@ -8,7 +7,6 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
@@ -48,31 +46,28 @@ class ConsultarUsuarioAutenticadoUseCaseTest {
                 updatedAt = FAKE_INSTANT,
             )
 
-        whenever(usuarioRepository.findOneByEmail(email)).thenReturn(usuarioMock)
+        whenever(usuarioRepository.findByEmail(email)).thenReturn(usuarioMock)
 
         val resultado = consultarUsuarioAutenticadoUseCase.execute(email)
 
         assertThat(resultado).isNotNull()
-        assertThat(resultado.id).isEqualTo(FAKE_UUID)
+        assertThat(resultado!!.id).isEqualTo(FAKE_UUID)
         assertThat(resultado.email).isEqualTo(email)
         assertThat(resultado.username).isEqualTo("usuarioExistente")
 
-        verify(usuarioRepository).findOneByEmail(email)
+        verify(usuarioRepository).findByEmail(email)
     }
 
     @Test
-    @DisplayName("Deve lançar ResourceNotFoundException se o usuário não for encontrado pelo email")
-    fun `deve lancar ResourceNotFoundException se o usuario nao for encontrado pelo email`() {
-        val email = "inexistente@email.com"
+    @DisplayName("Deve retornar null se o usuário da sessão não existir mais no banco")
+    fun `deve retornar null se o usuario da sessao nao existir mais no banco`() {
+        val email = "removido@email.com"
 
-        whenever(usuarioRepository.findOneByEmail(email)).thenThrow(ResourceNotFoundException("Usuário", email))
+        whenever(usuarioRepository.findByEmail(email)).thenReturn(null)
 
-        val exception =
-            assertThrows<ResourceNotFoundException> {
-                consultarUsuarioAutenticadoUseCase.execute(email)
-            }
+        val resultado = consultarUsuarioAutenticadoUseCase.execute(email)
 
-        assertThat(exception.message).contains(email)
-        verify(usuarioRepository).findOneByEmail(email)
+        assertThat(resultado).isNull()
+        verify(usuarioRepository).findByEmail(email)
     }
 }

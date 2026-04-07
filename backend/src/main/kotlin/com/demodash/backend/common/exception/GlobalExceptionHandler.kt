@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException
 import org.springframework.security.authentication.BadCredentialsException
 import org.springframework.security.authentication.DisabledException
 import org.springframework.security.authentication.InternalAuthenticationServiceException
@@ -55,6 +56,29 @@ class GlobalExceptionHandler(
                 errorCode = "INVALID_CREDENTIALS",
                 message = "O email ou a palavra-passe introduzidos estão incorretos.",
                 userAction = "Por favor, verifique os seus dados de acesso e tente novamente.",
+            )
+        return ResponseEntity.status(errorResponse.statusCode).body(errorResponse)
+    }
+
+    /**
+     * Captura sessões cujo usuário foi removido do banco após a autenticação.
+     * Lançada pelo UsuarioController.getMe quando findByEmail retorna null apesar do
+     * SecurityContext conter um principal. Retorna 401 para forçar re-autenticação.
+     */
+    @ExceptionHandler(AuthenticationCredentialsNotFoundException::class)
+    fun handleAuthenticationCredentialsNotFound(
+        ex: AuthenticationCredentialsNotFoundException,
+    ): ResponseEntity<ApiErrorResponse> {
+        if (log.isWarnEnabled) {
+            log.warn("Sessão inválida [${ex.javaClass.simpleName}]: ${ex.message}", ex)
+        }
+
+        val errorResponse =
+            ApiErrorResponse(
+                status = HttpStatus.UNAUTHORIZED,
+                errorCode = "UNAUTHORIZED",
+                message = "Sua sessão expirou ou o acesso foi revogado.",
+                userAction = "Por favor, realize o login novamente para continuar.",
             )
         return ResponseEntity.status(errorResponse.statusCode).body(errorResponse)
     }

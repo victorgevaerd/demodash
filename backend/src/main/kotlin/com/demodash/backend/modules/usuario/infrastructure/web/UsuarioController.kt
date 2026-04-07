@@ -8,8 +8,10 @@ import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsua
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import com.demodash.backend.modules.usuario.infrastructure.web.mapper.UsuarioWebMapper
+import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.GetMapping
@@ -33,12 +35,30 @@ class UsuarioController(
     @GetMapping("/me")
     fun getMe(
         @AuthenticationPrincipal userDetails: UserDetails?,
+        request: HttpServletRequest,
     ): ResponseEntity<UsuarioResponse> {
+        // Se userDetails for nulo apesar do endpoint estar protegido por .authenticated(),
+        // é estado inconsistente — trata como sessão inválida.
         val email =
-            userDetails?.username
-                ?: throw IllegalStateException("Usuário no contexto de segurança está nulo.")
+            userDetails?.username ?: run {
+                request.getSession(false)?.invalidate()
+                throw AuthenticationCredentialsNotFoundException(
+                    "Sessão sem principal associado.",
+                )
+            }
 
-        val userDomain = consultarUsuarioAutenticadoUseCase.execute(email)
+        // Se o usuário referenciado pela sessão foi removido do banco, invalida a sessão
+        // (removendo o registro correspondente de TB_SESSIONS) e retorna 401 via o
+        // JsonAuthenticationEntryPoint, forçando o cliente a re-autenticar. Retornar 404
+        // aqui seria incorreto — o recurso "me" não existe mais para esta sessão, então
+        // o estado correto é "não autenticado".
+        val userDomain =
+            consultarUsuarioAutenticadoUseCase.execute(email) ?: run {
+                request.getSession(false)?.invalidate()
+                throw AuthenticationCredentialsNotFoundException(
+                    "Usuário autenticado não existe mais.",
+                )
+            }
 
         val body = webMapper.toResponse(userDomain)
 
