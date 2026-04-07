@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.DelegatingPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository
+import org.springframework.security.web.context.SecurityContextRepository
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
@@ -49,6 +51,15 @@ class SecurityConfig(
     @Bean
     fun authenticationManager(authConfig: AuthenticationConfiguration): AuthenticationManager =
         authConfig.authenticationManager
+
+    /**
+     * Repositório do SecurityContext baseado em HttpSession. É exposto como bean para permitir
+     * injeção em controllers que precisam persistir o contexto manualmente após autenticação
+     * programática (ex: AuthController.login), garantindo uso consistente do mesmo mecanismo
+     * de armazenamento usado pelo resto do pipeline de segurança.
+     */
+    @Bean
+    fun securityContextRepository(): SecurityContextRepository = HttpSessionSecurityContextRepository()
 
     @Bean
     fun corsConfigurationSource(): CorsConfigurationSource {
@@ -95,8 +106,15 @@ class SecurityConfig(
                     .authenticated()
             }
             // Gerenciamento de Sessão
+            // - IF_REQUIRED: só cria sessão quando necessário (login), evitando poluir TB_SESSIONS
+            //   com registros para requisições anônimas (health checks, preflights, /login sem cookie).
+            // - sessionFixation.migrateSession(): proteção contra session fixation. Ao autenticar,
+            //   o Spring copia atributos para uma nova HttpSession e invalida a antiga, mudando o
+            //   session id. Esse default é reforçado aqui explicitamente para documentar a
+            //   decisão e porque o AuthController.login também invalida a sessão anônima manualmente.
             .sessionManagement { session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.ALWAYS)
+                session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                session.sessionFixation { it.migrateSession() }
             }
             // Desabilita autenticação básica HTTP e login por formulário HTML
             .httpBasic { it.disable() }

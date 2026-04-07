@@ -96,6 +96,38 @@ class AuthControllerIT : BaseIntegrationTest() {
                 assertThat(body.details).isNotEmpty
             })
         }
+
+        @Test
+        @DisplayName("200: Deve emitir novo SESSION id no login (proteção contra session fixation)")
+        fun `deve emitir novo session id no login para evitar session fixation`() {
+            // Simula um atacante enviando um cookie SESSION forjado no login. Uma implementação
+            // vulnerável manteria o mesmo id após a autenticação; a implementação correta gera
+            // um novo id (invalidando a sessão anônima anterior).
+            val forgedSessionValue = "id-forjado-por-atacante"
+            val headers =
+                HttpHeaders().apply {
+                    add(HttpHeaders.COOKIE, "SESSION=$forgedSessionValue")
+                    contentType = org.springframework.http.MediaType.APPLICATION_JSON
+                }
+            val body = mapOf("username" to USER_EMAIL, "password" to USER_PASSWORD)
+            val response =
+                restTemplate.exchange(
+                    LOGIN_URL,
+                    HttpMethod.POST,
+                    HttpEntity(body, headers),
+                    Void::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+
+            val setCookieHeader = response.headers.getFirst(HttpHeaders.SET_COOKIE) ?: ""
+            assertThat(setCookieHeader).contains("SESSION=")
+            // O cookie emitido deve ser diferente do id forjado enviado pelo cliente.
+            assertThat(setCookieHeader).doesNotContain("SESSION=$forgedSessionValue")
+            val newSessionValue = setCookieHeader.substringAfter("SESSION=").substringBefore(";")
+            assertThat(newSessionValue).isNotEqualTo(forgedSessionValue)
+            assertThat(newSessionValue).isNotBlank()
+        }
     }
 
     @Nested

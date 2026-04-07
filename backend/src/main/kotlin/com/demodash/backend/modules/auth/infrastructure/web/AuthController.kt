@@ -8,7 +8,7 @@ import jakarta.validation.Valid
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository
+import org.springframework.security.web.context.SecurityContextRepository
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -18,11 +18,9 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/v1/auth")
 class AuthController(
     private val authenticationManager: AuthenticationManager,
+    // Persiste o SecurityContext na HttpSession — o Spring Session JDBC intercepta e grava em TB_SESSIONS.
+    private val securityContextRepository: SecurityContextRepository,
 ) {
-    // HttpSessionSecurityContextRepository persiste o contexto de segurança na sessão HTTP,
-    // que o Spring Session JDBC intercepta e armazena no banco de dados.
-    private val securityContextRepository = HttpSessionSecurityContextRepository()
-
     @PostMapping("/login")
     fun login(
         @Valid @RequestBody loginRequest: LoginRequest,
@@ -31,6 +29,13 @@ class AuthController(
     ): ApiMessageResponse {
         val authToken = UsernamePasswordAuthenticationToken(loginRequest.username, loginRequest.password)
         val authentication = authenticationManager.authenticate(authToken)
+
+        // Proteção contra session fixation: invalida qualquer sessão anônima pré-existente
+        // antes de associar o SecurityContext autenticado a uma nova HttpSession. Isso garante
+        // que um atacante que tenha obtido o SESSION de uma vítima anônima (via XSS, MITM em
+        // conexão downgradeada, link compartilhado, etc.) não consiga reutilizá-lo após o login.
+        request.getSession(false)?.invalidate()
+        request.getSession(true)
 
         val context = SecurityContextHolder.createEmptyContext()
         context.authentication = authentication
