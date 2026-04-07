@@ -64,7 +64,11 @@ export class ApiError extends InternalError {
 }
 
 /** Códigos para erros que se originam no próprio frontend (fetcher/action) */
-export type ClientErrorCode = 'NETWORK_ERROR' | 'PARSING_ERROR' | 'UNKNOWN_CLIENT_ERROR'
+export type ClientErrorCode =
+  | 'NETWORK_ERROR'
+  | 'PARSING_ERROR'
+  | 'UNKNOWN_CLIENT_ERROR'
+  | 'SESSION_MISSING'
 
 /**
  * Representa um erro que ocorreu no lado do cliente (rede, parsing, etc.).

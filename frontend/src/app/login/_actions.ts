@@ -67,10 +67,34 @@ export async function authenticate(
     ).toJSON()
   }
 
-  const setCookieHeader = response.headers.get('set-cookie') ?? ''
-  const sessionPart = setCookieHeader.split(';')[0] // "SESSION=<valor>"
-  const sessionValue = sessionPart.split('=').slice(1).join('=')
+  // Parsing do cabeçalho Set-Cookie.
+  // Usamos getSetCookie() (padrão WHATWG) para lidar corretamente com múltiplos cookies na
+  // mesma resposta — response.headers.get('set-cookie') concatena cookies separados por vírgula
+  // em alguns runtimes (undici), o que corrompe valores que contenham vírgulas. O fallback
+  // cobre ambientes onde getSetCookie() ainda não esteja disponível.
+  const setCookies =
+    typeof response.headers.getSetCookie === 'function'
+      ? response.headers.getSetCookie()
+      : [response.headers.get('set-cookie') ?? '']
+  const sessionEntry = setCookies.find(c => c.startsWith('SESSION='))
+  const sessionValue = sessionEntry?.split(';')[0]?.slice('SESSION='.length)
 
+  if (!sessionValue) {
+    // Backend não retornou o cookie SESSION — situação anômala (ex: regressão no backend,
+    // mudança do nome do cookie). Evita gravar cookie vazio + redirecionar para "/",
+    // o que geraria loop infinito com o middleware de autenticação.
+    return new ClientError(
+      'SESSION_MISSING',
+      'Backend não retornou cookie de sessão após login bem-sucedido.',
+      'Erro inesperado ao iniciar sessão. Por favor, tente novamente.'
+    ).toJSON()
+  }
+
+  // Nota sobre naming: o backend emite o cookie como 'SESSION' (Spring Session). O Next.js
+  // armazena uma cópia sob o nome 'session' (minúsculo) para deixar explícito que é um
+  // cookie gerenciado pelo próprio frontend — necessário porque em produção os domínios
+  // são distintos (demodash.com.br ↔ api.demodash.com.br), impedindo o cookie do backend
+  // de ser enviado automaticamente pelo browser.
   const cookieStore = await cookies()
   cookieStore.set('session', sessionValue, {
     httpOnly: true,

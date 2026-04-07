@@ -33,6 +33,7 @@ describe('authenticate', () => {
       headers: {
         get: (header: string) =>
           header === 'set-cookie' ? 'SESSION=abc123; Path=/; Max-Age=7200; HttpOnly' : null,
+        getSetCookie: () => ['SESSION=abc123; Path=/; Max-Age=7200; HttpOnly'],
       },
     } as never)
 
@@ -56,6 +57,7 @@ describe('authenticate', () => {
       headers: {
         get: (header: string) =>
           header === 'set-cookie' ? 'SESSION=abc123; Path=/; Max-Age=7200; HttpOnly' : null,
+        getSetCookie: () => ['SESSION=abc123; Path=/; Max-Age=7200; HttpOnly'],
       },
     } as never)
 
@@ -75,6 +77,7 @@ describe('authenticate', () => {
       headers: {
         get: (header: string) =>
           header === 'set-cookie' ? 'SESSION=abc123; Path=/; Max-Age=7200; HttpOnly' : null,
+        getSetCookie: () => ['SESSION=abc123; Path=/; Max-Age=7200; HttpOnly'],
       },
     } as never)
 
@@ -132,6 +135,26 @@ describe('authenticate', () => {
 
     expect(result.error_code).toBe('VALIDATION_ERROR')
     expect(result.field_errors).toEqual({ username: 'Formato de email inválido' })
+    expect(redirect).not.toHaveBeenCalled()
+  })
+
+  it('deve retornar SESSION_MISSING quando backend não envia cookie SESSION', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      headers: {
+        get: () => null,
+        getSetCookie: () => [],
+      },
+    } as never)
+
+    const formData = new FormData()
+    formData.set('login', 'usuario@test.com')
+    formData.set('password', 'senha123')
+
+    const result = await authenticate(null, formData)
+
+    expect(result.error_code).toBe('SESSION_MISSING')
+    expect(mockCookieStore.set).not.toHaveBeenCalled()
     expect(redirect).not.toHaveBeenCalled()
   })
 
