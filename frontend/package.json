@@ -57,6 +57,12 @@
     "ts-node": "10.9.2",
     "typescript": "5"
   },
+  "ts-node": {
+    "transpileOnly": true,
+    "compilerOptions": {
+      "module": "CommonJS"
+    }
+  },
   "config": {
     "commitizen": {
       "path": "./frontend/node_modules/cz-conventional-changelog"
