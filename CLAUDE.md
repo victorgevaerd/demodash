@@ -134,10 +134,26 @@ frontend/src/
 
 **Key conventions:**
 - Route-local code (components, hooks, actions) is co-located in the route folder with a `_` prefix (e.g., `_components/`, `_hooks/`, `_actions.ts`)
+- Tests are co-located in `__tests__/` folders within the route folder. `__tests__` starts with `_` so satisfies the private-folder rule AND is the Jest/Next.js official convention — both rules are met simultaneously.
 - Data fetching uses SWR for client-side and React Server Components for server-side
 - Zod for runtime validation and typed schemas
 - In dev mode only, `next.config.mts` rewrites `/api/*` to `$SERVER_API_URL` (defaults to `http://localhost:8080`); in production no rewrite is applied by Next.js
 - MUI + Tailwind CSS coexist; brand colors are defined in `tailwind.config.ts`
+
+## Security Controls (Authentication Module)
+
+Controls implemented in the `authentication` branch (issue #24):
+
+| Control | Where | Notes |
+|---|---|---|
+| Session fixation protection | `AuthController.login` | Invalidates anonymous session before persisting authenticated context |
+| `SessionCreationPolicy.IF_REQUIRED` | `SecurityConfig` | Prevents anonymous-request bloat in `TB_SESSIONS` |
+| Argon2id parameters | `application.yml` | m=19456 KiB, t=2, p=1 — OWASP minimum. Tests use m=4096 for speed. |
+| Timing attack mitigation | `SecurityConfig.daoAuthenticationProvider` | Spring Security 6 built-in `prepareTimingAttackProtection()` — executes a dummy Argon2 comparison for unknown emails |
+| Rate limiting | `LoginRateLimitFilter` | Bucket4j in-memory (token-bucket); 5 attempts/60s per IP; 429 + `Retry-After` header |
+| CSRF disabled (justified) | `SecurityConfig` | Safe because the browser never holds a `SESSION` cookie for `api.demodash.com.br` — Next.js server actions extract and re-store it as `session` on `demodash.com.br` |
+| Cookie: `HttpOnly + Secure + SameSite=None` | `application.yml` + `application-dev.yml` | `Secure=false` only in dev |
+| Open redirect protection | `_actions.ts` | `from` param must start with `/` and not `//` |
 
 ## API Error Response Format
 
