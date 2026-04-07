@@ -9,7 +9,11 @@ import { SubmitButton } from '@/components/ui/submit-button'
 
 import { authenticate } from '../_actions'
 
-export default function LoginForm() {
+type Props = {
+  from?: string
+}
+
+export default function LoginForm({ from }: Props) {
   const [state, formAction] = useActionState(authenticate, null)
 
   return (
@@ -17,6 +21,14 @@ export default function LoginForm() {
       action={formAction}
       className="w-full space-y-2"
     >
+      {from && (
+        <input
+          type="hidden"
+          name="from"
+          value={from}
+        />
+      )}
+
       <FormInput
         label="Login"
         name="login"
@@ -24,6 +36,7 @@ export default function LoginForm() {
         placeholder="Seu email"
         isRequired
         icon={<PersonOutlined className="h-5 w-5 text-text-secondary" />}
+        errorMessage={state?.field_errors?.username}
       />
 
       <FormInput
@@ -33,13 +46,16 @@ export default function LoginForm() {
         placeholder="Sua senha"
         isRequired
         icon={<LockOutlined className="h-5 w-5 text-text-secondary" />}
+        errorMessage={state?.field_errors?.password}
       />
 
       <div className="pt-4">
         <SubmitButton>Conectar</SubmitButton>
       </div>
 
-      {state?.message && <p className="pt-2 text-sm text-red-500">{state.message}</p>}
+      {state?.message && !state.field_errors && (
+        <p className="pt-2 text-sm text-red-500">{state.message}</p>
+      )}
     </form>
   )
 }

@@ -3,7 +3,13 @@ import Image from 'next/image'
 import LoginForm from './_components/login-form'
 import { StarsBackground } from './_components/stars-background'
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string }>
+}) {
+  const { from } = await searchParams
+
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
       <StarsBackground />
@@ -32,7 +38,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <LoginForm />
+        <LoginForm from={from} />
       </div>
     </main>
   )
