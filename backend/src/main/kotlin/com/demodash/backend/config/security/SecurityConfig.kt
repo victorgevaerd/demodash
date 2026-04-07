@@ -6,10 +6,12 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.security.authentication.AuthenticationManager
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
+import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -51,6 +53,27 @@ class SecurityConfig(
     @Bean
     fun authenticationManager(authConfig: AuthenticationConfiguration): AuthenticationManager =
         authConfig.authenticationManager
+
+    /**
+     * Configuração explícita do DaoAuthenticationProvider para documentar e reforçar a
+     * mitigação de timing attack no login. O Spring Security 6 já inclui proteção built-in
+     * via prepareTimingAttackProtection(): na primeira chamada a authenticate(), o provider
+     * computa o hash Argon2 de uma senha dummy ("userNotFoundPassword") e o cacheia. Para
+     * e-mails inexistentes, ele executa a comparação com esse hash dummy em vez de retornar
+     * imediatamente — nivelando o tempo de resposta entre "usuário não existe" e "senha errada".
+     *
+     * hideUserNotFoundExceptions=true (default) complementa: mascara UsernameNotFoundException
+     * como BadCredentialsException a nível de mensagem, impedindo enumeração de usuários.
+     */
+    @Bean
+    fun daoAuthenticationProvider(
+        userDetailsService: UserDetailsService,
+        passwordEncoder: PasswordEncoder,
+    ): DaoAuthenticationProvider =
+        DaoAuthenticationProvider(passwordEncoder).apply {
+            setUserDetailsService(userDetailsService)
+            setHideUserNotFoundExceptions(true)
+        }
 
     /**
      * Repositório do SecurityContext baseado em HttpSession. É exposto como bean para permitir
