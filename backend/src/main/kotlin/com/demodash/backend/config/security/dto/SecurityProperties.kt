@@ -32,7 +32,10 @@ data class Argon2Properties(
     val hashLength: Int,
     @field:Min(1)
     val parallelism: Int,
-    // 4 MiB
+    // ATENÇÃO: em produção, o valor mínimo recomendado pela OWASP Password Storage Cheat
+    // Sheet para argon2id é 19 MiB (19456 KiB). O YAML principal (application.yml) já
+    // aplica esse mínimo. O @Min(4096) aqui é intencionalmente permissivo para permitir
+    // que testes de integração rodem com parâmetros reduzidos (performance).
     @field:Min(4096)
     val memory: Int,
     @field:Min(1)

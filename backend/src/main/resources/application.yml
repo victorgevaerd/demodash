@@ -1,8 +1,11 @@
 app:
   security:
     hashing:
+      # Parâmetros Argon2id seguindo o mínimo recomendado pela OWASP Password Storage
+      # Cheat Sheet (https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#argon2id).
+      # Referência: "m=19456 (19 MiB), t=2, p=1" para argon2id.
       argon2:
-        memory: 16384  # Memória em KiB (16384 KiB = 16 MiB)
+        memory: 19456  # Memória em KiB (19456 KiB ≈ 19 MiB) — mínimo OWASP
         iterations: 2
         parallelism: 1
         salt-length: 16
