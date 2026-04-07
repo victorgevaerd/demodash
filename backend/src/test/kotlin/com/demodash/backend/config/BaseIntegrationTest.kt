@@ -42,7 +42,7 @@ abstract class BaseIntegrationTest {
         email: String,
         password: String,
     ): HttpHeaders {
-        val loginRequest = mapOf("username" to email, "password" to password)
+        val loginRequest = mapOf("email" to email, "password" to password)
         val response = restTemplate.postForEntity("/v1/auth/login", loginRequest, Void::class.java)
         val setCookieHeader = response.headers.getFirst(HttpHeaders.SET_COOKIE) ?: ""
         val sessionCookie = setCookieHeader.split(";").first().trim()

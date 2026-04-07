@@ -19,7 +19,7 @@ export async function authenticate(
     response = await fetch(`${env.SERVER_API_URL}/v1/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: email, password }),
+      body: JSON.stringify({ email, password }),
     })
   } catch (err) {
     return new ClientError(

@@ -123,7 +123,7 @@ describe('authenticate', () => {
           status_code: 400,
           error_code: 'VALIDATION_ERROR',
           message: 'A validação falhou para 1 campo(s).',
-          details: [{ field: 'username', message: 'Formato de email inválido' }],
+          details: [{ field: 'email', message: 'Formato de email inválido' }],
         }),
     } as never)
 
@@ -134,7 +134,7 @@ describe('authenticate', () => {
     const result = await authenticate(null, formData)
 
     expect(result.error_code).toBe('VALIDATION_ERROR')
-    expect(result.field_errors).toEqual({ username: 'Formato de email inválido' })
+    expect(result.field_errors).toEqual({ email: 'Formato de email inválido' })
     expect(redirect).not.toHaveBeenCalled()
   })
 

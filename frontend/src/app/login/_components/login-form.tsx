@@ -36,7 +36,7 @@ export default function LoginForm({ from }: Props) {
         placeholder="Seu email"
         isRequired
         icon={<PersonOutlined className="h-5 w-5 text-text-secondary" />}
-        errorMessage={state?.field_errors?.username}
+        errorMessage={state?.field_errors?.email}
       />
 
       <FormInput

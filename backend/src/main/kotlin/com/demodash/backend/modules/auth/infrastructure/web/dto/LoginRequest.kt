@@ -4,9 +4,9 @@ import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
 
 data class LoginRequest(
-    @field:NotBlank(message = "Username (email) não pode ser vazio")
+    @field:NotBlank(message = "Email não pode ser vazio")
     @field:Email(message = "Formato de email inválido")
-    val username: String,
-    @field:NotBlank(message = "Password não pode ser vazio")
+    val email: String,
+    @field:NotBlank(message = "Senha não pode ser vazia")
     val password: String,
 )

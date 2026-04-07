@@ -36,7 +36,7 @@ class AuthControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("200: Deve autenticar com credenciais válidas e retornar cookie SESSION")
         fun `deve autenticar com credenciais validas e retornar cookie SESSION`() {
-            val request = mapOf("username" to USER_EMAIL, "password" to USER_PASSWORD)
+            val request = mapOf("email" to USER_EMAIL, "password" to USER_PASSWORD)
             val response = restTemplate.postForEntity(LOGIN_URL, request, Void::class.java)
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
@@ -49,7 +49,7 @@ class AuthControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("401: Deve retornar erro ao autenticar com senha incorreta")
         fun `deve retornar erro ao autenticar com senha incorreta`() {
-            val request = mapOf("username" to USER_EMAIL, "password" to "senhaErrada")
+            val request = mapOf("email" to USER_EMAIL, "password" to "senhaErrada")
             val response = restTemplate.postForEntity(LOGIN_URL, request, ApiErrorResponse::class.java)
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
@@ -61,7 +61,7 @@ class AuthControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("401: Deve retornar erro ao autenticar com email inexistente")
         fun `deve retornar erro ao autenticar com email inexistente`() {
-            val request = mapOf("username" to "inexistente@test.com", "password" to USER_PASSWORD)
+            val request = mapOf("email" to "inexistente@test.com", "password" to USER_PASSWORD)
             val response = restTemplate.postForEntity(LOGIN_URL, request, ApiErrorResponse::class.java)
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
@@ -73,21 +73,21 @@ class AuthControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("400: Deve retornar erro de validação para email malformado")
         fun `deve retornar erro de validacao para email malformado`() {
-            val request = mapOf("username" to "email-invalido", "password" to USER_PASSWORD)
+            val request = mapOf("email" to "email-invalido", "password" to USER_PASSWORD)
             val response = restTemplate.postForEntity(LOGIN_URL, request, ApiErrorResponse::class.java)
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
             assertThat(response.body).isNotNull.satisfies({ body ->
                 assertThat(body!!.errorCode).isEqualTo("VALIDATION_ERROR")
                 assertThat(body.details).isNotEmpty
-                assertThat(body.details!!.any { it.field == "username" }).isTrue
+                assertThat(body.details!!.any { it.field == "email" }).isTrue
             })
         }
 
         @Test
         @DisplayName("400: Deve retornar erro de validação para campos em branco")
         fun `deve retornar erro de validacao para campos em branco`() {
-            val request = mapOf("username" to "", "password" to "")
+            val request = mapOf("email" to "", "password" to "")
             val response = restTemplate.postForEntity(LOGIN_URL, request, ApiErrorResponse::class.java)
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
@@ -109,7 +109,7 @@ class AuthControllerIT : BaseIntegrationTest() {
                     add(HttpHeaders.COOKIE, "SESSION=$forgedSessionValue")
                     contentType = org.springframework.http.MediaType.APPLICATION_JSON
                 }
-            val body = mapOf("username" to USER_EMAIL, "password" to USER_PASSWORD)
+            val body = mapOf("email" to USER_EMAIL, "password" to USER_PASSWORD)
             val response =
                 restTemplate.exchange(
                     LOGIN_URL,

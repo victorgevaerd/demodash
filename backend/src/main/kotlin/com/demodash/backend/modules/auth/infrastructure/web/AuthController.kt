@@ -27,7 +27,10 @@ class AuthController(
         request: HttpServletRequest,
         response: HttpServletResponse,
     ): ApiMessageResponse {
-        val authToken = UsernamePasswordAuthenticationToken(loginRequest.username, loginRequest.password)
+        // O primeiro argumento do UsernamePasswordAuthenticationToken é semanticamente o
+        // "principal identifier" — no domínio deste projeto é o email do usuário, que o
+        // UserDetailsServiceImpl.loadUserByUsername usa como chave para findByEmail.
+        val authToken = UsernamePasswordAuthenticationToken(loginRequest.email, loginRequest.password)
         val authentication = authenticationManager.authenticate(authToken)
 
         // Proteção contra session fixation: invalida qualquer sessão anônima pré-existente
