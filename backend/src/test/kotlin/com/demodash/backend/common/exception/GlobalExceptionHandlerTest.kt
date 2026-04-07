@@ -2,6 +2,9 @@ package com.demodash.backend.common.exception
 
 import com.demodash.backend.common.exception.domain.BusinessRuleException
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
+import com.demodash.backend.config.security.AuthErrorResponder
+import com.demodash.backend.config.security.JsonAccessDeniedHandler
+import com.demodash.backend.config.security.JsonAuthenticationEntryPoint
 import com.demodash.backend.config.security.SecurityConfig
 import com.demodash.backend.config.security.dto.SecurityProperties
 import jakarta.validation.Valid
@@ -14,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
 import org.springframework.http.MediaType
+import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -87,12 +91,16 @@ class TestController {
 }
 
 @WebMvcTest
+@WithMockUser
 @EnableConfigurationProperties(SecurityProperties::class)
 @ContextConfiguration(
     classes = [
         TestController::class,
         GlobalExceptionHandler::class,
         SecurityConfig::class,
+        JsonAuthenticationEntryPoint::class,
+        JsonAccessDeniedHandler::class,
+        AuthErrorResponder::class,
     ],
 )
 class GlobalExceptionHandlerTest {

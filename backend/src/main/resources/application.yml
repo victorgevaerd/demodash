@@ -7,6 +7,9 @@ app:
         parallelism: 1
         salt-length: 16
         hash-length: 32
+    cors:
+      allowed-origins:
+        - https://demodash.com.br
 spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}

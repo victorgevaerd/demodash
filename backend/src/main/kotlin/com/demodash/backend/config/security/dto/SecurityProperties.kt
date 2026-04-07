@@ -2,6 +2,7 @@ package com.demodash.backend.config.security.dto
 
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Min
+import jakarta.validation.constraints.NotEmpty
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.validation.annotation.Validated
 
@@ -10,6 +11,13 @@ import org.springframework.validation.annotation.Validated
 data class SecurityProperties(
     @field:Valid
     val hashing: HashingProperties,
+    @field:Valid
+    val cors: CorsProperties,
+)
+
+data class CorsProperties(
+    @field:NotEmpty
+    val allowedOrigins: List<String>,
 )
 
 data class HashingProperties(

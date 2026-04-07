@@ -5,6 +5,10 @@
 app:
   env:
     provider: local
+  security:
+    cors:
+      allowed-origins:
+        - http://localhost:3000
 spring:
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:local_db}

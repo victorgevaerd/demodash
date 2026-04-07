@@ -1,5 +1,8 @@
 app:
   security:
+    cors:
+      allowed-origins:
+        - http://localhost:3000
     hashing:
       argon2:
         memory: 4096  # Memória em KiB (4096 KiB = 4 MiB)
@@ -8,6 +11,8 @@ app:
         salt-length: 16
         hash-length: 32
 spring:
+  session:
+    store-type: none
   datasource:
     url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
@@ -26,3 +31,10 @@ spring:
       add-mappings: false
   mvc:
     throw-exception-if-no-handler-found: true
+server:
+  servlet:
+    session:
+      cookie:
+        name: SESSION
+        http-only: true
+        secure: false

@@ -4,6 +4,7 @@ import com.demodash.backend.config.security.dto.SecurityProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
+import org.springframework.http.HttpStatus
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
@@ -14,9 +15,10 @@ import org.springframework.security.crypto.password.DelegatingPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository
-import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler
 import org.springframework.validation.annotation.Validated
+import org.springframework.web.cors.CorsConfiguration
+import org.springframework.web.cors.CorsConfigurationSource
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
 @Configuration
 @Validated
@@ -49,21 +51,28 @@ class SecurityConfig(
         authConfig.authenticationManager
 
     @Bean
-    fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
-        // Handler para CSRF que lê/escreve o token de/para o atributo da requisição
-        val csrfHandler =
-            CsrfTokenRequestAttributeHandler().apply {
-                setCsrfRequestAttributeName(null) // Usa o nome padrão _csrf
+    fun corsConfigurationSource(): CorsConfigurationSource {
+        val config =
+            CorsConfiguration().apply {
+                allowedOrigins = securityProperties.cors.allowedOrigins
+                allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                allowedHeaders = listOf("*")
+                allowCredentials = true
+                maxAge = 3600L
             }
+        return UrlBasedCorsConfigurationSource().apply {
+            registerCorsConfiguration("/**", config)
+        }
+    }
 
+    @Bean
+    fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
         http
-            // Configuração de CSRF (Cross-Site Request Forgery)
-            .csrf { csrf ->
-                csrf
-                    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                    .csrfTokenRequestHandler(csrfHandler)
-                    .ignoringRequestMatchers("/v1/auth/**")
-            }
+            // CSRF desabilitado: toda comunicação browser→backend passa por Next.js server actions
+            // (server-to-server), eliminando o vetor de ataque CSRF. A proteção é garantida
+            // por CORS + SameSite cookie.
+            .csrf { it.disable() }
+            .cors { it.configurationSource(corsConfigurationSource()) }
             // Handlers de exceção customizados para 401 e 403
             .exceptionHandling { ex ->
                 ex.authenticationEntryPoint(jsonAuthenticationEntryPoint)
@@ -76,6 +85,8 @@ class SecurityConfig(
                     .requestMatchers(HttpMethod.POST, "/v1/auth/login")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/v1/auth/logout")
+                    .permitAll()
+                    .requestMatchers("/v1/health/**")
                     .permitAll()
                     .requestMatchers("/v1/public/**")
                     .permitAll()
@@ -97,7 +108,9 @@ class SecurityConfig(
                     .deleteCookies("SESSION")
                     .invalidateHttpSession(true)
                     // Retorna HTTP 204 (No Content) em vez de redirecionar
-                    .logoutSuccessHandler(HttpStatusReturningLogoutSuccessHandler())
+                    .logoutSuccessHandler(
+                        HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT),
+                    )
             }
 
         return http.build()
