@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.HttpStatus
 import org.springframework.security.access.AccessDeniedException
+import org.springframework.security.authentication.AnonymousAuthenticationToken
 import org.springframework.security.core.AuthenticationException
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.web.AuthenticationEntryPoint
@@ -47,15 +48,15 @@ class JsonAccessDeniedHandler(
         accessDeniedException: AccessDeniedException,
     ) {
         val auth = SecurityContextHolder.getContext().authentication
-        val isAuthenticated = auth != null && auth.isAuthenticated && auth.principal != "anonymousUser"
+        val isAuthenticated = auth != null && auth.isAuthenticated && auth !is AnonymousAuthenticationToken
 
         if (!isAuthenticated) {
-            // Se não está autenticado e caiu aqui, é falha de segurança inicial (ex: CSRF em endpoint público)
+            // Usuário anônimo tentando acessar recurso protegido.
             responder.respond(
                 response,
                 HttpStatus.UNAUTHORIZED,
                 "Sessão Inválida",
-                "Falha na verificação de segurança ou sessão expirada. Faça o login e tente novamente.",
+                "Sessão expirada ou inválida. Faça o login e tente novamente.",
             )
         } else {
             // Está autenticado mas não tem a Role necessária

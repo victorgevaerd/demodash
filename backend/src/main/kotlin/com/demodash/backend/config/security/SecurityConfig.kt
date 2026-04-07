@@ -79,9 +79,15 @@ class SecurityConfig(
     @Bean
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
         http
-            // CSRF desabilitado: toda comunicação browser→backend passa por Next.js server actions
-            // (server-to-server), eliminando o vetor de ataque CSRF. A proteção é garantida
-            // por CORS + SameSite cookie.
+            // CSRF desabilitado com segurança porque:
+            // 1. O cookie SESSION NUNCA é armazenado pelo browser no domínio api.demodash.com.br.
+            //    O Next.js (server action) extrai o valor do Set-Cookie e o rearmazena como cookie
+            //    'session' no domínio demodash.com.br — tornando impossível que um <form> ou XHR
+            //    cross-site envie credenciais ao backend, pois o browser não tem o cookie para incluir.
+            // 2. CORS com allowCredentials=true + origens restritas bloqueia requisições XHR/fetch
+            //    de origens não autorizadas.
+            // ATENÇÃO: Se algum dia um fluxo browser→api direto for introduzido (ex: SDK, mobile),
+            // CSRF precisará ser reabilitado ou mitigado por outro mecanismo (double-submit token).
             .csrf { it.disable() }
             .cors { it.configurationSource(corsConfigurationSource()) }
             // Handlers de exceção customizados para 401 e 403
