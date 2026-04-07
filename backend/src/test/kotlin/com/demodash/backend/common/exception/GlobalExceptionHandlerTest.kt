@@ -16,7 +16,9 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
+import org.springframework.boot.test.mock.mockito.MockBean
 import org.springframework.http.MediaType
+import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.web.servlet.MockMvc
@@ -106,6 +108,11 @@ class TestController {
 class GlobalExceptionHandlerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
+
+    // SecurityConfig define daoAuthenticationProvider(userDetailsService, ...) como @Bean,
+    // portanto o contexto @WebMvcTest precisa de um UserDetailsService para satisfazer a dependência.
+    @MockBean
+    private lateinit var userDetailsService: UserDetailsService
 
     @Test
     @DisplayName("Deve retornar 404 (RESOURCE_NOT_FOUND) para exceção de negócio")
