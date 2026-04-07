@@ -6,6 +6,37 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 DeMoDash is a management application for a DeMolay Chapter. It is a monorepo with a Spring Boot (Kotlin) backend and a Next.js (TypeScript) frontend.
 
+**Language:** The application domain, UI, entity names, field names, and user-facing messages are in **Brazilian Portuguese (pt-BR)**. Use Portuguese for domain identifiers (e.g., `Membro`, `Perfil`, `Sessao`, `Gestao`) and error messages.
+
+## Domain Glossary
+
+Key DeMolay-specific terms that map to system concepts:
+
+| Term | Meaning in the system |
+|---|---|
+| Membro | A chapter member (user of the system) |
+| Perfil | Access role (used for RBAC) |
+| Sessão | A ritual or administrative meeting (recurring event) |
+| Gestão | A leadership term/period (the current board's mandate) |
+| Mestre Conselheiro | Chapter president (highest elected office) |
+| 1º / 2º Conselheiro | Vice-president / Vice-VP |
+| Ativo | Member status: age 12–21, full voting rights |
+| Sênior | Member status: age 22+, advisory role |
+
+## Product Scope (Full Module Roadmap)
+
+All modules defined in the original thesis. Implement new features in this context:
+
+- **Autenticação** — login/logout, session cookie (issue #24, in progress)
+- **Usuários** — system user accounts, admin-created only (no self-registration)
+- **Autorização (RBAC)** — roles (`Perfil`) and permissions (`RECURSO:ACAO`) (issue #26)
+- **Membros** — chapter member registry: create, edit, view, deactivate
+- **Gestão Financeira** — financial transactions with entrada/saída categorization
+- **Controle de Frequência** — member attendance tracking per session/event
+- **Calendário** — chapter event creation and management
+- **Transparência** — financial and frequency reports per gestão (leadership term)
+- **Email Service** — async notifications via JavaMailSender (issue #25)
+
 ## Commands
 
 ### Backend (`/backend`)
@@ -146,3 +177,9 @@ These issues define upcoming work — follow their design decisions when impleme
 ## Git Conventions
 
 Conventional Commits are enforced by CommitLint + Husky. Use `npm run commit` in `/frontend` for an interactive prompt, or write commits manually following the format: `type(scope): message`.
+
+**Rules:**
+- Message language: **Brazilian Portuguese** (e.g., `feat(auth): adiciona autenticação no backend`)
+- Scope is optional but recommended for module-level changes
+- Known types: `feat`, `fix`, `refactor`, `test`, `build`, `chore`, `docs`, `ci`
+- Known scopes (use the closest match): `auth`, `usuario`, `membro`, `financeiro`, `frequencia`, `calendario`, `transparencia`, `status`, `security`, `errors/exceptions`, `config`, `deps`, `npm`, `mvn`
