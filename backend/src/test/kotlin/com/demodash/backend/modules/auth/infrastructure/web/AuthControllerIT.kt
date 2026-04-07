@@ -133,6 +133,24 @@ class AuthControllerIT : BaseIntegrationTest() {
             assertThat(newSessionValue).isNotEqualTo(forgedSessionValue)
             assertThat(newSessionValue).isNotBlank()
         }
+
+        @Test
+        @DisplayName("429: Deve retornar Too Many Requests ao exceder o limite de tentativas de login")
+        fun `deve retornar 429 ao exceder o limite de tentativas de login`() {
+            // application-integration-test.yml define login-capacity=3, portanto a 4ª
+            // tentativa (capacity + 1) deve ser bloqueada com 429.
+            val request = mapOf("email" to USER_EMAIL, "password" to "senhaErrada")
+            repeat(3) {
+                restTemplate.postForEntity(LOGIN_URL, request, Void::class.java)
+            }
+
+            val blockedResponse =
+                restTemplate.postForEntity(LOGIN_URL, request, ApiErrorResponse::class.java)
+
+            assertThat(blockedResponse.statusCode).isEqualTo(HttpStatus.TOO_MANY_REQUESTS)
+            assertThat(blockedResponse.body!!.errorCode).isEqualTo("TOO_MANY_REQUESTS")
+            assertThat(blockedResponse.headers.getFirst("Retry-After")).isNotNull()
+        }
     }
 
     @Nested

@@ -16,6 +16,7 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.security.web.context.SecurityContextRepository
@@ -100,7 +101,14 @@ class SecurityConfig(
     }
 
     @Bean
-    fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
+    fun loginRateLimitFilter(responder: AuthErrorResponder): LoginRateLimitFilter =
+        LoginRateLimitFilter(responder, securityProperties)
+
+    @Bean
+    fun securityFilterChain(
+        http: HttpSecurity,
+        loginRateLimitFilter: LoginRateLimitFilter,
+    ): SecurityFilterChain {
         http
             // CSRF desabilitado com segurança porque:
             // 1. O cookie SESSION NUNCA é armazenado pelo browser no domínio api.demodash.com.br.
@@ -148,6 +156,9 @@ class SecurityConfig(
             // Desabilita autenticação básica HTTP e login por formulário HTML
             .httpBasic { it.disable() }
             .formLogin { it.disable() }
+            // Rate limiting para o endpoint de login — roda antes da autenticação para rejeitar
+            // requisições excessivas ANTES de qualquer processamento caro (ex: hash Argon2).
+            .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter::class.java)
             // Configuração de Logout
             .logout { logout ->
                 logout

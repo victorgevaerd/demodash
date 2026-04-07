@@ -2,6 +2,7 @@ package com.demodash.backend.config
 
 import com.demodash.backend.annotation.IntegrationTest
 import com.demodash.backend.common.util.DatabaseCleaner
+import com.demodash.backend.config.security.LoginRateLimitFilter
 import com.demodash.backend.modules.usuario.factory.UsuarioFactory
 import org.junit.jupiter.api.AfterEach
 import org.springframework.beans.factory.annotation.Autowired
@@ -21,6 +22,9 @@ abstract class BaseIntegrationTest {
     @Autowired
     protected lateinit var usuarioFactory: UsuarioFactory
 
+    @Autowired
+    private lateinit var loginRateLimitFilter: LoginRateLimitFilter
+
     companion object {
         @DynamicPropertySource
         @JvmStatic
@@ -32,6 +36,10 @@ abstract class BaseIntegrationTest {
     @AfterEach
     fun universalTearDown() {
         databaseCleaner.resetDatabase()
+        // Reseta os buckets do rate limiter para garantir isolamento entre testes.
+        // O LoginRateLimitFilter é singleton, então sem isso os buckets do teste anterior
+        // contaminam o próximo (especialmente quando capacity é reduzida para testes).
+        loginRateLimitFilter.resetBuckets()
     }
 
     /**

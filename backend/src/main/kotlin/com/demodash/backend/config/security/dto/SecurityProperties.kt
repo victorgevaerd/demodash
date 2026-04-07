@@ -13,6 +13,8 @@ data class SecurityProperties(
     val hashing: HashingProperties,
     @field:Valid
     val cors: CorsProperties,
+    @field:Valid
+    val rateLimit: RateLimitProperties = RateLimitProperties(),
 )
 
 data class CorsProperties(
@@ -40,4 +42,19 @@ data class Argon2Properties(
     val memory: Int,
     @field:Min(1)
     val iterations: Int,
+)
+
+/**
+ * Configuração do rate limiting para o endpoint de login.
+ * Implementação em memória (ConcurrentHashMap + Bucket4j) adequada para um único node.
+ * Se o backend escalar para múltiplas instâncias, substituir por implementação distribuída
+ * (ex: Bucket4j com Redis/Hazelcast backend) para que os contadores sejam compartilhados.
+ */
+data class RateLimitProperties(
+    /** Número máximo de tentativas de login por IP dentro da janela de tempo. */
+    @field:Min(1)
+    val loginCapacity: Int = 5,
+    /** Duração da janela de refill em segundos. Após esse período, o bucket é recarregado. */
+    @field:Min(1)
+    val loginRefillPeriodSeconds: Long = 60,
 )
