@@ -6,6 +6,7 @@ import com.demodash.backend.modules.usuario.factory.UsuarioFactory
 import org.junit.jupiter.api.AfterEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.web.client.TestRestTemplate
+import org.springframework.http.HttpHeaders
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 
@@ -31,5 +32,20 @@ abstract class BaseIntegrationTest {
     @AfterEach
     fun universalTearDown() {
         databaseCleaner.resetDatabase()
+    }
+
+    /**
+     * Realiza login com as credenciais fornecidas e retorna um [HttpHeaders] com o cookie
+     * SESSION pronto para ser usado nas requisições subsequentes.
+     */
+    protected fun loginAs(
+        email: String,
+        password: String,
+    ): HttpHeaders {
+        val loginRequest = mapOf("username" to email, "password" to password)
+        val response = restTemplate.postForEntity("/v1/auth/login", loginRequest, Void::class.java)
+        val setCookieHeader = response.headers.getFirst(HttpHeaders.SET_COOKIE) ?: ""
+        val sessionCookie = setCookieHeader.split(";").first().trim()
+        return HttpHeaders().apply { add(HttpHeaders.COOKIE, sessionCookie) }
     }
 }

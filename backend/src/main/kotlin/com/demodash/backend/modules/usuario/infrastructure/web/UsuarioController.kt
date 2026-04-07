@@ -46,14 +46,13 @@ class UsuarioController(
     }
 
     @PostMapping("/usuarios")
-    @ResponseStatus(HttpStatus.CREATED)
     fun criarUsuario(
         @RequestBody request: CriarUsuarioRequest,
     ): ResponseEntity<UsuarioResponse> {
         val command = webMapper.toCommand(request)
         val usuarioDomain = criarUsuarioUseCase.execute(command)
         val body = webMapper.toResponse(usuarioDomain)
-        return ResponseEntity.ok(body)
+        return ResponseEntity.status(HttpStatus.CREATED).body(body)
     }
 
     @GetMapping("/usuarios/{username}")
