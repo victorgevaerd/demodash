@@ -150,8 +150,8 @@ Controls implemented in the `authentication` branch (issue #24):
 | `SessionCreationPolicy.IF_REQUIRED` | `SecurityConfig` | Prevents anonymous-request bloat in `TB_SESSIONS` |
 | Argon2id parameters | `application.yml` | m=19456 KiB, t=2, p=1 — OWASP minimum. Tests use m=4096 for speed. |
 | Timing attack mitigation | `SecurityConfig.daoAuthenticationProvider` | Spring Security 6 built-in `prepareTimingAttackProtection()` — executes a dummy Argon2 comparison for unknown emails |
-| Rate limiting | `LoginRateLimitFilter` | Bucket4j in-memory (token-bucket); 5 attempts/60s per IP; 429 + `Retry-After` header |
-| CSRF disabled (justified) | `SecurityConfig` | Safe because the browser never holds a `SESSION` cookie for `api.demodash.com.br` — Next.js server actions extract and re-store it as `session` on `demodash.com.br` |
+| Rate limiting | `LoginRateLimitFilter` | Bucket4j in-memory (token-bucket); 5 attempts/60s per IP; 429 + `Retry-After` header. **Single-node only** — needs Redis/Hazelcast if the backend scales horizontally. |
+| CSRF disabled (justified) | `SecurityConfig` | Safe because the browser never holds a `SESSION` cookie for `api.demodash.com.br` — Next.js server actions extract and re-store it as `session` on `demodash.com.br`. **⚠️ Re-enable if any direct browser→API flow is introduced (e.g. mobile, SDK).** |
 | Cookie: `HttpOnly + Secure + SameSite=None` | `application.yml` + `application-dev.yml` | `Secure=false` only in dev |
 | Open redirect protection | `_actions.ts` | `from` param must start with `/` and not `//` |
 
