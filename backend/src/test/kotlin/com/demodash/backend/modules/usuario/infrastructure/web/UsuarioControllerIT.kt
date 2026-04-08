@@ -196,7 +196,11 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     assertThat(body.createdAt).isEqualTo(expectedCreatedAt)
                     assertThat(body.updatedAt).isEqualTo(expectedUpdatedAt)
 
-                    val correctPasswordMatch = passwordEncoderPort.matches("plainPassword123", usuarioCriado.passwordHash)
+                    val correctPasswordMatch =
+                        passwordEncoderPort.matches(
+                            "plainPassword123",
+                            usuarioCriado.passwordHash,
+                        )
                     assertThat(correctPasswordMatch).isTrue
                 })
             }
