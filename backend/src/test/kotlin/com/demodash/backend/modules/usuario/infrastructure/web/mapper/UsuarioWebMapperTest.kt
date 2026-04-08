@@ -97,7 +97,6 @@ class UsuarioWebMapperTest {
         assertThat(response.id).isEqualTo(FAKE_UUID)
         assertThat(response.username).isEqualTo("teste")
         assertThat(response.email).isEqualTo("teste@email.com")
-        assertThat(response.passwordHash).isEqualTo("senha123")
         assertThat(response.createdAt).isEqualTo(FAKE_INSTANT)
         assertThat(response.updatedAt).isEqualTo(FAKE_INSTANT)
     }
