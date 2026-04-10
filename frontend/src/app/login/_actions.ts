@@ -11,7 +11,7 @@ export async function authenticate(
   prevState: ErrorResponse | null,
   formData: FormData
 ): Promise<ErrorResponse> {
-  const email = formData.get('login') as string
+  const email = formData.get('email') as string
   const password = formData.get('password') as string
 
   let response: Response

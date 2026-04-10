@@ -38,7 +38,7 @@ describe('authenticate', () => {
     } as never)
 
     const formData = new FormData()
-    formData.set('login', 'usuario@test.com')
+    formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
 
     await authenticate(null, formData)
@@ -62,7 +62,7 @@ describe('authenticate', () => {
     } as never)
 
     const formData = new FormData()
-    formData.set('login', 'usuario@test.com')
+    formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
     formData.set('from', '/calendario')
 
@@ -82,7 +82,7 @@ describe('authenticate', () => {
     } as never)
 
     const formData = new FormData()
-    formData.set('login', 'usuario@test.com')
+    formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
     formData.set('from', '//evil.com')
 
@@ -105,7 +105,7 @@ describe('authenticate', () => {
     } as never)
 
     const formData = new FormData()
-    formData.set('login', 'usuario@test.com')
+    formData.set('email', 'usuario@test.com')
     formData.set('password', 'senhaErrada')
 
     const result = await authenticate(null, formData)
@@ -128,7 +128,7 @@ describe('authenticate', () => {
     } as never)
 
     const formData = new FormData()
-    formData.set('login', 'email-invalido')
+    formData.set('email', 'email-invalido')
     formData.set('password', 'senha123')
 
     const result = await authenticate(null, formData)
@@ -148,7 +148,7 @@ describe('authenticate', () => {
     } as never)
 
     const formData = new FormData()
-    formData.set('login', 'usuario@test.com')
+    formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
 
     const result = await authenticate(null, formData)
@@ -162,7 +162,7 @@ describe('authenticate', () => {
     jest.spyOn(global, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'))
 
     const formData = new FormData()
-    formData.set('login', 'usuario@test.com')
+    formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
 
     const result = await authenticate(null, formData)
