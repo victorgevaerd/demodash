@@ -173,20 +173,36 @@ Custom exception hierarchy: `AppBaseException` → `RecursoNaoEncontradoExceptio
 
 ## Deployment Infrastructure
 
-| Layer    | Platform  | Details                                                    |
-|----------|-----------|------------------------------------------------------------|
-| Frontend | Vercel    | Auto-deploy on push; root domain `demodash.com.br`        |
-| Backend  | Render    | Auto-deploy via `backend/Dockerfile`; `api.demodash.com.br` |
-| Database | Supabase  | PostgreSQL (prod + staging environments)                   |
-| DNS      | Vercel    | Nameservers; CNAME for `api` subdomain pointing to Render  |
+| Layer    | Platform  | Production (`main`)                | Staging (`staging`)                       |
+|----------|-----------|-------------------------------------|-------------------------------------------|
+| Frontend | Vercel    | `demodash.com.br`                   | `staging.demodash.com.br`                 |
+| Backend  | Render    | `api.demodash.com.br`               | `staging.api.demodash.com.br`             |
+| Database | Supabase  | project `demodash`                  | project `demodash-staging`                |
+| DNS      | Vercel    | Nameservers; CNAME `api` → Render   | CNAME `staging.api` → Render staging      |
+
+Both backends deploy from `backend/Dockerfile`. Each Render service has its own `POSTGRES_*` env vars pointing to the corresponding Supabase project.
 
 The Next.js rewrite (`/api/*` → backend) applies **only in development**. No `vercel.json` proxy exists in production.
+
+## Database Schema Isolation
+
+All application tables and Liquibase tracking tables live in a custom schema named **`demodash`**, not in `public`. This is enforced by:
+
+- `DemodashSchemaCreator` bean (`config/DemodashSchemaConfig.kt`) — creates the schema via JDBC; `LiquibaseDependsOnSchemaCreatorPostProcessor` (same file) programmatically adds `@DependsOn("demodashSchemaCreator")` to the `liquibase` bean, guaranteeing ordering. The DB user needs `CREATE` privilege on the database.
+- `spring.liquibase.default-schema: demodash` — app tables
+- `spring.liquibase.liquibase-schema: demodash` — `TB_MIGRACAO` / `TB_MIGRACAO_TRAVA`
+- `spring.jpa.properties.hibernate.default_schema: demodash` — JPA entities
+- `spring.session.jdbc.table-name: demodash.TB_SESSIONS` (schema-qualified because Spring Session JDBC bypasses Hibernate)
+
+The same overrides also live in `src/test/resources/application-integration-test.yml` so Testcontainers tests exercise the production schema layout.
+
+**Why**: Supabase's PostgREST exposes only the `public` schema by default. Putting all tables in `demodash` makes them unreachable through `https://<project>.supabase.co/rest/v1/*`, even if the `anon_key` leaks. This is stronger than enabling RLS on `public` tables because it removes the attack surface entirely (there is no endpoint to probe) instead of relying on runtime policies. It also silences the `RLS Disabled in Public` and `Sensitive Columns Exposed` advisors, since they only scan `public`. New tables in future migrations automatically live in `demodash` — no annotation or config needed per table.
 
 ## Planned Features (Open Issues)
 
 These issues define upcoming work — follow their design decisions when implementing:
 
-- **#24 — Authentication** (in progress on branch `authentication`): `POST /auth/login`, session in PostgreSQL via JDBC, session token in cookie.
+- **#24 — Authentication** (closed): `POST /auth/login`, session in PostgreSQL via JDBC, session token in cookie.
 - **#25 — Email Service**: `@Async` `EmailService` using `JavaMailSender`; MailCatcher Docker container for dev; text/plain only (no HTML templates).
 - **#26 — Authorization (RBAC)**: Custom `Role` and `Permission` entities with Many-to-Many to `Usuario`; `@PreAuthorize` on controllers/services; `@EnableGlobalMethodSecurity(prePostEnabled = true)`; Admin creates user accounts (no self-registration). Permissions follow the pattern `RECURSO:ACAO` (e.g., `EVENTO:CRIAR`, `USUARIO:LISTAR`).
 

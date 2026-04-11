@@ -17,7 +17,7 @@ class DatabaseCleaner(
 ) : ApplicationListener<ContextRefreshedEvent> {
     companion object {
         private val log: Logger = LoggerFactory.getLogger(this::class.java)
-        private const val SCHEMA_PATTERN = "public" // Schema padrão do Postgres
+        private const val SCHEMA_PATTERN = "demodash" // Todas as tabelas do app vivem neste schema
     }
 
     private var tableNames: List<String> = emptyList()
