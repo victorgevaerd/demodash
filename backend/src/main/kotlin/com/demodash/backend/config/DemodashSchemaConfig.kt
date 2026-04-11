@@ -36,7 +36,9 @@ class DemodashSchemaCreator(
 
     override fun afterPropertiesSet() {
         dataSource.connection.use { conn ->
-            conn.createStatement().execute("CREATE SCHEMA IF NOT EXISTS demodash")
+            conn.createStatement().use { stmt ->
+                stmt.execute("CREATE SCHEMA IF NOT EXISTS demodash")
+            }
         }
         log.info("Schema 'demodash' criado (ou já existia)")
     }
@@ -48,11 +50,16 @@ class DemodashSchemaCreator(
  * de qualquer inicialização do Liquibase, independentemente da auto-configuração do Spring.
  */
 class LiquibaseDependsOnSchemaCreatorPostProcessor : BeanDefinitionRegistryPostProcessor {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     override fun postProcessBeanDefinitionRegistry(registry: BeanDefinitionRegistry) {
-        runCatching { registry.getBeanDefinition("liquibase") }
-            .onSuccess { beanDef ->
-                beanDef.setDependsOn(*(beanDef.dependsOn ?: emptyArray()), "demodashSchemaCreator")
-            }
+        val result = runCatching { registry.getBeanDefinition("liquibase") }
+        result.onSuccess { beanDef ->
+            beanDef.setDependsOn(*(beanDef.dependsOn ?: emptyArray()), "demodashSchemaCreator")
+        }
+        result.onFailure {
+            log.warn("Bean 'liquibase' não encontrado — ordering demodashSchemaCreator→liquibase não garantido.")
+        }
     }
 
     @Throws(BeansException::class)
