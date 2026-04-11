@@ -5,12 +5,16 @@ app:
       login-refill-period-seconds: 60
 
 spring:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
   session:
     store-type: jdbc
     jdbc:
       initialize-schema: never
-      table-name: TB_SESSIONS
-      attributes-table-name: TB_SESSIONS_ATTRIBUTES
+      table-name: demodash.TB_SESSIONS
+      attributes-table-name: demodash.TB_SESSIONS_ATTRIBUTES
   datasource:
     # Lembre-se de manter esta imagem sincronizada com a do compose.yaml
     url: jdbc:tc:postgresql:17.0-alpine:///testdb
@@ -20,8 +24,11 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.lob.non_contextual_creation: true
+      hibernate.default_schema: demodash
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
     database-change-log-table: TB_MIGRACAO
     database-change-log-lock-table: TB_MIGRACAO_TRAVA
+    default-schema: demodash
+    liquibase-schema: demodash
