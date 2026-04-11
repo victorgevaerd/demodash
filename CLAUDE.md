@@ -188,7 +188,7 @@ The Next.js rewrite (`/api/*` → backend) applies **only in development**. No `
 
 All application tables and Liquibase tracking tables live in a custom schema named **`demodash`**, not in `public`. This is enforced by:
 
-- `backend/src/main/resources/db/schema.sql` — creates the schema via `spring.sql.init` before Liquibase runs
+- `DemodashSchemaCreator` bean (`config/DemodashSchemaConfig.kt`) — creates the schema via JDBC; `LiquibaseDependsOnSchemaCreatorPostProcessor` (same file) programmatically adds `@DependsOn("demodashSchemaCreator")` to the `liquibase` bean, guaranteeing ordering. The DB user needs `CREATE` privilege on the database.
 - `spring.liquibase.default-schema: demodash` — app tables
 - `spring.liquibase.liquibase-schema: demodash` — `TB_MIGRACAO` / `TB_MIGRACAO_TRAVA`
 - `spring.jpa.properties.hibernate.default_schema: demodash` — JPA entities

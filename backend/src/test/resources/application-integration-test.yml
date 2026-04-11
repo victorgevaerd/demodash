@@ -5,10 +5,6 @@ app:
       login-refill-period-seconds: 60
 
 spring:
-  sql:
-    init:
-      mode: always
-      schema-locations: classpath:db/schema.sql
   session:
     store-type: jdbc
     jdbc:
@@ -23,8 +19,9 @@ spring:
     hibernate:
       ddl-auto: validate
     properties:
-      hibernate.jdbc.lob.non_contextual_creation: true
-      hibernate.default_schema: demodash
+      hibernate:
+        jdbc.lob.non_contextual_creation: true
+        default_schema: demodash
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml

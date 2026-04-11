@@ -14,10 +14,15 @@ import javax.sql.DataSource
  * Garante que o schema `demodash` exista antes de o Liquibase tentar criar
  * suas próprias tabelas de controle (TB_MIGRACAO, TB_MIGRACAO_TRAVA) nele.
  *
- * [DemodashSchemaCreator] cria o schema via JDBC. [LiquibaseDependsOnSchemaCreatorPostProcessor]
- * adiciona programaticamente `@DependsOn("demodashSchemaCreator")` ao bean `liquibase` do
- * Liquibase, garantindo a ordem independentemente do mecanismo de spring.sql.init e evitando
- * a condição de corrida de inicialização observada com Testcontainers.
+ * [DemodashSchemaCreator] cria o schema via JDBC no ciclo `afterPropertiesSet`.
+ * [LiquibaseDependsOnSchemaCreatorPostProcessor] adiciona programaticamente
+ * `@DependsOn("demodashSchemaCreator")` ao bean `liquibase`, garantindo a ordem de inicialização
+ * independentemente da auto-configuração do Spring — em particular, evitando a condição de corrida
+ * observada com o driver Testcontainers 2.0.3 onde `spring.sql.init` não é executado antes do
+ * Liquibase.
+ *
+ * Este é o mecanismo **autoritativo** de criação do schema. O usuário do banco de dados precisa
+ * ter o privilégio `CREATE` no database para que este bean inicialize com sucesso.
  */
 @Configuration(proxyBeanMethods = false)
 class DemodashSchemaConfig {
@@ -32,13 +37,22 @@ class DemodashSchemaConfig {
 class DemodashSchemaCreator(
     private val dataSource: DataSource,
 ) : InitializingBean {
-    private val log = LoggerFactory.getLogger(javaClass)
+    companion object {
+        private val log = LoggerFactory.getLogger(DemodashSchemaCreator::class.java)
+    }
 
     override fun afterPropertiesSet() {
-        dataSource.connection.use { conn ->
-            conn.createStatement().use { stmt ->
-                stmt.execute("CREATE SCHEMA IF NOT EXISTS demodash")
+        try {
+            dataSource.connection.use { conn ->
+                conn.createStatement().use { stmt ->
+                    stmt.execute("CREATE SCHEMA IF NOT EXISTS demodash")
+                }
             }
+        } catch (e: Exception) {
+            throw IllegalStateException(
+                "Falha ao criar schema 'demodash'. Verifique se o usuário do banco tem privilégio CREATE no database.",
+                e,
+            )
         }
         log.info("Schema 'demodash' criado (ou já existia)")
     }
@@ -50,7 +64,9 @@ class DemodashSchemaCreator(
  * de qualquer inicialização do Liquibase, independentemente da auto-configuração do Spring.
  */
 class LiquibaseDependsOnSchemaCreatorPostProcessor : BeanDefinitionRegistryPostProcessor {
-    private val log = LoggerFactory.getLogger(javaClass)
+    companion object {
+        private val log = LoggerFactory.getLogger(LiquibaseDependsOnSchemaCreatorPostProcessor::class.java)
+    }
 
     override fun postProcessBeanDefinitionRegistry(registry: BeanDefinitionRegistry) {
         val result = runCatching { registry.getBeanDefinition("liquibase") }
