@@ -2,7 +2,7 @@
 FROM azul/zulu-openjdk:21 AS builder
 WORKDIR /app
 COPY .mvn/ .mvn
-COPY mvnw pom.xml ./
+COPY mvnw pom.xml .editorconfig ./
 RUN ./mvnw dependency:go-offline
 COPY src ./src
 RUN ./mvnw clean install -DskipTests
