@@ -1,3 +1,5 @@
 databaseChangeLog:
   - include:
       file: db/changelog/v0.1.0/usuario/changelog-v0.1.0-usuario.yaml
+  - include:
+      file: db/changelog/v0.1.0/session/changelog-v0.1.0-session.yaml

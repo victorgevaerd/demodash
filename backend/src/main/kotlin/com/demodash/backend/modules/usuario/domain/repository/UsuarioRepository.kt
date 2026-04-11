@@ -14,4 +14,6 @@ interface UsuarioRepository {
     fun findOneByUsername(username: String): Usuario
 
     fun findByEmail(email: String): Usuario?
+
+    fun findOneByEmail(email: String): Usuario
 }

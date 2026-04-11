@@ -12,6 +12,13 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException
+import org.springframework.security.authentication.BadCredentialsException
+import org.springframework.security.authentication.DisabledException
+import org.springframework.security.authentication.InternalAuthenticationServiceException
+import org.springframework.security.authentication.LockedException
+import org.springframework.security.core.AuthenticationException
+import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.web.HttpMediaTypeNotAcceptableException
 import org.springframework.web.HttpMediaTypeNotSupportedException
 import org.springframework.web.HttpRequestMethodNotSupportedException
@@ -30,6 +37,88 @@ class GlobalExceptionHandler(
     private val env: Environment,
 ) : ResponseEntityExceptionHandler() {
     private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
+
+    /**
+     * Captura erros de credenciais inválidas (Utilizador não existe ou palavra-passe errada).
+     */
+    @ExceptionHandler(value = [BadCredentialsException::class, UsernameNotFoundException::class])
+    fun handleBadCredentials(ex: BadCredentialsException): ResponseEntity<ApiErrorResponse> {
+        if (log.isWarnEnabled) {
+            log.warn(
+                "Falha de autenticação [${ex.javaClass.simpleName}]: Credenciais incorretas ou inexistentes.",
+                ex,
+            )
+        }
+
+        val errorResponse =
+            ApiErrorResponse(
+                status = HttpStatus.UNAUTHORIZED,
+                errorCode = "INVALID_CREDENTIALS",
+                message = "O email ou a palavra-passe introduzidos estão incorretos.",
+                userAction = "Por favor, verifique os seus dados de acesso e tente novamente.",
+            )
+        return ResponseEntity.status(errorResponse.statusCode).body(errorResponse)
+    }
+
+    /**
+     * Captura sessões cujo usuário foi removido do banco após a autenticação.
+     * Lançada pelo UsuarioController.getMe quando findByEmail retorna null apesar do
+     * SecurityContext conter um principal. Retorna 401 para forçar re-autenticação.
+     */
+    @ExceptionHandler(AuthenticationCredentialsNotFoundException::class)
+    fun handleAuthenticationCredentialsNotFound(
+        ex: AuthenticationCredentialsNotFoundException,
+    ): ResponseEntity<ApiErrorResponse> {
+        if (log.isWarnEnabled) {
+            log.warn("Sessão inválida [${ex.javaClass.simpleName}]: ${ex.message}", ex)
+        }
+
+        val errorResponse =
+            ApiErrorResponse(
+                status = HttpStatus.UNAUTHORIZED,
+                errorCode = "UNAUTHORIZED",
+                message = "Sua sessão expirou ou o acesso foi revogado.",
+                userAction = "Por favor, realize o login novamente para continuar.",
+            )
+        return ResponseEntity.status(errorResponse.statusCode).body(errorResponse)
+    }
+
+    /**
+     * Captura erros internos no serviço de autenticação (ex: falha de DB no login).
+     */
+    @ExceptionHandler(InternalAuthenticationServiceException::class)
+    fun handleInternalAuthServiceException(
+        ex: InternalAuthenticationServiceException,
+    ): ResponseEntity<ApiErrorResponse> {
+        if (log.isErrorEnabled) log.error("Erro interno no serviço de autenticação", ex)
+
+        val status = HttpStatus.INTERNAL_SERVER_ERROR
+        val errorResponse =
+            ApiErrorResponse(
+                status = status,
+                errorCode = "AUTH_SERVICE_ERROR",
+                message = "Ocorreu um erro interno ao tentar processar a sua autenticação.",
+                userAction = "Por favor, tente novamente mais tarde. Se o problema persistir, contacte o suporte.",
+            )
+        return ResponseEntity.status(status).body(errorResponse)
+    }
+
+    /**
+     * Captura erros de conta bloqueada ou desativada.
+     */
+    @ExceptionHandler(value = [LockedException::class, DisabledException::class])
+    fun handleAccountStatus(ex: AuthenticationException): ResponseEntity<ApiErrorResponse> {
+        if (log.isWarnEnabled) log.warn("Acesso negado: Conta restrita [${ex.javaClass.simpleName}]", ex)
+
+        val errorResponse =
+            ApiErrorResponse(
+                status = HttpStatus.FORBIDDEN,
+                errorCode = "ACCOUNT_RESTRICTED",
+                message = "A sua conta está temporariamente bloqueada ou desativada.",
+                userAction = "Para sua segurança, a conta foi suspensa. Por favor, contacte o suporte técnico.",
+            )
+        return ResponseEntity.status(errorResponse.statusCode).body(errorResponse)
+    }
 
     /**
      * Handler para exceções de negócio customizadas (ApiException).
@@ -176,14 +265,7 @@ class GlobalExceptionHandler(
             is HttpRequestMethodNotSupportedException -> "METHOD_NOT_ALLOWED"
             is HttpMediaTypeNotSupportedException -> "UNSUPPORTED_MEDIA_TYPE"
             is HttpMediaTypeNotAcceptableException -> "NOT_ACCEPTABLE_MEDIA_TYPE"
-            else -> status.asErrorName() // Fallback para o nome do status
-        }
-
-    // Helper para converter HttpStatus em um nome de erro genérico
-    private fun HttpStatusCode.asErrorName(): String =
-        when (this) {
-            is HttpStatus -> this.name // ex: "NOT_FOUND", "INTERNAL_SERVER_ERROR"
-            else -> "UNHANDLED_FRAMEWORK_ERROR"
+            else -> if (status is HttpStatus) status.name else "FRAMEWORK_ERROR"
         }
 
     /**
@@ -194,29 +276,37 @@ class GlobalExceptionHandler(
         ex: Exception,
     ): String =
         when (status) {
-            HttpStatus.NOT_FOUND ->
+            HttpStatus.NOT_FOUND -> {
                 "O recurso solicitado não foi encontrado. Nenhum handler mapeado para a URL e método."
+            }
 
-            HttpStatus.BAD_REQUEST ->
+            HttpStatus.BAD_REQUEST -> {
                 if (ex is HttpMessageNotReadableException && ex.cause != null) {
                     "A requisição não pôde ser lida. Causa provável: ${ex.cause?.message}"
                 } else {
                     "A requisição está malformada, contém sintaxe inválida ou parâmetros incorretos."
                 }
+            }
 
-            HttpStatus.METHOD_NOT_ALLOWED ->
+            HttpStatus.METHOD_NOT_ALLOWED -> {
                 "O método HTTP (${(ex as? HttpRequestMethodNotSupportedException)?.method}) não é suportado para este recurso."
+            }
 
-            HttpStatus.UNSUPPORTED_MEDIA_TYPE ->
+            HttpStatus.UNSUPPORTED_MEDIA_TYPE -> {
                 "O tipo de mídia (Content-Type) da requisição não é suportado por este endpoint."
+            }
 
-            HttpStatus.NOT_ACCEPTABLE ->
+            HttpStatus.NOT_ACCEPTABLE -> {
                 "O servidor não pode gerar uma resposta com o tipo de mídia solicitado no cabeçalho 'Accept'."
+            }
 
-            HttpStatus.INTERNAL_SERVER_ERROR ->
+            HttpStatus.INTERNAL_SERVER_ERROR -> {
                 "Ocorreu um erro interno inesperado no servidor. O erro foi registrado para análise."
+            }
 
-            else -> "Ocorreu um erro de framework não catalogado ao processar a requisição: ${ex.javaClass.simpleName}"
+            else -> {
+                "Ocorreu um erro de framework não catalogado ao processar a requisição: ${ex.javaClass.simpleName}"
+            }
         }
 
     /**
@@ -224,25 +314,32 @@ class GlobalExceptionHandler(
      */
     private fun mapStatusToUserAction(status: HttpStatusCode): String =
         when (status) {
-            HttpStatus.NOT_FOUND ->
+            HttpStatus.NOT_FOUND -> {
                 "Verifique se a URL está correta. Se estiver, o recurso que você está tentando acessar não existe ou foi movido."
+            }
 
-            HttpStatus.BAD_REQUEST ->
+            HttpStatus.BAD_REQUEST -> {
                 "Por favor, revise os dados enviados em sua solicitação e tente novamente. Verifique se falta algum campo obrigatório ou se os tipos de dados estão corretos."
+            }
 
-            HttpStatus.METHOD_NOT_ALLOWED ->
+            HttpStatus.METHOD_NOT_ALLOWED -> {
                 "Esta ação não é permitida para o recurso solicitado. Consulte a documentação da API para verificar os métodos HTTP válidos."
+            }
 
-            HttpStatus.UNSUPPORTED_MEDIA_TYPE ->
+            HttpStatus.UNSUPPORTED_MEDIA_TYPE -> {
                 "O formato dos dados enviados (como JSON, XML, etc.) não é aceito. Verifique o cabeçalho 'Content-Type' da sua requisição."
+            }
 
-            HttpStatus.NOT_ACCEPTABLE ->
+            HttpStatus.NOT_ACCEPTABLE -> {
                 "Não podemos fornecer uma resposta no formato que você solicitou. Verifique o cabeçalho 'Accept' da sua requisição."
+            }
 
-            HttpStatus.INTERNAL_SERVER_ERROR ->
+            HttpStatus.INTERNAL_SERVER_ERROR -> {
                 "Ocorreu um problema inesperado em nossos sistemas. Nossa equipe já foi notificada. Por favor, tente novamente mais tarde."
+            }
 
-            else ->
+            else -> {
                 "Ocorreu um problema ao processar sua solicitação. Se o erro persistir, entre em contato com o suporte."
+            }
         }
 }

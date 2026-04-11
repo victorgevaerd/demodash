@@ -6,10 +6,19 @@ import { isApiErrorResponse, type ServerActionResponse } from '@/lib/api/types'
 
 export async function fetcher<T>(
   endpoint: string,
-  requestInit?: RequestInit
+  requestInit?: RequestInit,
+  sessionToken?: string
 ): Promise<ServerActionResponse<T>> {
+  const headers: HeadersInit = {
+    ...(requestInit?.headers as Record<string, string> | undefined),
+    ...(sessionToken ? { Cookie: `SESSION=${sessionToken}` } : {}),
+  }
+
   try {
-    const response = await fetch(`${env.SERVER_API_URL}${endpoint}`, requestInit)
+    const response = await fetch(`${env.SERVER_API_URL}${endpoint}`, {
+      ...requestInit,
+      headers,
+    })
     const responseBody: unknown = await response.json()
 
     if (!response.ok) {

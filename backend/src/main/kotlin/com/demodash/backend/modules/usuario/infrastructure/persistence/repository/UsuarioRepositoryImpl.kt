@@ -46,4 +46,13 @@ class UsuarioRepositoryImpl(
         val entity = jpaRepository.findByEmailIgnoreCase(email)
         return entity?.let { mapper.toDomain(it) }
     }
+
+    override fun findOneByEmail(email: String): Usuario {
+        val entity =
+            jpaRepository.findByEmailIgnoreCase(email) ?: throw ResourceNotFoundException(
+                resourceName = "Usuário",
+                resourceId = email,
+            )
+        return entity.let { mapper.toDomain(it) }
+    }
 }

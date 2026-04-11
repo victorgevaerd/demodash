@@ -11,16 +11,16 @@ import java.util.UUID
 @Table(name = "TB_USUARIOS")
 data class UsuarioEntity(
     @Id
-    @Column(name = "ID")
+    @Column(name = "ID", unique = true, nullable = false)
     val id: UUID,
-    @Column(name = "USERNAME")
+    @Column(name = "USERNAME", unique = true, nullable = false)
     val username: String,
-    @Column(name = "EMAIL")
+    @Column(name = "EMAIL", unique = true, nullable = false)
     val email: String,
-    @Column(name = "PASSWORD_HASH")
+    @Column(name = "PASSWORD_HASH", nullable = false)
     val passwordHash: String,
-    @Column(name = "CREATED_AT", updatable = false)
+    @Column(name = "CREATED_AT", nullable = false, updatable = false)
     val createdAt: Instant,
-    @Column(name = "UPDATED_AT")
+    @Column(name = "UPDATED_AT", nullable = false)
     val updatedAt: Instant,
 )

@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 type FormInputProps = {
   label: string
   icon: React.ReactNode
+  endIcon?: React.ReactNode
   name: string
   isRequired?: boolean
   errorMessage?: string
@@ -15,6 +16,7 @@ type FormInputProps = {
 export function FormInput({
   label,
   icon,
+  endIcon,
   name,
   isRequired,
   errorMessage,
@@ -44,12 +46,16 @@ export function FormInput({
           id={id}
           name={name}
           className={cn(
-            'block w-full rounded-md border-0 bg-background/70 py-2.5 pl-10 pr-3 text-text-primary placeholder:text-text-secondary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm',
+            'block w-full rounded-md border-0 bg-background/70 py-2.5 pl-10 text-text-primary placeholder:text-text-secondary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm',
+            endIcon ? 'pr-10' : 'pr-3',
             errorMessage && 'ring-2 ring-inset ring-error focus:ring-error',
             className
           )}
           {...props}
         />
+        {endIcon && (
+          <span className="absolute inset-y-0 right-0 flex items-center pr-3">{endIcon}</span>
+        )}
       </div>
 
       {/* Mensagem de Erro ou Obrigatório */}

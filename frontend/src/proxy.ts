@@ -23,5 +23,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
+  // /status é intencionalmente excluído do matcher — o dashboard de status do sistema
+  // permanece público (útil para monitoramento externo e SRE). TODO: quando o dashboard
+  // for expandido para exibir dados sensíveis, filtrar o JSON de resposta do backend para
+  // usuários anônimos (ex: omitir detalhes de infra, expor apenas health: ok/degraded).
   matcher: [`/((?!status|_next/static|_next/image|demodash-logo\\.svg|favicon\\.ico).*)`],
 }

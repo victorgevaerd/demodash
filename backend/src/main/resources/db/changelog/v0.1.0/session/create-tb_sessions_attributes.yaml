@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tb_sessions_attributes
+      author: Desenvolvimento
+      comment: "Cria a tabela customizada TB_SESSIONS_ATTRIBUTES para o Spring Session"
+      changes:
+        - createTable:
+            tableName: TB_SESSIONS_ATTRIBUTES
+            remarks: Tabela de atributos das sessões de acesso do sistema.
+            columns:
+              - column:
+                  name: SESSION_PRIMARY_ID
+                  type: CHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ATTRIBUTE_NAME
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ATTRIBUTE_BYTES
+                  type: BYTEA  # Tipo de dado binário do Postgres
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: add-primary-key-tb_sessions_attributes
+      author: Desenvolvimento
+      comment: "Adiciona chave primária composta para TB_SESSIONS_ATTRIBUTES do Spring Session"
+      changes:
+        - addPrimaryKey:
+            tableName: TB_SESSIONS_ATTRIBUTES
+            columnNames: SESSION_PRIMARY_ID, ATTRIBUTE_NAME
+            constraintName: TB_SESSIONS_ATTRIBUTES_PK
+
+  - changeSet:
+      id: add-constraints-tb_sessions_attributes
+      author: Desenvolvimento
+      comment: "Adiciona chave estrangeira para TB_SESSIONS_ATTRIBUTES do Spring Session"
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: TB_SESSIONS_ATTRIBUTES
+            baseColumnNames: SESSION_PRIMARY_ID
+            constraintName: TB_SESSIONS_ATTRIBUTES_FK
+            referencedTableName: TB_SESSIONS
+            referencedColumnNames: PRIMARY_ID
+            onDelete: CASCADE
