@@ -1,4 +1,14 @@
 app:
+  mail:
+    enabled: ${APP_MAIL_ENABLED:false}
+    from: ${APP_MAIL_FROM:}
+    smtp:
+      host: ${APP_MAIL_SMTP_HOST:}
+      port: ${APP_MAIL_SMTP_PORT:0}
+      username: ${APP_MAIL_SMTP_USERNAME:}
+      password: ${APP_MAIL_SMTP_PASSWORD:}
+      auth: ${APP_MAIL_SMTP_AUTH:true}
+      starttls: ${APP_MAIL_SMTP_STARTTLS:true}
   security:
     hashing:
       # Parâmetros Argon2id seguindo o mínimo recomendado pela OWASP Password Storage

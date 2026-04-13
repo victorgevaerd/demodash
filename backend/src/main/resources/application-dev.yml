@@ -5,6 +5,14 @@
 app:
   env:
     provider: local
+  mail:
+    enabled: ${APP_MAIL_ENABLED:true}
+    from: ${APP_MAIL_FROM:noreply@demodash.local}
+    smtp:
+      host: ${APP_MAIL_SMTP_HOST:localhost}
+      port: ${APP_MAIL_SMTP_PORT:1025}
+      auth: ${APP_MAIL_SMTP_AUTH:false}
+      starttls: ${APP_MAIL_SMTP_STARTTLS:false}
   security:
     cors:
       allowed-origins:

@@ -1,4 +1,14 @@
 app:
+  mail:
+    enabled: false
+    from: ""
+    smtp:
+      host: ""
+      port: 0
+      username: ""
+      password: ""
+      auth: false
+      starttls: false
   security:
     cors:
       allowed-origins:

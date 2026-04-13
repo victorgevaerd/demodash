@@ -2,6 +2,7 @@ package com.demodash.backend.config
 
 import com.demodash.backend.annotation.IntegrationTest
 import com.demodash.backend.common.util.DatabaseCleaner
+import com.demodash.backend.common.util.MailpitTestClient
 import com.demodash.backend.config.security.LoginRateLimitFilter
 import com.demodash.backend.modules.usuario.factory.UsuarioFactory
 import org.junit.jupiter.api.AfterEach
@@ -10,6 +11,8 @@ import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.http.HttpHeaders
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.containers.GenericContainer
+import org.testcontainers.containers.wait.strategy.Wait
 
 @IntegrationTest
 abstract class BaseIntegrationTest {
@@ -25,11 +28,34 @@ abstract class BaseIntegrationTest {
     @Autowired
     private lateinit var loginRateLimitFilter: LoginRateLimitFilter
 
+    // Instanciado com host/port do container para não depender do companion object diretamente.
+    protected val mailpitTestClient: MailpitTestClient by lazy {
+        MailpitTestClient(mailpit.host, mailpit.getMappedPort(8025))
+    }
+
     companion object {
+        // Lembre-se de manter esta imagem sincronizada com a do compose.yaml (serviço 'mailpit').
+        const val MAILPIT_IMAGE = "axllent/mailpit:v1.20.6"
+
+        // Não usar @Container aqui: a extensão @Testcontainers para e reinicia o container
+        // entre test classes, gerando novos mapeamentos de porta e invalidando as
+        // propriedades já bound em MailProperties. O start manual + Ryuk garante um único
+        // container estável durante toda a suíte.
+        @JvmStatic
+        val mailpit: GenericContainer<*> =
+            GenericContainer(MAILPIT_IMAGE)
+                .withExposedPorts(1025, 8025)
+                // Aguarda até que tanto o SMTP (1025) quanto a API HTTP (8025)
+                // estejam aceitando conexões TCP antes de liberar o container.
+                .waitingFor(Wait.forListeningPorts(1025, 8025))
+                .also { it.start() }
+
         @DynamicPropertySource
         @JvmStatic
         fun registerTestProperties(registry: DynamicPropertyRegistry) {
             registry.add("app.env.provider") { "provider-test" }
+            registry.add("app.mail.smtp.host") { mailpit.host }
+            registry.add("app.mail.smtp.port") { mailpit.getMappedPort(1025) }
         }
     }
 
@@ -40,6 +66,7 @@ abstract class BaseIntegrationTest {
         // O LoginRateLimitFilter é singleton, então sem isso os buckets do teste anterior
         // contaminam o próximo (especialmente quando capacity é reduzida para testes).
         loginRateLimitFilter.resetBuckets()
+        mailpitTestClient.limparCaixaDeEntrada()
     }
 
     /**
