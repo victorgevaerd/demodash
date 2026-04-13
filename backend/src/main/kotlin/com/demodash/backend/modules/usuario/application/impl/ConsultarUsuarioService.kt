@@ -2,7 +2,7 @@ package com.demodash.backend.modules.usuario.application.impl
 
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
-import com.demodash.backend.modules.usuario.domain.repository.UsuarioRepository
+import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
 
 @Service

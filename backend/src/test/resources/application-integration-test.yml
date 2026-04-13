@@ -1,4 +1,11 @@
 app:
+  mail:
+    enabled: true
+    from: test@demodash.test
+    smtp:
+      auth: false
+      starttls: false
+      # host e port são injetados via @DynamicPropertySource em BaseIntegrationTest
   security:
     rate-limit:
       login-capacity: 3          # valor reduzido para testes (evitar 5+ chamadas no IT)

@@ -1,6 +1,6 @@
 package com.demodash.backend.modules.usuario.infrastructure.security
 
-import com.demodash.backend.modules.usuario.domain.repository.UsuarioRepository
+import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.security.core.userdetails.User
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService

@@ -4,7 +4,7 @@ import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
-import com.demodash.backend.modules.usuario.domain.repository.UsuarioRepository
+import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
 import java.time.Clock
 
