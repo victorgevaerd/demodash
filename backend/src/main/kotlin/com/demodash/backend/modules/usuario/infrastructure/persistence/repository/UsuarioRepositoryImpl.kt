@@ -2,7 +2,7 @@ package com.demodash.backend.modules.usuario.infrastructure.persistence.reposito
 
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.usuario.domain.model.Usuario
-import com.demodash.backend.modules.usuario.domain.repository.UsuarioRepository
+import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import com.demodash.backend.modules.usuario.infrastructure.persistence.mapper.UsuarioPersistenceMapper
 import org.springframework.stereotype.Repository
 

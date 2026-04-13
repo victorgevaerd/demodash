@@ -3,7 +3,7 @@ package com.demodash.backend.modules.usuario.infrastructure.web
 import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.usuario.domain.repository.UsuarioRepository
+import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse

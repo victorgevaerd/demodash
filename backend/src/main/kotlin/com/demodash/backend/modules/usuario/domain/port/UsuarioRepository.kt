@@ -1,4 +1,4 @@
-package com.demodash.backend.modules.usuario.domain.repository
+package com.demodash.backend.modules.usuario.domain.port
 
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 

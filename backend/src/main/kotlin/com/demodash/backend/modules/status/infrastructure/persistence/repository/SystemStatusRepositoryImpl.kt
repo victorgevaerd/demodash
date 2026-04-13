@@ -1,7 +1,7 @@
 package com.demodash.backend.modules.status.infrastructure.persistence.repository
 
 import com.demodash.backend.modules.status.domain.model.DatabaseStatus
-import com.demodash.backend.modules.status.domain.repository.SystemStatusRepository
+import com.demodash.backend.modules.status.domain.port.SystemStatusRepository
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import kotlin.system.measureNanoTime
