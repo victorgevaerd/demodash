@@ -84,33 +84,41 @@ docker compose up -d
 
 ## Architecture
 
-### Backend — Clean / Hexagonal Architecture
+### Backend — Hexagonal Architecture (Ports & Adapters) with Vertical Slicing
 
 ```
 backend/src/main/kotlin/com/demodash/backend/
-├── modules/           # Feature modules, each with:
-│   ├── application/   # Use cases (business logic)
-│   ├── domain/        # Entities, repository interfaces (ports)
+├── modules/           # Feature modules (vertical slices), each with:
+│   ├── application/
+│   │   ├── port/      # Inbound ports — use case interfaces (called by controllers)
+│   │   └── impl/      # Use case implementations
+│   ├── domain/
+│   │   ├── model/     # Entities and value objects
+│   │   └── port/      # Outbound ports — repository and service interfaces
 │   └── infrastructure/
-│       ├── persistence/  # JPA entities, repository implementations (adapters)
+│       ├── persistence/  # JPA entities, repository adapters
 │       ├── security/     # UserDetailsService, etc.
-│       └── web/          # REST controllers, request/response DTOs
+│       ├── web/          # REST controllers, DTOs, mappers
+│       └── mail/         # Email adapters (email module only)
 ├── common/            # Cross-cutting: exceptions, GlobalExceptionHandler, shared DTOs
-├── config/            # Spring Security, QueryDSL, Clock, AppEnvProperties
+├── config/            # Cross-cutting Spring config, @ConfigurationProperties classes
 └── DeMoDashBackendApplication.kt
 ```
 
-Current modules: `auth`, `usuario` (users), `status` (system health).
+Current modules: `auth`, `usuario` (users), `status` (system health), `email` (async email service).
 
 **Key conventions:**
-- Repository interfaces live in `domain/` and are implemented in `infrastructure/persistence/`
-- Use cases in `application/` depend only on domain interfaces (never on JPA directly)
-- MapStruct is used for entity ↔ DTO mapping
-- QueryDSL for type-safe queries
-- Argon2 (Bouncy Castle) for password hashing
-- Liquibase manages DB schema (`src/main/resources/db/changelog/`)
-- Spring Sessions backed by JDBC (2-hour timeout, HttpOnly + SameSite=None cookies)
-- Spring profiles: `dev` (default local) and `prod`
+- `domain/port/` holds all outbound port interfaces (repositories, services). Implemented in `infrastructure/`.
+- `application/port/` holds inbound port interfaces (use cases). Implemented in `application/impl/`.
+- Use cases in `application/` depend only on `domain/` interfaces (never on JPA directly).
+- Infrastructure adapters (`SmtpEmailSender`, `UsuarioRepositoryImpl`) implement `domain/port/` interfaces — not annotated with `@Service`, wired via `@Bean` methods in a module-local `@Configuration`.
+- Cross-cutting `@ConfigurationProperties` classes (`MailProperties`, `AppEnvProperties`, `SecurityProperties`) live in `config/`, not in modules.
+- MapStruct is used for entity ↔ DTO mapping.
+- QueryDSL for type-safe queries.
+- Argon2 (Bouncy Castle) for password hashing.
+- Liquibase manages DB schema (`src/main/resources/db/changelog/`).
+- Spring Sessions backed by JDBC (2-hour timeout, HttpOnly + SameSite=None cookies).
+- Spring profiles: `dev` (default local) and `prod`.
 
 **Running integration tests:** annotated with `@IntegrationTest`, use Testcontainers (PostgreSQL) for real-DB tests. H2 is available for lightweight unit tests.
 
@@ -203,7 +211,7 @@ The same overrides also live in `src/test/resources/application-integration-test
 These issues define upcoming work — follow their design decisions when implementing:
 
 - **#24 — Authentication** (closed): `POST /auth/login`, session in PostgreSQL via JDBC, session token in cookie.
-- **#25 — Email Service**: `@Async` `EmailService` using `JavaMailSender`; MailCatcher Docker container for dev; text/plain only (no HTML templates).
+- **#25 — Email Service** (implemented, branch `staging`): `EmailSender` port in `modules/email/domain/port/`, `SmtpEmailSender` and `LogEmailSender` adapters. Mailpit as mail catcher in `compose.yaml`. `MailProperties` in `config/`. Feature-gated via `app.mail.enabled`. Text/plain only.
 - **#26 — Authorization (RBAC)**: Custom `Role` and `Permission` entities with Many-to-Many to `Usuario`; `@PreAuthorize` on controllers/services; `@EnableGlobalMethodSecurity(prePostEnabled = true)`; Admin creates user accounts (no self-registration). Permissions follow the pattern `RECURSO:ACAO` (e.g., `EVENTO:CRIAR`, `USUARIO:LISTAR`).
 
 ## Git Conventions
@@ -214,4 +222,4 @@ Conventional Commits are enforced by CommitLint + Husky. Use `npm run commit` in
 - Message language: **Brazilian Portuguese** (e.g., `feat(auth): adiciona autenticação no backend`)
 - Scope is optional but recommended for module-level changes
 - Known types: `feat`, `fix`, `refactor`, `test`, `build`, `chore`, `docs`, `ci`
-- Known scopes (use the closest match): `auth`, `usuario`, `membro`, `financeiro`, `frequencia`, `calendario`, `transparencia`, `status`, `security`, `errors/exceptions`, `config`, `deps`, `npm`, `mvn`
+- Known scopes (use the closest match): `auth`, `usuario`, `email`, `membro`, `financeiro`, `frequencia`, `calendario`, `transparencia`, `status`, `security`, `errors/exceptions`, `config`, `deps`, `npm`, `mvn`
