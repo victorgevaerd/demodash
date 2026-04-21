@@ -14,6 +14,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.web.context.SecurityContextRepository
+import org.springframework.session.FindByIndexNameSessionRepository
+import org.springframework.session.Session
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -27,6 +29,7 @@ class AuthController(
     private val authenticationManager: AuthenticationManager,
     private val securityContextRepository: SecurityContextRepository,
     private val alterarSenhaUseCase: AlterarSenhaUseCase,
+    private val sessionRepository: FindByIndexNameSessionRepository<out Session>,
 ) {
     @PostMapping("/login")
     fun login(
@@ -66,11 +69,22 @@ class AuthController(
             ),
         )
 
-        // Rotação de sessão após troca de senha — previne session fixation.
-        // Invalida a sessão atual, cria uma nova e persiste o SecurityContext existente
-        // (mantém a autenticação, apenas troca o session ID).
         val context = SecurityContextHolder.getContext()
+
+        // Invalida sessão atual (proteção contra session fixation)
         request.getSession(false)?.invalidate()
+
+        // Invalida todas as outras sessões do usuário (outros dispositivos).
+        // Após invalidate() acima, a sessão atual já foi removida do repositório,
+        // portanto findByIndexNameAndIndexValue retorna apenas sessões remanescentes.
+        sessionRepository
+            .findByIndexNameAndIndexValue(
+                FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME,
+                principal.usuarioEmail,
+            ).keys
+            .forEach { sessionRepository.deleteById(it) }
+
+        // Cria nova sessão e persiste o SecurityContext (mantém autenticação, troca session ID)
         request.getSession(true)
         securityContextRepository.saveContext(context, request, response)
     }

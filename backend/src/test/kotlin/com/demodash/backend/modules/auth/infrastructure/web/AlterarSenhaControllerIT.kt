@@ -93,6 +93,30 @@ class AlterarSenhaControllerIT : BaseIntegrationTest() {
         }
 
         @Test
+        @DisplayName("Todas as outras sessões do usuário devem ser invalidadas ao alterar senha")
+        fun `todas as outras sessoes do usuario devem ser invalidadas ao alterar senha`() {
+            val outroDispositivoHeaders = loginAs(USER_EMAIL, USER_PASSWORD)
+
+            val body = mapOf("senha_atual" to USER_PASSWORD, "senha_nova" to NEW_PASSWORD)
+            restTemplate.exchange(
+                ALTERAR_SENHA_URL,
+                HttpMethod.PUT,
+                HttpEntity(body, authHeaders),
+                Void::class.java,
+            )
+
+            val meResponse =
+                restTemplate.exchange(
+                    ME_URL,
+                    HttpMethod.GET,
+                    HttpEntity<Void>(outroDispositivoHeaders),
+                    ApiErrorResponse::class.java,
+                )
+
+            assertThat(meResponse.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
+        }
+
+        @Test
         @DisplayName("Nova sessão emitida deve funcionar após alterar senha")
         fun `nova sessao emitida deve funcionar apos alterar senha`() {
             val body = mapOf("senha_atual" to USER_PASSWORD, "senha_nova" to NEW_PASSWORD)
