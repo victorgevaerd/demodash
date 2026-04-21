@@ -1,5 +1,11 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
+function nextWithPathname(request: NextRequest) {
+  const response = NextResponse.next()
+  response.headers.set('x-pathname', request.nextUrl.pathname)
+  return response
+}
+
 export function proxy(request: NextRequest) {
   const session = request.cookies.get('session')
   const { pathname } = request.nextUrl
@@ -8,7 +14,7 @@ export function proxy(request: NextRequest) {
     if (session) {
       return NextResponse.redirect(new URL('/', request.url))
     }
-    return NextResponse.next()
+    return nextWithPathname(request)
   }
 
   if (!session) {
@@ -19,7 +25,21 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
-  return NextResponse.next()
+  // Cookie leve que sinaliza troca de senha obrigatória — evita round-trip ao backend em
+  // cada request e garante o redirect mesmo para rotas fora do grupo (app) (ex.: 404).
+  const deveAlterarSenha = request.cookies.get('deve-alterar-senha')?.value === 'true'
+
+  if (deveAlterarSenha && pathname !== '/alterar-senha') {
+    const alterarSenhaUrl = new URL('/alterar-senha', request.url)
+    alterarSenhaUrl.searchParams.set('from', pathname)
+    return NextResponse.redirect(alterarSenhaUrl)
+  }
+
+  if (!deveAlterarSenha && pathname === '/alterar-senha') {
+    return NextResponse.redirect(new URL('/', request.url))
+  }
+
+  return nextWithPathname(request)
 }
 
 export const config = {

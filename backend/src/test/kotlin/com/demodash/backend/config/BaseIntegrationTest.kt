@@ -60,7 +60,7 @@ abstract class BaseIntegrationTest {
     }
 
     @AfterEach
-    fun universalTearDown() {
+    open fun universalTearDown() {
         databaseCleaner.resetDatabase()
         // Reseta os buckets do rate limiter para garantir isolamento entre testes.
         // O LoginRateLimitFilter é singleton, então sem isso os buckets do teste anterior

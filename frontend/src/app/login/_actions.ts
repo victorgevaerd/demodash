@@ -106,6 +106,31 @@ export async function authenticate(
   const from = formData.get('from')
   const destination =
     typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/'
+
+  // Consulta deve_alterar_senha com a nova sessão antes de redirecionar para evitar
+  // o double-hop: destino → layout redireciona para /alterar-senha.
+  let deveAlterarSenha = false
+  try {
+    const meResponse = await fetch(`${env.SERVER_API_URL}/v1/me`, {
+      headers: { Cookie: `SESSION=${sessionValue}` },
+    })
+    if (meResponse.ok) {
+      const meBody = (await meResponse.json()) as { deve_alterar_senha: boolean }
+      deveAlterarSenha = meBody.deve_alterar_senha
+    }
+  } catch {
+    // Se /v1/me falhar, o layout trata o redirecionamento como fallback
+  }
+
+  if (deveAlterarSenha) {
+    cookieStore.set('deve-alterar-senha', 'true', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+    })
+    redirect(`/alterar-senha?from=${encodeURIComponent(destination)}`)
+  }
+  cookieStore.delete('deve-alterar-senha')
   redirect(destination)
 }
 
@@ -124,6 +149,7 @@ export async function logout() {
     }
   }
 
+  cookieStore.delete('deve-alterar-senha')
   cookieStore.delete('session')
   redirect('/login')
 }

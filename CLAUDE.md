@@ -150,18 +150,21 @@ frontend/src/
 
 ## Security Controls (Authentication Module)
 
-Controls implemented in the `authentication` branch (issue #24):
+Controls implemented in the `authentication` branch (issue #24) and `authorization` branch (issue #26 PR1):
 
 | Control | Where | Notes |
 |---|---|---|
-| Session fixation protection | `AuthController.login` | Invalidates anonymous session before persisting authenticated context |
+| Session fixation protection | `AuthController.login` + `AuthController.alterarSenha` | Invalidates session before persisting authenticated context; also rotates session on password change |
 | `SessionCreationPolicy.IF_REQUIRED` | `SecurityConfig` | Prevents anonymous-request bloat in `TB_SESSIONS` |
 | Argon2id parameters | `application.yml` | m=19456 KiB, t=2, p=1 — OWASP minimum. Tests use m=4096 for speed. |
 | Timing attack mitigation | `SecurityConfig.daoAuthenticationProvider` | Spring Security 6 built-in `prepareTimingAttackProtection()` — executes a dummy Argon2 comparison for unknown emails |
-| Rate limiting | `LoginRateLimitFilter` | Bucket4j in-memory (token-bucket); 5 attempts/60s per IP; 429 + `Retry-After` header. **Single-node only** — needs Redis/Hazelcast if the backend scales horizontally. |
+| Rate limiting | `LoginRateLimitFilter` | Bucket4j in-memory (token-bucket); 5 attempts/60s per IP for `/v1/auth/login` and `PUT /v1/auth/alterar-senha`; 429 + `Retry-After` header. **Single-node only** — needs Redis/Hazelcast if the backend scales horizontally. |
 | CSRF disabled (justified) | `SecurityConfig` | Safe because the browser never holds a `SESSION` cookie for `api.demodash.com.br` — Next.js server actions extract and re-store it as `session` on `demodash.com.br`. **⚠️ Re-enable if any direct browser→API flow is introduced (e.g. mobile, SDK).** |
 | Cookie: `HttpOnly + Secure + SameSite=None` | `application.yml` + `application-dev.yml` | `Secure=false` only in dev |
 | Open redirect protection | `_actions.ts` | `from` param must start with `/` and not `//` |
+| Bootstrap admin (`BootstrapAdminUsuarioRunner`) | `config/bootstrap/` | Idempotent `ApplicationRunner` creates superuser on first startup from `BOOTSTRAP_ADMIN_*` env vars. Fails fast if env vars are missing and no superuser exists. Never logs the password. |
+| Mandatory password change (`ForcarAlteracaoSenhaFilter`) | `config/security/` | `OncePerRequestFilter` that returns 403 `SENHA_EXPIRADA` for any request when `UsuarioPrincipal.deveAlterarSenha=true`, except `PUT /v1/auth/alterar-senha`, `POST /v1/auth/logout`, `GET /v1/me`. |
+| `Usuario.ativo` via `UserDetails.isEnabled()` | `UsuarioPrincipal` | When `ativo=false`, Spring Security's `DaoAuthenticationProvider` throws `DisabledException` → `GlobalExceptionHandler` returns 403 `ACCOUNT_RESTRICTED`. No custom filter needed. |
 
 ## API Error Response Format
 

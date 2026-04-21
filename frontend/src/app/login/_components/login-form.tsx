@@ -102,7 +102,7 @@ export default function LoginForm({ from }: Props) {
       />
 
       <div className="pt-4">
-        <SubmitButton>Conectar</SubmitButton>
+        <SubmitButton pendingText="Conectando...">Conectar</SubmitButton>
       </div>
 
       {state?.message && !state.field_errors && (
