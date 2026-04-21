@@ -13,6 +13,9 @@ data class BootstrapProperties(
             "app.bootstrap.admin-email não está configurado e nenhum superuser existe. " +
                 "A aplicação não pode iniciar sem um usuário administrador."
         }
+        require(adminEmail.contains('@') && adminEmail.substringAfter('@').contains('.')) {
+            "app.bootstrap.admin-email ('$adminEmail') não é um endereço de e-mail válido."
+        }
         require(adminPassword.isNotBlank()) {
             "app.bootstrap.admin-password não está configurado e nenhum superuser existe. " +
                 "A aplicação não pode iniciar sem um usuário administrador."
