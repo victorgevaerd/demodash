@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 
 import { ApiError, ClientError } from '@/lib/api/errors'
 import { type ErrorResponse, isApiErrorResponse } from '@/lib/api/types'
+import { safeRedirectPath } from '@/utils/redirect'
 
 export async function authenticate(
   prevState: ErrorResponse | null,
@@ -103,9 +104,7 @@ export async function authenticate(
     path: '/',
   })
 
-  const from = formData.get('from')
-  const destination =
-    typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/'
+  const destination = safeRedirectPath(formData.get('from') as string | null)
 
   // Consulta deve_alterar_senha com a nova sessão antes de redirecionar para evitar
   // o double-hop: destino → layout redireciona para /alterar-senha.
@@ -126,6 +125,7 @@ export async function authenticate(
     cookieStore.set('deve-alterar-senha', 'true', {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 2,
       path: '/',
     })
     redirect(`/alterar-senha?from=${encodeURIComponent(destination)}`)

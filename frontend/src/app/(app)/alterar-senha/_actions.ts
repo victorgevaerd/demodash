@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 
 import { ApiError, ClientError } from '@/lib/api/errors'
 import { type ErrorResponse, isApiErrorResponse } from '@/lib/api/types'
+import { safeRedirectPath } from '@/utils/redirect'
 
 export type AlterarSenhaState = ErrorResponse | null
 
@@ -126,7 +127,5 @@ export async function alterarSenha(
   }
 
   cookieStore.delete('deve-alterar-senha')
-  const safeFrom =
-    typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/'
-  redirect(safeFrom)
+  redirect(safeRedirectPath(from))
 }
