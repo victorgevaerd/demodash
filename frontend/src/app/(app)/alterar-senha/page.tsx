@@ -22,6 +22,9 @@ export default async function AlterarSenhaPage({
     redirect('/api/sessao/limpar?para=/login')
   }
 
+  // redirect() lança um erro especial (NEXT_REDIRECT) que não pode ser capturado por
+  // um catch genérico — a chamada deve ficar fora do try/catch.
+  let redirectTarget: string | null = null
   try {
     const meResponse = await fetch(`${env.SERVER_API_URL}/v1/me`, {
       headers: { Cookie: `SESSION=${sessionToken}` },
@@ -30,18 +33,20 @@ export default async function AlterarSenhaPage({
 
     if (meResponse.status === 401) {
       // Sessão expirada ou invalidada (ex.: outro dispositivo trocou a senha)
-      redirect('/api/sessao/limpar?para=/login')
-    }
-
-    if (meResponse.ok) {
+      redirectTarget = '/api/sessao/limpar?para=/login'
+    } else if (meResponse.ok) {
       const body = (await meResponse.json()) as { deve_alterar_senha: boolean }
       if (!body.deve_alterar_senha) {
         // Senha já foi trocada em outro dispositivo — limpa cookies e vai para home
-        redirect('/api/sessao/limpar?para=/')
+        redirectTarget = '/api/sessao/limpar?para=/'
       }
     }
   } catch {
     // Erro de rede — permite a página renderizar; o formulário falhará com erro de rede
+  }
+
+  if (redirectTarget) {
+    redirect(redirectTarget)
   }
 
   return (
