@@ -13,12 +13,19 @@ import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Filtro de rate limiting para o endpoint de login (POST /v1/auth/login).
+ * Filtro de rate limiting para os endpoints de autenticação custosos (POST /v1/auth/login
+ * e PUT /v1/auth/alterar-senha).
  *
  * Aplica um limite de tentativas por IP baseado no algoritmo token-bucket (Bucket4j).
  * O filtro roda antes do pipeline de autenticação do Spring Security, rejeitando
  * requisições excessivas ANTES de qualquer hash Argon2 ser executado — fundamental
  * para evitar DoS aproveitando o custo intencional de ~100ms por hash.
+ *
+ * **Bucket compartilhado por IP:** login e alterar-senha consomem o mesmo bucket.
+ * Decisão intencional — ambos envolvem hashing Argon2, e a superfície de ataque é a
+ * mesma (enumeração de credenciais por força bruta). Efeito colateral esperado: 5
+ * tentativas erradas em alterar-senha bloqueiam temporariamente o login do mesmo IP,
+ * e vice-versa. Aceitável para o porte atual (single-node, usuários internos).
  *
  * A chave de rate limiting é o IP do cliente: X-Forwarded-For (primeiro IP válido
  * da cadeia) se presente, senão remoteAddr.
