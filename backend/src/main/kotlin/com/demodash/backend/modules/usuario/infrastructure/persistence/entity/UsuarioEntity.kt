@@ -19,6 +19,12 @@ data class UsuarioEntity(
     val email: String,
     @Column(name = "PASSWORD_HASH", nullable = false)
     val passwordHash: String,
+    @Column(name = "SUPERUSER", nullable = false)
+    val superuser: Boolean,
+    @Column(name = "ST_ATIVO", nullable = false)
+    val ativo: Boolean,
+    @Column(name = "ST_DEVE_ALTERAR_SENHA", nullable = false)
+    val deveAlterarSenha: Boolean,
     @Column(name = "CREATED_AT", nullable = false, updatable = false)
     val createdAt: Instant,
     @Column(name = "UPDATED_AT", nullable = false)

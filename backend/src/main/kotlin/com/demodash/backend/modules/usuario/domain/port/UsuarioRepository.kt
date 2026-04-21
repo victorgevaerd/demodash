@@ -16,4 +16,6 @@ interface UsuarioRepository {
     fun findByEmail(email: String): Usuario?
 
     fun findOneByEmail(email: String): Usuario
+
+    fun existsBySuperuserTrue(): Boolean
 }

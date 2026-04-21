@@ -24,19 +24,23 @@ class UsuarioPersistenceMapperTest {
                 username = "teste",
                 email = "teste@email.com",
                 passwordHash = "senha123",
+                superuser = false,
+                ativo = true,
+                deveAlterarSenha = false,
                 createdAt = FAKE_INSTANT,
                 updatedAt = FAKE_INSTANT,
             )
 
         val domain = mapper.toDomain(entity)
 
-        assertThat(domain)
-            .isNotNull()
-            .isInstanceOf(Usuario::class.java)
+        assertThat(domain).isNotNull().isInstanceOf(Usuario::class.java)
         assertThat(domain.id).isEqualTo(FAKE_UUID)
         assertThat(domain.username).isEqualTo("teste")
         assertThat(domain.email).isEqualTo("teste@email.com")
         assertThat(domain.passwordHash).isEqualTo("senha123")
+        assertThat(domain.superuser).isFalse()
+        assertThat(domain.ativo).isTrue()
+        assertThat(domain.deveAlterarSenha).isFalse()
         assertThat(domain.createdAt).isEqualTo(FAKE_INSTANT)
         assertThat(domain.updatedAt).isEqualTo(FAKE_INSTANT)
     }
@@ -49,19 +53,23 @@ class UsuarioPersistenceMapperTest {
                 username = "teste",
                 email = "teste@email.com",
                 passwordHash = "senha123",
+                superuser = true,
+                ativo = true,
+                deveAlterarSenha = true,
                 createdAt = FAKE_INSTANT,
                 updatedAt = FAKE_INSTANT,
             )
 
         val entity = mapper.toEntity(domain)
 
-        assertThat(entity)
-            .isNotNull()
-            .isInstanceOf(UsuarioEntity::class.java)
+        assertThat(entity).isNotNull().isInstanceOf(UsuarioEntity::class.java)
         assertThat(entity.id).isEqualTo(FAKE_UUID)
         assertThat(entity.username).isEqualTo("teste")
         assertThat(entity.email).isEqualTo("teste@email.com")
         assertThat(entity.passwordHash).isEqualTo("senha123")
+        assertThat(entity.superuser).isTrue()
+        assertThat(entity.ativo).isTrue()
+        assertThat(entity.deveAlterarSenha).isTrue()
         assertThat(entity.createdAt).isEqualTo(FAKE_INSTANT)
         assertThat(entity.updatedAt).isEqualTo(FAKE_INSTANT)
     }

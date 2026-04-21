@@ -36,6 +36,7 @@ class CriarUsuarioService(
                 email = command.email,
                 passwordHash = passwordHash,
                 clock = clock,
+                ativo = true,
             )
 
         return usuarioRepository.save(novoUsuario)

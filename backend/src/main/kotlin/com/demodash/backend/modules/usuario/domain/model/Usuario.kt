@@ -9,6 +9,9 @@ data class Usuario(
     val username: String,
     val email: String,
     val passwordHash: String,
+    val superuser: Boolean = false,
+    val ativo: Boolean = false,
+    val deveAlterarSenha: Boolean = false,
     val createdAt: Instant,
     val updatedAt: Instant,
 ) {
@@ -18,15 +21,19 @@ data class Usuario(
             email: String,
             passwordHash: String,
             clock: Clock,
+            superuser: Boolean = false,
+            ativo: Boolean = false,
+            deveAlterarSenha: Boolean = false,
         ): Usuario {
             val now = clock.instant()
-            val id = UUID.randomUUID()
-
             return Usuario(
-                id = id,
+                id = UUID.randomUUID(),
                 username = username,
                 email = email,
                 passwordHash = passwordHash,
+                superuser = superuser,
+                ativo = ativo,
+                deveAlterarSenha = deveAlterarSenha,
                 createdAt = now,
                 updatedAt = now,
             )
