@@ -16,6 +16,7 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
@@ -105,9 +106,14 @@ class SecurityConfig(
         LoginRateLimitFilter(responder, securityProperties)
 
     @Bean
+    fun forcarAlteracaoSenhaFilter(responder: AuthErrorResponder): ForcarAlteracaoSenhaFilter =
+        ForcarAlteracaoSenhaFilter(responder)
+
+    @Bean
     fun securityFilterChain(
         http: HttpSecurity,
         loginRateLimitFilter: LoginRateLimitFilter,
+        forcarAlteracaoSenhaFilter: ForcarAlteracaoSenhaFilter,
     ): SecurityFilterChain {
         http
             // CSRF desabilitado com segurança porque:
@@ -156,9 +162,12 @@ class SecurityConfig(
             // Desabilita autenticação básica HTTP e login por formulário HTML
             .httpBasic { it.disable() }
             .formLogin { it.disable() }
-            // Rate limiting para o endpoint de login — roda antes da autenticação para rejeitar
+            // Rate limiting para login e alterar-senha — roda antes da autenticação para rejeitar
             // requisições excessivas ANTES de qualquer processamento caro (ex: hash Argon2).
             .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter::class.java)
+            // Bloqueia todas as rotas (exceto whitelist) quando deveAlterarSenha=true.
+            // Deve rodar após o carregamento do SecurityContext (sessão → UsuarioPrincipal).
+            .addFilterAfter(forcarAlteracaoSenhaFilter, AnonymousAuthenticationFilter::class.java)
             // Configuração de Logout
             .logout { logout ->
                 logout

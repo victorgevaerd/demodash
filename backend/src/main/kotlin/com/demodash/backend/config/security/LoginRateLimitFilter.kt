@@ -6,6 +6,7 @@ import io.github.bucket4j.Bucket
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.web.filter.OncePerRequestFilter
 import java.time.Duration
@@ -32,7 +33,7 @@ class LoginRateLimitFilter(
 ) : OncePerRequestFilter() {
     companion object {
         private const val LOGIN_PATH = "/v1/auth/login"
-        private const val HTTP_METHOD_POST = "POST"
+        private const val ALTERAR_SENHA_PATH = "/v1/auth/alterar-senha"
         private const val RETRY_AFTER_HEADER = "Retry-After"
     }
 
@@ -44,8 +45,11 @@ class LoginRateLimitFilter(
      */
     fun resetBuckets() = buckets.clear()
 
-    override fun shouldNotFilter(request: HttpServletRequest): Boolean =
-        !(request.method == HTTP_METHOD_POST && request.requestURI == LOGIN_PATH)
+    override fun shouldNotFilter(request: HttpServletRequest): Boolean {
+        val isLogin = request.method == HttpMethod.POST.name() && request.requestURI == LOGIN_PATH
+        val isAlterarSenha = request.method == HttpMethod.PUT.name() && request.requestURI == ALTERAR_SENHA_PATH
+        return !(isLogin || isAlterarSenha)
+    }
 
     override fun doFilterInternal(
         request: HttpServletRequest,
