@@ -25,6 +25,7 @@ class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
         private const val ME_URL = "/v1/me"
         private const val LOGOUT_URL = "/v1/auth/logout"
         private const val ALTERAR_SENHA_URL = "/v1/auth/alterar-senha"
+        private const val USUARIOS_URL = "/v1/usuarios"
     }
 
     private lateinit var authHeaders: HttpHeaders
@@ -107,10 +108,7 @@ class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
     @Nested
     @DisplayName("Após alterar senha")
     inner class AposAlterarSenha {
-        @Test
-        @DisplayName("Deve liberar acesso após alterar senha com sucesso")
-        fun `deve liberar acesso apos alterar senha com sucesso`() {
-            // Altera a senha (whitelisted — passa mesmo com deveAlterarSenha=true)
+        private fun alterarSenhaEObterNovasSessao(): HttpHeaders {
             val alterarBody = mapOf("senha_atual" to USER_PASSWORD, "senha_nova" to NEW_PASSWORD)
             val alterarResponse =
                 restTemplate.exchange(
@@ -120,22 +118,44 @@ class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
                     Void::class.java,
                 )
             assertThat(alterarResponse.statusCode).isEqualTo(HttpStatus.NO_CONTENT)
-
-            // Usa nova sessão emitida pelo alterar-senha
             val newSessionCookieHeader = alterarResponse.headers.getFirst(HttpHeaders.SET_COOKIE)!!
             val newSessionCookie = newSessionCookieHeader.split(";").first().trim()
-            val newHeaders = HttpHeaders().apply { add(HttpHeaders.COOKIE, newSessionCookie) }
+            return HttpHeaders().apply { add(HttpHeaders.COOKIE, newSessionCookie) }
+        }
 
-            // Agora deve ter acesso a rotas antes bloqueadas
-            val meResponse =
+        @Test
+        @DisplayName("Deve liberar acesso a rota não-whitelisted após alterar senha (SecurityContext atualizado)")
+        fun `deve liberar acesso a rota nao-whitelisted apos alterar senha`() {
+            val newHeaders = alterarSenhaEObterNovasSessao()
+
+            // /v1/usuarios não está na whitelist — seria bloqueado com 403 SENHA_EXPIRADA
+            // se o SecurityContext ainda tivesse deveAlterarSenha=true.
+            val response =
                 restTemplate.exchange(
-                    ME_URL,
+                    USUARIOS_URL,
                     HttpMethod.GET,
                     HttpEntity<Void>(newHeaders),
                     Void::class.java,
                 )
 
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        }
+
+        @Test
+        @DisplayName("GET /v1/me deve retornar deveAlterarSenha=false na nova sessão")
+        fun `GET me deve retornar deveAlterarSenha false na nova sessao`() {
+            val newHeaders = alterarSenhaEObterNovasSessao()
+
+            val meResponse =
+                restTemplate.exchange(
+                    ME_URL,
+                    HttpMethod.GET,
+                    HttpEntity<Void>(newHeaders),
+                    com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse::class.java,
+                )
+
             assertThat(meResponse.statusCode).isEqualTo(HttpStatus.OK)
+            assertThat(meResponse.body!!.deveAlterarSenha).isFalse()
         }
     }
 }

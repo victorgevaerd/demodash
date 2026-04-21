@@ -13,6 +13,7 @@ import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.web.context.SecurityContextRepository
 import org.springframework.session.FindByIndexNameSessionRepository
 import org.springframework.session.Session
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController
 class AuthController(
     private val authenticationManager: AuthenticationManager,
     private val securityContextRepository: SecurityContextRepository,
+    private val userDetailsService: UserDetailsService,
     private val alterarSenhaUseCase: AlterarSenhaUseCase,
     private val sessionRepository: FindByIndexNameSessionRepository<out Session>,
 ) {
@@ -69,7 +71,16 @@ class AuthController(
             ),
         )
 
-        val context = SecurityContextHolder.getContext()
+        // Recarrega o principal do banco para obter deveAlterarSenha=false atualizado.
+        // O SecurityContext existente ainda tem deveAlterarSenha=true (valor do momento
+        // do login); sem recarga, o ForcarAlteracaoSenhaFilter continuaria bloqueando
+        // requisições do mesmo dispositivo mesmo após a troca bem-sucedida.
+        val principalAtualizado = userDetailsService.loadUserByUsername(principal.usuarioEmail)
+        val novaAuthentication =
+            UsernamePasswordAuthenticationToken(principalAtualizado, null, principalAtualizado.authorities)
+        val novoContext = SecurityContextHolder.createEmptyContext()
+        novoContext.authentication = novaAuthentication
+        SecurityContextHolder.setContext(novoContext)
 
         // Invalida sessão atual (proteção contra session fixation)
         request.getSession(false)?.invalidate()
@@ -84,8 +95,8 @@ class AuthController(
             ).keys
             .forEach { sessionRepository.deleteById(it) }
 
-        // Cria nova sessão e persiste o SecurityContext (mantém autenticação, troca session ID)
+        // Cria nova sessão e persiste o contexto atualizado (troca session ID, novo principal)
         request.getSession(true)
-        securityContextRepository.saveContext(context, request, response)
+        securityContextRepository.saveContext(novoContext, request, response)
     }
 }

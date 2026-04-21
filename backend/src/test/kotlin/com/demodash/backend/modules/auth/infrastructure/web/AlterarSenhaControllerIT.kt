@@ -2,7 +2,7 @@ package com.demodash.backend.modules.auth.infrastructure.web
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
+import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
@@ -137,11 +137,12 @@ class AlterarSenhaControllerIT : BaseIntegrationTest() {
                     ME_URL,
                     HttpMethod.GET,
                     HttpEntity<Void>(newHeaders),
-                    UsuarioResponse::class.java,
+                    MeResponse::class.java,
                 )
 
             assertThat(meResponse.statusCode).isEqualTo(HttpStatus.OK)
             assertThat(meResponse.body!!.email).isEqualTo(USER_EMAIL)
+            assertThat(meResponse.body!!.deveAlterarSenha).isFalse()
         }
     }
 
