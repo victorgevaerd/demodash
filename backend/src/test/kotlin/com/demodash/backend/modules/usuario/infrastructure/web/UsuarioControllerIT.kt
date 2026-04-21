@@ -19,7 +19,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.RequestEntity
-import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -32,7 +32,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
     @Autowired
     private lateinit var passwordEncoderPort: PasswordEncoderPort
 
-    @MockitoBean
+    @MockitoSpyBean
     private lateinit var clock: Clock
 
     private lateinit var authHeaders: HttpHeaders

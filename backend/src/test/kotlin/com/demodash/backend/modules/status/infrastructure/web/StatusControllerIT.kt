@@ -12,6 +12,7 @@ import org.mockito.kotlin.whenever
 import org.springframework.boot.info.BuildProperties
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -20,7 +21,7 @@ class StatusControllerIT : BaseIntegrationTest() {
     @MockitoBean
     private lateinit var mockBuildProperties: BuildProperties
 
-    @MockitoBean
+    @MockitoSpyBean
     private lateinit var clock: Clock
 
     companion object {

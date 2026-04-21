@@ -1,0 +1,136 @@
+package com.demodash.backend.config.bootstrap
+
+import com.demodash.backend.modules.usuario.application.port.CriarUsuarioAdminUseCase
+import com.demodash.backend.modules.usuario.domain.model.Usuario
+import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.extension.ExtendWith
+import org.mockito.Mock
+import org.mockito.junit.jupiter.MockitoExtension
+import org.mockito.kotlin.any
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
+import org.springframework.boot.DefaultApplicationArguments
+import java.time.Instant
+import java.util.UUID
+
+@ExtendWith(MockitoExtension::class)
+@DisplayName("BootstrapAdminUsuarioRunner")
+class BootstrapAdminUsuarioRunnerTest {
+    @Mock
+    private lateinit var criarUsuarioAdminUseCase: CriarUsuarioAdminUseCase
+
+    @Mock
+    private lateinit var usuarioRepository: UsuarioRepository
+
+    private val fakeAdmin =
+        Usuario(
+            id = UUID.randomUUID(),
+            username = "admin",
+            email = "admin@test.com",
+            passwordHash = "HASH",
+            superuser = true,
+            ativo = true,
+            deveAlterarSenha = true,
+            createdAt = Instant.now(),
+            updatedAt = Instant.now(),
+        )
+
+    private fun runner(
+        email: String = "admin@test.com",
+        password: String = "Senha123",
+        username: String = "admin",
+    ) = BootstrapAdminUsuarioRunner(
+        criarUsuarioAdminUseCase,
+        usuarioRepository,
+        BootstrapProperties(adminUsername = username, adminEmail = email, adminPassword = password),
+    )
+
+    @Test
+    @DisplayName("Deve ignorar bootstrap quando superuser já existe")
+    fun `deve ignorar bootstrap quando superuser ja existe`() {
+        whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(true)
+
+        runner().run(DefaultApplicationArguments())
+
+        verify(criarUsuarioAdminUseCase, never()).execute(any())
+    }
+
+    @Test
+    @DisplayName("Deve lançar IllegalArgumentException se adminEmail estiver em branco")
+    fun `deve lancar IllegalArgumentException se adminEmail estiver em branco`() {
+        whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
+
+        assertThrows<IllegalArgumentException> { runner(email = "   ").run(DefaultApplicationArguments()) }
+
+        verify(criarUsuarioAdminUseCase, never()).execute(any())
+    }
+
+    @Test
+    @DisplayName("Deve lançar IllegalArgumentException se adminPassword estiver em branco")
+    fun `deve lancar IllegalArgumentException se adminPassword estiver em branco`() {
+        whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
+
+        assertThrows<IllegalArgumentException> { runner(password = "").run(DefaultApplicationArguments()) }
+
+        verify(criarUsuarioAdminUseCase, never()).execute(any())
+    }
+
+    @Test
+    @DisplayName("Deve fazer trim do email e password antes de usar")
+    fun `deve fazer trim do email e password antes de usar`() {
+        whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
+        whenever(criarUsuarioAdminUseCase.execute(any())).thenReturn(fakeAdmin)
+
+        runner(email = "  admin@test.com  ", password = "  Senha123  ").run(DefaultApplicationArguments())
+
+        verify(criarUsuarioAdminUseCase).execute(
+            CriarUsuarioAdminUseCase.CriarAdminCommand(
+                username = "admin",
+                email = "admin@test.com",
+                password = "Senha123",
+            ),
+        )
+    }
+
+    @Test
+    @DisplayName("Deve usar 'admin' como username padrão quando adminUsername estiver em branco")
+    fun `deve usar admin como username padrao quando adminUsername estiver em branco`() {
+        whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
+        whenever(criarUsuarioAdminUseCase.execute(any())).thenReturn(fakeAdmin)
+
+        runner(username = "   ").run(DefaultApplicationArguments())
+
+        verify(criarUsuarioAdminUseCase).execute(
+            CriarUsuarioAdminUseCase.CriarAdminCommand(
+                username = "admin",
+                email = "admin@test.com",
+                password = "Senha123",
+            ),
+        )
+    }
+
+    @Test
+    @DisplayName("Deve criar admin com username, email e senha informados")
+    fun `deve criar admin com username email e senha informados`() {
+        whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
+        whenever(criarUsuarioAdminUseCase.execute(any())).thenReturn(fakeAdmin)
+
+        runner(
+            email = "admin@test.com",
+            password = "Senha123",
+            username = "superadmin",
+        ).run(DefaultApplicationArguments())
+
+        verify(criarUsuarioAdminUseCase).execute(
+            CriarUsuarioAdminUseCase.CriarAdminCommand(
+                username = "superadmin",
+                email = "admin@test.com",
+                password = "Senha123",
+            ),
+        )
+    }
+}
