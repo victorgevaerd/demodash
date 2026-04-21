@@ -25,10 +25,10 @@ class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
         private const val ME_URL = "/v1/me"
         private const val LOGOUT_URL = "/v1/auth/logout"
         private const val ALTERAR_SENHA_URL = "/v1/auth/alterar-senha"
-        private const val USUARIOS_URL = "/v1/usuarios"
     }
 
     private lateinit var authHeaders: HttpHeaders
+    private lateinit var usuarioUrl: String
 
     @BeforeEach
     fun setup() {
@@ -39,6 +39,7 @@ class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
         // Força deveAlterarSenha=true diretamente no banco
         val entity = usuarioJpaRepository.findByEmailIgnoreCase(USER_EMAIL)!!
         usuarioJpaRepository.save(entity.copy(deveAlterarSenha = true))
+        usuarioUrl = "/v1/usuarios/${entity.username}"
 
         authHeaders = loginAs(USER_EMAIL, USER_PASSWORD)
     }
@@ -51,7 +52,7 @@ class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
         fun `deve bloquear acesso a rota arbitraria com SENHA_EXPIRADA`() {
             val response =
                 restTemplate.exchange(
-                    "/v1/usuarios",
+                    usuarioUrl,
                     HttpMethod.GET,
                     HttpEntity<Void>(authHeaders),
                     ApiErrorResponse::class.java,
@@ -128,11 +129,11 @@ class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
         fun `deve liberar acesso a rota nao-whitelisted apos alterar senha`() {
             val newHeaders = alterarSenhaEObterNovasSessao()
 
-            // /v1/usuarios não está na whitelist — seria bloqueado com 403 SENHA_EXPIRADA
+            // /v1/usuarios/{username} não está na whitelist — seria bloqueado com 403 SENHA_EXPIRADA
             // se o SecurityContext ainda tivesse deveAlterarSenha=true.
             val response =
                 restTemplate.exchange(
-                    USUARIOS_URL,
+                    usuarioUrl,
                     HttpMethod.GET,
                     HttpEntity<Void>(newHeaders),
                     Void::class.java,
