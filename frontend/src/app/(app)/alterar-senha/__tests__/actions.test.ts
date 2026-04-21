@@ -87,15 +87,15 @@ describe('alterarSenha', () => {
     expect(redirect).toHaveBeenCalledWith('/')
   })
 
-  it('redireciona para /login quando não há sessão', async () => {
+  it('redireciona para limpeza de sessão quando não há sessão', async () => {
     mockCookieStore.get.mockReturnValue(undefined)
 
     await alterarSenha(null, makeFormData('senhaAtual123', 'novaSenha12345'))
 
-    expect(redirect).toHaveBeenCalledWith('/login?from=/alterar-senha')
+    expect(redirect).toHaveBeenCalledWith('/api/sessao/limpar?para=/login')
   })
 
-  it('redireciona para /login em resposta 401', async () => {
+  it('redireciona para limpeza de sessão em resposta 401 (sessão inválida ou expirada)', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValue({
       ok: false,
       status: 401,
@@ -104,7 +104,7 @@ describe('alterarSenha', () => {
 
     await alterarSenha(null, makeFormData('senhaAtual123', 'novaSenha12345'))
 
-    expect(redirect).toHaveBeenCalledWith('/login?from=/alterar-senha')
+    expect(redirect).toHaveBeenCalledWith('/api/sessao/limpar?para=/login')
   })
 
   it('retorna erro com field_errors.senhaAtual para BUSINESS_RULE_VIOLATION', async () => {

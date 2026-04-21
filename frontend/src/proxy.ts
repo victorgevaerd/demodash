@@ -27,6 +27,12 @@ export function proxy(request: NextRequest) {
 
   // Cookie leve que sinaliza troca de senha obrigatória — evita round-trip ao backend em
   // cada request e garante o redirect mesmo para rotas fora do grupo (app) (ex.: 404).
+  // Route Handler de limpeza de cookies — deve passar sem interceptação mesmo quando
+  // deve-alterar-senha=true, pois é ele quem apaga os cookies e redireciona.
+  if (pathname === '/api/sessao/limpar') {
+    return nextWithPathname(request)
+  }
+
   const deveAlterarSenha = request.cookies.get('deve-alterar-senha')?.value === 'true'
 
   if (deveAlterarSenha && pathname !== '/alterar-senha') {

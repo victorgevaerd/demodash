@@ -21,7 +21,7 @@ export async function alterarSenha(
   const sessionToken = cookieStore.get('session')?.value
 
   if (!sessionToken) {
-    redirect('/login?from=/alterar-senha')
+    redirect('/api/sessao/limpar?para=/login')
   }
 
   let response: Response
@@ -43,7 +43,7 @@ export async function alterarSenha(
   }
 
   if (response.status === 401) {
-    redirect('/login?from=/alterar-senha')
+    redirect('/api/sessao/limpar?para=/login')
   }
 
   if (response.status === 429) {
