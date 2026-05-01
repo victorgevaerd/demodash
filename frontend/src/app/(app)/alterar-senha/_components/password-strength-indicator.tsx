@@ -1,6 +1,6 @@
-type Strength = 'fraca' | 'media' | 'forte'
+export type Strength = 'fraca' | 'media' | 'forte'
 
-function calcularForca(senha: string): Strength {
+export function calcularForca(senha: string): Strength {
   if (senha.length === 0) return 'fraca'
   const temLetra = /[a-zA-Z]/.test(senha)
   const temDigito = /\d/.test(senha)
