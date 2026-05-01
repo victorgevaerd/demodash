@@ -1,8 +1,12 @@
 package com.demodash.backend.config.bootstrap
 
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioAdminUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -13,6 +17,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.slf4j.LoggerFactory
 import org.springframework.boot.DefaultApplicationArguments
 import java.time.Instant
 import java.util.UUID
@@ -132,5 +137,27 @@ class BootstrapAdminUsuarioRunnerTest {
                 password = "Senha123",
             ),
         )
+    }
+
+    @Test
+    @DisplayName("Deve logar username e email mas nunca a senha no bootstrap")
+    fun `deve logar username e email mas nunca a senha no bootstrap`() {
+        whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
+        whenever(criarUsuarioAdminUseCase.execute(any())).thenReturn(fakeAdmin)
+
+        val logger = LoggerFactory.getLogger(BootstrapAdminUsuarioRunner::class.java) as Logger
+        val appender = ListAppender<ILoggingEvent>().also { it.start() }
+        logger.addAppender(appender)
+
+        try {
+            runner(email = "admin@test.com", password = "SenhaSecreta123", username = "admin")
+                .run(DefaultApplicationArguments())
+        } finally {
+            logger.detachAppender(appender)
+        }
+
+        val mensagens = appender.list.map { it.formattedMessage }
+        assertThat(mensagens).anyMatch { it.contains("admin") && it.contains("admin@test.com") }
+        assertThat(mensagens).noneMatch { it.contains("SenhaSecreta123") }
     }
 }
