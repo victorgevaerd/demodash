@@ -52,10 +52,10 @@ export const NAV_LINKS_RECORD: Record<
   },
   config: {
     name: 'Configurações',
-    href: '/settings',
+    href: '/configuracoes',
     Icon: SettingsOutlined,
-    showSideNav: false,
-    showBottomNav: false,
+    showSideNav: true,
+    showBottomNav: true,
   },
 }
 
