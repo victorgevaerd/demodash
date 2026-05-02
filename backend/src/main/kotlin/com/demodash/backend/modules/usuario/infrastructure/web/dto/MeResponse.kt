@@ -10,6 +10,7 @@ data class MeResponse(
     val superuser: Boolean,
     val ativo: Boolean,
     val deveAlterarSenha: Boolean,
+    val authorities: List<String>,
     val createdAt: Instant,
     val updatedAt: Instant,
 )

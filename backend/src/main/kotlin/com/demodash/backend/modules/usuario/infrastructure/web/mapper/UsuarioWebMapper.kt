@@ -8,6 +8,7 @@ import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioR
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import org.mapstruct.Mapper
+import org.mapstruct.Mapping
 
 @Mapper(componentModel = "spring")
 interface UsuarioWebMapper {
@@ -17,5 +18,7 @@ interface UsuarioWebMapper {
 
     fun toResponse(domain: Usuario): UsuarioResponse
 
+    // authorities não existe em Usuario — preenchido pelo controller a partir do SecurityContext.
+    @Mapping(target = "authorities", expression = "java(java.util.Collections.emptyList())")
     fun toMeResponse(domain: Usuario): MeResponse
 }
