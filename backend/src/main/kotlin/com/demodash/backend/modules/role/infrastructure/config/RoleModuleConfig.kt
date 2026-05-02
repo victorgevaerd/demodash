@@ -6,6 +6,7 @@ import com.demodash.backend.modules.role.application.impl.DeletarRoleService
 import com.demodash.backend.modules.role.application.impl.EditarRoleService
 import com.demodash.backend.modules.role.application.impl.ListarPermissionsService
 import com.demodash.backend.modules.role.application.impl.ListarRolesService
+import com.demodash.backend.modules.role.application.impl.PermissionResolver
 import com.demodash.backend.modules.role.application.impl.SessionInvalidacaoService
 import com.demodash.backend.modules.role.application.port.BuscarRoleUseCase
 import com.demodash.backend.modules.role.application.port.CriarRoleUseCase
@@ -51,23 +52,27 @@ class RoleModuleConfig {
     ): SessionInvalidacaoService = SessionInvalidacaoService(sessionRepository, usuarioRepository)
 
     @Bean
+    fun permissionResolver(permissionRepository: PermissionRepository): PermissionResolver =
+        PermissionResolver(permissionRepository)
+
+    @Bean
     fun listarPermissionsUseCase(permissionRepository: PermissionRepository): ListarPermissionsUseCase =
         ListarPermissionsService(permissionRepository)
 
     @Bean
     fun criarRoleUseCase(
         roleRepository: RoleRepository,
-        permissionRepository: PermissionRepository,
+        permissionResolver: PermissionResolver,
         clock: Clock,
-    ): CriarRoleUseCase = CriarRoleService(roleRepository, permissionRepository, clock)
+    ): CriarRoleUseCase = CriarRoleService(roleRepository, permissionResolver, clock)
 
     @Bean
     fun editarRoleUseCase(
         roleRepository: RoleRepository,
-        permissionRepository: PermissionRepository,
+        permissionResolver: PermissionResolver,
         sessionInvalidacaoService: SessionInvalidacaoService,
         clock: Clock,
-    ): EditarRoleUseCase = EditarRoleService(roleRepository, permissionRepository, sessionInvalidacaoService, clock)
+    ): EditarRoleUseCase = EditarRoleService(roleRepository, permissionResolver, sessionInvalidacaoService, clock)
 
     @Bean
     fun deletarRoleUseCase(

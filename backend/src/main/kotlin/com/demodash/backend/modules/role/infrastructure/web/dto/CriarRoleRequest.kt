@@ -14,6 +14,7 @@ data class CriarRoleRequest(
         message = "O nome deve conter apenas letras, números, espaços, hifens ou underscores.",
     )
     val nome: String,
+    @field:Size(max = 255, message = "A descrição deve ter no máximo 255 caracteres.")
     val descricao: String?,
     @field:NotNull(message = "A lista de permissões é obrigatória.")
     @field:Size(min = 1, message = "Selecione ao menos uma permissão.")
