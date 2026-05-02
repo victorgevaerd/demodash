@@ -20,7 +20,3 @@ export function hasAuthority(me: MeData, permission: Permission): boolean {
   if (me.superuser) return true
   return me.authorities.includes(permission)
 }
-
-export function canAccessConfigPage(me: MeData): boolean {
-  return me.superuser || hasAuthority(me, 'ROLE:LISTAR' as Permission)
-}
