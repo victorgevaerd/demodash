@@ -2,6 +2,7 @@ package com.demodash.backend.modules.role.application
 
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.impl.EditarRoleService
+import com.demodash.backend.modules.role.application.impl.PermissionResolver
 import com.demodash.backend.modules.role.application.impl.SessionInvalidacaoService
 import com.demodash.backend.modules.role.application.port.EditarRoleUseCase
 import com.demodash.backend.modules.role.domain.exception.PermissaoSistemaRequerAdminException
@@ -9,7 +10,6 @@ import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoExcep
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaImutavelException
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.model.Role
-import com.demodash.backend.modules.role.domain.port.PermissionRepository
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -33,7 +33,7 @@ import java.util.UUID
 class EditarRoleServiceTest {
     @Mock private lateinit var roleRepository: RoleRepository
 
-    @Mock private lateinit var permissionRepository: PermissionRepository
+    @Mock private lateinit var permissionResolver: PermissionResolver
 
     @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoService
 
@@ -57,7 +57,7 @@ class EditarRoleServiceTest {
 
     @BeforeEach
     fun setup() {
-        service = EditarRoleService(roleRepository, permissionRepository, sessionInvalidacaoService, fixedClock)
+        service = EditarRoleService(roleRepository, permissionResolver, sessionInvalidacaoService, fixedClock)
     }
 
     @Test
@@ -72,7 +72,7 @@ class EditarRoleServiceTest {
             )
         whenever(roleRepository.findById(roleId)).thenReturn(roleExistente)
         whenever(roleRepository.existsByNomeIgnoreCaseAndIdNot("Novo Nome", roleId)).thenReturn(false)
-        whenever(permissionRepository.findAllByIdIn(setOf(novaPermissao.id))).thenReturn(listOf(novaPermissao))
+        whenever(permissionResolver.resolve(setOf(novaPermissao.id), false)).thenReturn(listOf(novaPermissao))
         whenever(roleRepository.update(any())).thenAnswer { it.getArgument(0) as Role }
 
         val result = service.execute(roleId, command, superuser = false)
@@ -133,7 +133,8 @@ class EditarRoleServiceTest {
             )
         whenever(roleRepository.findById(roleId)).thenReturn(roleExistente)
         whenever(roleRepository.existsByNomeIgnoreCaseAndIdNot("Secretário", roleId)).thenReturn(false)
-        whenever(permissionRepository.findAllByIdIn(setOf(permissaoSistema.id))).thenReturn(listOf(permissaoSistema))
+        whenever(permissionResolver.resolve(setOf(permissaoSistema.id), false))
+            .thenThrow(PermissaoSistemaRequerAdminException())
 
         assertThrows<PermissaoSistemaRequerAdminException> { service.execute(roleId, command, superuser = false) }
 
@@ -152,7 +153,7 @@ class EditarRoleServiceTest {
             )
         whenever(roleRepository.findById(roleId)).thenReturn(roleExistente)
         whenever(roleRepository.existsByNomeIgnoreCaseAndIdNot("Secretário", roleId)).thenReturn(false)
-        whenever(permissionRepository.findAllByIdIn(setOf(permissaoNormal.id))).thenReturn(listOf(permissaoNormal))
+        whenever(permissionResolver.resolve(setOf(permissaoNormal.id), false)).thenReturn(listOf(permissaoNormal))
 
         val order = mutableListOf<String>()
         whenever(roleRepository.update(any())).thenAnswer {

@@ -2,12 +2,12 @@ package com.demodash.backend.modules.role.application
 
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.impl.CriarRoleService
+import com.demodash.backend.modules.role.application.impl.PermissionResolver
 import com.demodash.backend.modules.role.application.port.CriarRoleUseCase
 import com.demodash.backend.modules.role.domain.exception.PermissaoSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoException
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.model.Role
-import com.demodash.backend.modules.role.domain.port.PermissionRepository
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -32,7 +32,7 @@ import java.util.UUID
 class CriarRoleServiceTest {
     @Mock private lateinit var roleRepository: RoleRepository
 
-    @Mock private lateinit var permissionRepository: PermissionRepository
+    @Mock private lateinit var permissionResolver: PermissionResolver
 
     private val fixedClock = Clock.fixed(Instant.parse("2025-06-01T12:00:00Z"), ZoneId.of("UTC"))
     private lateinit var service: CriarRoleUseCase
@@ -42,7 +42,7 @@ class CriarRoleServiceTest {
 
     @BeforeEach
     fun setup() {
-        service = CriarRoleService(roleRepository, permissionRepository, fixedClock)
+        service = CriarRoleService(roleRepository, permissionResolver, fixedClock)
     }
 
     @Test
@@ -55,7 +55,7 @@ class CriarRoleServiceTest {
                 permissionIds = setOf(permissaoNormal.id),
             )
         whenever(roleRepository.existsByNomeIgnoreCase("Secretário")).thenReturn(false)
-        whenever(permissionRepository.findAllByIdIn(setOf(permissaoNormal.id))).thenReturn(listOf(permissaoNormal))
+        whenever(permissionResolver.resolve(setOf(permissaoNormal.id), false)).thenReturn(listOf(permissaoNormal))
         whenever(roleRepository.save(any())).thenAnswer { it.getArgument(0) as Role }
 
         val result = service.execute(command, superuser = false)
@@ -94,7 +94,8 @@ class CriarRoleServiceTest {
                 permissionIds = setOf(idInexistente),
             )
         whenever(roleRepository.existsByNomeIgnoreCase("Teste")).thenReturn(false)
-        whenever(permissionRepository.findAllByIdIn(setOf(idInexistente))).thenReturn(emptyList())
+        whenever(permissionResolver.resolve(setOf(idInexistente), false))
+            .thenThrow(ResourceNotFoundException("Permissão", idInexistente.toString()))
 
         assertThrows<ResourceNotFoundException> { service.execute(command, superuser = false) }
 
@@ -113,7 +114,8 @@ class CriarRoleServiceTest {
                 permissionIds = setOf(permissaoSistema.id),
             )
         whenever(roleRepository.existsByNomeIgnoreCase("Teste")).thenReturn(false)
-        whenever(permissionRepository.findAllByIdIn(setOf(permissaoSistema.id))).thenReturn(listOf(permissaoSistema))
+        whenever(permissionResolver.resolve(setOf(permissaoSistema.id), false))
+            .thenThrow(PermissaoSistemaRequerAdminException())
 
         assertThrows<PermissaoSistemaRequerAdminException> { service.execute(command, superuser = false) }
 
@@ -130,7 +132,7 @@ class CriarRoleServiceTest {
                 permissionIds = setOf(permissaoSistema.id),
             )
         whenever(roleRepository.existsByNomeIgnoreCase("Admin")).thenReturn(false)
-        whenever(permissionRepository.findAllByIdIn(setOf(permissaoSistema.id))).thenReturn(listOf(permissaoSistema))
+        whenever(permissionResolver.resolve(setOf(permissaoSistema.id), true)).thenReturn(listOf(permissaoSistema))
         whenever(roleRepository.save(any())).thenAnswer { it.getArgument(0) as Role }
 
         val result = service.execute(command, superuser = true)
