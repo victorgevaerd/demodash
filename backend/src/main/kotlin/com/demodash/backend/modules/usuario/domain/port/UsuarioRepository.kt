@@ -18,4 +18,8 @@ interface UsuarioRepository {
     fun findOneByEmail(email: String): Usuario
 
     fun existsBySuperuserTrue(): Boolean
+
+    fun findPermissoesByEmail(email: String): Set<String>
+
+    fun findEmailsByRoleId(roleId: java.util.UUID): List<String>
 }
