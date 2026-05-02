@@ -8,7 +8,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: ID
-                  valueComputed: gen_random_uuid()
+                  value: "00000000-0000-0001-0000-000000000001"
               - column:
                   name: NOME
                   value: "USUARIO:CRIAR"
@@ -20,7 +20,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: ID
-                  valueComputed: gen_random_uuid()
+                  value: "00000000-0000-0001-0000-000000000002"
               - column:
                   name: NOME
                   value: "USUARIO:LISTAR"
@@ -32,7 +32,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: ID
-                  valueComputed: gen_random_uuid()
+                  value: "00000000-0000-0001-0000-000000000003"
               - column:
                   name: NOME
                   value: "USUARIO:EDITAR"
@@ -44,7 +44,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: ID
-                  valueComputed: gen_random_uuid()
+                  value: "00000000-0000-0001-0000-000000000004"
               - column:
                   name: NOME
                   value: "USUARIO:DESATIVAR"
@@ -56,19 +56,19 @@ databaseChangeLog:
             columns:
               - column:
                   name: ID
-                  valueComputed: gen_random_uuid()
+                  value: "00000000-0000-0002-0000-000000000001"
               - column:
                   name: NOME
                   value: "ROLE:CRIAR"
               - column:
                   name: SISTEMA
-                  valueBoolean: false
+                  valueBoolean: true
         - insert:
             tableName: TB_PERMISSIONS
             columns:
               - column:
                   name: ID
-                  valueComputed: gen_random_uuid()
+                  value: "00000000-0000-0002-0000-000000000002"
               - column:
                   name: NOME
                   value: "ROLE:LISTAR"
@@ -80,31 +80,31 @@ databaseChangeLog:
             columns:
               - column:
                   name: ID
-                  valueComputed: gen_random_uuid()
+                  value: "00000000-0000-0002-0000-000000000003"
               - column:
                   name: NOME
                   value: "ROLE:EDITAR"
               - column:
                   name: SISTEMA
-                  valueBoolean: false
+                  valueBoolean: true
         - insert:
             tableName: TB_PERMISSIONS
             columns:
               - column:
                   name: ID
-                  valueComputed: gen_random_uuid()
+                  value: "00000000-0000-0002-0000-000000000004"
               - column:
                   name: NOME
                   value: "ROLE:DELETAR"
               - column:
                   name: SISTEMA
-                  valueBoolean: false
+                  valueBoolean: true
         - insert:
             tableName: TB_PERMISSIONS
             columns:
               - column:
                   name: ID
-                  valueComputed: gen_random_uuid()
+                  value: "00000000-0000-0003-0000-000000000001"
               - column:
                   name: NOME
                   value: "PERMISSION:LISTAR"

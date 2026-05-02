@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/v0.1.0/role/create-tb_usuario_roles.yaml
   - include:
       file: db/changelog/v0.1.0/role/insert-seed-permissions.yaml
+  - include:
+      file: db/changelog/v0.1.0/role/add-indexes.yaml
