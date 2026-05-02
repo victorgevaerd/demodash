@@ -6,6 +6,7 @@ import com.demodash.backend.common.util.MailpitTestClient
 import com.demodash.backend.config.security.LoginRateLimitFilter
 import com.demodash.backend.modules.usuario.factory.UsuarioFactory
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.http.HttpHeaders
@@ -57,6 +58,11 @@ abstract class BaseIntegrationTest {
             registry.add("app.mail.smtp.host") { mailpit.host }
             registry.add("app.mail.smtp.port") { mailpit.getMappedPort(1025) }
         }
+    }
+
+    @BeforeEach
+    open fun universalSetUp() {
+        databaseCleaner.resetDatabase()
     }
 
     @AfterEach
