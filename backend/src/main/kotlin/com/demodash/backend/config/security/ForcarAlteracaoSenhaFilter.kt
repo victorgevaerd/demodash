@@ -4,6 +4,7 @@ import com.demodash.backend.modules.usuario.infrastructure.security.UsuarioPrinc
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.filter.OncePerRequestFilter
@@ -24,9 +25,9 @@ class ForcarAlteracaoSenhaFilter(
     companion object {
         private val WHITELIST =
             setOf(
-                "PUT /v1/auth/alterar-senha",
-                "POST /v1/auth/logout",
-                "GET /v1/me",
+                HttpMethod.PUT to "/v1/auth/alterar-senha",
+                HttpMethod.POST to "/v1/auth/logout",
+                HttpMethod.GET to "/v1/me",
             )
     }
 
@@ -35,7 +36,7 @@ class ForcarAlteracaoSenhaFilter(
         response: HttpServletResponse,
         filterChain: FilterChain,
     ) {
-        val requestKey = "${request.method} ${request.servletPath}"
+        val requestKey = HttpMethod.valueOf(request.method) to request.servletPath
         if (requestKey in WHITELIST) {
             filterChain.doFilter(request, response)
             return
