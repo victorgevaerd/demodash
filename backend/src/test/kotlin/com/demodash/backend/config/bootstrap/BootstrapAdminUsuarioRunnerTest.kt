@@ -6,6 +6,8 @@ import ch.qos.logback.core.read.ListAppender
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioAdminUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
+import jakarta.validation.ConstraintViolationException
+import jakarta.validation.Validation
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -31,6 +33,8 @@ class BootstrapAdminUsuarioRunnerTest {
     @Mock
     private lateinit var usuarioRepository: UsuarioRepository
 
+    private val validator = Validation.buildDefaultValidatorFactory().validator
+
     private val fakeAdmin =
         Usuario(
             id = UUID.randomUUID(),
@@ -46,12 +50,13 @@ class BootstrapAdminUsuarioRunnerTest {
 
     private fun runner(
         email: String = "admin@test.com",
-        password: String = "Senha123",
+        password: String = "Senha12345678",
         username: String = "admin",
     ) = BootstrapAdminUsuarioRunner(
         criarUsuarioAdminUseCase,
         usuarioRepository,
         BootstrapProperties(adminUsername = username, adminEmail = email, adminPassword = password),
+        validator,
     )
 
     @Test
@@ -65,38 +70,68 @@ class BootstrapAdminUsuarioRunnerTest {
     }
 
     @Test
-    @DisplayName("Deve lançar IllegalArgumentException se adminEmail estiver em branco")
-    fun `deve lancar IllegalArgumentException se adminEmail estiver em branco`() {
+    @DisplayName("Deve lançar ConstraintViolationException se adminEmail estiver em branco")
+    fun `deve lancar ConstraintViolationException se adminEmail estiver em branco`() {
         whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
 
-        assertThrows<IllegalArgumentException> { runner(email = "   ").run(DefaultApplicationArguments()) }
+        assertThrows<ConstraintViolationException> { runner(email = "   ").run(DefaultApplicationArguments()) }
 
         verify(criarUsuarioAdminUseCase, never()).execute(any())
     }
 
     @Test
-    @DisplayName("Deve lançar IllegalArgumentException se adminPassword estiver em branco")
-    fun `deve lancar IllegalArgumentException se adminPassword estiver em branco`() {
+    @DisplayName("Deve lançar ConstraintViolationException se adminEmail for inválido")
+    fun `deve lancar ConstraintViolationException se adminEmail for invalido`() {
         whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
 
-        assertThrows<IllegalArgumentException> { runner(password = "").run(DefaultApplicationArguments()) }
+        assertThrows<ConstraintViolationException> { runner(email = "nao-e-um-email").run(DefaultApplicationArguments()) }
 
         verify(criarUsuarioAdminUseCase, never()).execute(any())
     }
 
     @Test
-    @DisplayName("Deve fazer trim do email e password antes de usar")
-    fun `deve fazer trim do email e password antes de usar`() {
+    @DisplayName("Deve lançar ConstraintViolationException se adminPassword estiver em branco")
+    fun `deve lancar ConstraintViolationException se adminPassword estiver em branco`() {
+        whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
+
+        assertThrows<ConstraintViolationException> { runner(password = "").run(DefaultApplicationArguments()) }
+
+        verify(criarUsuarioAdminUseCase, never()).execute(any())
+    }
+
+    @Test
+    @DisplayName("Deve lançar ConstraintViolationException se adminPassword tiver menos de 12 caracteres")
+    fun `deve lancar ConstraintViolationException se adminPassword tiver menos de 12 chars`() {
+        whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
+
+        assertThrows<ConstraintViolationException> { runner(password = "Senha123").run(DefaultApplicationArguments()) }
+
+        verify(criarUsuarioAdminUseCase, never()).execute(any())
+    }
+
+    @Test
+    @DisplayName("Deve lançar ConstraintViolationException se adminPassword não tiver letra e dígito")
+    fun `deve lancar ConstraintViolationException se adminPassword nao tiver letra e digito`() {
+        whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
+
+        assertThrows<ConstraintViolationException> { runner(password = "somenteleeeeeetras").run(DefaultApplicationArguments()) }
+
+        verify(criarUsuarioAdminUseCase, never()).execute(any())
+    }
+
+    @Test
+    @DisplayName("Deve fazer trim do email e password antes de validar e usar")
+    fun `deve fazer trim do email e password antes de validar e usar`() {
         whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
         whenever(criarUsuarioAdminUseCase.execute(any())).thenReturn(fakeAdmin)
 
-        runner(email = "  admin@test.com  ", password = "  Senha123  ").run(DefaultApplicationArguments())
+        runner(email = "  admin@test.com  ", password = "  Senha12345678  ").run(DefaultApplicationArguments())
 
         verify(criarUsuarioAdminUseCase).execute(
             CriarUsuarioAdminUseCase.CriarAdminCommand(
                 username = "admin",
                 email = "admin@test.com",
-                password = "Senha123",
+                password = "Senha12345678",
             ),
         )
     }
@@ -113,7 +148,7 @@ class BootstrapAdminUsuarioRunnerTest {
             CriarUsuarioAdminUseCase.CriarAdminCommand(
                 username = "admin",
                 email = "admin@test.com",
-                password = "Senha123",
+                password = "Senha12345678",
             ),
         )
     }
@@ -126,7 +161,7 @@ class BootstrapAdminUsuarioRunnerTest {
 
         runner(
             email = "admin@test.com",
-            password = "Senha123",
+            password = "Senha12345678",
             username = "superadmin",
         ).run(DefaultApplicationArguments())
 
@@ -134,7 +169,7 @@ class BootstrapAdminUsuarioRunnerTest {
             CriarUsuarioAdminUseCase.CriarAdminCommand(
                 username = "superadmin",
                 email = "admin@test.com",
-                password = "Senha123",
+                password = "Senha12345678",
             ),
         )
     }
