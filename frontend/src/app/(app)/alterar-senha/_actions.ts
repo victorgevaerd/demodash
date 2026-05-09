@@ -126,6 +126,6 @@ export async function alterarSenha(
     })
   }
 
-  cookieStore.delete('deve-alterar-senha')
+  cookieStore.delete({ name: 'deve-alterar-senha', path: '/' })
   redirect(safeRedirectPath(from))
 }

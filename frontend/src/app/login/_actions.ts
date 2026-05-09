@@ -130,7 +130,7 @@ export async function authenticate(
     })
     redirect(`/alterar-senha?from=${encodeURIComponent(destination)}`)
   }
-  cookieStore.delete('deve-alterar-senha')
+  cookieStore.delete({ name: 'deve-alterar-senha', path: '/' })
   redirect(destination)
 }
 
@@ -149,7 +149,7 @@ export async function logout() {
     }
   }
 
-  cookieStore.delete('deve-alterar-senha')
-  cookieStore.delete('session')
+  cookieStore.delete({ name: 'deve-alterar-senha', path: '/' })
+  cookieStore.delete({ name: 'session', path: '/' })
   redirect('/login')
 }
