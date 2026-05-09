@@ -15,7 +15,7 @@ type Props = {
   from?: string
 }
 
-export default function LoginForm({ from }: Props) {
+export default function LoginForm({ from }: Readonly<Props>) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)

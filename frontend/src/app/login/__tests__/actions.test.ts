@@ -59,7 +59,7 @@ describe('authenticate', () => {
       'abc123',
       expect.objectContaining({ httpOnly: true, path: '/' })
     )
-    expect(mockCookieStore.delete).toHaveBeenCalledWith('deve-alterar-senha')
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'deve-alterar-senha', path: '/' })
     expect(redirect).toHaveBeenCalledWith('/')
   })
 
@@ -230,8 +230,8 @@ describe('logout', () => {
         headers: { Cookie: 'SESSION=abc123' },
       })
     )
-    expect(mockCookieStore.delete).toHaveBeenCalledWith('deve-alterar-senha')
-    expect(mockCookieStore.delete).toHaveBeenCalledWith('session')
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'deve-alterar-senha', path: '/' })
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'session', path: '/' })
     expect(redirect).toHaveBeenCalledWith('/login')
   })
 
@@ -242,8 +242,8 @@ describe('logout', () => {
     await logout()
 
     expect(fetchSpy).not.toHaveBeenCalled()
-    expect(mockCookieStore.delete).toHaveBeenCalledWith('deve-alterar-senha')
-    expect(mockCookieStore.delete).toHaveBeenCalledWith('session')
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'deve-alterar-senha', path: '/' })
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'session', path: '/' })
     expect(redirect).toHaveBeenCalledWith('/login')
   })
 })

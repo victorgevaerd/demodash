@@ -18,7 +18,7 @@ const config: Record<Strength, { label: string; color: string; textColor: string
 
 type Props = { senha: string }
 
-export function PasswordStrengthIndicator({ senha }: Props) {
+export function PasswordStrengthIndicator({ senha }: Readonly<Props>) {
   if (!senha) return null
 
   const forca = calcularForca(senha)

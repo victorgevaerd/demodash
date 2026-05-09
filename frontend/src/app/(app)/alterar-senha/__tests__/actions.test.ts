@@ -53,7 +53,7 @@ describe('alterarSenha', () => {
       'novo-token',
       expect.objectContaining({ httpOnly: true, path: '/' })
     )
-    expect(mockCookieStore.delete).toHaveBeenCalledWith('deve-alterar-senha')
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'deve-alterar-senha', path: '/' })
     expect(redirect).toHaveBeenCalledWith('/')
   })
 

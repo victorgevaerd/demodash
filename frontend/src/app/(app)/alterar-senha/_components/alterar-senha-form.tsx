@@ -42,7 +42,7 @@ type Props = {
   from?: string
 }
 
-export function AlterarSenhaForm({ from }: Props) {
+export function AlterarSenhaForm({ from }: Readonly<Props>) {
   const [state, formAction] = useActionState<AlterarSenhaState, FormData>(alterarSenha, null)
 
   const [values, setValues] = useState<FormValues>({
