@@ -3,6 +3,7 @@ package com.demodash.backend.config.security
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
 import com.demodash.backend.modules.usuario.infrastructure.persistence.repository.UsuarioJpaRepository
+import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
@@ -152,7 +153,7 @@ class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
                     ME_URL,
                     HttpMethod.GET,
                     HttpEntity<Void>(newHeaders),
-                    com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse::class.java,
+                    MeResponse::class.java,
                 )
 
             assertThat(meResponse.statusCode).isEqualTo(HttpStatus.OK)
