@@ -225,4 +225,8 @@ Conventional Commits are enforced by CommitLint + Husky. Use `npm run commit` in
 - Message language: **Brazilian Portuguese** (e.g., `feat(auth): adiciona autenticação no backend`)
 - Scope is optional but recommended for module-level changes
 - Known types: `feat`, `fix`, `refactor`, `test`, `build`, `chore`, `docs`, `ci`
-- Known scopes (use the closest match): `auth`, `usuario`, `email`, `membro`, `financeiro`, `frequencia`, `calendario`, `transparencia`, `status`, `security`, `errors/exceptions`, `config`, `deps`, `npm`, `mvn`
+- Known scopes (use the closest match): `auth`, `usuario`, `role`, `email`, `membro`, `financeiro`, `frequencia`, `calendario`, `transparencia`, `status`, `security`, `errors/exceptions`, `config`, `deps`, `npm`, `mvn`
+
+**Branch workflow:** Feature branches always target `staging` via PR (not `main`). Use `gh pr create --base staging`. The `main` branch is production-only and is updated by merging `staging` into it on release.
+
+**Stacked PRs para features multi-fase:** features grandes (ex.: issue #26 RBAC) podem ser quebradas em múltiplas PRs que mergeiam em uma branch de integração intermediária (ex.: `authorization`), nomeada após a feature. A branch de integração é mergeada em `staging` apenas quando todas as PRs componentes estão concluídas. Naming: `authorization`, `nome-da-feature` — sem prefixo `feat/`. As PRs componentes seguem o padrão `feat/issue-N-prX` e usam `--base <branch-de-integracao>`.
