@@ -84,7 +84,11 @@ class BootstrapAdminUsuarioRunnerTest {
     fun `deve lancar ConstraintViolationException se adminEmail for invalido`() {
         whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
 
-        assertThrows<ConstraintViolationException> { runner(email = "nao-e-um-email").run(DefaultApplicationArguments()) }
+        assertThrows<ConstraintViolationException> {
+            runner(
+                email = "nao-e-um-email",
+            ).run(DefaultApplicationArguments())
+        }
 
         verify(criarUsuarioAdminUseCase, never()).execute(any())
     }
@@ -114,7 +118,9 @@ class BootstrapAdminUsuarioRunnerTest {
     fun `deve lancar ConstraintViolationException se adminPassword nao tiver letra e digito`() {
         whenever(usuarioRepository.existsBySuperuserTrue()).thenReturn(false)
 
-        assertThrows<ConstraintViolationException> { runner(password = "somenteleeeeeetras").run(DefaultApplicationArguments()) }
+        assertThrows<ConstraintViolationException> {
+            runner(password = "somenteleeeeeetras").run(DefaultApplicationArguments())
+        }
 
         verify(criarUsuarioAdminUseCase, never()).execute(any())
     }

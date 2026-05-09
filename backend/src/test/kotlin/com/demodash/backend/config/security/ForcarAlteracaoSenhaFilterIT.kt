@@ -2,14 +2,12 @@ package com.demodash.backend.config.security
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.usuario.infrastructure.persistence.repository.UsuarioJpaRepository
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
@@ -17,8 +15,6 @@ import org.springframework.http.HttpStatus
 
 @DisplayName("ForcarAlteracaoSenhaFilter")
 class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
-    @Autowired private lateinit var usuarioJpaRepository: UsuarioJpaRepository
-
     companion object {
         private const val USER_EMAIL = "forcar@test.com"
         private const val USER_PASSWORD = "Senha123456"
@@ -33,14 +29,13 @@ class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
 
     @BeforeEach
     fun setup() {
-        usuarioFactory.create {
-            it.email.set(USER_EMAIL)
-            it.password.set(USER_PASSWORD)
-        }
-        // Força deveAlterarSenha=true diretamente no banco
-        val entity = usuarioJpaRepository.findByEmailIgnoreCase(USER_EMAIL)!!
-        usuarioJpaRepository.save(entity.copy(deveAlterarSenha = true))
-        usuarioUrl = "/v1/usuarios/${entity.username}"
+        val usuario =
+            usuarioFactory.create {
+                it.email.set(USER_EMAIL)
+                it.password.set(USER_PASSWORD)
+                it.deveAlterarSenha.set(true)
+            }
+        usuarioUrl = "/v1/usuarios/${usuario.username}"
 
         authHeaders = loginAs(USER_EMAIL, USER_PASSWORD)
     }

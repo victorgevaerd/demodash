@@ -105,5 +105,4 @@ class AlterarSenhaServiceTest {
 
         verify(usuarioRepository, never()).update(any())
     }
-
 }

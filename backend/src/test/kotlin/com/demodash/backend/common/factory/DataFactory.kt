@@ -6,10 +6,9 @@ import java.util.function.Consumer
 
 abstract class DataFactory<T, S>(
     protected val creationStrategy: DataFactoryCreationStrategy = DataFactoryInMemoryCreationStrategy(),
+    private val persister: (T) -> T = { it },
 ) {
     protected val faker: Faker = Faker(Locale.of("pt", "BR"))
-
-    protected abstract fun persist(spec: S): T
 
     protected abstract fun build(spec: S): T
 
@@ -19,6 +18,8 @@ abstract class DataFactory<T, S>(
         spec: S,
         index: Int,
     ): Consumer<S>
+
+    private fun persist(spec: S): T = persister(build(spec))
 
     fun create(specApplier: Consumer<S> = Consumer(function = {})): T {
         val fullSpec = createSpec(specApplier)

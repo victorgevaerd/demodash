@@ -2,18 +2,14 @@ package com.demodash.backend.modules.auth.infrastructure.web
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.usuario.infrastructure.persistence.repository.UsuarioJpaRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 
 @DisplayName("Login com ativo=false")
 class LoginComAtivoFalseIT : BaseIntegrationTest() {
-    @Autowired private lateinit var usuarioJpaRepository: UsuarioJpaRepository
-
     companion object {
         private const val LOGIN_URL = "/v1/auth/login"
         private const val USER_EMAIL = "inativo@test.com"
@@ -25,9 +21,8 @@ class LoginComAtivoFalseIT : BaseIntegrationTest() {
         usuarioFactory.create {
             it.email.set(USER_EMAIL)
             it.password.set(USER_PASSWORD)
+            it.ativo.set(false)
         }
-        val entity = usuarioJpaRepository.findByEmailIgnoreCase(USER_EMAIL)!!
-        usuarioJpaRepository.save(entity.copy(ativo = false))
     }
 
     @Test
