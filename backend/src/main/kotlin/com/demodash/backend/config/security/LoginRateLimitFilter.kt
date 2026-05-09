@@ -53,8 +53,8 @@ class LoginRateLimitFilter(
     fun resetBuckets() = buckets.clear()
 
     override fun shouldNotFilter(request: HttpServletRequest): Boolean {
-        val isLogin = request.method == HttpMethod.POST.name() && request.requestURI == LOGIN_PATH
-        val isAlterarSenha = request.method == HttpMethod.PUT.name() && request.requestURI == ALTERAR_SENHA_PATH
+        val isLogin = request.method == HttpMethod.POST.name() && request.servletPath == LOGIN_PATH
+        val isAlterarSenha = request.method == HttpMethod.PUT.name() && request.servletPath == ALTERAR_SENHA_PATH
         return !(isLogin || isAlterarSenha)
     }
 
