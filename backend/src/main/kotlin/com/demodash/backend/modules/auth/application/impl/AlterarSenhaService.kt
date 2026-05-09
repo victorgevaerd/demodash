@@ -23,16 +23,7 @@ class AlterarSenhaService(
             )
         }
 
-        // Rejeita no-op antes de qualquer hash (string equality)
         if (command.senhaNova == command.senhaAtual) {
-            throw BusinessRuleException(
-                message = "A nova senha deve ser diferente da senha atual.",
-                userAction = "Escolha uma senha diferente da atual.",
-            )
-        }
-
-        // Defesa em profundidade: rejeita mesmo se a nova senha produzir o mesmo hash
-        if (passwordEncoderPort.matches(command.senhaNova, usuario.passwordHash)) {
             throw BusinessRuleException(
                 message = "A nova senha deve ser diferente da senha atual.",
                 userAction = "Escolha uma senha diferente da atual.",

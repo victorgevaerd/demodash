@@ -61,7 +61,6 @@ class AlterarSenhaServiceTest {
             )
         whenever(usuarioRepository.findOneByEmail("usuario@test.com")).thenReturn(usuarioExistente)
         whenever(passwordEncoderPort.matches("senhaAtual", "HASH-ATUAL")).thenReturn(true)
-        whenever(passwordEncoderPort.matches("senhaNova123", "HASH-ATUAL")).thenReturn(false)
         whenever(passwordEncoderPort.encode("senhaNova123")).thenReturn("HASH-NOVA")
         whenever(usuarioRepository.update(any())).thenAnswer { it.getArgument(0) as Usuario }
 
@@ -107,23 +106,4 @@ class AlterarSenhaServiceTest {
         verify(usuarioRepository, never()).update(any())
     }
 
-    @Test
-    @DisplayName("Deve lançar BusinessRuleException quando nova senha produzir o mesmo hash (defesa em profundidade)")
-    fun `deve lancar BusinessRuleException quando nova senha produzir o mesmo hash`() {
-        val command =
-            AlterarSenhaUseCase.AlterarSenhaCommand(
-                email = "usuario@test.com",
-                senhaAtual = "senhaAtual",
-                senhaNova = "senhaNova123",
-            )
-        whenever(usuarioRepository.findOneByEmail("usuario@test.com")).thenReturn(usuarioExistente)
-        // Senha atual correta
-        whenever(passwordEncoderPort.matches("senhaAtual", "HASH-ATUAL")).thenReturn(true)
-        // Strings diferentes, mas produzem o mesmo hash (defesa em profundidade)
-        whenever(passwordEncoderPort.matches("senhaNova123", "HASH-ATUAL")).thenReturn(true)
-
-        assertThrows<BusinessRuleException> { service.execute(command) }
-
-        verify(usuarioRepository, never()).update(any())
-    }
 }
