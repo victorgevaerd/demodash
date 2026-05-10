@@ -33,15 +33,17 @@ class EditarRoleService(
             throw RoleSistemaImutavelException(role.nome)
         }
 
-        if (roleRepository.existsByNomeIgnoreCaseAndIdNot(command.nome, id)) {
-            throw RoleNomeDuplicadoException(command.nome)
+        val nomeNormalizado = command.nome.trim().replace(Regex("\\s+"), " ")
+
+        if (roleRepository.existsByNomeIgnoreCaseAndIdNot(nomeNormalizado, id)) {
+            throw RoleNomeDuplicadoException(nomeNormalizado)
         }
 
         val permissions = permissionResolver.resolve(command.permissionIds, superuser)
 
         val updatedRole =
             role.copy(
-                nome = command.nome,
+                nome = nomeNormalizado,
                 descricao = command.descricao,
                 permissions = permissions.toSet(),
                 updatedAt = Instant.now(clock),

@@ -20,8 +20,10 @@ class CriarRoleService(
         command: CriarRoleUseCase.CriarRoleCommand,
         superuser: Boolean,
     ): Role {
-        if (roleRepository.existsByNomeIgnoreCase(command.nome)) {
-            throw RoleNomeDuplicadoException(command.nome)
+        val nomeNormalizado = command.nome.trim().replace(Regex("\\s+"), " ")
+
+        if (roleRepository.existsByNomeIgnoreCase(nomeNormalizado)) {
+            throw RoleNomeDuplicadoException(nomeNormalizado)
         }
 
         val permissions = permissionResolver.resolve(command.permissionIds, superuser)
@@ -29,7 +31,7 @@ class CriarRoleService(
 
         val role =
             Role.create(
-                nome = command.nome,
+                nome = nomeNormalizado,
                 descricao = command.descricao,
                 permissions = permissions.toSet(),
                 createdAt = now,
