@@ -1,6 +1,8 @@
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
+import { buildRedirectUrl } from '@/utils/redirect'
+
 import { AppShell } from './_components/app-shell'
 
 export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -15,7 +17,7 @@ export default async function AppLayout({ children }: Readonly<{ children: React
     const deveAlterarSenha = cookieStore.get('deve-alterar-senha')?.value === 'true'
 
     if (deveAlterarSenha && pathname !== '/alterar-senha') {
-      redirect(`/alterar-senha?from=${encodeURIComponent(pathname)}`)
+      redirect(buildRedirectUrl('/alterar-senha', pathname))
     }
     if (!deveAlterarSenha && pathname === '/alterar-senha') {
       redirect('/')

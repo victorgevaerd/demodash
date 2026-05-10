@@ -27,11 +27,11 @@ beforeEach(() => {
   mockCookieStore.get.mockReturnValue({ value: 'session-token-abc' })
 })
 
-function makeFormData(senhaAtual: string, senhaNova: string, from?: string) {
+function makeFormData(senhaAtual: string, senhaNova: string, para?: string) {
   const fd = new FormData()
   fd.set('senhaAtual', senhaAtual)
   fd.set('senhaNova', senhaNova)
-  if (from !== undefined) fd.set('from', from)
+  if (para !== undefined) fd.set('para', para)
   return fd
 }
 
@@ -57,7 +57,7 @@ describe('alterarSenha', () => {
     expect(redirect).toHaveBeenCalledWith('/')
   })
 
-  it('redireciona para "from" após 204 quando "from" é uma rota válida', async () => {
+  it('redireciona para "para" após 204 quando "para" é uma rota válida', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
       status: 204,
@@ -72,7 +72,7 @@ describe('alterarSenha', () => {
     expect(redirect).toHaveBeenCalledWith('/dashboard')
   })
 
-  it('redireciona para "/" quando "from" é uma URL externa (open redirect guard)', async () => {
+  it('redireciona para "/" quando "para" é uma URL externa (open redirect guard)', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
       status: 204,

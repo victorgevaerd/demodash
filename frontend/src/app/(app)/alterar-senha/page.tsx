@@ -9,11 +9,11 @@ import { StarsBackground } from '@/app/login/_components/stars-background'
 import { AlterarSenhaForm } from './_components/alterar-senha-form'
 
 type Props = {
-  searchParams: Promise<{ from?: string }>
+  searchParams: Promise<{ para?: string }>
 }
 
 export default async function AlterarSenhaPage({ searchParams }: Readonly<Props>) {
-  const { from } = await searchParams
+  const { para } = await searchParams
 
   const cookieStore = await cookies()
   const sessionToken = cookieStore.get('session')?.value
@@ -70,7 +70,7 @@ export default async function AlterarSenhaPage({ searchParams }: Readonly<Props>
           </p>
         </div>
 
-        <AlterarSenhaForm from={from} />
+        <AlterarSenhaForm para={para} />
       </div>
     </main>
   )

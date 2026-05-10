@@ -37,8 +37,8 @@ beforeEach(() => {
   mockCookieStore.get.mockReturnValue({ value: 'session-token-abc' })
 })
 
-function makeSearchParams(from?: string) {
-  return Promise.resolve({ from })
+function makeSearchParams(para?: string) {
+  return Promise.resolve({ para })
 }
 
 describe('AlterarSenhaPage', () => {

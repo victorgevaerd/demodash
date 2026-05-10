@@ -16,7 +16,7 @@ export async function alterarSenha(
 ): Promise<AlterarSenhaState> {
   const senhaAtual = formData.get('senhaAtual') as string
   const senhaNova = formData.get('senhaNova') as string
-  const from = formData.get('from') as string | null
+  const para = formData.get('para') as string | null
 
   const cookieStore = await cookies()
   const sessionToken = cookieStore.get('session')?.value
@@ -127,5 +127,5 @@ export async function alterarSenha(
   }
 
   cookieStore.delete({ name: 'deve-alterar-senha', path: '/' })
-  redirect(safeRedirectPath(from))
+  redirect(safeRedirectPath(para))
 }

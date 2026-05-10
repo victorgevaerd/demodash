@@ -39,10 +39,10 @@ function primeiroErro(error: z.ZodError, campo: string): string | undefined {
 }
 
 type Props = {
-  from?: string
+  para?: string
 }
 
-export function AlterarSenhaForm({ from }: Readonly<Props>) {
+export function AlterarSenhaForm({ para }: Readonly<Props>) {
   const [state, formAction] = useActionState<AlterarSenhaState, FormData>(alterarSenha, null)
 
   const [values, setValues] = useState<FormValues>({
@@ -102,8 +102,8 @@ export function AlterarSenhaForm({ from }: Readonly<Props>) {
     >
       <input
         type="hidden"
-        name="from"
-        value={from ?? '/'}
+        name="para"
+        value={para ?? '/'}
       />
       <FormInput
         label="Senha atual"

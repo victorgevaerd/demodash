@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
+import { buildRedirectUrl } from '@/utils/redirect'
+
 function nextWithPathname(request: NextRequest) {
   const response = NextResponse.next()
   response.headers.set('x-pathname', request.nextUrl.pathname)
@@ -25,18 +27,14 @@ export function proxy(request: NextRequest) {
 
   if (!session) {
     // Guarda a URL que ele tentou acessar para redirecionar de volta depois
-    const loginUrl = new URL('/login', request.url)
-    // Ex: /calendar -> /login?from=/calendar
-    loginUrl.searchParams.set('from', pathname)
-    return NextResponse.redirect(loginUrl)
+    // Ex: /calendario -> /login?para=%2Fcalendario
+    return NextResponse.redirect(new URL(buildRedirectUrl('/login', pathname), request.url))
   }
 
   const deveAlterarSenha = request.cookies.get('deve-alterar-senha')?.value === 'true'
 
   if (deveAlterarSenha && pathname !== '/alterar-senha') {
-    const alterarSenhaUrl = new URL('/alterar-senha', request.url)
-    alterarSenhaUrl.searchParams.set('from', pathname)
-    return NextResponse.redirect(alterarSenhaUrl)
+    return NextResponse.redirect(new URL(buildRedirectUrl('/alterar-senha', pathname), request.url))
   }
 
   if (!deveAlterarSenha && pathname === '/alterar-senha') {

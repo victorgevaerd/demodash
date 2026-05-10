@@ -63,26 +63,26 @@ describe('authenticate', () => {
     expect(redirect).toHaveBeenCalledWith('/')
   })
 
-  it('deve redirecionar para a página original quando "from" está presente e não requer alteração de senha', async () => {
+  it('deve redirecionar para a página original quando "para" está presente e não requer alteração de senha', async () => {
     mockLoginThenMe(false)
 
     const formData = new FormData()
     formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
-    formData.set('from', '/calendario')
+    formData.set('para', '/calendario')
 
     await authenticate(null, formData)
 
     expect(redirect).toHaveBeenCalledWith('/calendario')
   })
 
-  it('deve definir cookie deve-alterar-senha e redirecionar para /alterar-senha preservando "from"', async () => {
+  it('deve definir cookie deve-alterar-senha e redirecionar para /alterar-senha preservando "para"', async () => {
     mockLoginThenMe(true)
 
     const formData = new FormData()
     formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
-    formData.set('from', '/calendario')
+    formData.set('para', '/calendario')
 
     await authenticate(null, formData)
 
@@ -91,10 +91,10 @@ describe('authenticate', () => {
       'true',
       expect.objectContaining({ httpOnly: true, path: '/' })
     )
-    expect(redirect).toHaveBeenCalledWith('/alterar-senha?from=%2Fcalendario')
+    expect(redirect).toHaveBeenCalledWith('/alterar-senha?para=%2Fcalendario')
   })
 
-  it('deve redirecionar para /alterar-senha?from=/ quando deveAlterarSenha=true sem "from"', async () => {
+  it('deve redirecionar para /alterar-senha?para=/ quando deveAlterarSenha=true sem "para"', async () => {
     mockLoginThenMe(true)
 
     const formData = new FormData()
@@ -103,7 +103,7 @@ describe('authenticate', () => {
 
     await authenticate(null, formData)
 
-    expect(redirect).toHaveBeenCalledWith('/alterar-senha?from=%2F')
+    expect(redirect).toHaveBeenCalledWith('/alterar-senha?para=%2F')
   })
 
   it('deve redirecionar para destino quando /v1/me falha (fallback sem loop)', async () => {
@@ -115,20 +115,20 @@ describe('authenticate', () => {
     const formData = new FormData()
     formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
-    formData.set('from', '/calendario')
+    formData.set('para', '/calendario')
 
     await authenticate(null, formData)
 
     expect(redirect).toHaveBeenCalledWith('/calendario')
   })
 
-  it('deve redirecionar para "/" se "from" for inválido (open redirect)', async () => {
+  it('deve redirecionar para "/" se "para" for inválido (open redirect)', async () => {
     mockLoginThenMe(false)
 
     const formData = new FormData()
     formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
-    formData.set('from', '//evil.com')
+    formData.set('para', '//evil.com')
 
     await authenticate(null, formData)
 

@@ -6,9 +6,9 @@ import { StarsBackground } from './_components/stars-background'
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string }>
+  searchParams: Promise<{ para?: string }>
 }) {
-  const { from } = await searchParams
+  const { para } = await searchParams
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
@@ -38,7 +38,7 @@ export default async function LoginPage({
           </div>
         </div>
 
-        <LoginForm from={from} />
+        <LoginForm para={para} />
       </div>
     </main>
   )
