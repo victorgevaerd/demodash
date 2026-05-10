@@ -2,34 +2,20 @@ package com.demodash.backend.modules.role.infrastructure.web
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.role.infrastructure.persistence.entity.PermissionEntity
-import com.demodash.backend.modules.role.infrastructure.persistence.entity.RoleEntity
-import com.demodash.backend.modules.role.infrastructure.persistence.repository.PermissionJpaRepository
-import com.demodash.backend.modules.role.infrastructure.persistence.repository.RoleJpaRepository
+import com.demodash.backend.modules.role.domain.model.Permissao
+import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.infrastructure.web.dto.PermissionResponse
-import com.demodash.backend.modules.usuario.infrastructure.persistence.repository.UsuarioJpaRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
-import org.springframework.jdbc.core.JdbcTemplate
-import java.time.Instant
 import java.util.UUID
 
 class PermissionControllerIT : BaseIntegrationTest() {
-    @Autowired private lateinit var usuarioJpaRepository: UsuarioJpaRepository
-
-    @Autowired private lateinit var permissionJpaRepository: PermissionJpaRepository
-
-    @Autowired private lateinit var roleJpaRepository: RoleJpaRepository
-
-    @Autowired private lateinit var jdbcTemplate: JdbcTemplate
-
     companion object {
         private const val PERMISSIONS_URL = "/v1/permissions"
         private const val ADMIN_EMAIL = "admin@test.com"
@@ -38,26 +24,25 @@ class PermissionControllerIT : BaseIntegrationTest() {
         private const val USER_PASSWORD = "senha123"
     }
 
+    private lateinit var permListar: Permission
+    private lateinit var userId: UUID
+
     @BeforeEach
     fun setup() {
-        permissionJpaRepository.save(
-            PermissionEntity(id = UUID.randomUUID(), nome = "PERMISSION:LISTAR", sistema = false),
-        )
-        permissionJpaRepository.save(
-            PermissionEntity(id = UUID.randomUUID(), nome = "USUARIO:LISTAR", sistema = false),
-        )
+        permListar = permissionFactory.create { it.nome.set(Permissao.PERMISSION_LISTAR.codigo) }
+        permissionFactory.create { it.nome.set(Permissao.USUARIO_LISTAR.codigo) }
 
         usuarioFactory.create {
             it.email.set(ADMIN_EMAIL)
             it.password.set(ADMIN_PASSWORD)
+            it.superuser.set(true)
         }
-        val adminEntity = usuarioJpaRepository.findByEmailIgnoreCase(ADMIN_EMAIL)!!
-        usuarioJpaRepository.save(adminEntity.copy(superuser = true))
-
-        usuarioFactory.create {
-            it.email.set(USER_EMAIL)
-            it.password.set(USER_PASSWORD)
-        }
+        val user =
+            usuarioFactory.create {
+                it.email.set(USER_EMAIL)
+                it.password.set(USER_PASSWORD)
+            }
+        userId = user.id
     }
 
     @Nested
@@ -76,32 +61,19 @@ class PermissionControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-            assertThat(response.body!!.map { it.nome }).contains("PERMISSION:LISTAR", "USUARIO:LISTAR")
+            assertThat(response.body!!.map { it.nome })
+                .contains(Permissao.PERMISSION_LISTAR.codigo, Permissao.USUARIO_LISTAR.codigo)
         }
 
         @Test
         @DisplayName("200: Usuário com PERMISSION:LISTAR (via role) deve acessar o endpoint")
         fun `usuario com PERMISSION LISTAR deve acessar o endpoint`() {
-            val perm = permissionJpaRepository.findAll().first { it.nome == "PERMISSION:LISTAR" }
-            val now = Instant.now()
             val role =
-                roleJpaRepository.save(
-                    RoleEntity(
-                        id = UUID.randomUUID(),
-                        nome = "Visualizador",
-                        descricao = null,
-                        sistema = false,
-                        permissions = mutableSetOf(perm),
-                        createdAt = now,
-                        updatedAt = now,
-                    ),
-                )
-            val userEntity = usuarioJpaRepository.findByEmailIgnoreCase(USER_EMAIL)!!
-            jdbcTemplate.update(
-                "INSERT INTO demodash.TB_USUARIO_ROLES (USUARIO_ID, ROLE_ID) VALUES (?, ?)",
-                userEntity.id,
-                role.id,
-            )
+                roleFactory.create {
+                    it.nome.set("Visualizador")
+                    it.permissions.set(setOf(permListar))
+                }
+            usuarioFactory.grantRole(userId, role.id)
 
             val authHeaders = loginAs(USER_EMAIL, USER_PASSWORD)
             val response =
