@@ -63,9 +63,7 @@ class UsuarioController(
             }
 
         val authorities = (userDetails as? UsuarioPrincipal)?.authorities?.map { it.authority } ?: emptyList()
-        val body = webMapper.toMeResponse(userDomain).copy(authorities = authorities)
-
-        return ResponseEntity.ok(body)
+        return ResponseEntity.ok(webMapper.toMeResponse(userDomain, authorities))
     }
 
     @PostMapping("/usuarios")

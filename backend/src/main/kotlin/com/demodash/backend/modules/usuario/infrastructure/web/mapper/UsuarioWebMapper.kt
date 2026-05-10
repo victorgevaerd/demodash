@@ -18,7 +18,9 @@ interface UsuarioWebMapper {
 
     fun toResponse(domain: Usuario): UsuarioResponse
 
-    // authorities não existe em Usuario — preenchido pelo controller a partir do SecurityContext.
-    @Mapping(target = "authorities", expression = "java(java.util.Collections.emptyList())")
-    fun toMeResponse(domain: Usuario): MeResponse
+    @Mapping(target = "authorities", source = "authorities")
+    fun toMeResponse(
+        domain: Usuario,
+        authorities: List<String>,
+    ): MeResponse
 }
