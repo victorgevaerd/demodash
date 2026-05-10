@@ -6,11 +6,13 @@ import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoExcep
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaImutavelException
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.role.domain.port.RoleRepository
+import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Instant
 import java.util.UUID
 
+@Service
 @Transactional
 class EditarRoleService(
     private val roleRepository: RoleRepository,

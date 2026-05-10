@@ -4,8 +4,10 @@ import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.domain.exception.PermissaoSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.port.PermissionRepository
+import org.springframework.stereotype.Component
 import java.util.UUID
 
+@Component
 class PermissionResolver(
     private val permissionRepository: PermissionRepository,
 ) {

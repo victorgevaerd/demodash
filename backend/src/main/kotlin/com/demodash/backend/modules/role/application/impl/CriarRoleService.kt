@@ -4,10 +4,12 @@ import com.demodash.backend.modules.role.application.port.CriarRoleUseCase
 import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoException
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.role.domain.port.RoleRepository
+import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Instant
 
+@Service
 @Transactional
 class CriarRoleService(
     private val roleRepository: RoleRepository,

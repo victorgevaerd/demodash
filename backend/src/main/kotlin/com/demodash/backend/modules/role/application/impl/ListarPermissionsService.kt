@@ -3,7 +3,9 @@ package com.demodash.backend.modules.role.application.impl
 import com.demodash.backend.modules.role.application.port.ListarPermissionsUseCase
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.port.PermissionRepository
+import org.springframework.stereotype.Service
 
+@Service
 class ListarPermissionsService(
     private val permissionRepository: PermissionRepository,
 ) : ListarPermissionsUseCase {

@@ -4,8 +4,10 @@ import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.slf4j.LoggerFactory
 import org.springframework.session.FindByIndexNameSessionRepository
 import org.springframework.session.Session
+import org.springframework.stereotype.Component
 import java.util.UUID
 
+@Component
 class SessionInvalidacaoService(
     private val sessionRepository: FindByIndexNameSessionRepository<out Session>,
     private val usuarioRepository: UsuarioRepository,

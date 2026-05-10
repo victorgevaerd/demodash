@@ -6,8 +6,10 @@ import com.demodash.backend.modules.role.infrastructure.persistence.mapper.Permi
 import com.demodash.backend.modules.role.infrastructure.persistence.mapper.RolePersistenceMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Repository
 import java.util.UUID
 
+@Repository("roleRepositoryImpl")
 class RoleRepositoryImpl(
     private val jpaRepository: RoleJpaRepository,
     private val permissionJpaRepository: PermissionJpaRepository,

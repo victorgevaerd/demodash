@@ -111,7 +111,12 @@ Current modules: `auth`, `usuario` (users), `status` (system health), `email` (a
 - `domain/port/` holds all outbound port interfaces (repositories, services). Implemented in `infrastructure/`.
 - `application/port/` holds inbound port interfaces (use cases). Implemented in `application/impl/`.
 - Use cases in `application/` depend only on `domain/` interfaces (never on JPA directly).
-- Infrastructure adapters (`SmtpEmailSender`, `UsuarioRepositoryImpl`) implement `domain/port/` interfaces — not annotated with `@Service`, wired via `@Bean` methods in a module-local `@Configuration`.
+- Infrastructure adapters (`SmtpEmailSender`, `UsuarioRepositoryImpl`) implement `domain/port/` interfaces. Wiring conventions:
+  - Adapters em `infrastructure/persistence/` usam `@Repository("nomeImpl")` direto.
+  - Adapters em `infrastructure/security/` usam `@Service` (ex.: `UserDetailsServiceImpl`).
+  - Use cases em `application/impl/` usam `@Service`.
+  - Helpers de aplicação (resolvers, services internos) usam `@Component`.
+  - `@Configuration/@Bean` é reservado para casos onde a wiring requer composição complexa ou plugagem de implementações condicionais (ex.: `EmailConfig` com SMTP vs Log adapter).
 - Cross-cutting `@ConfigurationProperties` classes (`MailProperties`, `AppEnvProperties`, `SecurityProperties`) live in `config/`, not in modules.
 - MapStruct is used for entity ↔ DTO mapping.
 - QueryDSL for type-safe queries.

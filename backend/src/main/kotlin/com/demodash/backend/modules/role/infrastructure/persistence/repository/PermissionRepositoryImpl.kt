@@ -3,8 +3,10 @@ package com.demodash.backend.modules.role.infrastructure.persistence.repository
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.port.PermissionRepository
 import com.demodash.backend.modules.role.infrastructure.persistence.mapper.PermissionPersistenceMapper
+import org.springframework.stereotype.Repository
 import java.util.UUID
 
+@Repository("permissionRepositoryImpl")
 class PermissionRepositoryImpl(
     private val jpaRepository: PermissionJpaRepository,
     private val mapper: PermissionPersistenceMapper,
