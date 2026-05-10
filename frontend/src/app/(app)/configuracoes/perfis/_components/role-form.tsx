@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import { mapRoleError } from '@/lib/api/error-mapper'
 import type { Permission } from '@/lib/auth/permissions.generated'
 import { PermissionLabels } from '@/lib/auth/permissions.generated'
 
@@ -82,16 +83,9 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
     if (result.success) {
       router.push('/configuracoes/perfis')
     } else {
-      const err = result.error
-      if (err.error_code === 'ROLE_NOME_DUPLICADO') {
-        setErrors({ nome: 'Já existe um perfil com este nome.' })
-      } else if (err.error_code === 'PERMISSAO_SISTEMA_REQUER_ADMIN') {
-        setGlobalError('Atribuição de permissões do sistema requer privilégios de administrador.')
-      } else if (err.field_errors && Object.keys(err.field_errors).length > 0) {
-        setErrors(err.field_errors)
-      } else {
-        setGlobalError(err.message)
-      }
+      const { fieldErrors, globalError: gErr } = mapRoleError(result.error)
+      setErrors(fieldErrors)
+      setGlobalError(gErr)
     }
   }
 

@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+import { mapRoleError } from '@/lib/api/error-mapper'
+
 import { deletarRole } from '../_actions'
 
 type Props = {
@@ -27,14 +29,8 @@ export function DeleteRoleModal({ roleId, roleName, onClose, onSuccess }: Props)
     if (result.success) {
       onSuccess()
     } else {
-      const err = result.error
-      if (err.error_code === 'RESOURCE_CONFLICT') {
-        setError(
-          'Este perfil está atribuído a usuários e não pode ser excluído. Remova a atribuição antes de excluí-lo.'
-        )
-      } else {
-        setError(err.message)
-      }
+      const { globalError } = mapRoleError(result.error)
+      setError(globalError)
     }
   }
 
