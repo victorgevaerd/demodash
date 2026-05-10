@@ -33,6 +33,8 @@ async function upsertRole(
         'Content-Type': 'application/json',
         ...(token ? { Cookie: `SESSION=${token}` } : {}),
       },
+      // Backend usa Jackson com PropertyNamingStrategies.SNAKE_CASE —
+      // permissionIds (camelCase) precisa virar permission_ids na wire.
       body: JSON.stringify({
         nome: payload.nome,
         descricao: payload.descricao,
