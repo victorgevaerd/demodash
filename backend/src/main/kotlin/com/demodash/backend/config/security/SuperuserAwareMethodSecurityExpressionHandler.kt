@@ -40,6 +40,17 @@ class SuperuserAwareMethodSecurityExpressionHandler : DefaultMethodSecurityExpre
     }
 }
 
+/**
+ * Bypass do superuser cobre **apenas** as 4 operações boolean clássicas de SpEL:
+ * `hasAuthority`, `hasAnyAuthority`, `hasRole`, `hasAnyRole`.
+ *
+ * NÃO cobre:
+ * - `hasPermission(...)` (Spring `PermissionEvaluator`) — chamadas continuam no delegate.
+ * - SpEL custom como `@bean.check(...)`, `principal.foo == ...` — também no delegate.
+ *
+ * Se for necessário gating com `hasPermission`, registre um `PermissionEvaluator`
+ * que avalia `superuser` antes do check do recurso, ou expanda este bypass.
+ */
 private class SuperuserBypassExpressionRoot(
     private val delegate: MethodSecurityExpressionOperations,
 ) : MethodSecurityExpressionOperations by delegate {

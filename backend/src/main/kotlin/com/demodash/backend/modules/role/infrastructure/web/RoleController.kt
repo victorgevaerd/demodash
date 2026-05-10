@@ -60,6 +60,11 @@ class RoleController(
         return ResponseEntity.ok(roles.map { webMapper.toResponse(it) })
     }
 
+    /**
+     * Visualização de detalhe é gated pela mesma permissão da listagem (`ROLE:LISTAR`).
+     * Caso futuro requeira distinção (ex.: `ROLE:VISUALIZAR`), criar nova entrada no enum
+     * `Permissao` (que regenera seed e frontend automaticamente via codegen Maven).
+     */
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('ROLE:LISTAR')")
     fun buscarRole(
