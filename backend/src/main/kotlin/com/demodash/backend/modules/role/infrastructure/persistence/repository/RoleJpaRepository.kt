@@ -31,6 +31,11 @@ interface RoleJpaRepository : JpaRepository<RoleEntity, UUID> {
 
     fun findByNomeIgnoreCase(nome: String): RoleEntity?
 
+    @Query("SELECT r FROM RoleEntity r LEFT JOIN FETCH r.permissions WHERE LOWER(r.nome) = LOWER(:nome)")
+    fun findByNomeIgnoreCaseWithPermissions(
+        @Param("nome") nome: String,
+    ): RoleEntity?
+
     fun existsByNomeIgnoreCaseAndIdNot(
         nome: String,
         id: UUID,

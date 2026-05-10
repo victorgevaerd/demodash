@@ -16,23 +16,17 @@ class RoleRepositoryImpl(
     private val mapper: RolePersistenceMapper,
     private val permissionMapper: PermissionPersistenceMapper,
 ) : RoleRepository {
-    override fun save(role: Role): Role {
+    private fun persist(role: Role): Role {
         val permissionEntities =
             permissionJpaRepository
                 .findAllByIdIn(role.permissions.map { it.id }.toSet())
                 .toMutableSet()
-        val entity = mapper.toEntity(role, permissionEntities)
-        return mapper.toDomain(jpaRepository.save(entity))
+        return mapper.toDomain(jpaRepository.save(mapper.toEntity(role, permissionEntities)))
     }
 
-    override fun update(role: Role): Role {
-        val permissionEntities =
-            permissionJpaRepository
-                .findAllByIdIn(role.permissions.map { it.id }.toSet())
-                .toMutableSet()
-        val entity = mapper.toEntity(role, permissionEntities)
-        return mapper.toDomain(jpaRepository.save(entity))
-    }
+    override fun save(role: Role): Role = persist(role)
+
+    override fun update(role: Role): Role = persist(role)
 
     override fun findById(id: UUID): Role? = jpaRepository.findByIdWithPermissions(id)?.let { mapper.toDomain(it) }
 
@@ -45,9 +39,7 @@ class RoleRepositoryImpl(
     ): Page<Role> = jpaRepository.findAllBySistemaWithPermissions(sistema, pageable).map { mapper.toDomain(it) }
 
     override fun findByNomeIgnoreCase(nome: String): Role? =
-        jpaRepository.findByNomeIgnoreCase(nome)?.let {
-            jpaRepository.findByIdWithPermissions(it.id)?.let { full -> mapper.toDomain(full) }
-        }
+        jpaRepository.findByNomeIgnoreCaseWithPermissions(nome)?.let { mapper.toDomain(it) }
 
     override fun existsByNomeIgnoreCaseAndIdNot(
         nome: String,
