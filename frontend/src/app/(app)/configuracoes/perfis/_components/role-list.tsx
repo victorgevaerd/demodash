@@ -5,7 +5,7 @@ import EditOutlined from '@mui/icons-material/EditOutlined'
 import Link from 'next/link'
 import { useState } from 'react'
 
-import { Permissions } from '@/lib/auth/permissions'
+import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
 

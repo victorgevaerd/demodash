@@ -1,4 +1,4 @@
-import type { Permission } from '@/lib/auth/permissions'
+import type { Permission } from '@/lib/auth/permissions.generated'
 
 export type MeData = {
   id: string

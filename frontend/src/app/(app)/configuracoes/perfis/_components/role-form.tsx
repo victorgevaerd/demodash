@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-import { friendlyPermissionLabel } from '@/lib/auth/permission-labels'
-import type { Permission } from '@/lib/auth/permissions'
+import type { Permission } from '@/lib/auth/permissions.generated'
+import { PermissionLabels } from '@/lib/auth/permissions.generated'
 
 import { criarRole, editarRole } from '../_actions'
 import type { PermissionItem } from '../_types'
@@ -192,7 +192,7 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
                   togglePermission(p.id)
                 }}
               />
-              <span className="text-sm">{friendlyPermissionLabel(p.nome as Permission)}</span>
+              <span className="text-sm">{PermissionLabels[p.nome as Permission]}</span>
               {p.sistema && isSuperuser && (
                 <span className="ml-auto rounded bg-yellow-500/20 px-1 text-xs text-yellow-400">
                   Sistema
