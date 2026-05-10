@@ -4,6 +4,8 @@ import com.demodash.backend.annotation.IntegrationTest
 import com.demodash.backend.common.util.DatabaseCleaner
 import com.demodash.backend.common.util.MailpitTestClient
 import com.demodash.backend.config.security.LoginRateLimitFilter
+import com.demodash.backend.modules.role.factory.PermissionFactory
+import com.demodash.backend.modules.role.factory.RoleFactory
 import com.demodash.backend.modules.usuario.factory.UsuarioFactory
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -25,6 +27,12 @@ abstract class BaseIntegrationTest {
 
     @Autowired
     protected lateinit var usuarioFactory: UsuarioFactory
+
+    @Autowired
+    protected lateinit var roleFactory: RoleFactory
+
+    @Autowired
+    protected lateinit var permissionFactory: PermissionFactory
 
     @Autowired
     private lateinit var loginRateLimitFilter: LoginRateLimitFilter
