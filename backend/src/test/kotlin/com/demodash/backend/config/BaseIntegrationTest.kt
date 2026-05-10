@@ -60,9 +60,15 @@ abstract class BaseIntegrationTest {
         }
     }
 
+    /**
+     * Sobrescreva como `false` em ITs que dependem de estado preservado entre @Test
+     * (ex.: fluxos sequenciais com @Order). Padrão é `true`.
+     */
+    protected open val resetEntreTestes: Boolean = true
+
     @BeforeEach
     open fun universalSetUp() {
-        databaseCleaner.resetDatabase()
+        if (resetEntreTestes) databaseCleaner.resetDatabase()
     }
 
     @AfterEach
