@@ -5,6 +5,7 @@ import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.port.DeletarRoleUseCase
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaImutavelException
 import com.demodash.backend.modules.role.domain.port.RoleRepository
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -15,6 +16,11 @@ class DeletarRoleService(
     private val roleRepository: RoleRepository,
     private val sessionInvalidacaoService: SessionInvalidacaoService,
 ) : DeletarRoleUseCase {
+    /**
+     * Ordem: carrega role → bloqueia sistema → verifica usuários atribuídos → invalida sessões
+     * → delete (try/catch DataIntegrityViolationException para tratar race entre check e delete).
+     * A invalidação fica antes do delete; em caso de race, o catch cobre o delete falho.
+     */
     override fun execute(id: UUID) {
         val role =
             roleRepository.findById(id)
@@ -32,6 +38,14 @@ class DeletarRoleService(
         }
 
         sessionInvalidacaoService.invalidarSessoesDoUsuariosComRole(id)
-        roleRepository.deleteById(id)
+        try {
+            roleRepository.deleteById(id)
+        } catch (ex: DataIntegrityViolationException) {
+            throw ConflictException(
+                message =
+                    "O perfil '${role.nome}' foi atribuído a um usuário durante a operação e não pode ser excluído.",
+                userAction = "Tente novamente após remover a atribuição.",
+            )
+        }
     }
 }

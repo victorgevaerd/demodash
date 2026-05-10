@@ -18,18 +18,20 @@ class SessionInvalidacaoService(
         val emails = usuarioRepository.findEmailsByRoleId(roleId)
         if (emails.isEmpty()) return
 
+        var invalidadas = 0
+        val falhas = mutableListOf<String>()
         for (email in emails) {
             try {
                 val sessions = sessionRepository.findByPrincipalName(email)
-                sessions.forEach { (sessionId, _) ->
-                    sessionRepository.deleteById(sessionId)
-                }
-                if (sessions.isNotEmpty()) {
-                    log.info("Invalidadas ${sessions.size} sessão(ões) do usuário <$email> após alteração de perfil.")
-                }
+                sessions.forEach { (sessionId, _) -> sessionRepository.deleteById(sessionId) }
+                invalidadas += sessions.size
             } catch (ex: Exception) {
-                log.warn("Falha ao invalidar sessões do usuário <$email>: ${ex.message}", ex)
+                falhas += email
+                log.warn("Falha ao invalidar sessões do usuário <$email> (roleId=$roleId): ${ex.message}", ex)
             }
         }
+        log.info(
+            "Invalidação de sessões para roleId=$roleId concluída: $invalidadas sessão(ões), ${falhas.size} falha(s).",
+        )
     }
 }
