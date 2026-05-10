@@ -1,8 +1,13 @@
 package com.demodash.backend.modules.usuario.infrastructure.persistence.entity
 
+import com.demodash.backend.modules.role.infrastructure.persistence.entity.RoleEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
 import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.JoinTable
+import jakarta.persistence.ManyToMany
 import jakarta.persistence.Table
 import java.time.Instant
 import java.util.UUID
@@ -29,6 +34,14 @@ data class UsuarioEntity(
     val createdAt: Instant,
     @Column(name = "UPDATED_AT", nullable = false)
     val updatedAt: Instant,
+    // Read-only: writes em TB_USUARIO_ROLES são feitas via JdbcTemplate (testes) / serviço de atribuição (PR3).
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "TB_USUARIO_ROLES",
+        joinColumns = [JoinColumn(name = "USUARIO_ID", insertable = false, updatable = false)],
+        inverseJoinColumns = [JoinColumn(name = "ROLE_ID", insertable = false, updatable = false)],
+    )
+    val roles: Set<RoleEntity> = emptySet(),
 ) {
     override fun equals(other: Any?): Boolean = this === other || (other is UsuarioEntity && id == other.id)
 

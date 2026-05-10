@@ -38,14 +38,7 @@ interface RoleJpaRepository : JpaRepository<RoleEntity, UUID> {
 
     fun existsByNomeIgnoreCase(nome: String): Boolean
 
-    @Query(
-        value = """
-            SELECT COUNT(ur.USUARIO_ID) > 0
-            FROM demodash.TB_USUARIO_ROLES ur
-            WHERE ur.ROLE_ID = :roleId
-        """,
-        nativeQuery = true,
-    )
+    @Query("SELECT COUNT(u) > 0 FROM UsuarioEntity u JOIN u.roles r WHERE r.id = :roleId")
     fun existsUsuariosWithRole(
         @Param("roleId") roleId: UUID,
     ): Boolean
