@@ -16,4 +16,8 @@ data class PermissionEntity(
     val nome: String,
     @Column(name = "SISTEMA", nullable = false)
     val sistema: Boolean,
-)
+) {
+    override fun equals(other: Any?): Boolean = this === other || (other is PermissionEntity && id == other.id)
+
+    override fun hashCode(): Int = id.hashCode()
+}

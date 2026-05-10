@@ -29,4 +29,8 @@ data class UsuarioEntity(
     val createdAt: Instant,
     @Column(name = "UPDATED_AT", nullable = false)
     val updatedAt: Instant,
-)
+) {
+    override fun equals(other: Any?): Boolean = this === other || (other is UsuarioEntity && id == other.id)
+
+    override fun hashCode(): Int = id.hashCode()
+}
