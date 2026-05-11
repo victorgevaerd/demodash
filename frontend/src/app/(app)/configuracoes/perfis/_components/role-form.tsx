@@ -1,14 +1,35 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { z } from 'zod'
 
+import { FormInput } from '@/components/ui/form-input'
+import { FormTextarea } from '@/components/ui/form-textarea'
+import { SubmitButton } from '@/components/ui/submit-button'
 import { mapRoleError } from '@/lib/api/error-mapper'
-import type { Permission } from '@/lib/auth/permissions.generated'
-import { PermissionLabels } from '@/lib/auth/permissions.generated'
 
 import { criarRole, editarRole } from '../_actions'
-import type { PermissionItem } from '../_types'
+import type { PermissionItem, RolePayload } from '../_types'
+import { PermissionPicker } from './permission-picker'
+
+const schema = z.object({
+  nome: z
+    .string()
+    .min(3, 'O nome deve ter ao menos 3 caracteres.')
+    .max(60, 'O nome deve ter no máximo 60 caracteres.')
+    .regex(
+      /^[\p{L}\p{N}_\- ]+$/u,
+      'O nome deve conter apenas letras, números, espaços, hifens ou underscores.'
+    ),
+  descricao: z.string().max(255, 'A descrição deve ter no máximo 255 caracteres.').nullable(),
+  permissionIds: z.array(z.string()).min(1, 'Selecione ao menos uma permissão.'),
+})
+
+function primeiroErro(error: z.ZodError, campo: string): string | undefined {
+  return error.issues.find(issue => issue.path[0] === campo)?.message
+}
 
 type Props = {
   mode: 'criar' | 'editar'
@@ -22,18 +43,29 @@ type Props = {
   isSuperuser: boolean
 }
 
-const NOME_REGEX = /^[\p{L}\p{N}_\- ]+$/u
-
-export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }: Props) {
+export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }: Readonly<Props>) {
   const router = useRouter()
+
   const [nome, setNome] = useState(initialData?.nome ?? '')
   const [descricao, setDescricao] = useState(initialData?.descricao ?? '')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     new Set(initialData?.permissionIds ?? [])
   )
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [touched, setTouched] = useState<Partial<Record<'nome' | 'descricao', boolean>>>({})
+  const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({})
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+
+  const validation = schema.safeParse({
+    nome,
+    descricao: descricao.trim() || null,
+    permissionIds: Array.from(selectedIds),
+  })
+  const clientError = !validation.success ? validation.error : null
+
+  function clientErrorFor(field: 'nome' | 'descricao'): string | undefined {
+    return touched[field] && clientError ? primeiroErro(clientError, field) : undefined
+  }
 
   const togglePermission = (id: string) => {
     setSelectedIds(prev => {
@@ -47,33 +79,37 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
     })
   }
 
-  const validate = (): Record<string, string> => {
-    const errs: Record<string, string> = {}
-    const trimmed = nome.trim()
-    if (trimmed.length < 3) errs.nome = 'O nome deve ter ao menos 3 caracteres.'
-    else if (trimmed.length > 60) errs.nome = 'O nome deve ter no máximo 60 caracteres.'
-    else if (!NOME_REGEX.test(trimmed))
-      errs.nome = 'O nome deve conter apenas letras, números, espaços, hifens ou underscores.'
-    if (selectedIds.size === 0) errs.permissionIds = 'Selecione ao menos uma permissão.'
-    return errs
+  const toggleModule = (modulePerms: PermissionItem[]) => {
+    const allSelected = modulePerms.every(p => selectedIds.has(p.id))
+    setSelectedIds(prev => {
+      const next = new Set(prev)
+      if (allSelected) {
+        modulePerms.forEach(p => next.delete(p.id))
+      } else {
+        modulePerms.forEach(p => next.add(p.id))
+      }
+      return next
+    })
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const errs = validate()
-    if (Object.keys(errs).length > 0) {
-      setErrors(errs)
-      return
-    }
-    setErrors({})
-    setGlobalError(null)
-    setPending(true)
 
-    const payload = {
+    const payload: RolePayload = {
       nome: nome.trim(),
       descricao: descricao.trim() || null,
       permissionIds: Array.from(selectedIds),
     }
+
+    const parsed = schema.safeParse(payload)
+    if (!parsed.success) {
+      setTouched({ nome: true, descricao: true })
+      return
+    }
+
+    setServerErrors({})
+    setGlobalError(null)
+    setPending(true)
 
     const result =
       mode === 'criar' ? await criarRole(payload) : await editarRole(roleId ?? '', payload)
@@ -84,10 +120,15 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
       router.push('/configuracoes/perfis')
     } else {
       const { fieldErrors, globalError: gErr } = mapRoleError(result.error)
-      setErrors(fieldErrors)
+      setServerErrors(fieldErrors)
       setGlobalError(gErr)
     }
   }
+
+  const permissionsError =
+    !validation.success && Array.from(selectedIds).length === 0
+      ? primeiroErro(validation.error, 'permissionIds')
+      : undefined
 
   return (
     <form
@@ -105,115 +146,56 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
         </div>
       )}
 
-      <div>
-        <label
-          htmlFor="nome"
-          className="mb-1 block text-sm font-medium text-text-primary"
-        >
-          Nome <span className="text-error">*</span>
-        </label>
-        <input
-          id="nome"
-          type="text"
-          value={nome}
-          onChange={e => {
-            setNome(e.target.value)
-          }}
-          aria-invalid={!!errors.nome}
-          aria-describedby={errors.nome ? 'nome-error' : undefined}
-          className={`w-full rounded-lg border bg-background px-3 py-2 text-text-primary outline-none focus:ring-2 focus:ring-brand-primary ${
-            errors.nome ? 'border-error ring-1 ring-error' : 'border-white/10'
-          }`}
-          placeholder="Ex.: Secretário"
-        />
-        {errors.nome && (
-          <p
-            id="nome-error"
-            role="alert"
-            className="mt-1 text-xs text-error"
-          >
-            {errors.nome}
-          </p>
-        )}
-      </div>
+      <FormInput
+        label="Nome"
+        name="nome"
+        isRequired
+        value={nome}
+        onChange={e => {
+          setNome(e.target.value)
+          setTouched(prev => ({ ...prev, nome: true }))
+        }}
+        errorMessage={serverErrors.nome ?? clientErrorFor('nome')}
+        aria-invalid={!!(serverErrors.nome ?? clientErrorFor('nome'))}
+        placeholder="Ex.: Secretário"
+      />
 
-      <div>
-        <label
-          htmlFor="descricao"
-          className="mb-1 block text-sm font-medium text-text-primary"
-        >
-          Descrição <span className="text-text-secondary">(opcional)</span>
-        </label>
-        <textarea
-          id="descricao"
-          value={descricao}
-          onChange={e => {
-            setDescricao(e.target.value)
-          }}
-          rows={3}
-          className="w-full rounded-lg border border-white/10 bg-background px-3 py-2 text-text-primary outline-none focus:ring-2 focus:ring-brand-primary"
-          placeholder="Descreva o propósito deste perfil..."
-        />
-      </div>
+      <FormTextarea
+        label="Descrição (opcional)"
+        name="descricao"
+        rows={3}
+        value={descricao}
+        onChange={e => {
+          setDescricao(e.target.value)
+          setTouched(prev => ({ ...prev, descricao: true }))
+        }}
+        errorMessage={serverErrors.descricao ?? clientErrorFor('descricao')}
+        placeholder="Descreva o propósito deste perfil..."
+      />
 
-      <div>
-        <p className="mb-2 text-sm font-medium text-text-primary">
-          Permissões <span className="text-error">*</span>
-        </p>
-        {errors.permissionIds && (
-          <p
-            role="alert"
-            className="mb-2 text-xs text-error"
-          >
-            {errors.permissionIds}
-          </p>
-        )}
-        <div className="grid gap-2 sm:grid-cols-2">
-          {permissions.map(p => (
-            <label
-              key={p.id}
-              className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 transition-colors ${
-                selectedIds.has(p.id)
-                  ? 'border-brand-primary bg-brand-primary/10 text-text-primary'
-                  : 'border-white/10 bg-surface text-text-secondary hover:border-white/20'
-              }`}
-            >
-              <input
-                type="checkbox"
-                className="accent-brand-primary"
-                checked={selectedIds.has(p.id)}
-                onChange={() => {
-                  togglePermission(p.id)
-                }}
-              />
-              <span className="text-sm">{PermissionLabels[p.nome as Permission]}</span>
-              {p.sistema && isSuperuser && (
-                <span className="ml-auto rounded bg-yellow-500/20 px-1 text-xs text-yellow-400">
-                  Sistema
-                </span>
-              )}
-            </label>
-          ))}
-        </div>
-      </div>
+      <PermissionPicker
+        permissions={permissions}
+        selectedIds={selectedIds}
+        isSuperuser={isSuperuser}
+        error={permissionsError}
+        onTogglePermission={togglePermission}
+        onToggleModule={toggleModule}
+      />
 
       <div className="flex gap-3 pt-2">
-        <button
-          type="button"
-          onClick={() => {
-            router.push('/configuracoes/perfis')
-          }}
+        <Link
+          href="/configuracoes/perfis"
           className="rounded-lg border border-white/10 px-4 py-2 text-sm text-text-secondary transition-colors hover:bg-surface"
         >
           Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={pending}
-          className="flex-1 rounded-lg bg-brand-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-primary/90 disabled:opacity-50"
+        </Link>
+        <SubmitButton
+          isPending={pending}
+          pendingText="Salvando..."
+          className="flex-1 rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-action-primary/90 disabled:opacity-50"
         >
-          {pending ? 'Salvando...' : mode === 'criar' ? 'Criar Perfil' : 'Salvar Alterações'}
-        </button>
+          {mode === 'criar' ? 'Criar Perfil' : 'Salvar Alterações'}
+        </SubmitButton>
       </div>
     </form>
   )

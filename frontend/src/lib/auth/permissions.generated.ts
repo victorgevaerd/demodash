@@ -16,16 +16,40 @@ export const Permissions = {
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions]
 
-export const PermissionLabels: Record<Permission, string> = {
-  'USUARIO:CRIAR': 'Usuário > Criar',
-  'USUARIO:LISTAR': 'Usuário > Listar',
-  'USUARIO:EDITAR': 'Usuário > Editar',
-  'USUARIO:DESATIVAR': 'Usuário > Desativar',
-  'ROLE:CRIAR': 'Perfil > Criar',
-  'ROLE:LISTAR': 'Perfil > Listar',
-  'ROLE:EDITAR': 'Perfil > Editar',
-  'ROLE:DELETAR': 'Perfil > Excluir',
-  'PERMISSION:LISTAR': 'Permissão > Listar',
+export const PermissionModules: Record<Permission, string> = {
+  'USUARIO:CRIAR': 'USUARIO',
+  'USUARIO:LISTAR': 'USUARIO',
+  'USUARIO:EDITAR': 'USUARIO',
+  'USUARIO:DESATIVAR': 'USUARIO',
+  'ROLE:CRIAR': 'ROLE',
+  'ROLE:LISTAR': 'ROLE',
+  'ROLE:EDITAR': 'ROLE',
+  'ROLE:DELETAR': 'ROLE',
+  'PERMISSION:LISTAR': 'PERMISSION',
+}
+
+export const PermissionModuleLabels: Record<string, string> = {
+  USUARIO: 'Usuários',
+  ROLE: 'Perfis',
+  PERMISSION: 'Permissões',
+}
+
+export const PermissionActionLabels: Record<Permission, string> = {
+  'USUARIO:CRIAR': 'Criar',
+  'USUARIO:LISTAR': 'Listar',
+  'USUARIO:EDITAR': 'Editar',
+  'USUARIO:DESATIVAR': 'Desativar',
+  'ROLE:CRIAR': 'Criar',
+  'ROLE:LISTAR': 'Listar',
+  'ROLE:EDITAR': 'Editar',
+  'ROLE:DELETAR': 'Excluir',
+  'PERMISSION:LISTAR': 'Listar',
+}
+
+export const PermissionsByModule: Record<string, readonly Permission[]> = {
+  USUARIO: ['USUARIO:CRIAR', 'USUARIO:LISTAR', 'USUARIO:EDITAR', 'USUARIO:DESATIVAR'],
+  ROLE: ['ROLE:CRIAR', 'ROLE:LISTAR', 'ROLE:EDITAR', 'ROLE:DELETAR'],
+  PERMISSION: ['PERMISSION:LISTAR'],
 }
 
 export const SystemPermissions: ReadonlySet<Permission> = new Set([
