@@ -20,7 +20,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          className="group mt-8 flex items-center gap-2 rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-brand-primary/80"
+          className="group mt-8 flex items-center gap-2 rounded-md bg-action-primary px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-action-primary/80"
         >
           <ArrowBackIcon className="h-5 w-5" />
           <span>Voltar para a Home</span>

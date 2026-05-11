@@ -7,7 +7,7 @@ type AppErrorProps = {
   reset: () => void
 }
 
-export default function AppError({ error, reset }: AppErrorProps) {
+export default function AppError({ error, reset }: Readonly<AppErrorProps>) {
   return (
     <div className="flex h-full flex-col items-center justify-center rounded-lg bg-surface p-8 text-center shadow-lg">
       <ErrorOutlineIcon
@@ -31,7 +31,7 @@ export default function AppError({ error, reset }: AppErrorProps) {
         onClick={() => {
           reset()
         }}
-        className="mt-6 rounded-md bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-brand-primary/80"
+        className="mt-6 rounded-md bg-action-primary px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-action-primary/80"
       >
         Tentar Novamente
       </button>
