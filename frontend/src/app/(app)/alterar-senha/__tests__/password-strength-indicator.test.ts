@@ -1,4 +1,4 @@
-import { calcularForca } from '../_components/password-strength-indicator'
+import { calcularForca } from '@/components/ui/password-strength-indicator'
 
 describe('calcularForca', () => {
   it('retorna "fraca" para string vazia', () => {
