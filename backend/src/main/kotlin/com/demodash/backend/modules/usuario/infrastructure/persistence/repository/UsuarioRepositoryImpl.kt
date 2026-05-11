@@ -16,7 +16,9 @@ class UsuarioRepositoryImpl(
 ) : UsuarioRepository {
     override fun save(usuario: Usuario): Usuario {
         val entity = mapper.toEntity(usuario)
-        val savedEntity = jpaRepository.save(entity)
+        // saveAndFlush garante que o row está visível para JdbcTemplate (ex.: AtribuirRoleService)
+        // na mesma transação — o flush lazy do JPA não propagaria a inserção para JDBC cru.
+        val savedEntity = jpaRepository.saveAndFlush(entity)
         return mapper.toDomain(savedEntity)
     }
 

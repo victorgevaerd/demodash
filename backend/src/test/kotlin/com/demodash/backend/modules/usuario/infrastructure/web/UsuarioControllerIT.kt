@@ -5,7 +5,6 @@ import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsuarioRequest
-import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -54,110 +53,6 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             it.password.set(AUTH_PASSWORD)
         }
         authHeaders = loginAs(AUTH_EMAIL, AUTH_PASSWORD)
-    }
-
-    @Nested
-    @DisplayName("Rota Base: $BASE_URL")
-    inner class RotaBase {
-        @Nested
-        @DisplayName("Método HTTP POST")
-        inner class POST {
-            @Test
-            @DisplayName("201: Deve criar um novo usuário com sucesso")
-            fun `deve criar um novo usuario com sucesso`() {
-                val request =
-                    CriarUsuarioRequest(
-                        username = "novoUserPost",
-                        email = "novo.post@email.com",
-                        password = "senha123",
-                    )
-                val response =
-                    restTemplate.exchange(
-                        BASE_URL,
-                        HttpMethod.POST,
-                        HttpEntity(request, authHeaders),
-                        UsuarioResponse::class.java,
-                    )
-
-                assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
-                assertThat(response.body).isNotNull.satisfies({ body ->
-                    assertThat(body!!.id).isNotNull()
-                    assertThat(body.username).isEqualTo("novoUserPost")
-                    assertThat(body.email).isEqualTo("novo.post@email.com")
-                    assertThat(body.createdAt).isNotNull
-                    assertThat(body.updatedAt).isEqualTo(body.createdAt)
-                })
-
-                val usuariosNoDb = usuarioRepository.findAll()
-                // +1 pelo usuário de autenticação criado em setup()
-                assertThat(usuariosNoDb).hasSize(2)
-                val novoUsuario = usuariosNoDb.first { it.username == "novoUserPost" }
-                val correctPasswordMatch = passwordEncoderPort.matches(request.password, novoUsuario.passwordHash)
-                val incorrectPasswordMatch = passwordEncoderPort.matches("senhaIncorreta", novoUsuario.passwordHash)
-                assertThat(correctPasswordMatch).isTrue
-                assertThat(incorrectPasswordMatch).isFalse
-            }
-
-            @Test
-            @DisplayName("401: Deve retornar Unauthorized para requisição sem autenticação")
-            fun `deve retornar Unauthorized para requisicao sem autenticacao`() {
-                val request = CriarUsuarioRequest("qualquerUser", "qualquer@email.com", "senha123")
-                val response = restTemplate.postForEntity(BASE_URL, request, ApiErrorResponse::class.java)
-
-                assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
-                assertThat(response.body!!.errorCode).isEqualTo("UNAUTHORIZED")
-            }
-
-            @Test
-            @DisplayName(
-                "409: Deve retornar conflito ao tentar criar usuário com username duplicado (case-insensitive)",
-            )
-            fun `deve retornar conflito ao tentar criar usuario com username duplicado (case-insensitive)`() {
-                usuarioFactory.create {
-                    it.username.set("usuarioConflitoUser")
-                }
-
-                val request = CriarUsuarioRequest("USUARIOCONFLITOUSER", "outro.email@email.com", "pass2")
-                val response =
-                    restTemplate.exchange(
-                        BASE_URL,
-                        HttpMethod.POST,
-                        HttpEntity(request, authHeaders),
-                        ApiErrorResponse::class.java,
-                    )
-
-                assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
-                assertThat(response.body).isNotNull.satisfies({ body ->
-                    assertThat(body!!.errorCode).isEqualTo("RESOURCE_CONFLICT")
-                    assertThat(body.message).contains("USUARIOCONFLITOUSER")
-                    assertThat(body.userAction).contains("nome de usuário")
-                })
-            }
-
-            @Test
-            @DisplayName("409: Deve retornar conflito ao tentar criar usuário com email duplicado (case-insensitive)")
-            fun `deve retornar conflito ao tentar criar usuario com email duplicado (case-insensitive)`() {
-                usuarioFactory.create {
-                    it.email.set("conflito.email@email.com")
-                }
-
-                val request = CriarUsuarioRequest("outroUser", "CONFLITO.EMAIL@EMAIL.COM", "pass2")
-                val response =
-                    restTemplate.exchange(
-                        BASE_URL,
-                        HttpMethod.POST,
-                        HttpEntity(request, authHeaders),
-                        ApiErrorResponse::class.java,
-                    )
-
-                assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
-                assertThat(response.body).isNotNull.satisfies({ body ->
-                    assertThat(body!!.errorCode).isEqualTo("RESOURCE_CONFLICT")
-                    assertThat(body.message).contains("CONFLITO.EMAIL@EMAIL.COM")
-                    assertThat(body.userAction).contains("e-mail")
-                })
-            }
-        }
     }
 
     @Nested

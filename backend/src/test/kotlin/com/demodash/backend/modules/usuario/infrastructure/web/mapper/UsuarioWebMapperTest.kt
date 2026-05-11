@@ -1,10 +1,8 @@
 package com.demodash.backend.modules.usuario.infrastructure.web.mapper
 
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
-import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsuarioRequest
-import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -18,25 +16,6 @@ class UsuarioWebMapperTest {
     companion object {
         private val FAKE_UUID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000")
         private val FAKE_INSTANT = Instant.parse("2025-01-01T10:00:00Z")
-    }
-
-    @Test
-    fun `deve mapear de Criar Request DTO para Criar Command`() {
-        val request =
-            CriarUsuarioRequest(
-                username = "teste",
-                email = "teste@email.com",
-                password = "senha123",
-            )
-
-        val command = mapper.toCommand(request)
-
-        assertThat(command)
-            .isNotNull()
-            .isInstanceOf(CriarUsuarioUseCase.CriarUsuarioCommand::class.java)
-        assertThat(command.username).isEqualTo("teste")
-        assertThat(command.email).isEqualTo("teste@email.com")
-        assertThat(command.password).isEqualTo("senha123")
     }
 
     @Test

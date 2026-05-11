@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.usuario.infrastructure.web
 
+import com.demodash.backend.modules.ativacao.application.port.ReenviarAtivacaoUseCase
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioAutenticadoUseCase
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioUseCase
@@ -11,8 +12,10 @@ import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import com.demodash.backend.modules.usuario.infrastructure.web.mapper.UsuarioWebMapper
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
@@ -32,6 +35,7 @@ class UsuarioController(
     private val consultarUsuarioUseCase: ConsultarUsuarioUseCase,
     private val atualizarUsuarioUseCase: AtualizarUsuarioUseCase,
     private val consultarUsuarioAutenticadoUseCase: ConsultarUsuarioAutenticadoUseCase,
+    private val reenviarAtivacaoUseCase: ReenviarAtivacaoUseCase,
     private val webMapper: UsuarioWebMapper,
 ) {
     @GetMapping("/me")
@@ -39,8 +43,6 @@ class UsuarioController(
         @AuthenticationPrincipal userDetails: UserDetails?,
         request: HttpServletRequest,
     ): ResponseEntity<MeResponse> {
-        // Se userDetails for nulo apesar do endpoint estar protegido por .authenticated(),
-        // é estado inconsistente — trata como sessão inválida.
         val email =
             userDetails?.username ?: run {
                 request.getSession(false)?.invalidate()
@@ -49,11 +51,6 @@ class UsuarioController(
                 )
             }
 
-        // Se o usuário referenciado pela sessão foi removido do banco, invalida a sessão
-        // (removendo o registro correspondente de TB_SESSIONS) e retorna 401 via o
-        // JsonAuthenticationEntryPoint, forçando o cliente a re-autenticar. Retornar 404
-        // aqui seria incorreto — o recurso "me" não existe mais para esta sessão, então
-        // o estado correto é "não autenticado".
         val userDomain =
             consultarUsuarioAutenticadoUseCase.execute(email) ?: run {
                 request.getSession(false)?.invalidate()
@@ -67,13 +64,35 @@ class UsuarioController(
     }
 
     @PostMapping("/usuarios")
+    @PreAuthorize("hasAuthority('USUARIO:CRIAR')")
     fun criarUsuario(
-        @RequestBody request: CriarUsuarioRequest,
+        @Valid @RequestBody request: CriarUsuarioRequest,
+        @AuthenticationPrincipal principal: UsuarioPrincipal,
     ): ResponseEntity<UsuarioResponse> {
-        val command = webMapper.toCommand(request)
+        val command =
+            CriarUsuarioUseCase.CriarUsuarioCommand(
+                username = request.username,
+                email = request.email,
+                nome = request.nome,
+                idDeMolay = request.idDeMolay,
+                dataNascimento = request.dataNascimento,
+                dataIniciacao = request.dataIniciacao,
+                dataElevacao = request.dataElevacao,
+                roleIds = request.roleIds,
+                callerSuperuser = principal.superuser,
+            )
         val usuarioDomain = criarUsuarioUseCase.execute(command)
-        val body = webMapper.toResponse(usuarioDomain)
-        return ResponseEntity.status(HttpStatus.CREATED).body(body)
+        return ResponseEntity.status(HttpStatus.CREATED).body(webMapper.toResponse(usuarioDomain))
+    }
+
+    @PostMapping("/usuarios/{username}/reenviar-ativacao")
+    @PreAuthorize("hasAuthority('USUARIO:CRIAR')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun reenviarAtivacao(
+        @PathVariable username: String,
+    ): ResponseEntity<Void> {
+        reenviarAtivacaoUseCase.executar(username)
+        return ResponseEntity.noContent().build()
     }
 
     @GetMapping("/usuarios/{username}")
