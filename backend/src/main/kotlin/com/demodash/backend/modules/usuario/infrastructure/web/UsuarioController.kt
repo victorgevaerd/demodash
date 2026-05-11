@@ -100,8 +100,8 @@ class UsuarioController(
     fun consultarUsuarioPorUsername(
         @PathVariable username: String,
     ): ResponseEntity<UsuarioResponse> {
-        val usuarioDomain = consultarUsuarioUseCase.execute(username)
-        val body = webMapper.toResponse(usuarioDomain)
+        val result = consultarUsuarioUseCase.execute(username)
+        val body = webMapper.toResponse(result.usuario).copy(statusMembro = result.statusMembro?.name)
         return ResponseEntity.ok(body)
     }
 

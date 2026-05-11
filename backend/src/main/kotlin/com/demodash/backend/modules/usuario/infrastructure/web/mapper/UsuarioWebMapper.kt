@@ -12,6 +12,7 @@ import org.mapstruct.Mapping
 interface UsuarioWebMapper {
     fun toCommand(request: AtualizarUsuarioRequest): AtualizarUsuarioUseCase.AtualizarUsuarioCommand
 
+    @Mapping(target = "statusMembro", ignore = true)
     fun toResponse(domain: Usuario): UsuarioResponse
 
     @Mapping(target = "authorities", source = "authorities")
