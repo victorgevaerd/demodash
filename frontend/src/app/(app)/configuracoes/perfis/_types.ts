@@ -4,6 +4,12 @@ export type PermissionItem = {
   sistema: boolean
 }
 
+export type RolePayload = {
+  nome: string
+  descricao: string | null
+  permissionIds: string[]
+}
+
 export type RoleItem = {
   id: string
   nome: string
