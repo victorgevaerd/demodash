@@ -7,7 +7,7 @@ import { RoleList } from './role-list'
 
 type Props = { me: MeData }
 
-export function RoleListClient({ me }: Props) {
+export function RoleListClient({ me }: Readonly<Props>) {
   const { roles, isLoading, error, mutate } = useRoles()
 
   if (isLoading) {

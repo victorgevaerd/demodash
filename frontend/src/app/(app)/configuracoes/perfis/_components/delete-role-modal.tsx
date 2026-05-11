@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { SubmitButton } from '@/components/ui/submit-button'
 import { mapRoleError } from '@/lib/api/error-mapper'
 
 import { deletarRole } from '../_actions'
@@ -13,7 +14,7 @@ type Props = {
   onSuccess: () => void
 }
 
-export function DeleteRoleModal({ roleId, roleName, onClose, onSuccess }: Props) {
+export function DeleteRoleModal({ roleId, roleName, onClose, onSuccess }: Readonly<Props>) {
   const [confirmed, setConfirmed] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -81,15 +82,17 @@ export function DeleteRoleModal({ roleId, roleName, onClose, onSuccess }: Props)
           >
             Cancelar
           </button>
-          <button
+          <SubmitButton
             onClick={() => {
               void handleDelete()
             }}
-            disabled={!confirmed || pending}
-            className="flex-1 rounded-lg bg-error px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-error/90 disabled:opacity-40"
+            isPending={pending}
+            pendingText="Excluindo..."
+            disabled={!confirmed}
+            className="flex-1 rounded-lg bg-error px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-error/90 disabled:scale-100 disabled:opacity-40"
           >
-            {pending ? 'Excluindo...' : 'Excluir'}
-          </button>
+            Excluir
+          </SubmitButton>
         </div>
       </div>
     </div>

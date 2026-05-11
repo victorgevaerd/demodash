@@ -18,7 +18,7 @@ type Props = {
   onMutate: () => void
 }
 
-export function RoleList({ roles, me, onMutate }: Props) {
+export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
   const [deletingRole, setDeletingRole] = useState<RoleItem | null>(null)
 
   const canEdit = hasAuthority(me, Permissions.ROLE_EDITAR)
@@ -31,7 +31,7 @@ export function RoleList({ roles, me, onMutate }: Props) {
         {hasAuthority(me, Permissions.ROLE_CRIAR) && (
           <Link
             href="/configuracoes/perfis/novo"
-            className="mt-3 inline-block rounded-lg bg-brand-primary px-4 py-2 text-sm text-white"
+            className="mt-3 inline-block rounded-lg bg-action-primary px-4 py-2 text-sm text-white"
           >
             Novo Perfil
           </Link>
