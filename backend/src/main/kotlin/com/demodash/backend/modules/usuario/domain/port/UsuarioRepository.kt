@@ -1,6 +1,7 @@
 package com.demodash.backend.modules.usuario.domain.port
 
 import com.demodash.backend.modules.usuario.domain.model.Usuario
+import java.util.UUID
 
 interface UsuarioRepository {
     fun save(usuario: Usuario): Usuario
@@ -16,6 +17,8 @@ interface UsuarioRepository {
     fun findByEmail(email: String): Usuario?
 
     fun findOneByEmail(email: String): Usuario
+
+    fun findOneById(id: UUID): Usuario
 
     fun existsBySuperuserTrue(): Boolean
 

@@ -6,6 +6,7 @@ import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import com.demodash.backend.modules.usuario.infrastructure.persistence.mapper.UsuarioPersistenceMapper
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
 
 @Repository("usuarioRepositoryImpl")
 @Transactional
@@ -56,6 +57,14 @@ class UsuarioRepositoryImpl(
                 resourceId = email,
             )
         return entity.let { mapper.toDomain(it) }
+    }
+
+    override fun findOneById(id: UUID): Usuario {
+        val entity =
+            jpaRepository.findById(id).orElseThrow {
+                ResourceNotFoundException(resourceName = "Usuário", resourceId = id.toString())
+            }
+        return mapper.toDomain(entity)
     }
 
     override fun existsBySuperuserTrue(): Boolean = jpaRepository.existsBySuperuserTrue()

@@ -1,0 +1,119 @@
+package com.demodash.backend.modules.ativacao.application
+
+import com.demodash.backend.modules.ativacao.application.impl.MontarEmailAtivacaoService
+import com.demodash.backend.modules.ativacao.application.impl.ReenviarAtivacaoService
+import com.demodash.backend.modules.ativacao.application.port.GerarTokenAtivacaoUseCase
+import com.demodash.backend.modules.ativacao.domain.exception.ReenvioLimitExceededException
+import com.demodash.backend.modules.ativacao.domain.exception.UsuarioJaAtivoException
+import com.demodash.backend.modules.email.domain.model.EmailMensagem
+import com.demodash.backend.modules.email.domain.port.EmailSender
+import com.demodash.backend.modules.usuario.domain.model.Usuario
+import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.extension.ExtendWith
+import org.mockito.Mock
+import org.mockito.junit.jupiter.MockitoExtension
+import org.mockito.kotlin.any
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.util.UUID
+
+@ExtendWith(MockitoExtension::class)
+@DisplayName("ReenviarAtivacaoService")
+class ReenviarAtivacaoServiceTest {
+    @Mock private lateinit var usuarioRepository: UsuarioRepository
+
+    @Mock private lateinit var gerarTokenAtivacaoUseCase: GerarTokenAtivacaoUseCase
+
+    @Mock private lateinit var montarEmailAtivacaoService: MontarEmailAtivacaoService
+
+    @Mock private lateinit var emailSender: EmailSender
+
+    private val now = Instant.parse("2025-06-01T12:00:00Z")
+    private val fixedClock = Clock.fixed(now, ZoneId.of("UTC"))
+    private val usuarioId = UUID.randomUUID()
+    private lateinit var service: ReenviarAtivacaoService
+
+    private val usuarioInativo =
+        Usuario(
+            id = usuarioId,
+            username = "membroinativo",
+            email = "inativo@test.com",
+            passwordHash = "DUMMY",
+            ativo = false,
+            createdAt = now,
+            updatedAt = now,
+        )
+
+    private val usuarioAtivo = usuarioInativo.copy(ativo = true)
+
+    private val emailFake =
+        EmailMensagem(para = "inativo@test.com", assunto = "Ative sua conta DeMoDash", corpo = "link")
+
+    @BeforeEach
+    fun setUp() {
+        service =
+            ReenviarAtivacaoService(
+                usuarioRepository,
+                gerarTokenAtivacaoUseCase,
+                montarEmailAtivacaoService,
+                emailSender,
+                fixedClock,
+            )
+    }
+
+    @Test
+    @DisplayName("Usuário já ativo lança UsuarioJaAtivoException")
+    fun `usuario ativo lanca excecao`() {
+        whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioAtivo)
+
+        assertThrows<UsuarioJaAtivoException> { service.executar("membroinativo") }
+
+        verify(gerarTokenAtivacaoUseCase, never()).executar(any())
+        verify(emailSender, never()).send(any())
+    }
+
+    @Test
+    @DisplayName("Reenvio com sucesso envia email")
+    fun `reenvio com sucesso envia email`() {
+        whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
+        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("tokenAleatorio")
+        whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
+
+        service.executar("membroinativo")
+
+        verify(emailSender).send(emailFake)
+    }
+
+    @Test
+    @DisplayName("4º reenvio na janela de 10 min lança ReenvioLimitExceededException")
+    fun `quarto reenvio na janela lanca excecao`() {
+        whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
+        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
+        whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
+
+        repeat(3) { service.executar("membroinativo") }
+
+        val ex = assertThrows<ReenvioLimitExceededException> { service.executar("membroinativo") }
+        assertThat(ex.errorCode).isEqualTo("REENVIO_LIMITE_EXCEDIDO")
+    }
+
+    @Test
+    @DisplayName("Falha no emailSender não propaga exceção (log warn apenas)")
+    fun `falha no emailSender nao propaga excecao`() {
+        whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
+        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
+        whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
+        whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP indisponível"))
+
+        service.executar("membroinativo")
+    }
+}

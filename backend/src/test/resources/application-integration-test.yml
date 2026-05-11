@@ -1,4 +1,8 @@
 app:
+  frontend:
+    base-url: http://localhost:3000
+  ativacao:
+    token-ttl-horas: 48
   mail:
     enabled: true
     from: test@demodash.test

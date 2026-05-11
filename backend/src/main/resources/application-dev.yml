@@ -5,6 +5,10 @@
 app:
   env:
     provider: local
+  frontend:
+    base-url: ${APP_FRONTEND_BASE_URL:http://localhost:3000}
+  ativacao:
+    token-ttl-horas: ${APP_ATIVACAO_TOKEN_TTL_HORAS:48}
   mail:
     enabled: ${APP_MAIL_ENABLED:true}
     from: ${APP_MAIL_FROM:noreply@demodash.local}

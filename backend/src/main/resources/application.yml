@@ -13,6 +13,10 @@ app:
       password: ${APP_MAIL_SMTP_PASSWORD:}
       auth: ${APP_MAIL_SMTP_AUTH:true}
       starttls: ${APP_MAIL_SMTP_STARTTLS:true}
+  frontend:
+    base-url: ${APP_FRONTEND_BASE_URL:}
+  ativacao:
+    token-ttl-horas: ${APP_ATIVACAO_TOKEN_TTL_HORAS:48}
   security:
     hashing:
       # Parâmetros Argon2id seguindo o mínimo recomendado pela OWASP Password Storage

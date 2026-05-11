@@ -1,0 +1,78 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tb_tokens_ativacao
+      author: Desenvolvimento
+      changes:
+        - createTable:
+            tableName: TB_TOKENS_ATIVACAO
+            remarks: Tokens de ativação de conta gerados pelo administrador.
+            columns:
+              - column:
+                  name: ID
+                  type: uuid
+                  remarks: Identificador único do token.
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: PK_TOKENS_ATIVACAO
+                    nullable: false
+              - column:
+                  name: USUARIO_ID
+                  type: uuid
+                  remarks: Referência ao usuário dono do token.
+                  constraints:
+                    nullable: false
+                    foreignKeyName: FK_TOKEN_ATIVACAO_USUARIO
+                    references: TB_USUARIOS(ID)
+                    deleteCascade: true
+              - column:
+                  name: TOKEN_HASH
+                  type: varchar(64)
+                  remarks: SHA-256 hex do token em claro. Nunca persiste o token em si.
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: CRIADO_EM
+                  type: timestamptz
+                  remarks: Instante em que o token foi gerado.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
+              - column:
+                  name: EXPIRA_EM
+                  type: timestamptz
+                  remarks: Instante de expiração do token.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: USADO_EM
+                  type: timestamptz
+                  remarks: Instante em que o token foi consumido. Nulo se ainda não usado.
+              - column:
+                  name: INVALIDADO_EM
+                  type: timestamptz
+                  remarks: Instante em que o token foi invalidado por re-emissão. Nulo se ativo.
+              - column:
+                  name: CREATED_AT
+                  type: timestamptz
+                  remarks: Instante que o registro foi criado.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
+              - column:
+                  name: UPDATED_AT
+                  type: timestamptz
+                  remarks: Instante que o registro foi atualizado pela última vez.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: TB_TOKENS_ATIVACAO
+            indexName: IDX_TOKENS_ATIVACAO_USUARIO_VALIDADE
+            columns:
+              - column:
+                  name: USUARIO_ID
+              - column:
+                  name: USADO_EM
+              - column:
+                  name: INVALIDADO_EM
