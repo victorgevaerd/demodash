@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 type SubmitButtonProps = {
   children: React.ReactNode
   pendingText?: string
+  isPending?: boolean
 } & React.ComponentProps<'button'>
 
 export function SubmitButton({
@@ -14,9 +15,11 @@ export function SubmitButton({
   className,
   disabled,
   pendingText = 'Aguarde...',
+  isPending: isPendingProp,
   ...props
 }: Readonly<SubmitButtonProps>) {
-  const { pending } = useFormStatus()
+  const { pending: formPending } = useFormStatus()
+  const pending = isPendingProp ?? formPending
 
   return (
     <button
