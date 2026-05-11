@@ -12,8 +12,10 @@ app:
       # host e port são injetados via @DynamicPropertySource em BaseIntegrationTest
   security:
     rate-limit:
-      login-capacity: 3          # valor reduzido para testes (evitar 5+ chamadas no IT)
+      login-capacity: 3
       login-refill-period-seconds: 60
+      ativacao-capacity: 3
+      ativacao-refill-period-seconds: 60
 
 spring:
   session:

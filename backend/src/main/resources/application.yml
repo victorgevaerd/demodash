@@ -32,11 +32,10 @@ app:
       allowed-origins:
         - https://demodash.com.br
     rate-limit:
-      # Rate limiting para POST /v1/auth/login por IP (token-bucket via Bucket4j).
-      # Implementação em memória — single node. Para múltiplas instâncias, configurar
-      # backend distribuído (Redis) e ajustar estes valores conforme o tráfego real.
-      login-capacity: 5           # tentativas permitidas por janela
-      login-refill-period-seconds: 60  # duração da janela em segundos
+      login-capacity: 5
+      login-refill-period-seconds: 60
+      ativacao-capacity: 10
+      ativacao-refill-period-seconds: 60
 spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
