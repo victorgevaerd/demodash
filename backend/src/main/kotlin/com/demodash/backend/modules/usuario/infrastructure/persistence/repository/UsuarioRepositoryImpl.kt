@@ -5,8 +5,10 @@ import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import com.demodash.backend.modules.usuario.infrastructure.persistence.mapper.UsuarioPersistenceMapper
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 
 @Repository("usuarioRepositoryImpl")
+@Transactional
 class UsuarioRepositoryImpl(
     private val jpaRepository: UsuarioJpaRepository,
     private val mapper: UsuarioPersistenceMapper,

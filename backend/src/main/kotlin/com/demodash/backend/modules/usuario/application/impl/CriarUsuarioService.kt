@@ -30,6 +30,7 @@ class CriarUsuarioService(
         }
 
         val passwordHash = passwordEncoderPort.encode(command.password)
+        // superuser=true é temporário (sem membro ainda); será removido na reescrita em Commit 6.
         val novoUsuario =
             Usuario.create(
                 username = command.username,
@@ -37,6 +38,7 @@ class CriarUsuarioService(
                 passwordHash = passwordHash,
                 clock = clock,
                 ativo = true,
+                superuser = true,
             )
 
         return usuarioRepository.save(novoUsuario)

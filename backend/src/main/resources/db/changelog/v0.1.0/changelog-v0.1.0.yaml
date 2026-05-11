@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/v0.1.0/role/changelog-v0.1.0-role.yaml
   - include:
       file: db/changelog/v0.1.0/membro/changelog-v0.1.0-membro.yaml
+  - include:
+      file: db/changelog/v0.1.0/usuario/changelog-v0.1.0-usuario-membro-fk.yaml

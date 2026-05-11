@@ -5,6 +5,7 @@ import com.demodash.backend.common.factory.DataFactory
 import com.demodash.backend.common.factory.DataFactoryCreationStrategy
 import com.demodash.backend.common.factory.DataFactoryInMemoryCreationStrategy
 import com.demodash.backend.common.factory.SpecValue
+import com.demodash.backend.modules.membro.factory.MembroFactory
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.beans.factory.annotation.Autowired
@@ -24,6 +25,9 @@ class UsuarioFactory(
     @Autowired
     private lateinit var jdbcTemplate: JdbcTemplate
 
+    @Autowired
+    private lateinit var membroFactory: MembroFactory
+
     /**
      * Atribui um role a um usuário inserindo direto em TB_USUARIO_ROLES.
      * Helper de relacionamento — não é builder. Usar apenas em ITs (precisa de DB).
@@ -42,6 +46,9 @@ class UsuarioFactory(
 
     override fun build(spec: Spec): Usuario {
         val passwordHash = passwordEncoderPort.encode(spec.password.get())
+        val resolvedMembroId =
+            spec.membroId.get()
+                ?: if (!spec.superuser.get()) membroFactory.create().id else null
         return Usuario.create(
             username = spec.username.get(),
             email = spec.email.get(),
@@ -50,6 +57,8 @@ class UsuarioFactory(
             superuser = spec.superuser.get(),
             ativo = spec.ativo.get(),
             deveAlterarSenha = spec.deveAlterarSenha.get(),
+            membroId = resolvedMembroId,
+            roleIds = spec.roleIds.get(),
         )
     }
 
@@ -61,6 +70,8 @@ class UsuarioFactory(
         spec.superuser.setDefault { false }
         spec.ativo.setDefault { true }
         spec.deveAlterarSenha.setDefault { false }
+        spec.membroId.setDefault { null }
+        spec.roleIds.setDefault { emptySet() }
         return spec
     }
 
@@ -85,5 +96,7 @@ class UsuarioFactory(
         val superuser = SpecValue<Boolean>()
         val ativo = SpecValue<Boolean>()
         val deveAlterarSenha = SpecValue<Boolean>()
+        val membroId = SpecValue<UUID?>()
+        val roleIds = SpecValue<Set<UUID>>()
     }
 }

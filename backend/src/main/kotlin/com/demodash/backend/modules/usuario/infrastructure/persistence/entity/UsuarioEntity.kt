@@ -30,11 +30,13 @@ data class UsuarioEntity(
     val ativo: Boolean,
     @Column(name = "ST_DEVE_ALTERAR_SENHA", nullable = false)
     val deveAlterarSenha: Boolean,
+    @Column(name = "MEMBRO_ID")
+    val membroId: UUID?,
     @Column(name = "CREATED_AT", nullable = false, updatable = false)
     val createdAt: Instant,
     @Column(name = "UPDATED_AT", nullable = false)
     val updatedAt: Instant,
-    // Read-only: writes em TB_USUARIO_ROLES são feitas via JdbcTemplate (testes) / serviço de atribuição (PR3).
+    // Read-only: writes em TB_USUARIO_ROLES são feitas via AtribuirRoleService.
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "TB_USUARIO_ROLES",
