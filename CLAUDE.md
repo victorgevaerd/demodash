@@ -20,8 +20,8 @@ Key DeMolay-specific terms that map to system concepts:
 | Gestão | A leadership term/period (the current board's mandate) |
 | Mestre Conselheiro | Chapter president (highest elected office) |
 | 1º / 2º Conselheiro | Vice-president / Vice-VP |
-| Ativo | Member status: age 12–21, full voting rights |
-| Sênior | Member status: age 22+, advisory role |
+| Ativo | Member status: age 12–20 (under 21), full voting rights |
+| Sênior | Member status: age 21+, advisory role |
 
 ## Product Scope (Full Module Roadmap)
 
@@ -170,6 +170,7 @@ Controls implemented in the `authentication` branch (issue #24) and `authorizati
 | Bootstrap admin (`BootstrapAdminUsuarioRunner`) | `config/bootstrap/` | Idempotent `ApplicationRunner` creates superuser on first startup from `BOOTSTRAP_ADMIN_*` env vars. Fails fast if env vars are missing and no superuser exists. Never logs the password. |
 | Mandatory password change (`ForcarAlteracaoSenhaFilter`) | `config/security/` | `OncePerRequestFilter` that returns 403 `SENHA_EXPIRADA` for any request when `UsuarioPrincipal.deveAlterarSenha=true`, except `PUT /v1/auth/alterar-senha`, `POST /v1/auth/logout`, `GET /v1/me`. |
 | `Usuario.ativo` via `UserDetails.isEnabled()` | `UsuarioPrincipal` | When `ativo=false`, Spring Security's `DaoAuthenticationProvider` throws `DisabledException` → `GlobalExceptionHandler` returns 403 `ACCOUNT_RESTRICTED`. No custom filter needed. |
+| Activation token | `modules/ativacao/` | SHA-256 hex hash stored; 48h TTL (`app.ativacao.token-ttl-horas`); rate-limited (10/60s per IP via `AtivacaoRateLimitFilter`); previous tokens invalidated on re-issue; all failure modes return unified `TOKEN_INVALIDO` 400 (prevents user enumeration). |
 
 ## API Error Response Format
 
@@ -220,7 +221,7 @@ These issues define upcoming work — follow their design decisions when impleme
 
 - **#24 — Authentication** (closed): `POST /auth/login`, session in PostgreSQL via JDBC, session token in cookie.
 - **#25 — Email Service** (implemented, branch `staging`): `EmailSender` port in `modules/email/domain/port/`, `SmtpEmailSender` and `LogEmailSender` adapters. Mailpit as mail catcher in `compose.yaml`. `MailProperties` in `config/`. Feature-gated via `app.mail.enabled`. Text/plain only.
-- **#26 — Authorization (RBAC)**: Custom `Role` and `Permission` entities with Many-to-Many to `Usuario`; `@PreAuthorize` on controllers/services; `@EnableGlobalMethodSecurity(prePostEnabled = true)`; Admin creates user accounts (no self-registration). Permissions follow the pattern `RECURSO:ACAO` (e.g., `EVENTO:CRIAR`, `USUARIO:LISTAR`).
+- **#26 — Authorization (RBAC)** (in progress, branch `authorization`): Custom `Role` and `Permission` entities with Many-to-Many to `Usuario`; `@PreAuthorize` on controllers/services; Admin creates user accounts with activation email (no self-registration). Permissions follow `RECURSO:ACAO`. PRs: #48 (PR1 — roles/permissions), #49 (PR2 — assign roles to users), PR3 (current — Membro entity + activation flow) open/in-review on `feat/issue-26-pr3`.
 
 ## Git Conventions
 
@@ -252,3 +253,13 @@ Para constantes/enums compartilhados entre backend (Kotlin) e frontend (TypeScri
 
 **Quando ir para Tier 3 (OpenAPI):** quando shapes de DTO começarem a duplicar muito.
 springdoc-openapi + openapi-typescript geram tipos completos a partir do spec.
+
+## Frontend URL Resolution
+
+The backend builds activation email links using a static `APP_FRONTEND_BASE_URL` env var:
+
+- `AppFrontendProperties` (`config/AppFrontendProperties.kt`): `@ConfigurationProperties("app.frontend")`, field `baseUrl` validated `@NotBlank` — fails fast on startup if missing.
+- `application-dev.yml` default: `http://localhost:3000`; integration tests: `http://localhost:3000` (fixed in `application-integration-test.yml`); prod/staging: set via Render env vars.
+- `MontarEmailAtivacaoService` uses `properties.baseUrl.trimEnd('/') + "/ativar?token=" + tokenClaro`.
+
+**Why not Origin header or Vercel preview URLs:** environments are fixed (prod/staging/local), no spoofing risk, no preview-URL support needed. Fail-fast `@NotBlank` ensures the URL is always configured.
