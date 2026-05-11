@@ -1,20 +1,19 @@
 package com.demodash.backend.modules.ativacao.application.impl
 
+import com.demodash.backend.config.AppFrontendProperties
 import com.demodash.backend.modules.email.domain.model.EmailMensagem
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
 @Component
 class MontarEmailAtivacaoService(
-    @Value("\${app.frontend.base-url:http://localhost:3000}")
-    private val frontendBaseUrl: String,
+    private val frontendProperties: AppFrontendProperties,
 ) {
     fun montar(
         nomeMembro: String,
         emailDestino: String,
         tokenClaro: String,
     ): EmailMensagem {
-        val baseUrl = frontendBaseUrl.trimEnd('/')
+        val baseUrl = frontendProperties.baseUrl.trimEnd('/')
         val link = "$baseUrl/ativar?token=$tokenClaro"
         val corpo =
             """

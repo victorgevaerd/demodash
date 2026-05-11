@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.ativacao.application
 
+import com.demodash.backend.config.AppFrontendProperties
 import com.demodash.backend.modules.ativacao.application.impl.MontarEmailAtivacaoService
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
@@ -7,7 +8,7 @@ import org.junit.jupiter.api.Test
 
 @DisplayName("MontarEmailAtivacaoService")
 class MontarEmailAtivacaoServiceTest {
-    private val service = MontarEmailAtivacaoService(frontendBaseUrl = "http://localhost:3000")
+    private val service = MontarEmailAtivacaoService(AppFrontendProperties(baseUrl = "http://localhost:3000"))
 
     @Test
     @DisplayName("Assunto é 'Ative sua conta DeMoDash'")
@@ -28,7 +29,8 @@ class MontarEmailAtivacaoServiceTest {
     @Test
     @DisplayName("Trailing slash na baseUrl é removido")
     fun `trailing slash removido da url`() {
-        val serviceComSlash = MontarEmailAtivacaoService(frontendBaseUrl = "http://localhost:3000/")
+        val serviceComSlash =
+            MontarEmailAtivacaoService(AppFrontendProperties(baseUrl = "http://localhost:3000/"))
         val email = serviceComSlash.montar("Maria", "maria@test.com", "tokenABC")
 
         assertThat(email.corpo).contains("http://localhost:3000/ativar?token=tokenABC")
@@ -54,7 +56,7 @@ class MontarEmailAtivacaoServiceTest {
     @Test
     @DisplayName("URL de produção é usada quando configurada")
     fun `usa url de producao`() {
-        val serviceProd = MontarEmailAtivacaoService(frontendBaseUrl = "https://demodash.com.br")
+        val serviceProd = MontarEmailAtivacaoService(AppFrontendProperties(baseUrl = "https://demodash.com.br"))
         val email = serviceProd.montar("Ana", "ana@test.com", "tkProd")
 
         assertThat(email.corpo).contains("https://demodash.com.br/ativar?token=tkProd")
