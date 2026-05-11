@@ -11,17 +11,19 @@ package com.demodash.backend.modules.role.domain.model
 enum class Permissao(
     val codigo: String,
     val sistema: Boolean,
-    val labelPt: String,
+    val modulo: String,
+    val moduloLabel: String,
+    val acaoLabel: String,
 ) {
-    USUARIO_CRIAR("USUARIO:CRIAR", false, "Usuário > Criar"),
-    USUARIO_LISTAR("USUARIO:LISTAR", false, "Usuário > Listar"),
-    USUARIO_EDITAR("USUARIO:EDITAR", false, "Usuário > Editar"),
-    USUARIO_DESATIVAR("USUARIO:DESATIVAR", false, "Usuário > Desativar"),
-    ROLE_CRIAR("ROLE:CRIAR", true, "Perfil > Criar"),
-    ROLE_LISTAR("ROLE:LISTAR", false, "Perfil > Listar"),
-    ROLE_EDITAR("ROLE:EDITAR", true, "Perfil > Editar"),
-    ROLE_DELETAR("ROLE:DELETAR", true, "Perfil > Excluir"),
-    PERMISSION_LISTAR("PERMISSION:LISTAR", false, "Permissão > Listar"),
+    USUARIO_CRIAR("USUARIO:CRIAR", false, "USUARIO", "Usuários", "Criar"),
+    USUARIO_LISTAR("USUARIO:LISTAR", false, "USUARIO", "Usuários", "Listar"),
+    USUARIO_EDITAR("USUARIO:EDITAR", false, "USUARIO", "Usuários", "Editar"),
+    USUARIO_DESATIVAR("USUARIO:DESATIVAR", false, "USUARIO", "Usuários", "Desativar"),
+    ROLE_CRIAR("ROLE:CRIAR", true, "ROLE", "Perfis", "Criar"),
+    ROLE_LISTAR("ROLE:LISTAR", false, "ROLE", "Perfis", "Listar"),
+    ROLE_EDITAR("ROLE:EDITAR", true, "ROLE", "Perfis", "Editar"),
+    ROLE_DELETAR("ROLE:DELETAR", true, "ROLE", "Perfis", "Excluir"),
+    PERMISSION_LISTAR("PERMISSION:LISTAR", false, "PERMISSION", "Permissões", "Listar"),
     ;
 
     companion object {

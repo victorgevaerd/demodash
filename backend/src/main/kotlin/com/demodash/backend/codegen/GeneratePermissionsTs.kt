@@ -47,8 +47,23 @@ private fun buildContent(): String =
         appendLine()
         appendLine("export type Permission = (typeof Permissions)[keyof typeof Permissions]")
         appendLine()
-        appendLine("export const PermissionLabels: Record<Permission, string> = {")
-        Permissao.entries.forEach { appendLine("  '${it.codigo}': '${it.labelPt}',") }
+        appendLine("export const PermissionModules: Record<Permission, string> = {")
+        Permissao.entries.forEach { appendLine("  '${it.codigo}': '${it.modulo}',") }
+        appendLine("}")
+        appendLine()
+        appendLine("export const PermissionModuleLabels: Record<string, string> = {")
+        Permissao.entries.distinctBy { it.modulo }.forEach { appendLine("  ${it.modulo}: '${it.moduloLabel}',") }
+        appendLine("}")
+        appendLine()
+        appendLine("export const PermissionActionLabels: Record<Permission, string> = {")
+        Permissao.entries.forEach { appendLine("  '${it.codigo}': '${it.acaoLabel}',") }
+        appendLine("}")
+        appendLine()
+        appendLine("export const PermissionsByModule: Record<string, readonly Permission[]> = {")
+        Permissao.entries.groupBy { it.modulo }.forEach { (modulo, permissoes) ->
+            val entries = permissoes.joinToString(", ") { "'${it.codigo}'" }
+            appendLine("  $modulo: [$entries],")
+        }
         appendLine("}")
         appendLine()
         appendLine("export const SystemPermissions: ReadonlySet<Permission> = new Set([")
