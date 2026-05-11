@@ -31,4 +31,6 @@ interface RoleRepository {
     fun deleteById(id: UUID)
 
     fun existsUsuariosWithRole(roleId: UUID): Boolean
+
+    fun findAllByIdIn(ids: Set<UUID>): List<Role>
 }

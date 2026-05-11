@@ -47,4 +47,9 @@ interface RoleJpaRepository : JpaRepository<RoleEntity, UUID> {
     fun existsUsuariosWithRole(
         @Param("roleId") roleId: UUID,
     ): Boolean
+
+    @Query("SELECT DISTINCT r FROM RoleEntity r LEFT JOIN FETCH r.permissions WHERE r.id IN :ids")
+    fun findAllByIdIn(
+        @Param("ids") ids: Set<UUID>,
+    ): List<RoleEntity>
 }

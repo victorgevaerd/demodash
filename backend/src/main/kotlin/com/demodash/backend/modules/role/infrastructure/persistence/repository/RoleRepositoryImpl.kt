@@ -51,4 +51,7 @@ class RoleRepositoryImpl(
     override fun deleteById(id: UUID) = jpaRepository.deleteById(id)
 
     override fun existsUsuariosWithRole(roleId: UUID): Boolean = jpaRepository.existsUsuariosWithRole(roleId)
+
+    override fun findAllByIdIn(ids: Set<UUID>): List<Role> =
+        jpaRepository.findAllByIdIn(ids).map { mapper.toDomain(it) }
 }
