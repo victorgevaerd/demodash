@@ -5,6 +5,7 @@ import com.demodash.backend.modules.ativacao.application.port.ReenviarAtivacaoUs
 import com.demodash.backend.modules.ativacao.domain.exception.ReenvioLimitExceededException
 import com.demodash.backend.modules.ativacao.domain.exception.UsuarioJaAtivoException
 import com.demodash.backend.modules.email.domain.port.EmailSender
+import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -16,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
 @Service
 class ReenviarAtivacaoService(
     private val usuarioRepository: UsuarioRepository,
+    private val membroRepository: MembroRepository,
     private val gerarTokenAtivacaoUseCase: GerarTokenAtivacaoUseCase,
     private val montarEmailAtivacaoService: MontarEmailAtivacaoService,
     private val emailSender: EmailSender,
@@ -32,10 +34,13 @@ class ReenviarAtivacaoService(
 
         verificarRateLimit(usuario.id)
 
+        val nomeSaudacao =
+            usuario.membroId?.let { membroRepository.findById(it)?.nome } ?: usuario.username
+
         val tokenClaro = gerarTokenAtivacaoUseCase.executar(usuario.id)
         val email =
             montarEmailAtivacaoService.montar(
-                nomeMembro = username,
+                nomeMembro = nomeSaudacao,
                 emailDestino = usuario.email,
                 tokenClaro = tokenClaro,
             )

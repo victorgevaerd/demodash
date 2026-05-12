@@ -7,6 +7,8 @@ import com.demodash.backend.modules.ativacao.domain.exception.ReenvioLimitExceed
 import com.demodash.backend.modules.ativacao.domain.exception.UsuarioJaAtivoException
 import com.demodash.backend.modules.email.domain.model.EmailMensagem
 import com.demodash.backend.modules.email.domain.port.EmailSender
+import com.demodash.backend.modules.membro.domain.model.Membro
+import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.assertj.core.api.Assertions.assertThat
@@ -23,6 +25,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
@@ -30,6 +33,8 @@ import java.util.UUID
 @DisplayName("ReenviarAtivacaoService")
 class ReenviarAtivacaoServiceTest {
     @Mock private lateinit var usuarioRepository: UsuarioRepository
+
+    @Mock private lateinit var membroRepository: MembroRepository
 
     @Mock private lateinit var gerarTokenAtivacaoUseCase: GerarTokenAtivacaoUseCase
 
@@ -40,7 +45,21 @@ class ReenviarAtivacaoServiceTest {
     private val now = Instant.parse("2025-06-01T12:00:00Z")
     private val fixedClock = Clock.fixed(now, ZoneId.of("UTC"))
     private val usuarioId = UUID.randomUUID()
+    private val membroId = UUID.randomUUID()
     private lateinit var service: ReenviarAtivacaoService
+
+    private val fakeMembro =
+        Membro(
+            id = membroId,
+            email = "inativo@test.com",
+            nome = "João da Silva",
+            idDeMolay = "12345",
+            dataNascimento = LocalDate.of(2005, 1, 1),
+            dataIniciacao = null,
+            dataElevacao = null,
+            createdAt = now,
+            updatedAt = now,
+        )
 
     private val usuarioInativo =
         Usuario(
@@ -49,6 +68,7 @@ class ReenviarAtivacaoServiceTest {
             email = "inativo@test.com",
             passwordHash = "DUMMY",
             ativo = false,
+            membroId = membroId,
             createdAt = now,
             updatedAt = now,
         )
@@ -63,6 +83,7 @@ class ReenviarAtivacaoServiceTest {
         service =
             ReenviarAtivacaoService(
                 usuarioRepository,
+                membroRepository,
                 gerarTokenAtivacaoUseCase,
                 montarEmailAtivacaoService,
                 emailSender,
@@ -82,21 +103,37 @@ class ReenviarAtivacaoServiceTest {
     }
 
     @Test
-    @DisplayName("Reenvio com sucesso envia email")
-    fun `reenvio com sucesso envia email`() {
+    @DisplayName("Reenvio com sucesso usa nome do membro na saudação")
+    fun `reenvio com sucesso usa nome do membro`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
+        whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
         whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("tokenAleatorio")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
 
         service.executar("membroinativo")
 
+        verify(montarEmailAtivacaoService).montar("João da Silva", "inativo@test.com", "tokenAleatorio")
         verify(emailSender).send(emailFake)
+    }
+
+    @Test
+    @DisplayName("Reenvio sem membro vinculado usa username como fallback")
+    fun `reenvio sem membro vinculado usa username`() {
+        val usuarioSemMembro = usuarioInativo.copy(membroId = null)
+        whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioSemMembro)
+        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
+        whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
+
+        service.executar("membroinativo")
+
+        verify(montarEmailAtivacaoService).montar("membroinativo", "inativo@test.com", "token")
     }
 
     @Test
     @DisplayName("4º reenvio na janela de 10 min lança ReenvioLimitExceededException")
     fun `quarto reenvio na janela lanca excecao`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
+        whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
         whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
 
@@ -110,6 +147,7 @@ class ReenviarAtivacaoServiceTest {
     @DisplayName("Falha no emailSender não propaga exceção (log warn apenas)")
     fun `falha no emailSender nao propaga excecao`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
+        whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
         whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
         whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP indisponível"))

@@ -3,9 +3,9 @@ package com.demodash.backend.modules.ativacao.application.impl
 import com.demodash.backend.config.AppFrontendProperties
 import com.demodash.backend.modules.email.domain.model.EmailMensagem
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.stereotype.Component
+import org.springframework.stereotype.Service
 
-@Component
+@Service
 class MontarEmailAtivacaoService(
     private val frontendProperties: AppFrontendProperties,
     @Value("\${app.ativacao.token-ttl-horas:48}") private val ttlHoras: Long,
