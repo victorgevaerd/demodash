@@ -28,7 +28,7 @@ databaseChangeLog:
               - column:
                   name: SISTEMA
                   type: boolean
-                  remarks: Perfil de sistema (true) é imutável via API; apenas Liquibase pode criar.
+                  remarks: Perfil de sistema (true) só pode ser criado, editado ou excluído por superusuário; o flag é imutável após a criação.
                   defaultValueBoolean: false
                   constraints:
                     nullable: false
