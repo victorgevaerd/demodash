@@ -14,7 +14,7 @@ export default async function NovoUsuarioPage() {
   if (!me) redirect('/login')
   if (!hasAuthority(me, Permissions.USUARIO_CRIAR)) redirect('/configuracoes/usuarios')
 
-  const rolesResult = await listarRoles(0, 100)
+  const rolesResult = await listarRoles(0, 500)
   const roles = rolesResult.success ? rolesResult.data.content : []
 
   return (
