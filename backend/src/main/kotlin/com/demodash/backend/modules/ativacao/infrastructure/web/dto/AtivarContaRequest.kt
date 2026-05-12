@@ -5,8 +5,9 @@ import jakarta.validation.constraints.Size
 
 data class AtivarContaRequest(
     @field:NotBlank
+    @field:Size(max = 64)
     val token: String,
     @field:NotBlank
-    @field:Size(min = 12)
+    @field:Size(max = 128)
     val senha: String,
 )

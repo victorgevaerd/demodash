@@ -1,7 +1,7 @@
 package com.demodash.backend.modules.ativacao.application
 
 import com.demodash.backend.common.application.port.PasswordEncoderPort
-import com.demodash.backend.common.exception.domain.ValidacaoException
+import com.demodash.backend.common.exception.domain.SenhaFracaException
 import com.demodash.backend.modules.ativacao.application.impl.AtivarContaService
 import com.demodash.backend.modules.ativacao.application.port.AtivarContaUseCase
 import com.demodash.backend.modules.ativacao.domain.exception.TokenInvalidoException
@@ -137,13 +137,27 @@ class AtivarContaServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["curta1", "semdigito_aqui", "12345678901"])
-    @DisplayName("Senha fraca lança ValidacaoException antes de consultar o token")
-    fun `senha fraca lanca ValidacaoException`(senhaFraca: String) {
-        assertThrows<ValidacaoException> {
+    @DisplayName("Senha fraca lança SenhaFracaException antes de consultar o token")
+    fun `senha fraca lanca SenhaFracaException`(senhaFraca: String) {
+        assertThrows<SenhaFracaException> {
             service.executar(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = senhaFraca))
         }
 
         verify(tokenAtivacaoRepository, never()).findByTokenHash(any())
+    }
+
+    @Test
+    @DisplayName("Usuário já ativo lança TokenInvalidoException (anti-enumeração)")
+    fun `usuario ja ativo lanca TokenInvalidoException`() {
+        val usuarioAtivo = usuarioInativo.copy(ativo = true)
+        whenever(tokenAtivacaoRepository.findByTokenHash(tokenHash)).thenReturn(tokenValido)
+        whenever(usuarioRepository.findOneById(usuarioId)).thenReturn(usuarioAtivo)
+
+        assertThrows<TokenInvalidoException> {
+            service.executar(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
+        }
+
+        verify(usuarioRepository, never()).update(any())
     }
 
     @Test

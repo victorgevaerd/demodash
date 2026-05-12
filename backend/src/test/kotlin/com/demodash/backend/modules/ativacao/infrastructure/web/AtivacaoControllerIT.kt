@@ -77,7 +77,7 @@ class AtivacaoControllerIT : BaseIntegrationTest() {
     @DisplayName("Erros de validação e token inválido")
     inner class Erros {
         @Test
-        @DisplayName("400: Deve rejeitar senha com menos de 12 caracteres (Bean Validation)")
+        @DisplayName("400: Deve rejeitar senha com menos de 12 caracteres")
         fun `deve rejeitar senha curta`() {
             val response =
                 restTemplate.postForEntity(
@@ -87,11 +87,11 @@ class AtivacaoControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
-            assertThat(response.body!!.errorCode).isEqualTo("VALIDATION_ERROR")
+            assertThat(response.body!!.errorCode).isEqualTo("SENHA_FRACA")
         }
 
         @Test
-        @DisplayName("400: Deve rejeitar senha sem número (validação de negócio)")
+        @DisplayName("400: Deve rejeitar senha sem número")
         fun `deve rejeitar senha sem numero`() {
             val response =
                 restTemplate.postForEntity(
@@ -101,7 +101,7 @@ class AtivacaoControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
-            assertThat(response.body!!.errorCode).isEqualTo("VALIDACAO")
+            assertThat(response.body!!.errorCode).isEqualTo("SENHA_FRACA")
         }
 
         @Test
