@@ -8,7 +8,11 @@ import org.junit.jupiter.api.Test
 
 @DisplayName("MontarEmailAtivacaoService")
 class MontarEmailAtivacaoServiceTest {
-    private val service = MontarEmailAtivacaoService(AppFrontendProperties(baseUrl = "http://localhost:3000"))
+    private val service =
+        MontarEmailAtivacaoService(
+            frontendProperties = AppFrontendProperties(baseUrl = "http://localhost:3000"),
+            ttlHoras = 48L,
+        )
 
     @Test
     @DisplayName("Assunto é 'Ative sua conta DeMoDash'")
@@ -30,7 +34,10 @@ class MontarEmailAtivacaoServiceTest {
     @DisplayName("Trailing slash na baseUrl é removido")
     fun `trailing slash removido da url`() {
         val serviceComSlash =
-            MontarEmailAtivacaoService(AppFrontendProperties(baseUrl = "http://localhost:3000/"))
+            MontarEmailAtivacaoService(
+                frontendProperties = AppFrontendProperties(baseUrl = "http://localhost:3000/"),
+                ttlHoras = 48L,
+            )
         val email = serviceComSlash.montar("Maria", "maria@test.com", "tokenABC")
 
         assertThat(email.corpo).contains("http://localhost:3000/ativar?token=tokenABC")
@@ -46,7 +53,7 @@ class MontarEmailAtivacaoServiceTest {
     }
 
     @Test
-    @DisplayName("Corpo contém aviso de expiração")
+    @DisplayName("Corpo contém aviso de expiração com o TTL configurado")
     fun `corpo contem aviso de expiracao`() {
         val email = service.montar("João", "joao@test.com", "tokenXYZ")
 
@@ -54,9 +61,27 @@ class MontarEmailAtivacaoServiceTest {
     }
 
     @Test
+    @DisplayName("TTL configurado é refletido no corpo do email")
+    fun `ttl configurado e refletido no corpo`() {
+        val service72h =
+            MontarEmailAtivacaoService(
+                frontendProperties = AppFrontendProperties(baseUrl = "http://localhost:3000"),
+                ttlHoras = 72L,
+            )
+        val email = service72h.montar("Pedro", "pedro@test.com", "tokenXYZ")
+
+        assertThat(email.corpo).containsIgnoringCase("72 horas")
+        assertThat(email.corpo).doesNotContain("48 horas")
+    }
+
+    @Test
     @DisplayName("URL de produção é usada quando configurada")
     fun `usa url de producao`() {
-        val serviceProd = MontarEmailAtivacaoService(AppFrontendProperties(baseUrl = "https://demodash.com.br"))
+        val serviceProd =
+            MontarEmailAtivacaoService(
+                frontendProperties = AppFrontendProperties(baseUrl = "https://demodash.com.br"),
+                ttlHoras = 48L,
+            )
         val email = serviceProd.montar("Ana", "ana@test.com", "tkProd")
 
         assertThat(email.corpo).contains("https://demodash.com.br/ativar?token=tkProd")

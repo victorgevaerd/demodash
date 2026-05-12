@@ -2,11 +2,13 @@ package com.demodash.backend.modules.ativacao.application.impl
 
 import com.demodash.backend.config.AppFrontendProperties
 import com.demodash.backend.modules.email.domain.model.EmailMensagem
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
 @Component
 class MontarEmailAtivacaoService(
     private val frontendProperties: AppFrontendProperties,
+    @Value("\${app.ativacao.token-ttl-horas:48}") private val ttlHoras: Long,
 ) {
     fun montar(
         nomeMembro: String,
@@ -23,7 +25,7 @@ class MontarEmailAtivacaoService(
 
             $link
 
-            Este link expira em 48 horas.
+            Este link expira em $ttlHoras horas.
 
             Se você não esperava este email, ignore-o. Nenhuma ação adicional é necessária.
 
