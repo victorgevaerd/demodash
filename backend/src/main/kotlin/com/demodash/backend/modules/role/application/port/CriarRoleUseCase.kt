@@ -12,6 +12,7 @@ interface CriarRoleUseCase {
     data class CriarRoleCommand(
         val nome: String,
         val descricao: String?,
+        val sistema: Boolean = false,
         val permissionIds: Set<UUID>,
     )
 }

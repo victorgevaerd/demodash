@@ -69,23 +69,22 @@ class ListarRolesServiceTest {
     }
 
     @Test
-    @DisplayName("Não-superuser deve ver apenas roles não-sistema")
-    fun `nao superuser deve ver apenas roles nao sistema`() {
-        val page = PageImpl(listOf(roleNormal), pageable, 1)
-        whenever(roleRepository.findAllBySistema(false, pageable)).thenReturn(page)
+    @DisplayName("Não-superuser deve ver todos os roles incluindo sistema (atribuição livre)")
+    fun `nao superuser deve ver todos os roles incluindo sistema`() {
+        val page = PageImpl(listOf(roleNormal, roleSistema), pageable, 2)
+        whenever(roleRepository.findAll(pageable)).thenReturn(page)
 
         val result = service.execute(superuser = false, pageable = pageable)
 
-        assertThat(result.content).containsExactly(roleNormal)
-        assertThat(result.content).doesNotContain(roleSistema)
-        verify(roleRepository).findAllBySistema(false, pageable)
+        assertThat(result.content).containsExactly(roleNormal, roleSistema)
+        verify(roleRepository).findAll(pageable)
     }
 
     @Test
     @DisplayName("Deve retornar página vazia quando não há roles")
     fun `deve retornar pagina vazia quando nao ha roles`() {
         val emptyPage = PageImpl<Role>(emptyList(), pageable, 0)
-        whenever(roleRepository.findAllBySistema(false, pageable)).thenReturn(emptyPage)
+        whenever(roleRepository.findAll(pageable)).thenReturn(emptyPage)
 
         val result = service.execute(superuser = false, pageable = pageable)
 

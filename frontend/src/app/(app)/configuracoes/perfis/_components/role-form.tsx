@@ -48,6 +48,7 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
 
   const [nome, setNome] = useState(initialData?.nome ?? '')
   const [descricao, setDescricao] = useState(initialData?.descricao ?? '')
+  const [sistema, setSistema] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     new Set(initialData?.permissionIds ?? [])
   )
@@ -98,6 +99,7 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
     const payload: RolePayload = {
       nome: nome.trim(),
       descricao: descricao.trim() || null,
+      sistema: mode === 'criar' && isSuperuser ? sistema : undefined,
       permissionIds: Array.from(selectedIds),
     }
 
@@ -172,6 +174,23 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
         errorMessage={serverErrors.descricao ?? clientErrorFor('descricao')}
         placeholder="Descreva o propósito deste perfil..."
       />
+
+      {mode === 'criar' && isSuperuser && (
+        <label className="flex cursor-pointer items-center gap-3">
+          <input
+            type="checkbox"
+            checked={sistema}
+            onChange={e => {
+              setSistema(e.target.checked)
+            }}
+            className="h-4 w-4 rounded border-white/20 bg-surface accent-action-primary"
+          />
+          <span className="text-sm text-text-secondary">
+            Perfil do sistema{' '}
+            <span className="text-xs text-yellow-400">(imutável após criação)</span>
+          </span>
+        </label>
+      )}
 
       <PermissionPicker
         permissions={permissions}

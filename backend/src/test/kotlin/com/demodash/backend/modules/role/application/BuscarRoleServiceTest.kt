@@ -67,11 +67,13 @@ class BuscarRoleServiceTest {
     }
 
     @Test
-    @DisplayName("Não-superuser não deve ver role de sistema (oculta a existência com 404)")
-    fun `nao superuser nao deve ver role de sistema`() {
+    @DisplayName("Não-superuser deve ver role de sistema (atribuição é livre)")
+    fun `nao superuser deve ver role de sistema`() {
         whenever(roleRepository.findById(roleId)).thenReturn(roleSistema)
 
-        assertThrows<ResourceNotFoundException> { service.execute(roleId, superuser = false) }
+        val result = service.execute(roleId, superuser = false)
+
+        assertThat(result).isEqualTo(roleSistema)
     }
 
     @Test

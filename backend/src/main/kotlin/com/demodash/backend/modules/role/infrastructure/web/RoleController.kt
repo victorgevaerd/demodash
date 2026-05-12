@@ -91,8 +91,9 @@ class RoleController(
     @PreAuthorize("hasAuthority('ROLE:DELETAR')")
     fun deletarRole(
         @PathVariable id: UUID,
+        @AuthenticationPrincipal principal: UsuarioPrincipal,
     ): ResponseEntity<Void> {
-        deletarRoleUseCase.execute(id)
+        deletarRoleUseCase.execute(id, principal.superuser)
         return ResponseEntity.noContent().build()
     }
 }

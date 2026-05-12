@@ -19,4 +19,5 @@ data class CriarRoleRequest(
     @field:NotNull(message = "A lista de permissões é obrigatória.")
     @field:Size(min = 1, message = "Selecione ao menos uma permissão.")
     val permissionIds: Set<UUID>,
+    val sistema: Boolean = false,
 )

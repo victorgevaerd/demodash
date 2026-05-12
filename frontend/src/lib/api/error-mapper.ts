@@ -19,6 +19,10 @@ const ROLE_ERROR_MAP: Record<string, Mapping | undefined> = {
     scope: 'global',
     message: 'Atribuição de permissões do sistema requer privilégios de administrador.',
   },
+  ROLE_SISTEMA_REQUER_ADMIN: {
+    scope: 'global',
+    message: 'Apenas superusuários podem criar, editar ou excluir perfis do sistema.',
+  },
   RESOURCE_CONFLICT: {
     scope: 'global',
     message:

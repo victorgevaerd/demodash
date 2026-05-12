@@ -7,7 +7,7 @@ import com.demodash.backend.modules.role.application.impl.SessionInvalidacaoServ
 import com.demodash.backend.modules.role.application.port.EditarRoleUseCase
 import com.demodash.backend.modules.role.domain.exception.PermissaoSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoException
-import com.demodash.backend.modules.role.domain.exception.RoleSistemaImutavelException
+import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.role.domain.port.RoleRepository
@@ -97,15 +97,45 @@ class EditarRoleServiceTest {
     }
 
     @Test
-    @DisplayName("Deve lançar RoleSistemaImutavelException ao editar role de sistema")
-    fun `deve lancar RoleSistemaImutavelException ao editar role de sistema`() {
+    @DisplayName("Deve lançar RoleSistemaRequerAdminException quando non-superuser tenta editar role de sistema")
+    fun `deve lancar RoleSistemaRequerAdminException quando non superuser tenta editar role de sistema`() {
         val roleSistema = roleExistente.copy(sistema = true, nome = "ROOT")
         val command = EditarRoleUseCase.EditarRoleCommand("ROOT", null, setOf(permissaoNormal.id))
         whenever(roleRepository.findById(roleId)).thenReturn(roleSistema)
 
-        assertThrows<RoleSistemaImutavelException> { service.execute(roleId, command, superuser = false) }
+        assertThrows<RoleSistemaRequerAdminException> { service.execute(roleId, command, superuser = false) }
 
         verify(roleRepository, never()).update(any())
+    }
+
+    @Test
+    @DisplayName("Superuser deve editar role de sistema com sucesso")
+    fun `superuser deve editar role de sistema com sucesso`() {
+        val roleSistema = roleExistente.copy(sistema = true, nome = "ROOT")
+        val command = EditarRoleUseCase.EditarRoleCommand("ROOT Editado", null, setOf(permissaoNormal.id))
+        whenever(roleRepository.findById(roleId)).thenReturn(roleSistema)
+        whenever(roleRepository.existsByNomeIgnoreCaseAndIdNot("ROOT Editado", roleId)).thenReturn(false)
+        whenever(permissionResolver.resolve(setOf(permissaoNormal.id), true)).thenReturn(listOf(permissaoNormal))
+        whenever(roleRepository.update(any())).thenAnswer { it.getArgument(0) as Role }
+
+        val result = service.execute(roleId, command, superuser = true)
+
+        assertThat(result.nome).isEqualTo("ROOT Editado")
+        assertThat(result.sistema).isTrue()
+    }
+
+    @Test
+    @DisplayName("Flag sistema deve ser ignorado em edição (mantém valor original)")
+    fun `flag sistema deve ser ignorado em edicao`() {
+        val command = EditarRoleUseCase.EditarRoleCommand("Secretário", null, setOf(permissaoNormal.id))
+        whenever(roleRepository.findById(roleId)).thenReturn(roleExistente)
+        whenever(roleRepository.existsByNomeIgnoreCaseAndIdNot("Secretário", roleId)).thenReturn(false)
+        whenever(permissionResolver.resolve(setOf(permissaoNormal.id), true)).thenReturn(listOf(permissaoNormal))
+        whenever(roleRepository.update(any())).thenAnswer { it.getArgument(0) as Role }
+
+        val result = service.execute(roleId, command, superuser = true)
+
+        assertThat(result.sistema).isEqualTo(roleExistente.sistema)
     }
 
     @Test

@@ -5,7 +5,7 @@ import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.impl.DeletarRoleService
 import com.demodash.backend.modules.role.application.impl.SessionInvalidacaoService
 import com.demodash.backend.modules.role.application.port.DeletarRoleUseCase
-import com.demodash.backend.modules.role.domain.exception.RoleSistemaImutavelException
+import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.role.domain.port.RoleRepository
@@ -58,7 +58,7 @@ class DeletarRoleServiceTest {
         whenever(roleRepository.findById(roleId)).thenReturn(roleExistente)
         whenever(roleRepository.existsUsuariosWithRole(roleId)).thenReturn(false)
 
-        service.execute(roleId)
+        service.execute(roleId, callerSuperuser = false)
 
         verify(sessionInvalidacaoService).invalidarSessoesDoUsuariosComRole(roleId)
         verify(roleRepository).deleteById(roleId)
@@ -69,22 +69,35 @@ class DeletarRoleServiceTest {
     fun `deve lancar ResourceNotFoundException quando role nao existe`() {
         whenever(roleRepository.findById(roleId)).thenReturn(null)
 
-        assertThrows<ResourceNotFoundException> { service.execute(roleId) }
+        assertThrows<ResourceNotFoundException> { service.execute(roleId, callerSuperuser = false) }
 
         verify(roleRepository, never()).deleteById(any())
         verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
     }
 
     @Test
-    @DisplayName("Deve lançar RoleSistemaImutavelException ao deletar role de sistema")
-    fun `deve lancar RoleSistemaImutavelException ao deletar role de sistema`() {
+    @DisplayName("Deve lançar RoleSistemaRequerAdminException quando non-superuser tenta deletar role de sistema")
+    fun `deve lancar RoleSistemaRequerAdminException quando non superuser tenta deletar role de sistema`() {
         val roleSistema = roleExistente.copy(sistema = true, nome = "ROOT")
         whenever(roleRepository.findById(roleId)).thenReturn(roleSistema)
 
-        assertThrows<RoleSistemaImutavelException> { service.execute(roleId) }
+        assertThrows<RoleSistemaRequerAdminException> { service.execute(roleId, callerSuperuser = false) }
 
         verify(roleRepository, never()).deleteById(any())
         verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+    }
+
+    @Test
+    @DisplayName("Superuser deve deletar role de sistema com sucesso")
+    fun `superuser deve deletar role de sistema com sucesso`() {
+        val roleSistema = roleExistente.copy(sistema = true, nome = "ROOT")
+        whenever(roleRepository.findById(roleId)).thenReturn(roleSistema)
+        whenever(roleRepository.existsUsuariosWithRole(roleId)).thenReturn(false)
+
+        service.execute(roleId, callerSuperuser = true)
+
+        verify(sessionInvalidacaoService).invalidarSessoesDoUsuariosComRole(roleId)
+        verify(roleRepository).deleteById(roleId)
     }
 
     @Test
@@ -93,7 +106,7 @@ class DeletarRoleServiceTest {
         whenever(roleRepository.findById(roleId)).thenReturn(roleExistente)
         whenever(roleRepository.existsUsuariosWithRole(roleId)).thenReturn(true)
 
-        assertThrows<ConflictException> { service.execute(roleId) }
+        assertThrows<ConflictException> { service.execute(roleId, callerSuperuser = false) }
 
         verify(roleRepository, never()).deleteById(any())
         verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
@@ -115,7 +128,7 @@ class DeletarRoleServiceTest {
             Unit
         }
 
-        service.execute(roleId)
+        service.execute(roleId, callerSuperuser = false)
 
         assertThat(order).containsExactly("invalidar", "deletar")
     }

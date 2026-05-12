@@ -14,11 +14,6 @@ interface RoleRepository {
 
     fun findAll(pageable: Pageable): Page<Role>
 
-    fun findAllBySistema(
-        sistema: Boolean,
-        pageable: Pageable,
-    ): Page<Role>
-
     fun findByNomeIgnoreCase(nome: String): Role?
 
     fun existsByNomeIgnoreCaseAndIdNot(

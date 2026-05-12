@@ -14,10 +14,5 @@ class ListarRolesService(
     override fun execute(
         superuser: Boolean,
         pageable: Pageable,
-    ): Page<Role> =
-        if (superuser) {
-            roleRepository.findAll(pageable)
-        } else {
-            roleRepository.findAllBySistema(false, pageable)
-        }
+    ): Page<Role> = roleRepository.findAll(pageable)
 }

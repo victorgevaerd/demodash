@@ -3,7 +3,7 @@ package com.demodash.backend.modules.role.application.impl
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.port.EditarRoleUseCase
 import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoException
-import com.demodash.backend.modules.role.domain.exception.RoleSistemaImutavelException
+import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import org.springframework.stereotype.Service
@@ -29,8 +29,8 @@ class EditarRoleService(
             roleRepository.findById(id)
                 ?: throw ResourceNotFoundException("Perfil", id.toString())
 
-        if (role.sistema) {
-            throw RoleSistemaImutavelException(role.nome)
+        if (role.sistema && !superuser) {
+            throw RoleSistemaRequerAdminException()
         }
 
         val nomeNormalizado = command.nome.trim().replace(Regex("\\s+"), " ")

@@ -2,6 +2,7 @@ package com.demodash.backend.modules.role.application.impl
 
 import com.demodash.backend.modules.role.application.port.CriarRoleUseCase
 import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoException
+import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import org.springframework.stereotype.Service
@@ -20,6 +21,10 @@ class CriarRoleService(
         command: CriarRoleUseCase.CriarRoleCommand,
         superuser: Boolean,
     ): Role {
+        if (command.sistema && !superuser) {
+            throw RoleSistemaRequerAdminException()
+        }
+
         val nomeNormalizado = command.nome.trim().replace(Regex("\\s+"), " ")
 
         if (roleRepository.existsByNomeIgnoreCase(nomeNormalizado)) {
@@ -33,6 +38,7 @@ class CriarRoleService(
             Role.create(
                 nome = nomeNormalizado,
                 descricao = command.descricao,
+                sistema = command.sistema,
                 permissions = permissions.toSet(),
                 createdAt = now,
                 updatedAt = now,

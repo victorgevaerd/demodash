@@ -5,8 +5,8 @@ import org.springframework.http.HttpStatus
 
 class RoleSistemaRequerAdminException :
     ApiException(
-        message = "Atribuição de perfis do sistema requer privilégios de superusuário.",
+        message = "Apenas superusuários podem criar, editar ou excluir perfis do sistema.",
         httpStatus = HttpStatus.FORBIDDEN,
         errorCode = "ROLE_SISTEMA_REQUER_ADMIN",
-        userAction = "Entre em contato com o administrador do sistema para atribuir perfis críticos.",
+        userAction = "Entre em contato com o administrador do sistema para gerenciar perfis críticos.",
     )

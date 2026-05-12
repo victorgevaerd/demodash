@@ -33,11 +33,6 @@ class RoleRepositoryImpl(
     override fun findAll(pageable: Pageable): Page<Role> =
         jpaRepository.findAllWithPermissions(pageable).map { mapper.toDomain(it) }
 
-    override fun findAllBySistema(
-        sistema: Boolean,
-        pageable: Pageable,
-    ): Page<Role> = jpaRepository.findAllBySistemaWithPermissions(sistema, pageable).map { mapper.toDomain(it) }
-
     override fun findByNomeIgnoreCase(nome: String): Role? =
         jpaRepository.findByNomeIgnoreCaseWithPermissions(nome)?.let { mapper.toDomain(it) }
 
