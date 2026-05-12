@@ -1,12 +1,14 @@
 export type Strength = 'fraca' | 'media' | 'forte'
 
 export function calcularForca(senha: string): Strength {
-  if (senha.length === 0) return 'fraca'
-  const temLetra = /[a-zA-Z]/.test(senha)
-  const temDigito = /\d/.test(senha)
-  if (senha.length >= 12 && temLetra && temDigito) return 'forte'
-  if (senha.length >= 8 && (temLetra || temDigito)) return 'media'
-  return 'fraca'
+  if (senha.length < 12 || !/[a-zA-Z]/.test(senha) || !/\d/.test(senha)) return 'fraca'
+  const categorias = [
+    /[A-Z]/.test(senha),
+    /[a-z]/.test(senha),
+    /\d/.test(senha),
+    /[^a-zA-Z\d]/.test(senha),
+  ].filter(Boolean).length
+  return categorias >= 3 ? 'forte' : 'media'
 }
 
 const config: Record<Strength, { label: string; color: string; textColor: string; bars: number }> =

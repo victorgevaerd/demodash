@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+import { mapUsuarioError } from '@/lib/api/error-mapper'
+
 import { reenviarAtivacao } from '../_actions'
 
 type Props = { username: string }
@@ -17,12 +19,9 @@ export function ReenviarAtivacaoButton({ username }: Readonly<Props>) {
     setLoading(false)
     if (result.success) {
       setMsg('Email de ativação reenviado.')
-    } else if (result.error.error_code === 'USUARIO_JA_ATIVO') {
-      setMsg('Usuário já está ativo.')
-    } else if (result.error.status_code === 429) {
-      setMsg('Muitas tentativas. Aguarde alguns minutos.')
     } else {
-      setMsg(result.error.message)
+      const { globalError } = mapUsuarioError(result.error)
+      setMsg(globalError ?? 'Erro ao reenviar ativação.')
     }
   }
 

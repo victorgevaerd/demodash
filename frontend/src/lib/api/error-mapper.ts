@@ -54,6 +54,10 @@ const USUARIO_ERROR_MAP: Record<string, Mapping | undefined> = {
     scope: 'global',
     message: 'Este usuário já ativou a conta.',
   },
+  REENVIO_LIMITE_EXCEDIDO: {
+    scope: 'global',
+    message: 'Muitas tentativas de reenvio. Aguarde alguns minutos.',
+  },
 }
 
 export function mapUsuarioError(err: ErrorResponse): FormErrorOutcome {

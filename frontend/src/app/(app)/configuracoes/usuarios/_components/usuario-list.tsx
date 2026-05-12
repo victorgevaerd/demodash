@@ -83,7 +83,7 @@ export function UsuarioListClient({ me }: Readonly<Props>) {
             }}
             className="rounded border-white/20 bg-surface"
           />
-          Mostrar pendentes
+          Mostrar inativos
         </label>
       </div>
 
