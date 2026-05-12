@@ -245,20 +245,28 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("403: Não-superuser não pode atribuir role de sistema")
-        fun `nao superuser nao pode atribuir role sistema`() {
+        @DisplayName("201: Não-superuser pode atribuir role de sistema")
+        fun `nao superuser pode atribuir role sistema`() {
             val roleSistema = roleFactory.create { it.sistema.set(true) }
 
             val response =
                 restTemplate.exchange(
                     BASE_URL,
                     HttpMethod.POST,
-                    HttpEntity(criarRequest(roleIds = setOf(roleSistema.id)), callerHeaders),
-                    ApiErrorResponse::class.java,
+                    HttpEntity(
+                        criarRequest(
+                            username = "membrocomsistema",
+                            email = "membrocomsistema@test.com",
+                            idDeMolay = "DM0003",
+                            roleIds = setOf(roleSistema.id),
+                        ),
+                        callerHeaders,
+                    ),
+                    UsuarioResponse::class.java,
                 )
 
-            assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
-            assertThat(response.body!!.errorCode).isEqualTo("ROLE_SISTEMA_REQUER_ADMIN")
+            assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
+            assertThat(response.body!!.ativo).isFalse()
         }
     }
 

@@ -2,12 +2,14 @@ package com.demodash.backend.modules.usuario.application.port
 
 import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.ConflictException
+import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.ativacao.application.impl.MontarEmailAtivacaoService
 import com.demodash.backend.modules.ativacao.application.port.GerarTokenAtivacaoUseCase
 import com.demodash.backend.modules.email.domain.model.EmailMensagem
 import com.demodash.backend.modules.email.domain.port.EmailSender
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
-import com.demodash.backend.modules.role.application.impl.RoleResolver
+import com.demodash.backend.modules.role.domain.model.Role
+import com.demodash.backend.modules.role.domain.port.RoleRepository
 import com.demodash.backend.modules.usuario.application.impl.AtribuirRoleService
 import com.demodash.backend.modules.usuario.application.impl.CriarUsuarioService
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
@@ -42,7 +44,7 @@ class CriarUsuarioUseCaseTest {
     private lateinit var membroRepository: MembroRepository
 
     @Mock
-    private lateinit var roleResolver: RoleResolver
+    private lateinit var roleRepository: RoleRepository
 
     @Mock
     private lateinit var atribuirRoleService: AtribuirRoleService
@@ -62,6 +64,16 @@ class CriarUsuarioUseCaseTest {
     private val fakeInstant = Instant.parse("2025-01-01T10:00:00Z")
     private val fixedClock = Clock.fixed(fakeInstant, ZoneId.of("UTC"))
     private val roleId = UUID.randomUUID()
+    private val fakeRole =
+        Role(
+            id = roleId,
+            nome = "Tesoureiro",
+            descricao = null,
+            sistema = false,
+            permissions = emptySet(),
+            createdAt = fakeInstant,
+            updatedAt = fakeInstant,
+        )
     private val fakeEmail =
         EmailMensagem(para = "membro@test.com", assunto = "Ative sua conta DeMoDash", corpo = "link...")
 
@@ -74,7 +86,7 @@ class CriarUsuarioUseCaseTest {
             CriarUsuarioService(
                 usuarioRepository,
                 membroRepository,
-                roleResolver,
+                roleRepository,
                 atribuirRoleService,
                 gerarTokenAtivacaoUseCase,
                 montarEmailAtivacaoService,
@@ -115,6 +127,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Deve criar membro, usuário e registrar email para afterCommit com sucesso")
     fun `deve criar usuario completo com sucesso`() {
         val command = buildCommand()
+        whenever(roleRepository.findAllByIdIn(setOf(roleId))).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(command.username)).thenReturn(null)
         whenever(membroRepository.existsByEmail(command.email)).thenReturn(false)
         whenever(membroRepository.existsByIdDeMolay(command.idDeMolay)).thenReturn(false)
@@ -143,6 +156,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Falha no envio de email não deve propagar exceção após commit")
     fun `falha de email nao propaga excecao apos commit`() {
         val command = buildCommand()
+        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
         whenever(membroRepository.existsByEmail(any())).thenReturn(false)
         whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)
@@ -165,6 +179,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Deve lançar ConflictException se username já existir")
     fun `deve lancar ConflictException se username ja existir`() {
         val command = buildCommand()
+        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
         val existente =
             com.demodash.backend.modules.usuario.domain.model.Usuario(
                 id = UUID.randomUUID(),
@@ -188,6 +203,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Deve lançar ConflictException se email do membro já estiver em uso")
     fun `deve lancar ConflictException se email ja estiver em uso`() {
         val command = buildCommand()
+        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
         whenever(membroRepository.existsByEmail("novo@test.com")).thenReturn(true)
 
@@ -199,9 +215,23 @@ class CriarUsuarioUseCaseTest {
     }
 
     @Test
+    @DisplayName("Deve lançar ResourceNotFoundException se roleId não existir")
+    fun `deve lancar ResourceNotFoundException se roleId nao existir`() {
+        val idInexistente = UUID.randomUUID()
+        val command = buildCommand(roleIds = setOf(idInexistente))
+        whenever(roleRepository.findAllByIdIn(setOf(idInexistente))).thenReturn(emptyList())
+
+        assertThrows<ResourceNotFoundException> { service.execute(command) }
+
+        verify(usuarioRepository, never()).save(any())
+        verify(membroRepository, never()).save(any())
+    }
+
+    @Test
     @DisplayName("Deve lançar ConflictException se ID DeMolay já estiver em uso")
     fun `deve lancar ConflictException se idDeMolay ja estiver em uso`() {
         val command = buildCommand()
+        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
         whenever(membroRepository.existsByEmail(any())).thenReturn(false)
         whenever(membroRepository.existsByIdDeMolay("1234567890")).thenReturn(true)

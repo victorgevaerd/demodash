@@ -2,12 +2,13 @@ package com.demodash.backend.modules.usuario.application.impl
 
 import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.ConflictException
+import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.ativacao.application.impl.MontarEmailAtivacaoService
 import com.demodash.backend.modules.ativacao.application.port.GerarTokenAtivacaoUseCase
 import com.demodash.backend.modules.email.domain.port.EmailSender
 import com.demodash.backend.modules.membro.domain.model.Membro
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
-import com.demodash.backend.modules.role.application.impl.RoleResolver
+import com.demodash.backend.modules.role.domain.port.RoleRepository
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
@@ -23,7 +24,7 @@ import java.util.UUID
 class CriarUsuarioService(
     private val usuarioRepository: UsuarioRepository,
     private val membroRepository: MembroRepository,
-    private val roleResolver: RoleResolver,
+    private val roleRepository: RoleRepository,
     private val atribuirRoleService: AtribuirRoleService,
     private val gerarTokenAtivacaoUseCase: GerarTokenAtivacaoUseCase,
     private val montarEmailAtivacaoService: MontarEmailAtivacaoService,
@@ -35,7 +36,11 @@ class CriarUsuarioService(
 
     @Transactional
     override fun execute(command: CriarUsuarioUseCase.CriarUsuarioCommand): Usuario {
-        roleResolver.resolve(command.roleIds, superuser = command.callerSuperuser)
+        val rolesEncontradas = roleRepository.findAllByIdIn(command.roleIds)
+        val rolesNaoEncontradas = command.roleIds - rolesEncontradas.map { it.id }.toSet()
+        if (rolesNaoEncontradas.isNotEmpty()) {
+            throw ResourceNotFoundException("Perfil", rolesNaoEncontradas.first().toString())
+        }
 
         if (usuarioRepository.findByUsername(command.username) != null) {
             throw ConflictException(
