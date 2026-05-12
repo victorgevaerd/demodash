@@ -29,7 +29,7 @@ export async function listarUsuarios(page = 0, size = 20, incluirInativos = fals
 export async function buscarUsuario(username: string) {
   return serverFetch<UsuarioItem>({
     method: 'GET',
-    path: `/v1/usuarios/${username}`,
+    path: `/v1/usuarios/${encodeURIComponent(username)}`,
   })
 }
 
@@ -46,7 +46,7 @@ export async function criarUsuario(payload: UsuarioPayload) {
 export async function reenviarAtivacao(username: string) {
   const result = await serverFetch<undefined>({
     method: 'POST',
-    path: `/v1/usuarios/${username}/reenviar-ativacao`,
+    path: `/v1/usuarios/${encodeURIComponent(username)}/reenviar-ativacao`,
   })
   if (result.success) revalidatePath('/configuracoes/usuarios')
   return result

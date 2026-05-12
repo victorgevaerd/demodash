@@ -19,7 +19,7 @@ const schema = z
       .string()
       .min(3, 'Mínimo 3 caracteres.')
       .max(30, 'Máximo 30 caracteres.')
-      .regex(/^[a-z0-9_.\\-]+$/, 'Apenas letras minúsculas, números, ponto, hífen e underscore.'),
+      .regex(/^[a-z0-9_.-]+$/, 'Apenas letras minúsculas, números, ponto, hífen e underscore.'),
     email: z.email('Email inválido.'),
     nome: z.string().min(2, 'Mínimo 2 caracteres.').max(120, 'Máximo 120 caracteres.'),
     idDeMolay: z.string().min(1, 'Obrigatório.').max(20, 'Máximo 20 caracteres.'),
