@@ -36,6 +36,10 @@ app:
       login-refill-period-seconds: 60
       ativacao-capacity: 10
       ativacao-refill-period-seconds: 60
+      # Desabilitado por default: X-Forwarded-For pode ser forjado por qualquer cliente,
+      # permitindo bypass do rate limit. Ativar somente em produção, atrás de um proxy
+      # confiável que garanta a cadeia de IPs (ex.: Render com True-Client-IP validado).
+      trust-forwarded-for: false
 spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}

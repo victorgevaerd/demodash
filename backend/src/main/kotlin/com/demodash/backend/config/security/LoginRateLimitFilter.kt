@@ -95,12 +95,13 @@ class LoginRateLimitFilter(
             ).build()
 
     private fun resolveClientIp(request: HttpServletRequest): String {
-        val forwardedFor = request.getHeader("X-Forwarded-For")
-        return if (!forwardedFor.isNullOrBlank()) {
-            // X-Forwarded-For pode ser "client, proxy1, proxy2" — pega apenas o primeiro IP
-            forwardedFor.split(",").first().trim()
-        } else {
-            request.remoteAddr
+        if (properties.rateLimit.trustForwardedFor) {
+            val forwardedFor = request.getHeader("X-Forwarded-For")
+            if (!forwardedFor.isNullOrBlank()) {
+                // X-Forwarded-For pode ser "client, proxy1, proxy2" — pega apenas o primeiro IP
+                return forwardedFor.split(",").first().trim()
+            }
         }
+        return request.remoteAddr
     }
 }

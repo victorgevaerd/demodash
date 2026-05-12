@@ -65,11 +65,12 @@ class AtivacaoRateLimitFilter(
             ).build()
 
     private fun resolveClientIp(request: HttpServletRequest): String {
-        val forwardedFor = request.getHeader("X-Forwarded-For")
-        return if (!forwardedFor.isNullOrBlank()) {
-            forwardedFor.split(",").first().trim()
-        } else {
-            request.remoteAddr
+        if (properties.rateLimit.trustForwardedFor) {
+            val forwardedFor = request.getHeader("X-Forwarded-For")
+            if (!forwardedFor.isNullOrBlank()) {
+                return forwardedFor.split(",").first().trim()
+            }
         }
+        return request.remoteAddr
     }
 }
