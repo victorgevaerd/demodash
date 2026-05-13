@@ -25,6 +25,7 @@ class ReenviarAtivacaoService(
 ) : ReenviarAtivacaoUseCase {
     private val log = LoggerFactory.getLogger(ReenviarAtivacaoService::class.java)
 
+    // See #52 — mapa sem eviction; UUIDs inativos nunca são purgados. Substituir por Caffeine Cache com expireAfterWrite.
     private val reenvioHistorico = ConcurrentHashMap<UUID, MutableList<java.time.Instant>>()
 
     override fun executar(username: String) {

@@ -55,7 +55,7 @@ class ReenviarAtivacaoServiceTest {
             nome = "João da Silva",
             idDeMolay = "12345",
             dataNascimento = LocalDate.of(2005, 1, 1),
-            dataIniciacao = null,
+            dataIniciacao = LocalDate.of(2021, 3, 15),
             dataElevacao = null,
             createdAt = now,
             updatedAt = now,

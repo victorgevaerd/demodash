@@ -21,6 +21,7 @@ class AtivacaoRateLimitFilter(
         private const val RETRY_AFTER_HEADER = "Retry-After"
     }
 
+    // See #52 — mapa sem eviction; substituir por Caffeine Cache com expireAfterAccess.
     private val buckets = ConcurrentHashMap<String, Bucket>()
 
     fun resetBuckets() = buckets.clear()

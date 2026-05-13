@@ -42,17 +42,28 @@ class UsuarioControllerIT : BaseIntegrationTest() {
         private val FAKE_ZONE_ID = ZoneId.of("UTC")
         private const val AUTH_EMAIL = "auth.usuario@test.com"
         private const val AUTH_PASSWORD = "authSenha123"
+        private const val SEM_PERM_EMAIL = "semperm.usuario@test.com"
+        private const val SEM_PERM_PASSWORD = "semPermSenha123"
     }
+
+    private lateinit var semPermissaoHeaders: HttpHeaders
 
     @BeforeEach
     fun setup() {
         whenever(clock.instant()).thenReturn(FAKE_INSTANT)
         whenever(clock.zone).thenReturn(FAKE_ZONE_ID)
         usuarioFactory.create {
+            it.superuser.set(true)
             it.email.set(AUTH_EMAIL)
             it.password.set(AUTH_PASSWORD)
         }
         authHeaders = loginAs(AUTH_EMAIL, AUTH_PASSWORD)
+
+        usuarioFactory.create {
+            it.email.set(SEM_PERM_EMAIL)
+            it.password.set(SEM_PERM_PASSWORD)
+        }
+        semPermissaoHeaders = loginAs(SEM_PERM_EMAIL, SEM_PERM_PASSWORD)
     }
 
     @Nested
@@ -120,6 +131,20 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                         body.userAction,
                     ).contains("O item que você está tentando acessar não existe ou foi movido.")
                 })
+            }
+
+            @Test
+            @DisplayName("403: Deve retornar Forbidden sem USUARIO:LISTAR")
+            fun `deve retornar Forbidden sem USUARIO LISTAR`() {
+                val response =
+                    restTemplate.exchange(
+                        "$BASE_URL/qualquerUsuario",
+                        HttpMethod.GET,
+                        HttpEntity<Void>(semPermissaoHeaders),
+                        ApiErrorResponse::class.java,
+                    )
+                assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+                assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
             }
         }
 
@@ -327,6 +352,18 @@ class UsuarioControllerIT : BaseIntegrationTest() {
 
                 assertThat(response.statusCode).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED)
                 assertThat(response.body!!.errorCode).isEqualTo("METHOD_NOT_ALLOWED")
+            }
+
+            @Test
+            @DisplayName("403: Deve retornar Forbidden sem USUARIO:EDITAR")
+            fun `deve retornar Forbidden sem USUARIO EDITAR`() {
+                val request = AtualizarUsuarioRequest(username = "novo", email = null, password = null)
+                val requestEntity =
+                    RequestEntity.patch("$BASE_URL/qualquerUser").headers(semPermissaoHeaders).body(request)
+                val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)
+
+                assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+                assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
             }
         }
     }

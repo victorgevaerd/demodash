@@ -21,9 +21,9 @@ data class MembroEntity(
     @Column(name = "ID_DEMOLAY", nullable = false, unique = true, length = 20)
     val idDeMolay: String,
     @Column(name = "DT_NASCIMENTO", nullable = false)
-    val dataNascimento: LocalDate?,
+    val dataNascimento: LocalDate,
     @Column(name = "DT_INICIACAO", nullable = false)
-    val dataIniciacao: LocalDate?,
+    val dataIniciacao: LocalDate,
     @Column(name = "DT_ELEVACAO")
     val dataElevacao: LocalDate?,
     @Column(name = "CREATED_AT", nullable = false, updatable = false)

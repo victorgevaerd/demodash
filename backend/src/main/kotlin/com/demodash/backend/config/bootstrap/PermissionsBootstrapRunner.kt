@@ -9,6 +9,22 @@ import org.springframework.boot.ApplicationRunner
 import org.springframework.stereotype.Component
 import java.util.UUID
 
+/**
+ * Sincroniza o enum [Permissao] com TB_PERMISSIONS no startup. Insere entradas novas e atualiza
+ * o flag `sistema`; nunca deleta — rows órfãs ficam no banco até remoção manual.
+ *
+ * Procedimento para remover uma permissão:
+ * 1. Remover a entrada do enum [Permissao] e regenerar `permissions.generated.ts`
+ *    (`./mvnw exec:java@gen-permissions-ts`).
+ * 2. Criar changelog Liquibase em `db/changelog/vX.Y.Z/role/` que:
+ *    a. Remove a permissão de todos os roles:
+ *       `DELETE FROM TB_ROLE_PERMISSIONS WHERE PERMISSION_ID IN
+ *        (SELECT ID FROM TB_PERMISSIONS WHERE NOME = 'RECURSO:ACAO')`.
+ *    b. Remove a row de TB_PERMISSIONS:
+ *       `DELETE FROM TB_PERMISSIONS WHERE NOME = 'RECURSO:ACAO'`.
+ * 3. Se a permissão estava ativa em sessões abertas, considerar invalidação via
+ *    `SessionInvalidacaoService` e comunicar os administradores afetados.
+ */
 @Component
 class PermissionsBootstrapRunner(
     private val permissionJpaRepository: PermissionJpaRepository,

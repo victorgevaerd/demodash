@@ -26,6 +26,9 @@ class AlterarSenhaService(
             )
         }
 
+        // String equality cobre o no-op literal. A checagem via encoder (matches(senhaNova, hash)) foi
+        // removida porque colisão Argon2id é criptograficamente inviável na prática. Se o algoritmo
+        // de hash mudar para algo com risco de colisão real, restaurar o check de encoder aqui.
         if (command.senhaNova == command.senhaAtual) {
             throw BusinessRuleException(
                 message = "A nova senha deve ser diferente da senha atual.",

@@ -86,7 +86,7 @@ class UsuarioController(
     }
 
     @PostMapping("/usuarios/{username}/reenviar-ativacao")
-    @PreAuthorize("hasAuthority('USUARIO:CRIAR')")
+    @PreAuthorize("hasAuthority('USUARIO:REENVIAR_ATIVACAO')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun reenviarAtivacao(
         @PathVariable username: String,
@@ -96,6 +96,7 @@ class UsuarioController(
     }
 
     @GetMapping("/usuarios/{username}")
+    @PreAuthorize("hasAuthority('USUARIO:LISTAR')")
     @ResponseStatus(HttpStatus.OK)
     fun consultarUsuarioPorUsername(
         @PathVariable username: String,
@@ -106,6 +107,7 @@ class UsuarioController(
     }
 
     @PatchMapping("/usuarios/{username}")
+    @PreAuthorize("hasAuthority('USUARIO:EDITAR')")
     @ResponseStatus(HttpStatus.OK)
     fun atualizarUsuario(
         @PathVariable username: String,

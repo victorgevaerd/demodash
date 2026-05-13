@@ -13,6 +13,7 @@ import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.slf4j.LoggerFactory
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionSynchronization
@@ -64,31 +65,45 @@ class CriarUsuarioService(
         }
 
         val membro =
-            membroRepository.save(
-                Membro.create(
-                    email = command.email,
-                    nome = command.nome,
-                    idDeMolay = command.idDeMolay,
-                    dataNascimento = command.dataNascimento,
-                    dataIniciacao = command.dataIniciacao,
-                    dataElevacao = command.dataElevacao,
-                    clock = clock,
-                ),
-            )
+            try {
+                membroRepository.save(
+                    Membro.create(
+                        email = command.email,
+                        nome = command.nome,
+                        idDeMolay = command.idDeMolay,
+                        dataNascimento = command.dataNascimento,
+                        dataIniciacao = command.dataIniciacao,
+                        dataElevacao = command.dataElevacao,
+                        clock = clock,
+                    ),
+                )
+            } catch (ex: DataIntegrityViolationException) {
+                throw ConflictException(
+                    message = "Registro duplicado detectado durante a criação do membro. Tente novamente.",
+                    userAction = "Os dados informados conflitam com um cadastro existente.",
+                )
+            }
 
         val novoUsuario =
-            usuarioRepository.save(
-                Usuario.create(
-                    username = command.username,
-                    email = command.email,
-                    passwordHash = passwordEncoderPort.encode(UUID.randomUUID().toString()),
-                    clock = clock,
-                    superuser = false,
-                    ativo = false,
-                    deveAlterarSenha = false,
-                    membroId = membro.id,
-                ),
-            )
+            try {
+                usuarioRepository.save(
+                    Usuario.create(
+                        username = command.username,
+                        email = command.email,
+                        passwordHash = passwordEncoderPort.encode(UUID.randomUUID().toString()),
+                        clock = clock,
+                        superuser = false,
+                        ativo = false,
+                        deveAlterarSenha = false,
+                        membroId = membro.id,
+                    ),
+                )
+            } catch (ex: DataIntegrityViolationException) {
+                throw ConflictException(
+                    message = "Registro duplicado detectado durante a criação do usuário. Tente novamente.",
+                    userAction = "Os dados informados conflitam com um cadastro existente.",
+                )
+            }
 
         atribuirRoleService.atribuirRoles(novoUsuario.id, command.roleIds)
 

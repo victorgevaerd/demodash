@@ -11,15 +11,14 @@ data class Membro(
     val email: String,
     val nome: String,
     val idDeMolay: String,
-    val dataNascimento: LocalDate?,
-    val dataIniciacao: LocalDate?,
+    val dataNascimento: LocalDate,
+    val dataIniciacao: LocalDate,
     val dataElevacao: LocalDate?,
     val createdAt: Instant,
     val updatedAt: Instant,
 ) {
     // Regra oficial DeMolay: idade < 21 → ATIVO; idade ≥ 21 → SENIOR.
     fun calcularStatus(dataInteresse: LocalDate = LocalDate.now()): StatusMembro {
-        if (dataNascimento == null || dataIniciacao == null) return StatusMembro.INCOMPLETO
         val idade = Period.between(dataNascimento, dataInteresse).years
         return if (idade < 21) StatusMembro.ATIVO else StatusMembro.SENIOR
     }
@@ -29,8 +28,8 @@ data class Membro(
             email: String,
             nome: String,
             idDeMolay: String,
-            dataNascimento: LocalDate?,
-            dataIniciacao: LocalDate?,
+            dataNascimento: LocalDate,
+            dataIniciacao: LocalDate,
             dataElevacao: LocalDate?,
             clock: Clock,
         ): Membro {

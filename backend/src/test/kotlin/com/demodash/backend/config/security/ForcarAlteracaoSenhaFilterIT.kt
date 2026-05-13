@@ -34,6 +34,7 @@ class ForcarAlteracaoSenhaFilterIT : BaseIntegrationTest() {
                 it.email.set(USER_EMAIL)
                 it.password.set(USER_PASSWORD)
                 it.deveAlterarSenha.set(true)
+                it.superuser.set(true)
             }
         usuarioUrl = "/v1/usuarios/${usuario.username}"
 

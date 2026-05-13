@@ -58,7 +58,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
             </div>
           </dl>
 
-          {!usuario.ativo && hasAuthority(me, Permissions.USUARIO_CRIAR) && (
+          {!usuario.ativo && hasAuthority(me, Permissions.USUARIO_REENVIAR_ATIVACAO) && (
             <div className="mt-6 border-t border-white/10 pt-4">
               <ReenviarAtivacaoButton username={usuario.username} />
             </div>

@@ -27,6 +27,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
 import java.time.Instant
@@ -106,8 +107,8 @@ class CriarUsuarioUseCaseTest {
         email: String = "novo@test.com",
         nome: String = "Novo Usuário",
         idDeMolay: String = "1234567890",
-        dataNascimento: LocalDate? = LocalDate.of(2000, 1, 1),
-        dataIniciacao: LocalDate? = LocalDate.of(2018, 6, 1),
+        dataNascimento: LocalDate = LocalDate.of(2000, 1, 1),
+        dataIniciacao: LocalDate = LocalDate.of(2018, 6, 1),
         dataElevacao: LocalDate? = null,
         roleIds: Set<UUID> = setOf(roleId),
         callerSuperuser: Boolean = true,
@@ -240,6 +241,39 @@ class CriarUsuarioUseCaseTest {
         assertThat(ex.message).contains("1234567890")
 
         verify(usuarioRepository, never()).save(any())
+        verify(emailSender, never()).send(any())
+    }
+
+    @Test
+    @DisplayName("Deve lançar ConflictException se membroRepository.save lançar DataIntegrityViolationException (race)")
+    fun `deve lancar ConflictException quando membro save falha por race condition`() {
+        val command = buildCommand()
+        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
+        whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
+        whenever(membroRepository.existsByEmail(any())).thenReturn(false)
+        whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)
+        whenever(membroRepository.save(any())).thenThrow(DataIntegrityViolationException("unique constraint"))
+
+        assertThrows<ConflictException> { service.execute(command) }
+
+        verify(usuarioRepository, never()).save(any())
+        verify(emailSender, never()).send(any())
+    }
+
+    @Test
+    @DisplayName("Deve lançar ConflictException se usuarioRepository.save lançar DataIntegrityViolationException")
+    fun `deve lancar ConflictException quando usuario save falha por race condition`() {
+        val command = buildCommand()
+        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
+        whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
+        whenever(membroRepository.existsByEmail(any())).thenReturn(false)
+        whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)
+        whenever(membroRepository.save(any())).thenAnswer { it.getArgument(0) }
+        whenever(passwordEncoderPort.encode(any())).thenReturn("HASH-DUMMY")
+        whenever(usuarioRepository.save(any())).thenThrow(DataIntegrityViolationException("unique constraint"))
+
+        assertThrows<ConflictException> { service.execute(command) }
+
         verify(emailSender, never()).send(any())
     }
 }

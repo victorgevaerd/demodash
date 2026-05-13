@@ -15,8 +15,8 @@ class MembroCalcularStatusTest {
     private val fixedClock = Clock.fixed(Instant.parse("2025-05-11T12:00:00Z"), ZoneId.of("UTC"))
 
     private fun membro(
-        dataNascimento: LocalDate?,
-        dataIniciacao: LocalDate? = LocalDate.of(2020, 1, 1),
+        dataNascimento: LocalDate,
+        dataIniciacao: LocalDate = LocalDate.of(2020, 1, 1),
     ): Membro =
         Membro.create(
             email = "teste@demodash.com",
@@ -27,28 +27,6 @@ class MembroCalcularStatusTest {
             dataElevacao = null,
             clock = fixedClock,
         )
-
-    @Test
-    @DisplayName("Deve retornar INCOMPLETO quando dataNascimento é null")
-    fun `deve retornar INCOMPLETO quando dataNascimento e null`() {
-        assertThat(membro(dataNascimento = null).calcularStatus()).isEqualTo(StatusMembro.INCOMPLETO)
-    }
-
-    @Test
-    @DisplayName("Deve retornar INCOMPLETO quando dataIniciacao é null")
-    fun `deve retornar INCOMPLETO quando dataIniciacao e null`() {
-        val membro =
-            Membro.create(
-                email = "teste@demodash.com",
-                nome = "Membro Teste",
-                idDeMolay = "12345",
-                dataNascimento = LocalDate.of(2010, 5, 11),
-                dataIniciacao = null,
-                dataElevacao = null,
-                clock = fixedClock,
-            )
-        assertThat(membro.calcularStatus()).isEqualTo(StatusMembro.INCOMPLETO)
-    }
 
     @Test
     @DisplayName("Deve retornar ATIVO para membro com 12 anos")

@@ -57,8 +57,8 @@ class MembroFactory(
         val nome = SpecValue<String>()
         val email = SpecValue<String>()
         val idDeMolay = SpecValue<String>()
-        val dataNascimento = SpecValue<LocalDate?>()
-        val dataIniciacao = SpecValue<LocalDate?>()
+        val dataNascimento = SpecValue<LocalDate>()
+        val dataIniciacao = SpecValue<LocalDate>()
         val dataElevacao = SpecValue<LocalDate?>()
     }
 }

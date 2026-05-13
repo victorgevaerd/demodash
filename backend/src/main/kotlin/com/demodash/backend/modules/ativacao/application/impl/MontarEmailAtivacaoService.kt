@@ -17,6 +17,7 @@ class MontarEmailAtivacaoService(
     ): EmailMensagem {
         val baseUrl = frontendProperties.baseUrl.trimEnd('/')
         val link = "$baseUrl/ativar?token=$tokenClaro"
+        // nomeMembro é entrada do admin; interpolação direta é segura porque o corpo é text/plain. Se migrarmos para HTML, sanitizar.
         val corpo =
             """
             Olá, $nomeMembro!

@@ -28,10 +28,10 @@ data class CriarUsuarioRequest(
     val idDeMolay: String,
     @field:NotNull
     @field:Past
-    val dataNascimento: LocalDate?,
+    val dataNascimento: LocalDate,
     @field:NotNull
     @field:PastOrPresent
-    val dataIniciacao: LocalDate?,
+    val dataIniciacao: LocalDate,
     val dataElevacao: LocalDate?,
     @field:NotNull
     @field:Size(min = 1)
