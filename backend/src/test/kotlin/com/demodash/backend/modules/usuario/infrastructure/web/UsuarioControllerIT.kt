@@ -1,6 +1,5 @@
 package com.demodash.backend.modules.usuario.infrastructure.web
 
-import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
@@ -17,6 +16,7 @@ import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.RequestEntity
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
 import java.time.Clock
@@ -27,9 +27,6 @@ import java.time.temporal.ChronoUnit
 class UsuarioControllerIT : BaseIntegrationTest() {
     @Autowired
     private lateinit var usuarioRepository: UsuarioRepository
-
-    @Autowired
-    private lateinit var passwordEncoderPort: PasswordEncoderPort
 
     @MockitoSpyBean
     private lateinit var clock: Clock
@@ -102,12 +99,6 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     assertThat(body.createdAt).isEqualTo(expectedCreatedAt)
                     assertThat(body.updatedAt).isEqualTo(expectedUpdatedAt)
 
-                    val correctPasswordMatch =
-                        passwordEncoderPort.matches(
-                            "plainPassword123",
-                            usuarioCriado.passwordHash,
-                        )
-                    assertThat(correctPasswordMatch).isTrue
                 })
             }
 
@@ -152,8 +143,8 @@ class UsuarioControllerIT : BaseIntegrationTest() {
         @DisplayName("Método HTTP PATCH")
         inner class PATCH {
             @Test
-            @DisplayName("200: Deve atualizar todos os campos (username, email, password) com sucesso")
-            fun `deve atualizar todos os campos com sucesso`() {
+            @DisplayName("200: Deve atualizar username e email com sucesso")
+            fun `deve atualizar username e email com sucesso`() {
                 val usuarioOriginal =
                     usuarioFactory.create {
                         it.username.set("userPatch1")
@@ -162,12 +153,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     }
 
                 val url = "$BASE_URL/${usuarioOriginal.username}"
-                val request =
-                    AtualizarUsuarioRequest(
-                        username = "userPatch1_novo",
-                        email = "patch1_novo@email.com",
-                        password = "novaSenha456",
-                    )
+                val request = AtualizarUsuarioRequest(username = "userPatch1_novo", email = "patch1_novo@email.com")
                 whenever(clock.instant()).thenReturn(FAKE_INSTANT.plusSeconds(10000))
                 val requestEntity = RequestEntity.patch(url).headers(authHeaders).body(request)
                 val response = restTemplate.exchange(requestEntity, UsuarioResponse::class.java)
@@ -200,16 +186,28 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     )
                 assertThat(getNovo.statusCode).isEqualTo(HttpStatus.OK)
                 assertThat(getNovo.body!!.id).isEqualTo(usuarioOriginal.id)
+            }
 
-                val usuarioNoBd = usuarioRepository.findOneByUsername("userPatch1_novo")
-                val correctPasswordMatch = passwordEncoderPort.matches(request.password!!, usuarioNoBd.passwordHash)
-                val incorrectPasswordMatch =
-                    passwordEncoderPort.matches(
-                        usuarioOriginal.passwordHash,
-                        usuarioNoBd.passwordHash,
-                    )
-                assertThat(correctPasswordMatch).isTrue
-                assertThat(incorrectPasswordMatch).isFalse
+            @Test
+            @DisplayName("200: Campo 'password' enviado no JSON deve ser ignorado (não altera a senha)")
+            fun `campo password enviado no JSON deve ser ignorado`() {
+                val usuarioOriginal =
+                    usuarioFactory.create {
+                        it.username.set("userPatchPwd")
+                        it.email.set("patchPwd@email.com")
+                        it.password.set("senhaOriginal@123")
+                    }
+                val hashOriginal = usuarioRepository.findOneByUsername("userPatchPwd").passwordHash
+
+                val url = "$BASE_URL/${usuarioOriginal.username}"
+                val body = mapOf("email" to "patchPwd_novo@email.com", "password" to "tentativaHack@123")
+                val requestEntity =
+                    RequestEntity.patch(url).headers(authHeaders).contentType(MediaType.APPLICATION_JSON).body(body)
+                val response = restTemplate.exchange(requestEntity, UsuarioResponse::class.java)
+
+                assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+                val hashApos = usuarioRepository.findOneByUsername("userPatchPwd").passwordHash
+                assertThat(hashApos).isEqualTo(hashOriginal)
             }
 
             @Test
@@ -223,12 +221,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     }
 
                 val url = "$BASE_URL/${usuarioOriginal.username}"
-                val request =
-                    AtualizarUsuarioRequest(
-                        username = null,
-                        email = "patch2_parcial@email.com",
-                        password = null,
-                    )
+                val request = AtualizarUsuarioRequest(username = null, email = "patch2_parcial@email.com")
                 whenever(clock.instant()).thenReturn(FAKE_INSTANT.plusSeconds(10000))
                 val requestEntity = RequestEntity.patch(url).headers(authHeaders).body(request)
                 val response = restTemplate.exchange(requestEntity, UsuarioResponse::class.java)
@@ -241,15 +234,6 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     assertThat(body.updatedAt).isAfter(usuarioOriginal.updatedAt)
                 })
 
-                val usuarioNoBd = usuarioRepository.findOneByUsername("userPatch2")
-                val correctPasswordMatch = passwordEncoderPort.matches("pass123", usuarioNoBd.passwordHash)
-                val incorrectPasswordMatch =
-                    passwordEncoderPort.matches(
-                        "senhaIncorreta",
-                        usuarioNoBd.passwordHash,
-                    )
-                assertThat(correctPasswordMatch).isTrue
-                assertThat(incorrectPasswordMatch).isFalse
             }
 
             @Test
@@ -263,7 +247,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     }
 
                 val url = "$BASE_URL/USERPATCH3"
-                val request = AtualizarUsuarioRequest(username = "userPatch3_novo", email = null, password = null)
+                val request = AtualizarUsuarioRequest(username = "userPatch3_novo", email = null)
                 whenever(clock.instant()).thenReturn(FAKE_INSTANT.plusSeconds(10000))
                 val requestEntity = RequestEntity.patch(url).headers(authHeaders).body(request)
                 val response = restTemplate.exchange(requestEntity, UsuarioResponse::class.java)
@@ -276,22 +260,13 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     assertThat(body.updatedAt).isAfter(usuarioOriginal.updatedAt)
                 })
 
-                val usuarioNoBd = usuarioRepository.findOneByUsername("userPatch3_novo")
-                val correctPasswordMatch = passwordEncoderPort.matches("pass123", usuarioNoBd.passwordHash)
-                val incorrectPasswordMatch =
-                    passwordEncoderPort.matches(
-                        "senhaIncorreta",
-                        usuarioNoBd.passwordHash,
-                    )
-                assertThat(correctPasswordMatch).isTrue
-                assertThat(incorrectPasswordMatch).isFalse
             }
 
             @Test
             @DisplayName("404: Deve retornar Not Found ao tentar atualizar usuário inexistente")
             fun `deve retornar Not Found ao tentar atualizar usuario inexistente`() {
                 val url = "$BASE_URL/usuarioQueNaoExiste"
-                val request = AtualizarUsuarioRequest(username = "novo", email = null, password = null)
+                val request = AtualizarUsuarioRequest(username = "novo", email = null)
                 val requestEntity = RequestEntity.patch(url).headers(authHeaders).body(request)
                 val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)
 
@@ -311,7 +286,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     }, 2)
 
                 val url = "$BASE_URL/${usuarios[0].username}"
-                val request = AtualizarUsuarioRequest(username = usuarios[1].username, email = null, password = null)
+                val request = AtualizarUsuarioRequest(username = usuarios[1].username, email = null)
                 val requestEntity = RequestEntity.patch(url).headers(authHeaders).body(request)
                 val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)
 
@@ -332,7 +307,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     }, 2)
 
                 val url = "$BASE_URL/${usuarios[0].username}"
-                val request = AtualizarUsuarioRequest(username = null, email = usuarios[1].email, password = null)
+                val request = AtualizarUsuarioRequest(username = null, email = usuarios[1].email)
                 val requestEntity = RequestEntity.patch(url).headers(authHeaders).body(request)
                 val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)
 
@@ -346,7 +321,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             @DisplayName("405: Deve retornar Method Not Allowed para PUT")
             fun `deve retornar Method Not Allowed para PUT`() {
                 val url = "$BASE_URL/qualquerUser"
-                val request = AtualizarUsuarioRequest(username = "novo", email = null, password = null)
+                val request = AtualizarUsuarioRequest(username = "novo", email = null)
                 val requestEntity = RequestEntity.put(url).headers(authHeaders).body(request)
                 val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)
 
@@ -357,7 +332,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             @Test
             @DisplayName("403: Deve retornar Forbidden sem USUARIO:EDITAR")
             fun `deve retornar Forbidden sem USUARIO EDITAR`() {
-                val request = AtualizarUsuarioRequest(username = "novo", email = null, password = null)
+                val request = AtualizarUsuarioRequest(username = "novo", email = null)
                 val requestEntity =
                     RequestEntity.patch("$BASE_URL/qualquerUser").headers(semPermissaoHeaders).body(request)
                 val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)

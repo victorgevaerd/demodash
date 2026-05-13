@@ -15,9 +15,9 @@ enum class Permissao(
     val moduloLabel: String,
     val acaoLabel: String,
 ) {
-    USUARIO_CRIAR("USUARIO:CRIAR", false, "USUARIO", "Usuários", "Criar"),
+    USUARIO_CRIAR("USUARIO:CRIAR", true, "USUARIO", "Usuários", "Criar"),
     USUARIO_LISTAR("USUARIO:LISTAR", false, "USUARIO", "Usuários", "Listar"),
-    USUARIO_EDITAR("USUARIO:EDITAR", false, "USUARIO", "Usuários", "Editar"),
+    USUARIO_EDITAR("USUARIO:EDITAR", true, "USUARIO", "Usuários", "Editar"),
     USUARIO_DESATIVAR("USUARIO:DESATIVAR", false, "USUARIO", "Usuários", "Desativar"),
     USUARIO_REENVIAR_ATIVACAO("USUARIO:REENVIAR_ATIVACAO", false, "USUARIO", "Usuários", "Reenviar ativação"),
     ROLE_CRIAR("ROLE:CRIAR", true, "ROLE", "Perfis", "Criar"),

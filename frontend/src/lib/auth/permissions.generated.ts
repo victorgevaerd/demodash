@@ -56,6 +56,8 @@ export const PermissionsByModule: Record<string, readonly Permission[]> = {
 }
 
 export const SystemPermissions: ReadonlySet<Permission> = new Set([
+  'USUARIO:CRIAR',
+  'USUARIO:EDITAR',
   'ROLE:CRIAR',
   'ROLE:EDITAR',
   'ROLE:DELETAR',

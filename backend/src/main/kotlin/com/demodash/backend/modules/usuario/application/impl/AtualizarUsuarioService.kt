@@ -1,6 +1,5 @@
 package com.demodash.backend.modules.usuario.application.impl
 
-import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
@@ -11,7 +10,6 @@ import java.time.Clock
 @Service
 class AtualizarUsuarioService(
     private val usuarioRepository: UsuarioRepository,
-    private val passwordEncoderPort: PasswordEncoderPort,
     private val clock: Clock,
 ) : AtualizarUsuarioUseCase {
     override fun execute(
@@ -40,18 +38,10 @@ class AtualizarUsuarioService(
             }
         }
 
-        val newPasswordHash =
-            if (command.password != null) {
-                passwordEncoderPort.encode(command.password)
-            } else {
-                usuarioExistente.passwordHash
-            }
-
         val usuarioAtualizado =
             usuarioExistente.copy(
                 username = command.username ?: usuarioExistente.username,
                 email = command.email ?: usuarioExistente.email,
-                passwordHash = newPasswordHash,
                 updatedAt = clock.instant(),
             )
 
