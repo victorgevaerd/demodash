@@ -59,6 +59,10 @@ data class RateLimitProperties(
     val ativacaoCapacity: Int = 10,
     @field:Min(1)
     val ativacaoRefillPeriodSeconds: Long = 60,
+    @field:Min(1)
+    val resetSenhaCapacity: Int = 10,
+    @field:Min(1)
+    val resetSenhaRefillPeriodSeconds: Long = 60,
     // Por default não confiamos em X-Forwarded-For: qualquer cliente pode forjá-lo,
     // permitindo bypass do rate limit. Ativar apenas quando há um reverse proxy confiável
     // na frente (ex.: Render em produção) que garanta a cadeia de IPs.

@@ -51,3 +51,10 @@ export async function reenviarAtivacao(username: string) {
   if (result.success) revalidatePath('/configuracoes/usuarios')
   return result
 }
+
+export async function solicitarResetSenhaUsuario(username: string) {
+  return serverFetch<undefined>({
+    method: 'POST',
+    path: `/v1/usuarios/${encodeURIComponent(username)}/resetar-senha`,
+  })
+}

@@ -8,6 +8,7 @@ import { getMeFromSession } from '@/utils/auth-server'
 
 import { buscarUsuario } from '../_actions'
 import { ReenviarAtivacaoButton } from '../_components/reenviar-ativacao-button'
+import { ResetarSenhaButton } from '../_components/resetar-senha-button'
 import { SituacaoBadge } from '../_components/situacao-badge'
 import { StatusMembroBadge } from '../_components/status-membro-badge'
 
@@ -61,6 +62,12 @@ export default async function UsuarioDetailPage({ params }: Props) {
           {!usuario.ativo && hasAuthority(me, Permissions.USUARIO_REENVIAR_ATIVACAO) && (
             <div className="mt-6 border-t border-white/10 pt-4">
               <ReenviarAtivacaoButton username={usuario.username} />
+            </div>
+          )}
+
+          {usuario.ativo && hasAuthority(me, Permissions.USUARIO_RESETAR_SENHA) && (
+            <div className="mt-6 border-t border-white/10 pt-4">
+              <ResetarSenhaButton username={usuario.username} />
             </div>
           )}
         </div>

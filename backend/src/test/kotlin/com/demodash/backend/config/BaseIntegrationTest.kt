@@ -5,6 +5,7 @@ import com.demodash.backend.common.util.DatabaseCleaner
 import com.demodash.backend.common.util.MailpitTestClient
 import com.demodash.backend.config.security.AtivacaoRateLimitFilter
 import com.demodash.backend.config.security.LoginRateLimitFilter
+import com.demodash.backend.config.security.ResetSenhaRateLimitFilter
 import com.demodash.backend.modules.membro.factory.MembroFactory
 import com.demodash.backend.modules.role.factory.PermissionFactory
 import com.demodash.backend.modules.role.factory.RoleFactory
@@ -44,6 +45,9 @@ abstract class BaseIntegrationTest {
 
     @Autowired
     private lateinit var ativacaoRateLimitFilter: AtivacaoRateLimitFilter
+
+    @Autowired
+    private lateinit var resetSenhaRateLimitFilter: ResetSenhaRateLimitFilter
 
     // Instanciado com host/port do container para não depender do companion object diretamente.
     protected val mailpitTestClient: MailpitTestClient by lazy {
@@ -95,6 +99,7 @@ abstract class BaseIntegrationTest {
         // contaminam o próximo (especialmente quando capacity é reduzida para testes).
         loginRateLimitFilter.resetBuckets()
         ativacaoRateLimitFilter.resetBuckets()
+        resetSenhaRateLimitFilter.resetBuckets()
         mailpitTestClient.limparCaixaDeEntrada()
     }
 

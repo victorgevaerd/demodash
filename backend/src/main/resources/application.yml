@@ -17,6 +17,8 @@ app:
     base-url: ${APP_FRONTEND_BASE_URL:}
   ativacao:
     token-ttl-horas: ${APP_ATIVACAO_TOKEN_TTL_HORAS:48}
+  reset-senha:
+    token-ttl-horas: ${APP_RESET_SENHA_TOKEN_TTL_HORAS:48}
   security:
     hashing:
       # Parâmetros Argon2id seguindo o mínimo recomendado pela OWASP Password Storage
@@ -36,6 +38,8 @@ app:
       login-refill-period-seconds: 60
       ativacao-capacity: 10
       ativacao-refill-period-seconds: 60
+      reset-senha-capacity: 10
+      reset-senha-refill-period-seconds: 60
       # Desabilitado por default: X-Forwarded-For pode ser forjado por qualquer cliente,
       # permitindo bypass do rate limit. Ativar somente em produção, atrás de um proxy
       # confiável que garanta a cadeia de IPs (ex.: Render com True-Client-IP validado).

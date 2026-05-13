@@ -98,7 +98,6 @@ class UsuarioControllerIT : BaseIntegrationTest() {
 
                     assertThat(body.createdAt).isEqualTo(expectedCreatedAt)
                     assertThat(body.updatedAt).isEqualTo(expectedUpdatedAt)
-
                 })
             }
 
@@ -202,7 +201,11 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                 val url = "$BASE_URL/${usuarioOriginal.username}"
                 val body = mapOf("email" to "patchPwd_novo@email.com", "password" to "tentativaHack@123")
                 val requestEntity =
-                    RequestEntity.patch(url).headers(authHeaders).contentType(MediaType.APPLICATION_JSON).body(body)
+                    RequestEntity
+                        .patch(url)
+                        .headers(authHeaders)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(body)
                 val response = restTemplate.exchange(requestEntity, UsuarioResponse::class.java)
 
                 assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
@@ -233,7 +236,6 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     assertThat(body.email).isEqualTo("patch2_parcial@email.com")
                     assertThat(body.updatedAt).isAfter(usuarioOriginal.updatedAt)
                 })
-
             }
 
             @Test
@@ -259,7 +261,6 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                     assertThat(body.email).isEqualTo("patch3@email.com")
                     assertThat(body.updatedAt).isAfter(usuarioOriginal.updatedAt)
                 })
-
             }
 
             @Test

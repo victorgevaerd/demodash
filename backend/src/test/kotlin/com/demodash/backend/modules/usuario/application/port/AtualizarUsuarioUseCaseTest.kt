@@ -76,7 +76,8 @@ class AtualizarUsuarioUseCaseTest {
     @Test
     @DisplayName("Deve atualizar apenas campos não nulos (atualização parcial) e preservar o hash da senha")
     fun `deve atualizar apenas campos nao nulos e preservar hash da senha`() {
-        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = null, email = "email.parcial@email.com")
+        val command =
+            AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = null, email = "email.parcial@email.com")
 
         whenever(usuarioRepository.findOneByUsername("userOriginal")).thenReturn(usuarioOriginal)
         whenever(usuarioRepository.findByEmail("email.parcial@email.com")).thenReturn(null)
@@ -141,7 +142,11 @@ class AtualizarUsuarioUseCaseTest {
     @Test
     @DisplayName("Deve lançar ConflictException se o novo email já estiver em uso por outro usuário")
     fun `deve lancar ConflictException se o novo email ja estiver em uso por outro`() {
-        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = null, email = "emailConflitante@email.com")
+        val command =
+            AtualizarUsuarioUseCase.AtualizarUsuarioCommand(
+                username = null,
+                email = "emailConflitante@email.com",
+            )
 
         val outroUsuario =
             Usuario(

@@ -112,6 +112,10 @@ class SecurityConfig(
         AtivacaoRateLimitFilter(responder, securityProperties)
 
     @Bean
+    fun resetSenhaRateLimitFilter(responder: AuthErrorResponder): ResetSenhaRateLimitFilter =
+        ResetSenhaRateLimitFilter(responder, securityProperties)
+
+    @Bean
     fun forcarAlteracaoSenhaFilter(responder: AuthErrorResponder): ForcarAlteracaoSenhaFilter =
         ForcarAlteracaoSenhaFilter(responder)
 
@@ -120,6 +124,7 @@ class SecurityConfig(
         http: HttpSecurity,
         loginRateLimitFilter: LoginRateLimitFilter,
         ativacaoRateLimitFilter: AtivacaoRateLimitFilter,
+        resetSenhaRateLimitFilter: ResetSenhaRateLimitFilter,
         forcarAlteracaoSenhaFilter: ForcarAlteracaoSenhaFilter,
     ): SecurityFilterChain {
         http
@@ -129,7 +134,7 @@ class SecurityConfig(
                 ex.authenticationEntryPoint(jsonAuthenticationEntryPoint)
                 ex.accessDeniedHandler(jsonAccessDeniedHandler)
             }
-            // Endpoints públicos: login, logout, ativar-conta. Demais exigem autenticação.
+            // Endpoints públicos: login, logout, ativar-conta, resetar-senha. Demais exigem autenticação.
             .authorizeHttpRequests { auth ->
                 auth
                     .requestMatchers(HttpMethod.POST, "/v1/auth/login")
@@ -137,6 +142,8 @@ class SecurityConfig(
                     .requestMatchers(HttpMethod.POST, "/v1/auth/logout")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/v1/auth/ativar-conta")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/v1/auth/resetar-senha")
                     .permitAll()
                     .requestMatchers("/v1/health/**")
                     .permitAll()
@@ -155,6 +162,7 @@ class SecurityConfig(
             .formLogin { it.disable() }
             .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter::class.java)
             .addFilterBefore(ativacaoRateLimitFilter, UsernamePasswordAuthenticationFilter::class.java)
+            .addFilterBefore(resetSenhaRateLimitFilter, UsernamePasswordAuthenticationFilter::class.java)
             .addFilterAfter(forcarAlteracaoSenhaFilter, AnonymousAuthenticationFilter::class.java)
             .logout { logout ->
                 logout

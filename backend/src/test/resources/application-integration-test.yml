@@ -3,6 +3,8 @@ app:
     base-url: http://localhost:3000
   ativacao:
     token-ttl-horas: 48
+  reset-senha:
+    token-ttl-horas: 48
   mail:
     enabled: true
     from: test@demodash.test
@@ -16,6 +18,8 @@ app:
       login-refill-period-seconds: 60
       ativacao-capacity: 3
       ativacao-refill-period-seconds: 60
+      reset-senha-capacity: 3
+      reset-senha-refill-period-seconds: 60
 
 spring:
   session:

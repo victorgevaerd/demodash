@@ -20,6 +20,7 @@ enum class Permissao(
     USUARIO_EDITAR("USUARIO:EDITAR", true, "USUARIO", "Usuários", "Editar"),
     USUARIO_DESATIVAR("USUARIO:DESATIVAR", false, "USUARIO", "Usuários", "Desativar"),
     USUARIO_REENVIAR_ATIVACAO("USUARIO:REENVIAR_ATIVACAO", false, "USUARIO", "Usuários", "Reenviar ativação"),
+    USUARIO_RESETAR_SENHA("USUARIO:RESETAR_SENHA", true, "USUARIO", "Usuários", "Resetar senha"),
     ROLE_CRIAR("ROLE:CRIAR", true, "ROLE", "Perfis", "Criar"),
     ROLE_LISTAR("ROLE:LISTAR", false, "ROLE", "Perfis", "Listar"),
     ROLE_EDITAR("ROLE:EDITAR", true, "ROLE", "Perfis", "Editar"),
