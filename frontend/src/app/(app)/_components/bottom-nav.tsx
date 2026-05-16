@@ -4,23 +4,32 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import { cn } from '@/lib/utils'
+import type { MeData } from '@/utils/auth'
+import { hasAuthority } from '@/utils/auth'
 
 import { NAV_LINKS_RECORD } from './nav-links'
 
-const BOTTOM_NAV_LINKS = Object.values(NAV_LINKS_RECORD).filter(link => link.showBottomNav)
+type Props = { me: MeData }
 
-export function BottomNav() {
+export function BottomNav({ me }: Readonly<Props>) {
   const pathname = usePathname()
+
+  const links = Object.values(NAV_LINKS_RECORD).filter(
+    link =>
+      link.showBottomNav &&
+      (!link.requiredAnyOf ||
+        link.requiredAnyOf.some(p => hasAuthority(me, p as Parameters<typeof hasAuthority>[1])))
+  )
 
   return (
     <nav className="fixed bottom-0 z-30 w-full border-t border-surface bg-background">
       <div
         className="mx-auto grid max-w-lg"
         style={{
-          gridTemplateColumns: `repeat(${BOTTOM_NAV_LINKS.length.toString()}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${links.length.toString()}, minmax(0, 1fr))`,
         }}
       >
-        {BOTTOM_NAV_LINKS.map(link => {
+        {links.map(link => {
           const isActive = pathname.startsWith(link.href) // Usando startsWith para sub-rotas
           const Icon = link.Icon
           return (

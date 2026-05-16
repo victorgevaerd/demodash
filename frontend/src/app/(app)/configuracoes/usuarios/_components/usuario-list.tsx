@@ -20,8 +20,13 @@ function UsuarioRow({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvia
   return (
     <tr className="border-b border-white/5 transition-colors hover:bg-white/[0.02]">
       <td className="px-4 py-3">
-        <p className="font-medium text-text-primary">{usuario.username}</p>
-        <p className="text-xs text-text-secondary">{usuario.email}</p>
+        <Link
+          href={`/usuarios/${usuario.username}`}
+          className="group block"
+        >
+          <p className="font-medium text-text-primary group-hover:underline">{usuario.username}</p>
+          <p className="text-xs text-text-secondary">{usuario.email}</p>
+        </Link>
       </td>
       <td className="hidden px-4 py-3 md:table-cell">
         <StatusMembroBadge status={usuario.status_membro} />
@@ -40,10 +45,13 @@ function UsuarioCard({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvi
   return (
     <div className="rounded-xl border border-white/10 bg-surface p-4">
       <div className="flex items-start justify-between">
-        <div>
-          <p className="font-medium text-text-primary">{usuario.username}</p>
+        <Link
+          href={`/usuarios/${usuario.username}`}
+          className="group block"
+        >
+          <p className="font-medium text-text-primary group-hover:underline">{usuario.username}</p>
           <p className="text-xs text-text-secondary">{usuario.email}</p>
-        </div>
+        </Link>
         <SituacaoBadge ativo={usuario.ativo} />
       </div>
       <div className="mt-2 flex items-center gap-2">

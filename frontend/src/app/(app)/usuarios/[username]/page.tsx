@@ -2,15 +2,14 @@ import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
+import { buscarUsuario } from '@/app/(app)/configuracoes/usuarios/_actions'
+import { ReenviarAtivacaoButton } from '@/app/(app)/configuracoes/usuarios/_components/reenviar-ativacao-button'
+import { ResetarSenhaButton } from '@/app/(app)/configuracoes/usuarios/_components/resetar-senha-button'
+import { SituacaoBadge } from '@/app/(app)/configuracoes/usuarios/_components/situacao-badge'
+import { StatusMembroBadge } from '@/app/(app)/configuracoes/usuarios/_components/status-membro-badge'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { getMeFromSession } from '@/utils/auth-server'
-
-import { buscarUsuario } from '../_actions'
-import { ReenviarAtivacaoButton } from '../_components/reenviar-ativacao-button'
-import { ResetarSenhaButton } from '../_components/resetar-senha-button'
-import { SituacaoBadge } from '../_components/situacao-badge'
-import { StatusMembroBadge } from '../_components/status-membro-badge'
 
 type Props = { params: Promise<{ username: string }> }
 

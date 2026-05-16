@@ -2,22 +2,28 @@
 
 import { useState } from 'react'
 
+import type { MeData } from '@/utils/auth'
+
 import { BottomNav } from './bottom-nav'
 import { Header } from './header'
 import { SideNav } from './side-nav'
 
-export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
+type Props = { me: MeData; children: React.ReactNode }
+
+export function AppShell({ me, children }: Readonly<Props>) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Header
+        me={me}
         isMobileMenuOpen={isMobileMenuOpen}
         setIsMobileMenuOpen={setIsMobileMenuOpen}
       />
 
       <div className="flex flex-1 overflow-hidden">
         <SideNav
+          me={me}
           isMobileMenuOpen={isMobileMenuOpen}
           setIsMobileMenuOpen={setIsMobileMenuOpen}
         />
@@ -26,7 +32,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
       </div>
 
       <div className="block lg:hidden">
-        <BottomNav />
+        <BottomNav me={me} />
       </div>
     </div>
   )
