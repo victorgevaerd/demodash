@@ -5,6 +5,7 @@ import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUse
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioAutenticadoUseCase
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
+import com.demodash.backend.modules.usuario.application.port.ListarUsuariosUseCase
 import com.demodash.backend.modules.usuario.infrastructure.security.UsuarioPrincipal
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
@@ -13,6 +14,10 @@ import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioRespon
 import com.demodash.backend.modules.usuario.infrastructure.web.mapper.UsuarioWebMapper
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.Valid
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
+import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
@@ -25,6 +30,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
@@ -32,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/v1")
 class UsuarioController(
     private val criarUsuarioUseCase: CriarUsuarioUseCase,
+    private val listarUsuariosUseCase: ListarUsuariosUseCase,
     private val consultarUsuarioUseCase: ConsultarUsuarioUseCase,
     private val atualizarUsuarioUseCase: AtualizarUsuarioUseCase,
     private val consultarUsuarioAutenticadoUseCase: ConsultarUsuarioAutenticadoUseCase,
@@ -83,6 +90,17 @@ class UsuarioController(
             )
         val usuarioDomain = criarUsuarioUseCase.execute(command)
         return ResponseEntity.status(HttpStatus.CREATED).body(webMapper.toResponse(usuarioDomain))
+    }
+
+    @GetMapping("/usuarios")
+    @PreAuthorize("hasAuthority('USUARIO:LISTAR')")
+    fun listarUsuarios(
+        @PageableDefault(size = 20, sort = ["username"], direction = Sort.Direction.ASC) pageable: Pageable,
+        @RequestParam(name = "incluirInativos", defaultValue = "false") incluirInativos: Boolean,
+    ): ResponseEntity<Page<UsuarioResponse>> {
+        val page = listarUsuariosUseCase.execute(pageable, incluirInativos)
+        val body = page.map { webMapper.toResponse(it.usuario).copy(statusMembro = it.statusMembro?.name) }
+        return ResponseEntity.ok(body)
     }
 
     @PostMapping("/usuarios/{username}/reenviar-ativacao")

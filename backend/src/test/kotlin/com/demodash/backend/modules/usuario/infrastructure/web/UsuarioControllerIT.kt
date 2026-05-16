@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.core.ParameterizedTypeReference
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
@@ -61,6 +62,100 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             it.password.set(SEM_PERM_PASSWORD)
         }
         semPermissaoHeaders = loginAs(SEM_PERM_EMAIL, SEM_PERM_PASSWORD)
+    }
+
+    @Nested
+    @DisplayName("GET $BASE_URL — Listar usuários paginados")
+    inner class ListarUsuarios {
+        private val typeRef = object : ParameterizedTypeReference<Map<String, Any>>() {}
+
+        @Test
+        @DisplayName("200: Deve retornar página de usuários ativos por padrão")
+        fun `deve retornar pagina de usuarios ativos por padrao`() {
+            usuarioFactory.create({ it.ativo.set(true) }, 3)
+            val inativo = usuarioFactory.create { it.ativo.set(false) }
+
+            val response = restTemplate.exchange(BASE_URL, HttpMethod.GET, HttpEntity<Void>(authHeaders), typeRef)
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            @Suppress("UNCHECKED_CAST")
+            val content = response.body!!["content"] as List<*>
+            val ids = content.map { (it as Map<*, *>)["id"] }
+            assertThat(ids).doesNotContain(inativo.id.toString())
+        }
+
+        @Test
+        @DisplayName("200: incluirInativos=true retorna usuários ativos e inativos")
+        fun `incluirInativos retorna ativos e inativos`() {
+            usuarioFactory.create { it.ativo.set(true) }
+            val inativo = usuarioFactory.create { it.ativo.set(false) }
+
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL?incluirInativos=true",
+                    HttpMethod.GET,
+                    HttpEntity<Void>(authHeaders),
+                    typeRef,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            @Suppress("UNCHECKED_CAST")
+            val content = response.body!!["content"] as List<*>
+            val ids = content.map { (it as Map<*, *>)["id"] }
+            assertThat(ids).contains(inativo.id.toString())
+        }
+
+        @Test
+        @DisplayName("200: Resposta tem shape de página com campos snake_case")
+        fun `resposta tem shape de pagina com campos snake case`() {
+            usuarioFactory.create()
+
+            val response = restTemplate.exchange(BASE_URL, HttpMethod.GET, HttpEntity<Void>(authHeaders), typeRef)
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            assertThat(response.body).containsKeys("content", "total_pages", "total_elements", "number", "size")
+        }
+
+        @Test
+        @DisplayName("200: Paginação respeita parâmetros page e size")
+        fun `paginacao respeita parametros page e size`() {
+            usuarioFactory.create({}, 5)
+
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL?page=0&size=2&sort=username,asc",
+                    HttpMethod.GET,
+                    HttpEntity<Void>(authHeaders),
+                    typeRef,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            @Suppress("UNCHECKED_CAST")
+            val content = response.body!!["content"] as List<*>
+            assertThat(content).hasSize(2)
+        }
+
+        @Test
+        @DisplayName("401: Deve retornar Unauthorized sem sessão")
+        fun `deve retornar 401 sem sessao`() {
+            val response =
+                restTemplate.exchange(BASE_URL, HttpMethod.GET, HttpEntity.EMPTY, ApiErrorResponse::class.java)
+            assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
+        }
+
+        @Test
+        @DisplayName("403: Deve retornar Forbidden sem USUARIO:LISTAR")
+        fun `deve retornar Forbidden sem USUARIO LISTAR`() {
+            val response =
+                restTemplate.exchange(
+                    BASE_URL,
+                    HttpMethod.GET,
+                    HttpEntity<Void>(semPermissaoHeaders),
+                    ApiErrorResponse::class.java,
+                )
+            assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+            assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
+        }
     }
 
     @Nested

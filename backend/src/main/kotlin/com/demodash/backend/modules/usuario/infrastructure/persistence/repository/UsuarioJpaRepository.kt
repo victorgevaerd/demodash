@@ -1,6 +1,8 @@
 package com.demodash.backend.modules.usuario.infrastructure.persistence.repository
 
 import com.demodash.backend.modules.usuario.infrastructure.persistence.entity.UsuarioEntity
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
@@ -10,6 +12,8 @@ import java.util.UUID
 @Repository
 interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
     fun findByUsernameIgnoreCase(username: String): UsuarioEntity?
+
+    fun findAllByAtivoTrue(pageable: Pageable): Page<UsuarioEntity>
 
     fun findByEmailIgnoreCase(email: String): UsuarioEntity?
 

@@ -4,6 +4,8 @@ import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import com.demodash.backend.modules.usuario.infrastructure.persistence.mapper.UsuarioPersistenceMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -31,6 +33,14 @@ class UsuarioRepositoryImpl(
     override fun findAll(): List<Usuario> {
         val entities = jpaRepository.findAll()
         return entities.map { mapper.toDomain(it) }
+    }
+
+    override fun findAll(
+        pageable: Pageable,
+        incluirInativos: Boolean,
+    ): Page<Usuario> {
+        val page = if (incluirInativos) jpaRepository.findAll(pageable) else jpaRepository.findAllByAtivoTrue(pageable)
+        return page.map { mapper.toDomain(it) }
     }
 
     override fun findByUsername(username: String): Usuario? {

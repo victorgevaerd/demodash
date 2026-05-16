@@ -1,6 +1,8 @@
 package com.demodash.backend.modules.usuario.domain.port
 
 import com.demodash.backend.modules.usuario.domain.model.Usuario
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import java.util.UUID
 
 interface UsuarioRepository {
@@ -9,6 +11,11 @@ interface UsuarioRepository {
     fun update(usuario: Usuario): Usuario
 
     fun findAll(): List<Usuario>
+
+    fun findAll(
+        pageable: Pageable,
+        incluirInativos: Boolean,
+    ): Page<Usuario>
 
     fun findByUsername(username: String): Usuario?
 
