@@ -2,6 +2,7 @@ import AddOutlined from '@mui/icons-material/AddOutlined'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { Breadcrumbs } from '@/components/app/breadcrumbs'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { getMeFromSession } from '@/utils/auth-server'
@@ -15,6 +16,9 @@ export default async function PerfisPage() {
 
   return (
     <main className="p-4 md:p-8">
+      <Breadcrumbs
+        items={[{ label: 'Configurações', href: '/configuracoes' }, { label: 'Perfis' }]}
+      />
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">Perfis</h1>

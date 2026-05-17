@@ -6,10 +6,16 @@ export type UsuarioItem = {
   id: string
   username: string
   email: string
+  nome?: string | null
   ativo: boolean
+  superuser: boolean
   status_membro: 'ATIVO' | 'SENIOR' | 'INCOMPLETO' | null
   created_at: string
   updated_at: string
+  id_de_molay?: string | null
+  data_nascimento?: string | null
+  data_iniciacao?: string | null
+  data_elevacao?: string | null
 }
 
 export type UsuarioPayload = {

@@ -2,6 +2,7 @@ import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { Breadcrumbs } from '@/components/app/breadcrumbs'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { getMeFromSession } from '@/utils/auth-server'
@@ -21,6 +22,13 @@ export default async function NovoUsuarioPage() {
     <main className="p-4 md:p-8">
       <div className="mx-auto max-w-2xl">
         <div className="mb-6">
+          <Breadcrumbs
+            items={[
+              { label: 'Configurações', href: '/configuracoes' },
+              { label: 'Usuários', href: '/configuracoes/usuarios' },
+              { label: 'Novo usuário' },
+            ]}
+          />
           <Link
             href="/configuracoes/usuarios"
             className="mb-4 inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"

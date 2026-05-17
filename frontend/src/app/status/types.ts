@@ -1,17 +1,17 @@
 export type DatabaseResponse = {
   status: 'unhealthy' | 'healthy'
-  max_connections: number
-  opened_connections: number
-  latency: number
-  version: string
+  max_connections?: number | null
+  opened_connections?: number | null
+  latency?: number | null
+  version?: string | null
 }
 
 export type WebserverResponse = {
   status: 'unhealthy' | 'healthy'
   provider?: string | null
-  environment: string
-  timezone: string
-  version: string
+  environment?: string | null
+  timezone?: string | null
+  version?: string | null
 }
 
 export type DependenciesResponse = {
