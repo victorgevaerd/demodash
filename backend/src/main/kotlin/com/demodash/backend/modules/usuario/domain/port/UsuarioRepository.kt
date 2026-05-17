@@ -29,6 +29,8 @@ interface UsuarioRepository {
 
     fun existsBySuperuserTrue(): Boolean
 
+    fun countSuperusersAtivos(): Long
+
     fun findPermissoesByEmail(email: String): Set<String>
 
     fun findEmailsByRoleId(roleId: java.util.UUID): List<String>

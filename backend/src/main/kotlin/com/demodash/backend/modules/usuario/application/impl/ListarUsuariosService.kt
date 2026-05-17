@@ -17,7 +17,8 @@ class ListarUsuariosService(
         incluirInativos: Boolean,
     ): Page<ListarUsuariosUseCase.ListarUsuariosResult> =
         usuarioRepository.findAll(pageable, incluirInativos).map { usuario ->
-            val statusMembro = usuario.membroId?.let { membroRepository.findById(it)?.calcularStatus() }
-            ListarUsuariosUseCase.ListarUsuariosResult(usuario, statusMembro)
+            val membro = usuario.membroId?.let { membroRepository.findById(it) }
+            val statusMembro = membro?.calcularStatus()
+            ListarUsuariosUseCase.ListarUsuariosResult(usuario, membro, statusMembro)
         }
 }

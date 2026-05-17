@@ -19,6 +19,8 @@ interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
 
     fun existsBySuperuserTrue(): Boolean
 
+    fun countBySuperuserTrueAndAtivoTrue(): Long
+
     @Query(
         value = """
             SELECT DISTINCT p.NOME

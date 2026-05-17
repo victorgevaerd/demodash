@@ -1,0 +1,44 @@
+package com.demodash.backend.modules.usuario.application.impl
+
+import com.demodash.backend.common.exception.domain.OperacaoInvalidaException
+import com.demodash.backend.modules.usuario.application.port.AlterarStatusUsuarioUseCase
+import com.demodash.backend.modules.usuario.domain.model.Usuario
+import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
+import org.springframework.stereotype.Service
+import java.time.Clock
+import java.util.UUID
+
+@Service
+class AlterarStatusUsuarioService(
+    private val usuarioRepository: UsuarioRepository,
+    private val clock: Clock,
+) : AlterarStatusUsuarioUseCase {
+    override fun desativar(
+        username: String,
+        callerId: UUID,
+    ): Usuario {
+        val usuario = usuarioRepository.findOneByUsername(username)
+
+        if (usuario.id == callerId) {
+            throw OperacaoInvalidaException(
+                message = "Não é possível desativar a própria conta.",
+                userAction = "Um administrador não pode desativar a sua própria conta.",
+            )
+        }
+
+        if (usuario.superuser && usuarioRepository.countSuperusersAtivos() <= 1) {
+            throw OperacaoInvalidaException(
+                message = "Não é possível desativar o último superusuário ativo.",
+                userAction = "O sistema requer pelo menos um superusuário ativo.",
+                errorCode = "ULTIMO_SUPERUSER",
+            )
+        }
+
+        return usuarioRepository.update(usuario.copy(ativo = false, updatedAt = clock.instant()))
+    }
+
+    override fun reativar(username: String): Usuario {
+        val usuario = usuarioRepository.findOneByUsername(username)
+        return usuarioRepository.update(usuario.copy(ativo = true, updatedAt = clock.instant()))
+    }
+}

@@ -81,6 +81,8 @@ class UsuarioRepositoryImpl(
 
     override fun existsBySuperuserTrue(): Boolean = jpaRepository.existsBySuperuserTrue()
 
+    override fun countSuperusersAtivos(): Long = jpaRepository.countBySuperuserTrueAndAtivoTrue()
+
     override fun findPermissoesByEmail(email: String): Set<String> =
         jpaRepository.findPermissionNomesByEmailIgnoreCase(email).toSet()
 

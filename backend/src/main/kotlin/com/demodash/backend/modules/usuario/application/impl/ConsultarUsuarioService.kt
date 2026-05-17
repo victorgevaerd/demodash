@@ -12,7 +12,8 @@ class ConsultarUsuarioService(
 ) : ConsultarUsuarioUseCase {
     override fun execute(username: String): ConsultarUsuarioUseCase.ConsultarUsuarioResult {
         val usuario = usuarioRepository.findOneByUsername(username)
-        val statusMembro = usuario.membroId?.let { membroRepository.findById(it)?.calcularStatus() }
-        return ConsultarUsuarioUseCase.ConsultarUsuarioResult(usuario, statusMembro)
+        val membro = usuario.membroId?.let { membroRepository.findById(it) }
+        val statusMembro = membro?.calcularStatus()
+        return ConsultarUsuarioUseCase.ConsultarUsuarioResult(usuario, membro, statusMembro)
     }
 }

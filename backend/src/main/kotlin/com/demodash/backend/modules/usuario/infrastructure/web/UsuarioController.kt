@@ -1,6 +1,7 @@
 package com.demodash.backend.modules.usuario.infrastructure.web
 
 import com.demodash.backend.modules.ativacao.application.port.ReenviarAtivacaoUseCase
+import com.demodash.backend.modules.usuario.application.port.AlterarStatusUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioAutenticadoUseCase
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioUseCase
@@ -24,6 +25,8 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.session.FindByIndexNameSessionRepository
+import org.springframework.session.Session
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -41,8 +44,10 @@ class UsuarioController(
     private val listarUsuariosUseCase: ListarUsuariosUseCase,
     private val consultarUsuarioUseCase: ConsultarUsuarioUseCase,
     private val atualizarUsuarioUseCase: AtualizarUsuarioUseCase,
+    private val alterarStatusUsuarioUseCase: AlterarStatusUsuarioUseCase,
     private val consultarUsuarioAutenticadoUseCase: ConsultarUsuarioAutenticadoUseCase,
     private val reenviarAtivacaoUseCase: ReenviarAtivacaoUseCase,
+    private val sessionRepository: FindByIndexNameSessionRepository<out Session>,
     private val webMapper: UsuarioWebMapper,
 ) {
     @GetMapping("/me")
@@ -89,7 +94,7 @@ class UsuarioController(
                 callerSuperuser = principal.superuser,
             )
         val usuarioDomain = criarUsuarioUseCase.execute(command)
-        return ResponseEntity.status(HttpStatus.CREATED).body(webMapper.toResponse(usuarioDomain))
+        return ResponseEntity.status(HttpStatus.CREATED).body(webMapper.toResponse(usuarioDomain, null))
     }
 
     @GetMapping("/usuarios")
@@ -99,7 +104,7 @@ class UsuarioController(
         @RequestParam(name = "incluirInativos", defaultValue = "false") incluirInativos: Boolean,
     ): ResponseEntity<Page<UsuarioResponse>> {
         val page = listarUsuariosUseCase.execute(pageable, incluirInativos)
-        val body = page.map { webMapper.toResponse(it.usuario).copy(statusMembro = it.statusMembro?.name) }
+        val body = page.map { webMapper.toResponse(it.usuario, it.membro).copy(statusMembro = it.statusMembro?.name) }
         return ResponseEntity.ok(body)
     }
 
@@ -120,20 +125,44 @@ class UsuarioController(
         @PathVariable username: String,
     ): ResponseEntity<UsuarioResponse> {
         val result = consultarUsuarioUseCase.execute(username)
-        val body = webMapper.toResponse(result.usuario).copy(statusMembro = result.statusMembro?.name)
+        val body = webMapper.toResponse(result.usuario, result.membro).copy(statusMembro = result.statusMembro?.name)
         return ResponseEntity.ok(body)
     }
 
     @PatchMapping("/usuarios/{username}")
-    @PreAuthorize("hasAuthority('USUARIO:EDITAR')")
+    @PreAuthorize("hasAuthority('USUARIO:EDITAR') or @usuarioAcessoExpressao.isSelf(#username, principal)")
     @ResponseStatus(HttpStatus.OK)
     fun atualizarUsuario(
         @PathVariable username: String,
         @RequestBody request: AtualizarUsuarioRequest,
     ): ResponseEntity<UsuarioResponse> {
         val command = webMapper.toCommand(request)
-        val usuarioDomain = atualizarUsuarioUseCase.execute(username, command)
-        val body = webMapper.toResponse(usuarioDomain)
+        val updated = atualizarUsuarioUseCase.execute(username, command)
+        val result = consultarUsuarioUseCase.execute(updated.username)
+        val body = webMapper.toResponse(result.usuario, result.membro).copy(statusMembro = result.statusMembro?.name)
         return ResponseEntity.ok(body)
+    }
+
+    @PatchMapping("/usuarios/{username}/desativar")
+    @PreAuthorize("hasAuthority('USUARIO:DESATIVAR')")
+    fun desativarUsuario(
+        @PathVariable username: String,
+        @AuthenticationPrincipal principal: UsuarioPrincipal,
+    ): ResponseEntity<Void> {
+        val usuario = alterarStatusUsuarioUseCase.desativar(username, principal.usuarioId)
+        sessionRepository
+            .findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, usuario.email)
+            .keys
+            .forEach { sessionRepository.deleteById(it) }
+        return ResponseEntity.noContent().build()
+    }
+
+    @PatchMapping("/usuarios/{username}/reativar")
+    @PreAuthorize("hasAuthority('USUARIO:DESATIVAR')")
+    fun reativarUsuario(
+        @PathVariable username: String,
+    ): ResponseEntity<Void> {
+        alterarStatusUsuarioUseCase.reativar(username)
+        return ResponseEntity.noContent().build()
     }
 }

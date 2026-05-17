@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.usuario.infrastructure.security
 
+import com.demodash.backend.common.security.AuthorizablePrincipal
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.core.userdetails.UserDetails
 import java.util.UUID
@@ -13,7 +14,8 @@ class UsuarioPrincipal(
     val deveAlterarSenha: Boolean,
     private val passwordHash: String,
     private val grantedAuthorities: Collection<GrantedAuthority>,
-) : UserDetails {
+) : UserDetails,
+    AuthorizablePrincipal {
     override fun getAuthorities(): Collection<GrantedAuthority> = grantedAuthorities
 
     override fun getPassword(): String = passwordHash
@@ -31,4 +33,9 @@ class UsuarioPrincipal(
     override fun isCredentialsNonExpired(): Boolean = true
 
     override fun isAccountNonLocked(): Boolean = true
+
+    // AuthorizablePrincipal — usado pelo @SensitiveField para filtragem de campos sensíveis
+    override val principalId: UUID get() = usuarioId
+    override val isSuperuser: Boolean get() = superuser
+    override val authorityNames: Set<String> get() = grantedAuthorities.map { it.authority }.toSet()
 }
