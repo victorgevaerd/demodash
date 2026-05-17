@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.whenever
 import org.springframework.boot.info.BuildProperties
+import org.springframework.http.HttpEntity
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
@@ -27,13 +30,24 @@ class StatusControllerIT : BaseIntegrationTest() {
     companion object {
         private val FAKE_INSTANT = Instant.parse("2025-10-22T17:00:00Z")
         private val FAKE_ZONE_ID = ZoneId.of("UTC")
+        private const val SUPERUSER_EMAIL = "status-super@test.com"
+        private const val SUPERUSER_PASSWORD = "superSenha@123"
     }
+
+    private lateinit var superuserHeaders: HttpHeaders
 
     @BeforeEach
     fun setupMocks() {
         whenever(mockBuildProperties.version).thenReturn("test-version")
         whenever(clock.instant()).thenReturn(FAKE_INSTANT)
         whenever(clock.zone).thenReturn(FAKE_ZONE_ID)
+
+        usuarioFactory.create {
+            it.superuser.set(true)
+            it.email.set(SUPERUSER_EMAIL)
+            it.password.set(SUPERUSER_PASSWORD)
+        }
+        superuserHeaders = loginAs(SUPERUSER_EMAIL, SUPERUSER_PASSWORD)
     }
 
     @Nested
@@ -56,18 +70,17 @@ class StatusControllerIT : BaseIntegrationTest() {
                         assertThat(body.dependencies.database).isNotNull().satisfies(
                             { db ->
                                 assertThat(db.status).isEqualTo("healthy")
-                                assertThat(db.version).isEqualTo("17.0")
-                                assertThat(db.maxConnections).isGreaterThan(0)
-                                assertThat(db.openedConnections).isGreaterThanOrEqualTo(0)
-                                assertThat(db.openedConnections).isLessThanOrEqualTo(db.maxConnections)
+                                assertThat(db.version).isNull()
+                                assertThat(db.maxConnections).isNull()
+                                assertThat(db.openedConnections).isNull()
                             },
                         )
                         assertThat(body.dependencies.webserver).isNotNull().satisfies({ webserver ->
                             assertThat(webserver.status).isEqualTo("healthy")
-                            assertThat(webserver.provider).isEqualTo("provider-test")
-                            assertThat(webserver.environment.split(", ")).contains("integration-test")
-                            assertThat(webserver.timezone).isEqualTo("UTC")
-                            assertThat(webserver.version).isEqualTo("test-version")
+                            assertThat(webserver.provider).isNull()
+                            assertThat(webserver.environment).isNull()
+                            assertThat(webserver.timezone).isNull()
+                            assertThat(webserver.version).isNull()
                         })
                     })
             }
@@ -94,6 +107,50 @@ class StatusControllerIT : BaseIntegrationTest() {
                             "Esta ação não é permitida para o recurso solicitado. Consulte a documentação da API para verificar os métodos HTTP válidos.",
                         )
                         assertThat(body.details).isNull()
+                    })
+            }
+        }
+    }
+
+    @Nested
+    @DisplayName("Superuser autenticado")
+    inner class SuperuserAutenticado {
+        @Nested
+        @DisplayName("Método HTTP GET")
+        inner class GET {
+            @Test
+            fun `Recuperando status completo do sistema`() {
+                val response =
+                    restTemplate.exchange(
+                        "/v1/health/status",
+                        HttpMethod.GET,
+                        HttpEntity<Void>(superuserHeaders),
+                        SystemStatusResponse::class.java,
+                    )
+
+                assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+
+                assertThat(response.body)
+                    .isNotNull()
+                    .satisfies({ body ->
+                        assertThat(body!!.updatedAt).isEqualTo(FAKE_INSTANT.atZone(FAKE_ZONE_ID))
+
+                        assertThat(body.dependencies.database).isNotNull().satisfies(
+                            { db ->
+                                assertThat(db.status).isEqualTo("healthy")
+                                assertThat(db.version).isEqualTo("17.0")
+                                assertThat(db.maxConnections).isGreaterThan(0)
+                                assertThat(db.openedConnections).isGreaterThanOrEqualTo(0)
+                                assertThat(db.openedConnections!!).isLessThanOrEqualTo(db.maxConnections!!)
+                            },
+                        )
+                        assertThat(body.dependencies.webserver).isNotNull().satisfies({ webserver ->
+                            assertThat(webserver.status).isEqualTo("healthy")
+                            assertThat(webserver.provider).isEqualTo("provider-test")
+                            assertThat(webserver.environment?.split(", ")).contains("integration-test")
+                            assertThat(webserver.timezone).isEqualTo("UTC")
+                            assertThat(webserver.version).isEqualTo("test-version")
+                        })
                     })
             }
         }

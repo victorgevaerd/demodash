@@ -56,7 +56,7 @@ class UsuarioWebMapperTest {
                 updatedAt = FAKE_INSTANT,
             )
 
-        val response = mapper.toResponse(domain)
+        val response = mapper.toResponse(domain, null)
 
         assertThat(response)
             .isNotNull()

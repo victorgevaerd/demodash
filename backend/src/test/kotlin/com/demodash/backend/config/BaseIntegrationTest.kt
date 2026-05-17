@@ -89,6 +89,9 @@ abstract class BaseIntegrationTest {
     @BeforeEach
     open fun universalSetUp() {
         if (resetEntreTestes) databaseCleaner.resetDatabase()
+        loginRateLimitFilter.resetBuckets()
+        ativacaoRateLimitFilter.resetBuckets()
+        resetSenhaRateLimitFilter.resetBuckets()
     }
 
     @AfterEach

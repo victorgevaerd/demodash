@@ -14,7 +14,7 @@ app:
       # host e port são injetados via @DynamicPropertySource em BaseIntegrationTest
   security:
     rate-limit:
-      login-capacity: 3
+      login-capacity: 4
       login-refill-period-seconds: 60
       ativacao-capacity: 3
       ativacao-refill-period-seconds: 60

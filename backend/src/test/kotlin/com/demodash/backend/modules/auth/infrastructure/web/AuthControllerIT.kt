@@ -137,10 +137,10 @@ class AuthControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("429: Deve retornar Too Many Requests ao exceder o limite de tentativas de login")
         fun `deve retornar 429 ao exceder o limite de tentativas de login`() {
-            // application-integration-test.yml define login-capacity=3, portanto a 4ª
+            // application-integration-test.yml define login-capacity=4, portanto a 5ª
             // tentativa (capacity + 1) deve ser bloqueada com 429.
             val request = mapOf("email" to USER_EMAIL, "password" to "senhaErrada")
-            repeat(3) {
+            repeat(4) {
                 restTemplate.postForEntity(LOGIN_URL, request, Void::class.java)
             }
 
