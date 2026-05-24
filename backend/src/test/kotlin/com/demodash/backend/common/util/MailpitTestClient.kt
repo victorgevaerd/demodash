@@ -58,6 +58,19 @@ class MailpitTestClient(
         return null
     }
 
+    fun aguardarMensagemPara(
+        emailDestino: String,
+        timeoutMs: Long = 5000,
+    ): MailpitMessage? {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val msg = listarMensagens().firstOrNull { m -> m.destinatarios.any { it.address == emailDestino } }
+            if (msg != null) return msg
+            Thread.sleep(200)
+        }
+        return null
+    }
+
     fun buscarMensagem(id: String): MailpitMessageDetail {
         val req =
             HttpRequest

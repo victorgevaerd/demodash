@@ -92,8 +92,8 @@ class ReenviarAtivacaoControllerIT : BaseIntegrationTest() {
                 Void::class.java,
             )
         assertThat(response.statusCode).isEqualTo(HttpStatus.NO_CONTENT)
-        val emails = mailpitTestClient.listarMensagens()
-        assertThat(emails).isNotEmpty()
+        val ultima = mailpitTestClient.aguardarMensagemPara("membroinativo@test.com")
+        assertThat(ultima).isNotNull()
     }
 
     @Test

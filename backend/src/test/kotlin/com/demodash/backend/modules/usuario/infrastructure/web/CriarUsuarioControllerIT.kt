@@ -293,7 +293,7 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
                 assertThat(body.ativo).isFalse()
             })
 
-            val email = mailpitTestClient.aguardarUltimaMensagem()
+            val email = mailpitTestClient.aguardarMensagemPara("novomembro@test.com")
             assertThat(email).isNotNull()
             assertThat(email!!.assunto).isEqualTo("Ative sua conta DeMoDash")
             assertThat(email.paraPrincipal()).isEqualTo("novomembro@test.com")
