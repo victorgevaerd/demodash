@@ -18,7 +18,7 @@ object SensitiveFieldAccessChecker {
         ) {
             return true
         }
-        if (annotation.authority.isNotBlank() && annotation.authority in principal.authorityNames) return true
+        if (annotation.authority.any { it.codigo in principal.authorityNames }) return true
         return false
     }
 }

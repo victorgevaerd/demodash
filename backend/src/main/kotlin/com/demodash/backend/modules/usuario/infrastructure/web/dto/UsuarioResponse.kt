@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.usuario.infrastructure.web.dto
 
+import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.common.security.serialization.OwnedResource
 import com.demodash.backend.common.security.serialization.SensitiveField
 import com.fasterxml.jackson.annotation.JsonIgnore
@@ -17,13 +18,13 @@ data class UsuarioResponse(
     val statusMembro: String?,
     val createdAt: Instant,
     val updatedAt: Instant,
-    @get:SensitiveField(authority = "USUARIO:LER_COMPLETO", allowOwner = true)
+    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO], allowOwner = true)
     val idDeMolay: String?,
-    @get:SensitiveField(authority = "USUARIO:LER_COMPLETO", allowOwner = true)
+    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO], allowOwner = true)
     val dataNascimento: LocalDate?,
-    @get:SensitiveField(authority = "USUARIO:LER_COMPLETO", allowOwner = true)
+    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO], allowOwner = true)
     val dataIniciacao: LocalDate?,
-    @get:SensitiveField(authority = "USUARIO:LER_COMPLETO", allowOwner = true)
+    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO], allowOwner = true)
     val dataElevacao: LocalDate?,
 ) : OwnedResource {
     @get:JsonIgnore

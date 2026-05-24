@@ -1,6 +1,7 @@
 package com.demodash.backend.common.security.serialization
 
 import com.demodash.backend.common.security.AuthorizablePrincipal
+import com.demodash.backend.common.security.permissao.Permissao
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -9,7 +10,7 @@ import java.util.UUID
 
 class SensitiveFieldAccessCheckerTest {
     private fun annotation(
-        authority: String = "",
+        authority: Array<Permissao> = emptyArray(),
         superuserOnly: Boolean = false,
         allowOwner: Boolean = false,
     ): SensitiveField =
@@ -47,7 +48,13 @@ class SensitiveFieldAccessCheckerTest {
         fun `retorna false para qualquer anotacao`() {
             assertThat(SensitiveFieldAccessChecker.canRead(annotation(), null, null)).isFalse()
             assertThat(SensitiveFieldAccessChecker.canRead(annotation(superuserOnly = true), null, null)).isFalse()
-            assertThat(SensitiveFieldAccessChecker.canRead(annotation(authority = "X:Y"), null, null)).isFalse()
+            assertThat(
+                SensitiveFieldAccessChecker.canRead(
+                    annotation(authority = arrayOf(Permissao.USUARIO_LISTAR)),
+                    null,
+                    null,
+                ),
+            ).isFalse()
             assertThat(SensitiveFieldAccessChecker.canRead(annotation(allowOwner = true), null, null)).isFalse()
         }
     }
@@ -61,20 +68,26 @@ class SensitiveFieldAccessCheckerTest {
         fun `retorna true independente da anotacao`() {
             assertThat(SensitiveFieldAccessChecker.canRead(annotation(), null, superuser)).isTrue()
             assertThat(SensitiveFieldAccessChecker.canRead(annotation(superuserOnly = true), null, superuser)).isTrue()
-            assertThat(SensitiveFieldAccessChecker.canRead(annotation(authority = "X:Y"), null, superuser)).isTrue()
+            assertThat(
+                SensitiveFieldAccessChecker.canRead(
+                    annotation(authority = arrayOf(Permissao.USUARIO_LISTAR)),
+                    null,
+                    superuser,
+                ),
+            ).isTrue()
         }
     }
 
     @Nested
     @DisplayName("superuserOnly=true")
     inner class SuperuserOnly {
-        private val nonSuperuser = principal(authorityNames = setOf("X:Y"))
+        private val nonSuperuser = principal(authorityNames = setOf(Permissao.USUARIO_LISTAR.codigo))
 
         @Test
         fun `retorna false para nao-superuser mesmo com authority`() {
             assertThat(
                 SensitiveFieldAccessChecker.canRead(
-                    annotation(superuserOnly = true, authority = "X:Y"),
+                    annotation(superuserOnly = true, authority = arrayOf(Permissao.USUARIO_LISTAR)),
                     null,
                     nonSuperuser,
                 ),
@@ -135,20 +148,24 @@ class SensitiveFieldAccessCheckerTest {
     inner class Authority {
         @Test
         fun `retorna true quando authority confere`() {
-            val p = principal(authorityNames = setOf("A:B", "C:D"))
-            assertThat(SensitiveFieldAccessChecker.canRead(annotation(authority = "C:D"), null, p)).isTrue()
+            val p = principal(authorityNames = setOf(Permissao.USUARIO_LISTAR.codigo, Permissao.ROLE_LISTAR.codigo))
+            assertThat(
+                SensitiveFieldAccessChecker.canRead(annotation(authority = arrayOf(Permissao.ROLE_LISTAR)), null, p),
+            ).isTrue()
         }
 
         @Test
         fun `retorna false quando authority nao confere`() {
-            val p = principal(authorityNames = setOf("A:B"))
-            assertThat(SensitiveFieldAccessChecker.canRead(annotation(authority = "X:Y"), null, p)).isFalse()
+            val p = principal(authorityNames = setOf(Permissao.USUARIO_LISTAR.codigo))
+            assertThat(
+                SensitiveFieldAccessChecker.canRead(annotation(authority = arrayOf(Permissao.ROLE_DELETAR)), null, p),
+            ).isFalse()
         }
 
         @Test
-        fun `retorna false quando authority em branco e nao superuser`() {
-            val p = principal(authorityNames = setOf("A:B"))
-            assertThat(SensitiveFieldAccessChecker.canRead(annotation(authority = ""), null, p)).isFalse()
+        fun `retorna false quando authority vazia e nao superuser`() {
+            val p = principal(authorityNames = setOf(Permissao.USUARIO_LISTAR.codigo))
+            assertThat(SensitiveFieldAccessChecker.canRead(annotation(authority = emptyArray()), null, p)).isFalse()
         }
     }
 
@@ -163,19 +180,27 @@ class SensitiveFieldAccessCheckerTest {
                     override val ownerId = fixedId
                 }
             assertThat(
-                SensitiveFieldAccessChecker.canRead(annotation(authority = "X:Y", allowOwner = true), bean, p),
+                SensitiveFieldAccessChecker.canRead(
+                    annotation(authority = arrayOf(Permissao.ROLE_DELETAR), allowOwner = true),
+                    bean,
+                    p,
+                ),
             ).isTrue()
         }
 
         @Test
         fun `authority OR owner — authority basta mesmo sem ser owner`() {
-            val p = principal(principalId = otherId, authorityNames = setOf("X:Y"))
+            val p = principal(principalId = otherId, authorityNames = setOf(Permissao.ROLE_DELETAR.codigo))
             val bean =
                 object : OwnedResource {
                     override val ownerId = fixedId
                 }
             assertThat(
-                SensitiveFieldAccessChecker.canRead(annotation(authority = "X:Y", allowOwner = true), bean, p),
+                SensitiveFieldAccessChecker.canRead(
+                    annotation(authority = arrayOf(Permissao.ROLE_DELETAR), allowOwner = true),
+                    bean,
+                    p,
+                ),
             ).isTrue()
         }
     }
