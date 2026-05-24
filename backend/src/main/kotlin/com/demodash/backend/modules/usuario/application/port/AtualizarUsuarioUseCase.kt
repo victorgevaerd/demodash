@@ -1,23 +1,23 @@
 package com.demodash.backend.modules.usuario.application.port
 
+import com.demodash.backend.modules.membro.domain.model.Membro
+import com.demodash.backend.modules.membro.domain.model.StatusMembro
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 
-fun interface AtualizarUsuarioUseCase {
-    /**
-     * Executa a atualização parcial de um usuário.
-     * @param username O username ATUAL do usuário a ser atualizado (identificador da URL).
-     * @param command O comando contendo os dados a serem atualizados.
-     * @return O [Usuario] atualizado.
-     * @throws com.demodash.backend.common.exception.ResourceNotFoundException Se o usuário não for encontrado.
-     * @throws com.demodash.backend.common.exception.ConflictException Se o novo email ou username já estiver em uso.
-     */
+interface AtualizarUsuarioUseCase {
     fun execute(
         username: String,
         command: AtualizarUsuarioCommand,
-    ): Usuario
+    ): Result
 
     data class AtualizarUsuarioCommand(
         val username: String?,
         val email: String?,
+    )
+
+    data class Result(
+        val usuario: Usuario,
+        val membro: Membro?,
+        val statusMembro: StatusMembro?,
     )
 }

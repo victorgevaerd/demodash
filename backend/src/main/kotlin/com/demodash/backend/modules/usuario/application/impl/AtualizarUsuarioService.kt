@@ -1,8 +1,8 @@
 package com.demodash.backend.modules.usuario.application.impl
 
 import com.demodash.backend.common.exception.domain.ConflictException
+import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
-import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
 import java.time.Clock
@@ -10,12 +10,13 @@ import java.time.Clock
 @Service
 class AtualizarUsuarioService(
     private val usuarioRepository: UsuarioRepository,
+    private val membroRepository: MembroRepository,
     private val clock: Clock,
 ) : AtualizarUsuarioUseCase {
     override fun execute(
         username: String,
         command: AtualizarUsuarioUseCase.AtualizarUsuarioCommand,
-    ): Usuario {
+    ): AtualizarUsuarioUseCase.Result {
         val usuarioExistente = usuarioRepository.findOneByUsername(username)
 
         if (command.username != null && !command.username.equals(usuarioExistente.username, ignoreCase = true)) {
@@ -45,6 +46,9 @@ class AtualizarUsuarioService(
                 updatedAt = clock.instant(),
             )
 
-        return usuarioRepository.update(usuarioAtualizado)
+        val usuario = usuarioRepository.update(usuarioAtualizado)
+        val membro = usuario.membroId?.let { membroRepository.findById(it) }
+        val statusMembro = membro?.calcularStatus()
+        return AtualizarUsuarioUseCase.Result(usuario, membro, statusMembro)
     }
 }

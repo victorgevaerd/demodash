@@ -137,8 +137,7 @@ class UsuarioController(
         @RequestBody request: AtualizarUsuarioRequest,
     ): ResponseEntity<UsuarioResponse> {
         val command = webMapper.toCommand(request)
-        val updated = atualizarUsuarioUseCase.execute(username, command)
-        val result = consultarUsuarioUseCase.execute(updated.username)
+        val result = atualizarUsuarioUseCase.execute(username, command)
         val body = webMapper.toResponse(result.usuario, result.membro).copy(statusMembro = result.statusMembro?.name)
         return ResponseEntity.ok(body)
     }
