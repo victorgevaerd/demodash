@@ -114,6 +114,19 @@ class AlterarStatusUsuarioServiceTest {
 
             assertThat(result.ativo).isFalse()
         }
+
+        @Test
+        @DisplayName("200: Superuser já inativo não dispara ULTIMO_SUPERUSER mesmo sendo o único")
+        fun `superuser ja inativo nao dispara ULTIMO_SUPERUSER`() {
+            val alvo = makeUsuario(id = TARGET_ID, superuser = true, ativo = false)
+            whenever(usuarioRepository.findOneByUsername("alvo")).thenReturn(alvo)
+            whenever(usuarioRepository.update(any())).thenAnswer { it.arguments[0] as Usuario }
+
+            val result = service.desativar("alvo", CALLER_ID)
+
+            assertThat(result.ativo).isFalse()
+            verify(usuarioRepository, never()).countSuperusersAtivos()
+        }
     }
 
     @Nested
@@ -131,6 +144,18 @@ class AlterarStatusUsuarioServiceTest {
             assertThat(result.ativo).isTrue()
             assertThat(result.updatedAt).isEqualTo(FAKE_INSTANT)
             verify(usuarioRepository).update(any())
+        }
+
+        @Test
+        @DisplayName("200: Reativar usuário já ativo é no-op (não chama update)")
+        fun `reativar usuario ja ativo e no-op`() {
+            val alvo = makeUsuario(ativo = true)
+            whenever(usuarioRepository.findOneByUsername("alvo")).thenReturn(alvo)
+
+            val result = service.reativar("alvo")
+
+            assertThat(result.ativo).isTrue()
+            verify(usuarioRepository, never()).update(any())
         }
     }
 }

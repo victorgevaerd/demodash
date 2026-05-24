@@ -22,11 +22,11 @@ class AlterarStatusUsuarioService(
         if (usuario.id == callerId) {
             throw OperacaoInvalidaException(
                 message = "Não é possível desativar a própria conta.",
-                userAction = "Um administrador não pode desativar a sua própria conta.",
+                userAction = "Você não pode desativar a sua própria conta.",
             )
         }
 
-        if (usuario.superuser && usuarioRepository.countSuperusersAtivos() <= 1) {
+        if (usuario.superuser && usuario.ativo && usuarioRepository.countSuperusersAtivos() <= 1) {
             throw OperacaoInvalidaException(
                 message = "Não é possível desativar o último superusuário ativo.",
                 userAction = "O sistema requer pelo menos um superusuário ativo.",
@@ -39,6 +39,7 @@ class AlterarStatusUsuarioService(
 
     override fun reativar(username: String): Usuario {
         val usuario = usuarioRepository.findOneByUsername(username)
+        if (usuario.ativo) return usuario
         return usuarioRepository.update(usuario.copy(ativo = true, updatedAt = clock.instant()))
     }
 }
