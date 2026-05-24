@@ -1,8 +1,8 @@
 package com.demodash.backend.modules.usuario.infrastructure.web
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
+import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.role.domain.model.Permissao
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse

@@ -1,6 +1,6 @@
 package com.demodash.backend.codegen
 
-import com.demodash.backend.modules.role.domain.model.Permissao
+import com.demodash.backend.common.security.permissao.Permissao
 import java.io.File
 
 private const val OUTPUT_PATH = "../frontend/src/lib/auth/permissions.generated.ts"

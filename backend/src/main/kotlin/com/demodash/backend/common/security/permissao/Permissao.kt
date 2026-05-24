@@ -1,4 +1,4 @@
-package com.demodash.backend.modules.role.domain.model
+package com.demodash.backend.common.security.permissao
 
 /**
  * Catálogo de permissões do sistema. Fonte única de verdade para:

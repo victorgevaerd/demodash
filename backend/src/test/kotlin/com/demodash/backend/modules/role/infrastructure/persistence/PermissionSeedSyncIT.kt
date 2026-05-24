@@ -1,8 +1,8 @@
 package com.demodash.backend.modules.role.infrastructure.persistence
 
+import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.config.BaseIntegrationTest
 import com.demodash.backend.config.bootstrap.PermissionsBootstrapRunner
-import com.demodash.backend.modules.role.domain.model.Permissao
 import com.demodash.backend.modules.role.infrastructure.persistence.repository.PermissionJpaRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach

@@ -2,7 +2,7 @@ package com.demodash.backend.modules.usuario.infrastructure.web
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.role.domain.model.Permissao
+import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import org.assertj.core.api.Assertions.assertThat

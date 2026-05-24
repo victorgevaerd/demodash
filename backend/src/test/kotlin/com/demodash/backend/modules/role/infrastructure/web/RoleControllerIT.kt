@@ -1,8 +1,8 @@
 package com.demodash.backend.modules.role.infrastructure.web
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
+import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.role.domain.model.Permissao
 import com.demodash.backend.modules.role.infrastructure.persistence.repository.RoleJpaRepository
 import com.demodash.backend.modules.role.infrastructure.web.dto.RoleResponse
 import org.assertj.core.api.Assertions.assertThat
