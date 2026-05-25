@@ -113,14 +113,16 @@ class GetUsuarioPermissionsIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("200: Campos básicos presentes")
-        fun `campos basicos presentes`() {
+        @DisplayName("200: Campos básicos presentes e owner_id ausente")
+        fun `campos basicos presentes e owner_id ausente`() {
             val body = getUsuarioMap(alvoUsername, listarHeaders)
 
             assertThat(body.containsKey("id")).isTrue()
             assertThat(body.containsKey("username")).isTrue()
             assertThat(body.containsKey("email")).isTrue()
             assertThat(body.containsKey("ativo")).isTrue()
+            // owner_id é um campo interno de OwnedResource e nunca deve ser exposto
+            assertThat(body.containsKey("owner_id")).isFalse()
         }
     }
 

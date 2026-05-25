@@ -11,16 +11,11 @@ import { StatusMembroBadge } from '@/app/(app)/configuracoes/usuarios/_component
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { getMeFromSession } from '@/utils/auth-server'
+import { formatDate } from '@/utils/formatters'
 
 import { UsuarioActionsMenu } from './_components/usuario-actions-menu'
 
 type Props = { params: Promise<{ username: string }> }
-
-function formatDate(iso: string | null | undefined): string {
-  if (!iso) return '—'
-  const [year, month, day] = iso.split('-')
-  return `${day}/${month}/${year}`
-}
 
 export default async function UsuarioDetailPage({ params }: Props) {
   const me = await getMeFromSession()
@@ -53,7 +48,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold text-text-primary">{usuario.username}</h1>
               {!usuario.ativo && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-yellow-500/15 px-2 py-0.5 text-xs font-medium text-yellow-400">
+                <span className="inline-flex items-center gap-1 rounded-full bg-inactive-bg px-2 py-0.5 text-xs font-medium text-inactive">
                   <BlockOutlined sx={{ fontSize: 12 }} />
                   Inativo
                 </span>
