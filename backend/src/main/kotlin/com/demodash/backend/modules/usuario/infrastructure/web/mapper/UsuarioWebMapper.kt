@@ -31,9 +31,18 @@ interface UsuarioWebMapper {
         membro: Membro?,
     ): UsuarioResponse
 
+    @Mapping(target = "id", source = "usuario.id")
+    @Mapping(target = "email", source = "usuario.email")
     @Mapping(target = "authorities", source = "authorities")
+    @Mapping(target = "createdAt", source = "usuario.createdAt")
+    @Mapping(target = "updatedAt", source = "usuario.updatedAt")
+    @Mapping(target = "idDeMolay", source = "membro.idDeMolay")
+    @Mapping(target = "dataNascimento", source = "membro.dataNascimento")
+    @Mapping(target = "dataIniciacao", source = "membro.dataIniciacao")
+    @Mapping(target = "dataElevacao", source = "membro.dataElevacao")
     fun toMeResponse(
-        domain: Usuario,
+        usuario: Usuario,
+        membro: Membro?,
         authorities: List<String>,
     ): MeResponse
 }

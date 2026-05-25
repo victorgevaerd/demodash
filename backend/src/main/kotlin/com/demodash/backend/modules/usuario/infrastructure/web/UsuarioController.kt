@@ -71,8 +71,9 @@ class UsuarioController(
                 )
             }
 
+        val membro = consultarUsuarioUseCase.execute(userDomain.username).membro
         val authorities = (userDetails as? UsuarioPrincipal)?.authorities?.map { it.authority } ?: emptyList()
-        return ResponseEntity.ok(webMapper.toMeResponse(userDomain, authorities))
+        return ResponseEntity.ok(webMapper.toMeResponse(userDomain, membro, authorities))
     }
 
     @PostMapping("/usuarios")
