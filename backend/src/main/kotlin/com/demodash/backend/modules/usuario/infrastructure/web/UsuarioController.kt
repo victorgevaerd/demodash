@@ -120,7 +120,7 @@ class UsuarioController(
     }
 
     @GetMapping("/usuarios/{username}")
-    @PreAuthorize("hasAuthority('USUARIO:LISTAR')")
+    @PreAuthorize("hasAuthority('USUARIO:LISTAR') or @usuarioAcessoExpressao.isSelf(#username, principal)")
     @ResponseStatus(HttpStatus.OK)
     fun consultarUsuarioPorUsername(
         @PathVariable username: String,

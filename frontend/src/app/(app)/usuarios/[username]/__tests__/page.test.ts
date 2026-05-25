@@ -93,7 +93,7 @@ describe('UsuarioDetailPage', () => {
     expect(redirect).toHaveBeenCalledWith('/login')
   })
 
-  it('redireciona para /configuracoes quando usuário não tem USUARIO:LISTAR', async () => {
+  it('redireciona para /configuracoes quando usuário não tem USUARIO:LISTAR e não é dono', async () => {
     jest
       .spyOn(global, 'fetch')
       .mockResolvedValueOnce({
@@ -110,6 +110,50 @@ describe('UsuarioDetailPage', () => {
     await renderPage('alvo')
 
     expect(redirect).toHaveBeenCalledWith('/configuracoes')
+  })
+
+  it('redireciona para /configuracoes quando backend retorna 403 (não é dono e sem LISTAR)', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ ...ME_BASE, authorities: [] }),
+      } as never)
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        json: () =>
+          Promise.resolve({
+            error_code: 'ACCESS_DENIED',
+            message: 'Acesso negado.',
+            status_code: 403,
+          }),
+      } as never)
+
+    await renderPage('alvo')
+
+    expect(redirect).toHaveBeenCalledWith('/configuracoes')
+  })
+
+  it('renderiza sem redirect quando caller é self sem USUARIO:LISTAR', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ ...ME_BASE, id: 'target-uuid', authorities: [] }),
+      } as never)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(USUARIO_BASE),
+      } as never)
+
+    await renderPage('alvo')
+
+    expect(redirect).not.toHaveBeenCalled()
+    expect(notFound).not.toHaveBeenCalled()
   })
 
   it('chama notFound quando o usuário-alvo não existe', async () => {

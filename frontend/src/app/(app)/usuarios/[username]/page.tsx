@@ -25,14 +25,17 @@ function formatDate(iso: string | null | undefined): string {
 export default async function UsuarioDetailPage({ params }: Props) {
   const me = await getMeFromSession()
   if (!me) redirect('/login')
-  if (!hasAuthority(me, Permissions.USUARIO_LISTAR)) redirect('/configuracoes')
 
   const { username } = await params
   const result = await buscarUsuario(username)
-  if (!result.success) notFound()
+  if (!result.success) {
+    if (result.error.status_code === 403) redirect('/configuracoes')
+    notFound()
+  }
   const usuario = result.data
 
   const isSelf = me.id === usuario.id
+  if (!isSelf && !hasAuthority(me, Permissions.USUARIO_LISTAR)) redirect('/configuracoes')
   const canSeeSensitive =
     me.superuser || hasAuthority(me, Permissions.USUARIO_LER_COMPLETO) || isSelf
 

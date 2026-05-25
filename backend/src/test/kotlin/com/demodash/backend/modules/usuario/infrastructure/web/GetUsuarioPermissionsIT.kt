@@ -34,7 +34,6 @@ class GetUsuarioPermissionsIT : BaseIntegrationTest() {
     @Autowired
     private lateinit var objectMapper: ObjectMapper
 
-    private lateinit var superuserHeaders: HttpHeaders
     private lateinit var listarHeaders: HttpHeaders
     private lateinit var lerCompletoHeaders: HttpHeaders
     private lateinit var alvoHeaders: HttpHeaders
@@ -43,12 +42,13 @@ class GetUsuarioPermissionsIT : BaseIntegrationTest() {
 
     @BeforeEach
     fun setup() {
+        // Superuser criado mas sem login aqui: o login é feito inline em SuperuserBypass
+        // para não exceder login-capacity=4 do rate limiter de integração.
         usuarioFactory.create {
             it.superuser.set(true)
             it.email.set(SUPERUSER_EMAIL)
             it.password.set(SUPERUSER_PASSWORD)
         }
-        superuserHeaders = loginAs(SUPERUSER_EMAIL, SUPERUSER_PASSWORD)
 
         val permListar = permissionFactory.create { it.nome.set(Permissao.USUARIO_LISTAR.codigo) }
         val roleListar = roleFactory.create { it.permissions.set(setOf(permListar)) }
@@ -162,7 +162,9 @@ class GetUsuarioPermissionsIT : BaseIntegrationTest() {
         @Test
         @DisplayName("200: Superuser vê todos os campos")
         fun `superuser ve todos os campos`() {
-            val body = getUsuarioMap(alvoUsername, superuserHeaders)
+            // Login inline: @BeforeEach usa 3 tokens (listar+lerCompleto+alvo); resta 1 para cá.
+            val headers = loginAs(SUPERUSER_EMAIL, SUPERUSER_PASSWORD)
+            val body = getUsuarioMap(alvoUsername, headers)
 
             CAMPOS_SENSIVEIS.forEach { campo ->
                 assertThat(body.containsKey(campo))
@@ -187,6 +189,55 @@ class GetUsuarioPermissionsIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
+        }
+
+        @Test
+        @DisplayName("403: Sem USUARIO:LISTAR e sem ser dono retorna Forbidden")
+        fun `sem listar e sem ser dono retorna Forbidden`() {
+            val semPermEmail = "semperm.selfview@test.com"
+            val semPermPassword = "semPermSenha123"
+            usuarioFactory.create {
+                it.email.set(semPermEmail)
+                it.password.set(semPermPassword)
+            }
+            val semPermHeaders = loginAs(semPermEmail, semPermPassword)
+
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL/$alvoUsername",
+                    HttpMethod.GET,
+                    HttpEntity<Void>(semPermHeaders),
+                    ApiErrorResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+            assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
+        }
+
+        @Test
+        @DisplayName("200: Sem USUARIO:LISTAR mas sendo o dono retorna Ok com campos sensíveis")
+        fun `sem listar sendo o dono retorna Ok`() {
+            val selfEmail = "self.selfview@test.com"
+            val selfPassword = "selfSenha123"
+            val selfUsuario =
+                usuarioFactory.create {
+                    it.email.set(selfEmail)
+                    it.password.set(selfPassword)
+                }
+            val selfHeaders = loginAs(selfEmail, selfPassword)
+
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL/${selfUsuario.username}",
+                    HttpMethod.GET,
+                    HttpEntity<Void>(selfHeaders),
+                    String::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            val body = objectMapper.readValue(response.body!!, Map::class.java)
+            assertThat(body.containsKey("id")).isTrue()
+            assertThat(body.containsKey("username")).isTrue()
         }
     }
 }
