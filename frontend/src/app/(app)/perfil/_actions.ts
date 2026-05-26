@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 
 import type { UsuarioItem } from '@/app/(app)/configuracoes/usuarios/_types'
 import { serverFetch } from '@/lib/api/server-fetch'
@@ -19,6 +20,7 @@ export async function atualizarPerfil(
     path: `/v1/usuarios/${encodeURIComponent(username)}`,
     body,
   })
-  if (result.success) revalidatePath('/perfil')
-  return result
+  if (!result.success) return result
+  revalidatePath('/perfil')
+  redirect('/perfil')
 }

@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { z } from 'zod'
 
@@ -32,8 +31,6 @@ export function PerfilForm({
   currentNome,
   currentDataNascimento,
 }: Readonly<Props>) {
-  const router = useRouter()
-
   const [values, setValues] = useState({
     email: currentEmail,
     nome: currentNome,
@@ -82,15 +79,11 @@ export function PerfilForm({
       dataNascimento: values.dataNascimento,
     })
 
+    // Reached only on error — success calls redirect('/perfil') inside the action
     setPending(false)
-
-    if (result.success) {
-      router.push('/perfil')
-    } else {
-      const { fieldErrors, globalError: gErr } = mapUsuarioError(result.error)
-      setServerErrors(fieldErrors)
-      setGlobalError(gErr)
-    }
+    const { fieldErrors, globalError: gErr } = mapUsuarioError(result.error)
+    setServerErrors(fieldErrors)
+    setGlobalError(gErr)
   }
 
   return (

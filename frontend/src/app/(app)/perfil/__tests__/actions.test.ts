@@ -10,8 +10,13 @@ jest.mock('next/headers', () => ({
   cookies: jest.fn(),
 }))
 
+jest.mock('next/navigation', () => ({
+  redirect: jest.fn(),
+}))
+
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 
 import { atualizarPerfil } from '../_actions'
 
@@ -52,7 +57,7 @@ describe('atualizarPerfil', () => {
     expect(body).not.toHaveProperty('dataNascimento')
   })
 
-  it('chama revalidatePath("/perfil") em caso de sucesso', async () => {
+  it('chama revalidatePath("/perfil") e redireciona para /perfil em caso de sucesso', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -60,10 +65,10 @@ describe('atualizarPerfil', () => {
       json: () => Promise.resolve({ id: 'uuid', username: 'joao.silva', email: 'joao@test.com' }),
     } as never)
 
-    const result = await atualizarPerfil('joao.silva', { email: 'joao@test.com' })
+    await atualizarPerfil('joao.silva', { email: 'joao@test.com' })
 
-    expect(result.success).toBe(true)
     expect(revalidatePath).toHaveBeenCalledWith('/perfil')
+    expect(redirect).toHaveBeenCalledWith('/perfil')
   })
 
   it('não chama revalidatePath em caso de erro', async () => {
