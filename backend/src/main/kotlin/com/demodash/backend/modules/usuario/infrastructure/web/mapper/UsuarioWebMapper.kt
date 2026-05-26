@@ -33,6 +33,7 @@ interface UsuarioWebMapper {
 
     @Mapping(target = "id", source = "usuario.id")
     @Mapping(target = "email", source = "usuario.email")
+    @Mapping(target = "nome", source = "membro.nome")
     @Mapping(target = "authorities", source = "authorities")
     @Mapping(target = "createdAt", source = "usuario.createdAt")
     @Mapping(target = "updatedAt", source = "usuario.updatedAt")

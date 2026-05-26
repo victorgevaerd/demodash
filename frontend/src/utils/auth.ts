@@ -4,6 +4,7 @@ export type MeData = {
   id: string
   username: string
   email: string
+  nome: string | null
   superuser: boolean
   ativo: boolean
   deveAlterarSenha: boolean

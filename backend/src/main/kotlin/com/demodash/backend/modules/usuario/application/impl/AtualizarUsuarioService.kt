@@ -5,9 +5,11 @@ import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 @Service
+@Transactional
 class AtualizarUsuarioService(
     private val usuarioRepository: UsuarioRepository,
     private val membroRepository: MembroRepository,
@@ -47,8 +49,26 @@ class AtualizarUsuarioService(
             )
 
         val usuario = usuarioRepository.update(usuarioAtualizado)
-        val membro = usuario.membroId?.let { membroRepository.findById(it) }
-        val statusMembro = membro?.calcularStatus()
-        return AtualizarUsuarioUseCase.Result(usuario, membro, statusMembro)
+
+        val membroAtualizado =
+            if ((command.nome != null || command.dataNascimento != null) && usuario.membroId != null) {
+                val membroExistente = membroRepository.findById(usuario.membroId)
+                if (membroExistente != null) {
+                    membroRepository.save(
+                        membroExistente.copy(
+                            nome = command.nome ?: membroExistente.nome,
+                            dataNascimento = command.dataNascimento ?: membroExistente.dataNascimento,
+                            updatedAt = clock.instant(),
+                        ),
+                    )
+                } else {
+                    null
+                }
+            } else {
+                usuario.membroId?.let { membroRepository.findById(it) }
+            }
+
+        val statusMembro = membroAtualizado?.calcularStatus()
+        return AtualizarUsuarioUseCase.Result(usuario, membroAtualizado, statusMembro)
     }
 }

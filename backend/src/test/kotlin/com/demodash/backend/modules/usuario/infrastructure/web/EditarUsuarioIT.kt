@@ -13,6 +13,7 @@ import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
+import java.time.LocalDate
 
 @DisplayName("PATCH /v1/usuarios/{username} — SpEL @usuarioAcessoExpressao.isSelf")
 class EditarUsuarioIT : BaseIntegrationTest() {
@@ -144,5 +145,122 @@ class EditarUsuarioIT : BaseIntegrationTest() {
             )
         assertThat(patchComNovoNomeResponse.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(patchComNovoNomeResponse.body!!.email).isEqualTo("rename2@test.com")
+    }
+
+    @Test
+    @DisplayName("200: Self-edit altera nome e dataNascimento no Membro associado")
+    fun `self-edit altera nome e dataNascimento`() {
+        val dataNasc = LocalDate.of(2000, 6, 15)
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$callerSemPermUsername",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(nome = "Nome Editado", dataNascimento = dataNasc),
+                    callerSemPermHeaders,
+                ),
+                UsuarioResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.nome).isEqualTo("Nome Editado")
+        assertThat(response.body!!.dataNascimento).isEqualTo(dataNasc)
+    }
+
+    @Test
+    @DisplayName("200: Admin com USUARIO:EDITAR altera nome de outro usuário")
+    fun `admin altera nome de outro usuario`() {
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$alvoUsername",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(nome = "Nome por Admin"),
+                    callerComPermHeaders,
+                ),
+                UsuarioResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.nome).isEqualTo("Nome por Admin")
+    }
+
+    @Test
+    @DisplayName("400: dataNascimento no futuro é rejeitada pela validação @Past")
+    fun `data nascimento futura e rejeitada`() {
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$callerSemPermUsername",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(dataNascimento = LocalDate.now().plusDays(1)),
+                    callerSemPermHeaders,
+                ),
+                ApiErrorResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+    }
+
+    @Test
+    @DisplayName("400: nome com 1 caractere é rejeitado pela validação @Size(min=2)")
+    fun `nome com 1 caractere e rejeitado`() {
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$callerSemPermUsername",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(nome = "X"),
+                    callerSemPermHeaders,
+                ),
+                ApiErrorResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+    }
+
+    @Test
+    @DisplayName("400: email inválido é rejeitado pela validação @Email")
+    fun `email invalido e rejeitado`() {
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$callerSemPermUsername",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(email = "nao-e-um-email"),
+                    callerSemPermHeaders,
+                ),
+                ApiErrorResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+    }
+
+    @Test
+    @DisplayName("200: Superuser sem Membro pode receber PATCH com nome sem lançar exceção")
+    fun `superuser sem membro ignora nome e dataNascimento silenciosamente`() {
+        val superEmail = "super.nomed@test.com"
+        val superPassword = "superSenha123"
+        val superUsuario =
+            usuarioFactory.create {
+                it.email.set(superEmail)
+                it.password.set(superPassword)
+                it.superuser.set(true)
+            }
+        val superHeaders = loginAs(superEmail, superPassword)
+
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/${superUsuario.username}",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(nome = "Super Nome", dataNascimento = LocalDate.of(1990, 1, 1)),
+                    superHeaders,
+                ),
+                UsuarioResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.nome).isNull()
     }
 }

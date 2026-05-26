@@ -135,7 +135,7 @@ class UsuarioController(
     @ResponseStatus(HttpStatus.OK)
     fun atualizarUsuario(
         @PathVariable username: String,
-        @RequestBody request: AtualizarUsuarioRequest,
+        @RequestBody @Valid request: AtualizarUsuarioRequest,
     ): ResponseEntity<UsuarioResponse> {
         val command = webMapper.toCommand(request)
         val result = atualizarUsuarioUseCase.execute(username, command)

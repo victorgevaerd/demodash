@@ -26,6 +26,7 @@ class MeAllowOwnerIT : BaseIntegrationTest() {
         val membro =
             membroFactory.create {
                 it.email.set(email)
+                it.nome.set("Membro Me Teste")
                 it.idDeMolay.set("DM-ME-001")
                 it.dataNascimento.set(LocalDate.of(2000, 1, 15))
                 it.dataIniciacao.set(LocalDate.of(2018, 6, 1))
@@ -52,6 +53,7 @@ class MeAllowOwnerIT : BaseIntegrationTest() {
                 .withFailMessage("Campo sensível '$campo' deveria estar presente em /v1/me para o dono")
                 .isTrue()
         }
+        assertThat(body.get("nome").asText()).isEqualTo("Membro Me Teste")
         assertThat(body.get("id_de_molay").asText()).isEqualTo("DM-ME-001")
         assertThat(body.get("data_nascimento").asText()).isEqualTo("2000-01-15")
         assertThat(body.get("data_iniciacao").asText()).isEqualTo("2018-06-01")
