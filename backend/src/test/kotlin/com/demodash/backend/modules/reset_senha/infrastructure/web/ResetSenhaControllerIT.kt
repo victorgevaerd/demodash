@@ -1,6 +1,7 @@
 package com.demodash.backend.modules.reset_senha.infrastructure.web
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
+import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.config.BaseIntegrationTest
 import com.demodash.backend.modules.reset_senha.domain.model.TokenResetSenha
 import com.demodash.backend.modules.reset_senha.infrastructure.web.dto.ConsumirResetSenhaRequest
@@ -23,6 +24,8 @@ class ResetSenhaControllerIT : BaseIntegrationTest() {
         private const val ADMIN_PASSWORD = "adminSenha123"
         private const val MEMBRO_EMAIL = "membro@test.com"
         private const val MEMBRO_USERNAME = "membro"
+        private const val CALLER_EMAIL = "caller.reset@test.com"
+        private const val CALLER_PASSWORD = "callerSenha123"
     }
 
     @Autowired
@@ -30,6 +33,7 @@ class ResetSenhaControllerIT : BaseIntegrationTest() {
 
     private lateinit var adminHeaders: HttpHeaders
     private lateinit var membroSemPermissaoHeaders: HttpHeaders
+    private lateinit var callerHeaders: HttpHeaders
 
     @BeforeEach
     fun setup() {
@@ -51,6 +55,17 @@ class ResetSenhaControllerIT : BaseIntegrationTest() {
             it.password.set("sempermSenha123")
         }
         membroSemPermissaoHeaders = loginAs("semperm@test.com", "sempermSenha123")
+
+        val permResetar = permissionFactory.create { it.nome.set(Permissao.USUARIO_RESETAR_SENHA.codigo) }
+        val roleResetar = roleFactory.create { it.permissions.set(setOf(permResetar)) }
+        val callerUsuario =
+            usuarioFactory.create {
+                it.email.set(CALLER_EMAIL)
+                it.password.set(CALLER_PASSWORD)
+            }
+        usuarioFactory.grantRole(callerUsuario.id, roleResetar.id)
+        callerHeaders = loginAs(CALLER_EMAIL, CALLER_PASSWORD)
+
         mailpitTestClient.limparCaixaDeEntrada()
     }
 
@@ -111,6 +126,26 @@ class ResetSenhaControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+        }
+
+        @Test
+        @DisplayName("403: Caller não-superuser com USUARIO:RESETAR_SENHA não pode resetar superusuário")
+        fun `nao-superuser nao pode resetar senha de superusuario`() {
+            val superusuarioAlvo =
+                usuarioFactory.create {
+                    it.superuser.set(true)
+                }
+
+            val response =
+                restTemplate.exchange(
+                    "/v1/usuarios/${superusuarioAlvo.username}/resetar-senha",
+                    HttpMethod.POST,
+                    HttpEntity<Void>(callerHeaders),
+                    ApiErrorResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+            assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
         }
 
         @Test

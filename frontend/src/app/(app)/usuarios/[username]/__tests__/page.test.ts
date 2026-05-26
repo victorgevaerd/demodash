@@ -20,11 +20,35 @@ jest.mock('@mui/icons-material/BlockOutlined', () => ({ default: jest.fn() }))
 jest.mock('@mui/icons-material/InfoOutlined', () => ({ default: jest.fn() }))
 jest.mock('@mui/icons-material/PersonOutlineOutlined', () => ({ default: jest.fn() }))
 
+jest.mock('@/app/(app)/configuracoes/usuarios/_actions', () => {
+  const actual = jest.requireActual<Record<string, unknown>>(
+    '@/app/(app)/configuracoes/usuarios/_actions'
+  )
+  return {
+    ...actual,
+    listarRolesDoUsuario: jest.fn().mockResolvedValue({ success: true, data: [] }),
+  }
+})
+jest.mock('@/app/(app)/configuracoes/perfis/_actions', () => {
+  const actual = jest.requireActual<Record<string, unknown>>(
+    '@/app/(app)/configuracoes/perfis/_actions'
+  )
+  return {
+    ...actual,
+    listarRoles: jest
+      .fn()
+      .mockResolvedValue({ success: true, data: { content: [], total_pages: 1 } }),
+  }
+})
+
 jest.mock('@/app/(app)/configuracoes/usuarios/_components/situacao-badge', () => ({
   SituacaoBadge: jest.fn(),
 }))
 jest.mock('@/app/(app)/configuracoes/usuarios/_components/status-membro-badge', () => ({
   StatusMembroBadge: jest.fn(),
+}))
+jest.mock('@/app/(app)/configuracoes/usuarios/_components/usuario-roles-editor', () => ({
+  UsuarioRolesEditor: jest.fn(),
 }))
 jest.mock('../_components/usuario-actions-menu', () => ({
   UsuarioActionsMenu: jest.fn(),
@@ -34,6 +58,7 @@ import { cookies } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 
 import { StatusMembroBadge } from '@/app/(app)/configuracoes/usuarios/_components/status-membro-badge'
+import { UsuarioRolesEditor } from '@/app/(app)/configuracoes/usuarios/_components/usuario-roles-editor'
 
 import UsuarioDetailPage from '../page'
 
@@ -219,5 +244,26 @@ describe('UsuarioDetailPage', () => {
     await renderPage('alvo')
 
     expect(StatusMembroBadge).not.toHaveBeenCalled()
+  })
+
+  it('não renderiza UsuarioRolesEditor quando caller não-superuser (com USUARIO:EDITAR) visualiza superusuário', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () =>
+          Promise.resolve({ ...ME_BASE, authorities: ['USUARIO:LISTAR', 'USUARIO:EDITAR'] }),
+      } as never)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ ...USUARIO_BASE, superuser: true }),
+      } as never)
+
+    await renderPage('alvo')
+
+    expect(redirect).not.toHaveBeenCalled()
+    expect(UsuarioRolesEditor).not.toHaveBeenCalled()
   })
 })

@@ -26,6 +26,9 @@ export default async function EditarUsuarioPage({ params }: Props) {
   if (!isSelf && !hasAuthority(me, Permissions.USUARIO_EDITAR)) {
     redirect(`/usuarios/${encodeURIComponent(username)}`)
   }
+  if (!me.superuser && usuario.superuser) {
+    redirect(`/usuarios/${encodeURIComponent(username)}`)
+  }
 
   return (
     <main className="p-4 md:p-8">

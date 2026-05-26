@@ -39,7 +39,9 @@ export default async function UsuarioDetailPage({ params }: Props) {
   if (!isSelf && !hasAuthority(me, Permissions.USUARIO_LISTAR)) redirect('/configuracoes')
   const canSeeSensitive =
     me.superuser || hasAuthority(me, Permissions.USUARIO_LER_COMPLETO) || isSelf
-  const canEditRoles = me.superuser || hasAuthority(me, Permissions.USUARIO_EDITAR)
+  const canEditRoles =
+    (me.superuser || hasAuthority(me, Permissions.USUARIO_EDITAR)) &&
+    (me.superuser || !usuario.superuser)
 
   return (
     <main className="p-4 md:p-8">

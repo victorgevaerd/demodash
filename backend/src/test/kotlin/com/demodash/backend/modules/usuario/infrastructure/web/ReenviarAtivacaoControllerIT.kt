@@ -151,4 +151,25 @@ class ReenviarAtivacaoControllerIT : BaseIntegrationTest() {
         assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
         assertThat(response.body!!.errorCode).isEqualTo("USUARIO_JA_ATIVO")
     }
+
+    @Test
+    @DisplayName("403: Caller não-superuser com USUARIO:REENVIAR_ATIVACAO não pode reenviar para superusuário")
+    fun `nao-superuser nao pode reenviar ativacao para superusuario`() {
+        val superusuarioInativo =
+            usuarioFactory.create {
+                it.superuser.set(true)
+                it.ativo.set(false)
+            }
+
+        val response =
+            restTemplate.exchange(
+                "/v1/usuarios/${superusuarioInativo.username}/reenviar-ativacao",
+                HttpMethod.POST,
+                HttpEntity<Void>(callerHeaders),
+                ApiErrorResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+        assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
+    }
 }

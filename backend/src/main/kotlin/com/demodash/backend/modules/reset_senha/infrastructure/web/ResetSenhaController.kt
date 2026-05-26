@@ -20,7 +20,9 @@ class ResetSenhaController(
     private val consumirResetSenhaUseCase: ConsumirResetSenhaUseCase,
 ) {
     @PostMapping("/usuarios/{username}/resetar-senha")
-    @PreAuthorize("hasAuthority('USUARIO:RESETAR_SENHA')")
+    @PreAuthorize(
+        "hasAuthority('USUARIO:RESETAR_SENHA') and @usuarioAcessoExpressao.podeAlterarUsuario(#username)",
+    )
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun solicitarReset(
         @PathVariable username: String,

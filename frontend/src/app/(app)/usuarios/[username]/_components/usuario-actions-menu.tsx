@@ -33,11 +33,16 @@ export function UsuarioActionsMenu({ usuario, me }: Readonly<Props>) {
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
 
   const isSelf = me.id === usuario.id
-  const canEdit = isSelf || hasAuthority(me, Permissions.USUARIO_EDITAR)
-  const canReenviar = !usuario.ativo && hasAuthority(me, Permissions.USUARIO_REENVIAR_ATIVACAO)
-  const canResetar = usuario.ativo && hasAuthority(me, Permissions.USUARIO_RESETAR_SENHA)
-  const canDesativar = hasAuthority(me, Permissions.USUARIO_DESATIVAR) && !isSelf && usuario.ativo
-  const canReativar = hasAuthority(me, Permissions.USUARIO_DESATIVAR) && !isSelf && !usuario.ativo
+  const podeMutar = me.superuser || !usuario.superuser
+  const canEdit = podeMutar && (isSelf || hasAuthority(me, Permissions.USUARIO_EDITAR))
+  const canReenviar =
+    podeMutar && !usuario.ativo && hasAuthority(me, Permissions.USUARIO_REENVIAR_ATIVACAO)
+  const canResetar =
+    podeMutar && usuario.ativo && hasAuthority(me, Permissions.USUARIO_RESETAR_SENHA)
+  const canDesativar =
+    podeMutar && hasAuthority(me, Permissions.USUARIO_DESATIVAR) && !isSelf && usuario.ativo
+  const canReativar =
+    podeMutar && hasAuthority(me, Permissions.USUARIO_DESATIVAR) && !isSelf && !usuario.ativo
   const hasMenuItems = canReenviar || canResetar || canDesativar || canReativar
 
   if (!canEdit && !hasMenuItems) return null
