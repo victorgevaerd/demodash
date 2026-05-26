@@ -33,11 +33,6 @@ class RoleRepositoryImpl(
     override fun findAll(pageable: Pageable): Page<Role> =
         jpaRepository.findAllWithPermissions(pageable).map { mapper.toDomain(it) }
 
-    override fun findAllBySistema(
-        sistema: Boolean,
-        pageable: Pageable,
-    ): Page<Role> = jpaRepository.findAllBySistemaWithPermissions(sistema, pageable).map { mapper.toDomain(it) }
-
     override fun findByNomeIgnoreCase(nome: String): Role? =
         jpaRepository.findByNomeIgnoreCaseWithPermissions(nome)?.let { mapper.toDomain(it) }
 
@@ -51,4 +46,7 @@ class RoleRepositoryImpl(
     override fun deleteById(id: UUID) = jpaRepository.deleteById(id)
 
     override fun existsUsuariosWithRole(roleId: UUID): Boolean = jpaRepository.existsUsuariosWithRole(roleId)
+
+    override fun findAllByIdIn(ids: Set<UUID>): List<Role> =
+        jpaRepository.findAllByIdIn(ids).map { mapper.toDomain(it) }
 }

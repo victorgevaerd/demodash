@@ -7,6 +7,7 @@ export type PermissionItem = {
 export type RolePayload = {
   nome: string
   descricao: string | null
+  sistema?: boolean
   permissionIds: string[]
 }
 

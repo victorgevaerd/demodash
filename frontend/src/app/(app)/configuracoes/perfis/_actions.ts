@@ -12,6 +12,7 @@ function toRoleApiPayload(payload: RolePayload) {
   return {
     nome: payload.nome,
     descricao: payload.descricao,
+    sistema: payload.sistema ?? false,
     permission_ids: payload.permissionIds,
   }
 }

@@ -108,6 +108,14 @@ class SecurityConfig(
         LoginRateLimitFilter(responder, securityProperties)
 
     @Bean
+    fun ativacaoRateLimitFilter(responder: AuthErrorResponder): AtivacaoRateLimitFilter =
+        AtivacaoRateLimitFilter(responder, securityProperties)
+
+    @Bean
+    fun resetSenhaRateLimitFilter(responder: AuthErrorResponder): ResetSenhaRateLimitFilter =
+        ResetSenhaRateLimitFilter(responder, securityProperties)
+
+    @Bean
     fun forcarAlteracaoSenhaFilter(responder: AuthErrorResponder): ForcarAlteracaoSenhaFilter =
         ForcarAlteracaoSenhaFilter(responder)
 
@@ -115,68 +123,52 @@ class SecurityConfig(
     fun securityFilterChain(
         http: HttpSecurity,
         loginRateLimitFilter: LoginRateLimitFilter,
+        ativacaoRateLimitFilter: AtivacaoRateLimitFilter,
+        resetSenhaRateLimitFilter: ResetSenhaRateLimitFilter,
         forcarAlteracaoSenhaFilter: ForcarAlteracaoSenhaFilter,
     ): SecurityFilterChain {
         http
-            // CSRF desabilitado com segurança porque:
-            // 1. O cookie SESSION NUNCA é armazenado pelo browser no domínio api.demodash.com.br.
-            //    O Next.js (server action) extrai o valor do Set-Cookie e o rearmazena como cookie
-            //    'session' no domínio demodash.com.br — tornando impossível que um <form> ou XHR
-            //    cross-site envie credenciais ao backend, pois o browser não tem o cookie para incluir.
-            // 2. CORS com allowCredentials=true + origens restritas bloqueia requisições XHR/fetch
-            //    de origens não autorizadas.
-            // ATENÇÃO: Se algum dia um fluxo browser→api direto for introduzido (ex: SDK, mobile),
-            // CSRF precisará ser reabilitado ou mitigado por outro mecanismo (double-submit token).
             .csrf { it.disable() }
             .cors { it.configurationSource(corsConfigurationSource()) }
-            // Handlers de exceção customizados para 401 e 403
             .exceptionHandling { ex ->
                 ex.authenticationEntryPoint(jsonAuthenticationEntryPoint)
                 ex.accessDeniedHandler(jsonAccessDeniedHandler)
             }
-            // Autorização de Requisições
+            // Endpoints públicos: login, logout, ativar-conta, resetar-senha. Demais exigem autenticação.
             .authorizeHttpRequests { auth ->
                 auth
-                    // Endpoints públicos
                     .requestMatchers(HttpMethod.POST, "/v1/auth/login")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/v1/auth/logout")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/v1/auth/ativar-conta")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/v1/auth/resetar-senha")
                     .permitAll()
                     .requestMatchers("/v1/health/**")
                     .permitAll()
                     .requestMatchers("/v1/public/**")
                     .permitAll()
-                    // Todos os outros endpoints exigem autenticação
                     .anyRequest()
                     .authenticated()
             }
-            // Gerenciamento de Sessão
-            // - IF_REQUIRED: só cria sessão quando necessário (login), evitando poluir TB_SESSIONS
-            //   com registros para requisições anônimas (health checks, preflights, /login sem cookie).
-            // - sessionFixation.migrateSession(): proteção contra session fixation. Ao autenticar,
-            //   o Spring copia atributos para uma nova HttpSession e invalida a antiga, mudando o
-            //   session id. Esse default é reforçado aqui explicitamente para documentar a
-            //   decisão e porque o AuthController.login também invalida a sessão anônima manualmente.
+            // IF_REQUIRED: evita poluir TB_SESSIONS com sessões anônimas.
             .sessionManagement { session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 session.sessionFixation { it.migrateSession() }
             }
-            // Desabilita autenticação básica HTTP e login por formulário HTML
+            // Desabilita autenticação básica HTTP e login por formulário HTML.
             .httpBasic { it.disable() }
             .formLogin { it.disable() }
-            // Rate limiting para login e alterar-senha — roda antes da autenticação para rejeitar
-            // requisições excessivas ANTES de qualquer processamento caro (ex: hash Argon2).
             .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter::class.java)
-            // Bloqueia todas as rotas (exceto whitelist) quando deveAlterarSenha=true.
-            // Deve rodar após o carregamento do SecurityContext (sessão → UsuarioPrincipal).
+            .addFilterBefore(ativacaoRateLimitFilter, UsernamePasswordAuthenticationFilter::class.java)
+            .addFilterBefore(resetSenhaRateLimitFilter, UsernamePasswordAuthenticationFilter::class.java)
             .addFilterAfter(forcarAlteracaoSenhaFilter, AnonymousAuthenticationFilter::class.java)
-            // Configuração de Logout
             .logout { logout ->
                 logout
                     .logoutUrl("/v1/auth/logout")
                     .deleteCookies("SESSION")
                     .invalidateHttpSession(true)
-                    // Retorna HTTP 204 (No Content) em vez de redirecionar
                     .logoutSuccessHandler(
                         HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT),
                     )

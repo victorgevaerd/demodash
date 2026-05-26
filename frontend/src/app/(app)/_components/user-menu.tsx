@@ -4,10 +4,14 @@ import LogoutOutlined from '@mui/icons-material/LogoutOutlined'
 import { useRef } from 'react'
 
 import { logout } from '@/app/login/_actions'
+import type { MeData } from '@/utils/auth'
+import { hasAuthority } from '@/utils/auth'
 
 import { NAV_LINKS_RECORD } from './nav-links'
 
-export function UserMenu() {
+type Props = { me: MeData }
+
+export function UserMenu({ me }: Readonly<Props>) {
   const detailsRef = useRef<HTMLDetailsElement>(null)
 
   const closeMenu = () => {
@@ -17,7 +21,10 @@ export function UserMenu() {
   }
 
   const { href: perfilNavHref, Icon: PerfilNavIcon, name: perfilNavName } = NAV_LINKS_RECORD.perfil
-  const { href: configNavHref, Icon: ConfigNavIcon, name: configNavName } = NAV_LINKS_RECORD.config
+  const config = NAV_LINKS_RECORD.config
+  const canShowConfig =
+    !config.requiredAnyOf ||
+    config.requiredAnyOf.some(p => hasAuthority(me, p as Parameters<typeof hasAuthority>[1]))
 
   return (
     <details
@@ -44,14 +51,16 @@ export function UserMenu() {
             <PerfilNavIcon />
             <span>{perfilNavName}</span>
           </a>
-          <a
-            href={configNavHref}
-            onClick={closeMenu}
-            className="flex w-full items-center gap-3 px-4 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-background hover:text-text-primary"
-          >
-            <ConfigNavIcon />
-            <span>{configNavName}</span>
-          </a>
+          {canShowConfig && (
+            <a
+              href={config.href}
+              onClick={closeMenu}
+              className="flex w-full items-center gap-3 px-4 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-background hover:text-text-primary"
+            >
+              <config.Icon />
+              <span>{config.name}</span>
+            </a>
+          )}
 
           <form
             action={logout}

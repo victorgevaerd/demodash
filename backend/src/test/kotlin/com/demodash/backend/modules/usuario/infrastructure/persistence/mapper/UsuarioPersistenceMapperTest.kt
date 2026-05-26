@@ -27,6 +27,7 @@ class UsuarioPersistenceMapperTest {
                 superuser = false,
                 ativo = true,
                 deveAlterarSenha = false,
+                membroId = null,
                 createdAt = FAKE_INSTANT,
                 updatedAt = FAKE_INSTANT,
             )
@@ -41,6 +42,8 @@ class UsuarioPersistenceMapperTest {
         assertThat(domain.superuser).isFalse()
         assertThat(domain.ativo).isTrue()
         assertThat(domain.deveAlterarSenha).isFalse()
+        assertThat(domain.membroId).isNull()
+        assertThat(domain.roleIds).isEmpty()
         assertThat(domain.createdAt).isEqualTo(FAKE_INSTANT)
         assertThat(domain.updatedAt).isEqualTo(FAKE_INSTANT)
     }

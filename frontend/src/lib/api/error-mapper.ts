@@ -19,11 +19,55 @@ const ROLE_ERROR_MAP: Record<string, Mapping | undefined> = {
     scope: 'global',
     message: 'Atribuição de permissões do sistema requer privilégios de administrador.',
   },
+  ROLE_SISTEMA_REQUER_ADMIN: {
+    scope: 'global',
+    message: 'Apenas superusuários podem criar, editar ou excluir perfis do sistema.',
+  },
   RESOURCE_CONFLICT: {
     scope: 'global',
     message:
       'Este perfil está atribuído a usuários e não pode ser excluído. Remova a atribuição antes de excluí-lo.',
   },
+}
+
+const USUARIO_ERROR_MAP: Record<string, Mapping | undefined> = {
+  USERNAME_DUPLICADO: {
+    scope: 'field',
+    field: 'username',
+    message: 'Já existe um usuário com este nome de usuário.',
+  },
+  EMAIL_DUPLICADO: {
+    scope: 'field',
+    field: 'email',
+    message: 'Já existe um membro com este email.',
+  },
+  ID_DEMOLAY_DUPLICADO: {
+    scope: 'field',
+    field: 'idDeMolay',
+    message: 'Já existe um membro com este ID DeMolay.',
+  },
+  ROLE_SISTEMA_REQUER_ADMIN: {
+    scope: 'global',
+    message: 'Atribuição de perfil de sistema requer privilégios de administrador.',
+  },
+  USUARIO_JA_ATIVO: {
+    scope: 'global',
+    message: 'Este usuário já ativou a conta.',
+  },
+  REENVIO_LIMITE_EXCEDIDO: {
+    scope: 'global',
+    message: 'Muitas tentativas de reenvio. Aguarde alguns minutos.',
+  },
+}
+
+export function mapUsuarioError(err: ErrorResponse): FormErrorOutcome {
+  const mapping = USUARIO_ERROR_MAP[err.error_code]
+  if (mapping?.scope === 'field')
+    return { fieldErrors: { [mapping.field]: mapping.message }, globalError: null }
+  if (mapping?.scope === 'global') return { fieldErrors: {}, globalError: mapping.message }
+  if (err.field_errors && Object.keys(err.field_errors).length > 0)
+    return { fieldErrors: err.field_errors, globalError: null }
+  return { fieldErrors: {}, globalError: err.message }
 }
 
 export function mapRoleError(err: ErrorResponse): FormErrorOutcome {

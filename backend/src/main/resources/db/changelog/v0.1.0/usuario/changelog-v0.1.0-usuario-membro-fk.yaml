@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-add-membro-id.yaml
+  - include:
+      file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-precheck-superuser-or-membro.yaml
+  - include:
+      file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-ck-membro-or-superuser.yaml

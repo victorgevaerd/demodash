@@ -1,0 +1,51 @@
+'use client'
+
+import { useState } from 'react'
+
+import { mapUsuarioError } from '@/lib/api/error-mapper'
+
+import { reenviarAtivacao } from '../_actions'
+
+type Props = { username: string }
+
+export function ReenviarAtivacaoButton({ username }: Readonly<Props>) {
+  const [loading, setLoading] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+
+  async function handleClick() {
+    setLoading(true)
+    setMsg(null)
+    const result = await reenviarAtivacao(username)
+    setLoading(false)
+    if (result.success) {
+      setMsg('Email de ativação reenviado.')
+    } else {
+      const { globalError } = mapUsuarioError(result.error)
+      setMsg(globalError ?? 'Erro ao reenviar ativação.')
+    }
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => {
+          void handleClick()
+        }}
+        disabled={loading}
+        className="text-xs text-brand-primary hover:underline disabled:opacity-50"
+      >
+        {loading ? 'Enviando...' : 'Reenviar ativação'}
+      </button>
+      {msg && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="mt-1 text-xs text-text-secondary"
+        >
+          {msg}
+        </p>
+      )}
+    </div>
+  )
+}

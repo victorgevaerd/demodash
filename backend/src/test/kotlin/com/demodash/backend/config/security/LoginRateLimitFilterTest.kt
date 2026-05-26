@@ -28,8 +28,13 @@ class LoginRateLimitFilterTest {
 
     @Mock private lateinit var properties: SecurityProperties
 
-    private fun filterWithCapacity(capacity: Int): LoginRateLimitFilter {
-        whenever(properties.rateLimit).thenReturn(RateLimitProperties(loginCapacity = capacity))
+    private fun filterWithCapacity(
+        capacity: Int,
+        trustForwardedFor: Boolean = false,
+    ): LoginRateLimitFilter {
+        whenever(properties.rateLimit).thenReturn(
+            RateLimitProperties(loginCapacity = capacity, trustForwardedFor = trustForwardedFor),
+        )
         return LoginRateLimitFilter(responder, properties)
     }
 
@@ -120,9 +125,29 @@ class LoginRateLimitFilterTest {
     @DisplayName("X-Forwarded-For")
     inner class XForwardedFor {
         @Test
-        @DisplayName("usa o primeiro IP de X-Forwarded-For como chave do bucket quando presente")
-        fun `usa primeiro IP de X-Forwarded-For`() {
-            val filter = filterWithCapacity(1)
+        @DisplayName("ignora X-Forwarded-For por default (trustForwardedFor=false)")
+        fun `ignora header quando trustForwardedFor e false`() {
+            val filter = filterWithCapacity(1, trustForwardedFor = false)
+            val chain = mock<FilterChain>()
+
+            // IPs diferentes no header não criam buckets separados — remoteAddr é sempre "127.0.0.1"
+            val req1 = request("POST", "/v1/auth/login")
+            req1.addHeader("X-Forwarded-For", "10.0.0.1")
+            filter.doFilter(req1, MockHttpServletResponse(), chain)
+
+            val req2 = request("POST", "/v1/auth/login")
+            req2.addHeader("X-Forwarded-For", "10.0.0.2")
+            val response2 = MockHttpServletResponse()
+            filter.doFilter(req2, response2, chain)
+
+            // Segunda requisição já esgota o bucket do remoteAddr compartilhado
+            verify(responder).respond(eq(response2), eq(HttpStatus.TOO_MANY_REQUESTS), any(), anyOrNull())
+        }
+
+        @Test
+        @DisplayName("usa o primeiro IP de X-Forwarded-For quando trustForwardedFor=true")
+        fun `usa primeiro IP de X-Forwarded-For quando confiado`() {
+            val filter = filterWithCapacity(1, trustForwardedFor = true)
             val chain = mock<FilterChain>()
 
             val req = request("POST", "/v1/auth/login")
@@ -133,9 +158,9 @@ class LoginRateLimitFilterTest {
         }
 
         @Test
-        @DisplayName("IPs diferentes não compartilham bucket")
-        fun `IPs diferentes nao compartilham bucket`() {
-            val filter = filterWithCapacity(1)
+        @DisplayName("IPs diferentes não compartilham bucket quando trustForwardedFor=true")
+        fun `IPs diferentes nao compartilham bucket quando confiado`() {
+            val filter = filterWithCapacity(1, trustForwardedFor = true)
             val chain = mock<FilterChain>()
 
             val req1 = request("POST", "/v1/auth/login")

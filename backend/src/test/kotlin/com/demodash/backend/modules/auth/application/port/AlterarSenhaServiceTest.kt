@@ -2,6 +2,7 @@ package com.demodash.backend.modules.auth.application.port
 
 import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.BusinessRuleException
+import com.demodash.backend.common.exception.domain.SenhaFracaException
 import com.demodash.backend.modules.auth.application.impl.AlterarSenhaService
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
@@ -11,6 +12,8 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.any
@@ -87,6 +90,22 @@ class AlterarSenhaServiceTest {
 
         assertThat(ex.errorCode).isEqualTo("BUSINESS_RULE_VIOLATION")
         verify(usuarioRepository, never()).update(any())
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["curta1", "semdigito_aqui", "12345678901"])
+    @DisplayName("Senha nova fraca lança SenhaFracaException sem consultar o repositório")
+    fun `senha nova fraca lanca SenhaFracaException`(senhaFraca: String) {
+        val command =
+            AlterarSenhaUseCase.AlterarSenhaCommand(
+                email = "usuario@test.com",
+                senhaAtual = "senhaAtual",
+                senhaNova = senhaFraca,
+            )
+
+        assertThrows<SenhaFracaException> { service.execute(command) }
+
+        verify(usuarioRepository, never()).findOneByEmail(any())
     }
 
     @Test

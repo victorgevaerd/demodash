@@ -51,10 +51,20 @@ data class Argon2Properties(
  * (ex: Bucket4j com Redis/Hazelcast backend) para que os contadores sejam compartilhados.
  */
 data class RateLimitProperties(
-    /** Número máximo de tentativas de login por IP dentro da janela de tempo. */
     @field:Min(1)
     val loginCapacity: Int = 5,
-    /** Duração da janela de refill em segundos. Após esse período, o bucket é recarregado. */
     @field:Min(1)
     val loginRefillPeriodSeconds: Long = 60,
+    @field:Min(1)
+    val ativacaoCapacity: Int = 10,
+    @field:Min(1)
+    val ativacaoRefillPeriodSeconds: Long = 60,
+    @field:Min(1)
+    val resetSenhaCapacity: Int = 10,
+    @field:Min(1)
+    val resetSenhaRefillPeriodSeconds: Long = 60,
+    // Por default não confiamos em X-Forwarded-For: qualquer cliente pode forjá-lo,
+    // permitindo bypass do rate limit. Ativar apenas quando há um reverse proxy confiável
+    // na frente (ex.: Render em produção) que garanta a cadeia de IPs.
+    val trustForwardedFor: Boolean = false,
 )

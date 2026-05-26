@@ -37,12 +37,12 @@ export default async function EditarPerfilPage({
           <h1 className="text-2xl font-bold text-text-primary">Editar Perfil</h1>
         </div>
         <div className="rounded-xl border border-white/10 bg-surface p-6">
-          {role.sistema ? (
+          {role.sistema && !me.superuser ? (
             <div
               role="alert"
               className="rounded-lg bg-blue-500/10 p-4 text-sm text-blue-400"
             >
-              Este perfil é do sistema e não pode ser editado via interface.
+              Este perfil é do sistema e só pode ser editado por superusuários.
             </div>
           ) : (
             <RoleForm

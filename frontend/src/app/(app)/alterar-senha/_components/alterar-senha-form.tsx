@@ -8,10 +8,10 @@ import { useActionState, useState } from 'react'
 import { z } from 'zod'
 
 import { FormInput } from '@/components/ui/form-input'
+import { PasswordStrengthIndicator } from '@/components/ui/password-strength-indicator'
 import { SubmitButton } from '@/components/ui/submit-button'
 
 import { alterarSenha, type AlterarSenhaState } from '../_actions'
-import { PasswordStrengthIndicator } from './password-strength-indicator'
 
 const schema = z
   .object({

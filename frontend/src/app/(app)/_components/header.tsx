@@ -4,15 +4,17 @@ import MenuOutlined from '@mui/icons-material/MenuOutlined'
 import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined'
 
 import { Logo } from '@/components/app/logo'
+import type { MeData } from '@/utils/auth'
 
 import { UserMenu } from './user-menu'
 
 type HeaderProps = {
+  me: MeData
   isMobileMenuOpen: boolean
   setIsMobileMenuOpen: (isOpen: boolean) => void
 }
 
-export function Header({ isMobileMenuOpen, setIsMobileMenuOpen }: Readonly<HeaderProps>) {
+export function Header({ me, isMobileMenuOpen, setIsMobileMenuOpen }: Readonly<HeaderProps>) {
   return (
     <header className="flex h-16 w-full flex-shrink-0 items-center border-b border-surface bg-background px-4">
       <button
@@ -34,7 +36,7 @@ export function Header({ isMobileMenuOpen, setIsMobileMenuOpen }: Readonly<Heade
         >
           <NotificationsOutlined className="h-6 w-6" />
         </button>
-        <UserMenu />
+        <UserMenu me={me} />
       </div>
     </header>
   )

@@ -12,6 +12,9 @@ data class Usuario(
     val superuser: Boolean = false,
     val ativo: Boolean = false,
     val deveAlterarSenha: Boolean = false,
+    // nullable apenas quando superuser=true (CHECK constraint ck_usuario_membro_or_superuser no BD)
+    val membroId: UUID? = null,
+    val roleIds: Set<UUID> = emptySet(),
     val createdAt: Instant,
     val updatedAt: Instant,
 ) {
@@ -24,6 +27,8 @@ data class Usuario(
             superuser: Boolean = false,
             ativo: Boolean = false,
             deveAlterarSenha: Boolean = false,
+            membroId: UUID? = null,
+            roleIds: Set<UUID> = emptySet(),
         ): Usuario {
             val now = clock.instant()
             return Usuario(
@@ -34,6 +39,8 @@ data class Usuario(
                 superuser = superuser,
                 ativo = ativo,
                 deveAlterarSenha = deveAlterarSenha,
+                membroId = membroId,
+                roleIds = roleIds,
                 createdAt = now,
                 updatedAt = now,
             )

@@ -365,20 +365,58 @@ class RoleControllerIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("403: Deve retornar Forbidden ao editar role de sistema")
-        fun `deve retornar 403 ao editar role de sistema`() {
+        @DisplayName("200: Superuser deve editar role de sistema com sucesso")
+        fun `superuser deve editar role de sistema com sucesso`() {
             val roleSistema = criarRoleSistema("ROOT")
-            val editRequest = mapOf("nome" to "ROOT2", "descricao" to null, "permission_ids" to setOf(permissaoId))
+            val editRequest =
+                mapOf(
+                    "nome" to "ROOT Editado",
+                    "descricao" to null,
+                    "permission_ids" to setOf(permissaoId),
+                )
             val response =
                 restTemplate.exchange(
                     "$ROLES_URL/${roleSistema.id}",
                     HttpMethod.PUT,
                     HttpEntity(editRequest, adminHeaders),
+                    RoleResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            assertThat(response.body!!.nome).isEqualTo("ROOT Editado")
+            assertThat(response.body!!.sistema).isTrue()
+        }
+
+        @Test
+        @DisplayName("403: Non-superuser deve receber Forbidden ao editar role de sistema")
+        fun `non superuser deve receber 403 ao editar role de sistema`() {
+            val roleSistema = criarRoleSistema("ROOT2")
+            val editRequest = mapOf("nome" to "ROOT2 Edit", "descricao" to null, "permission_ids" to setOf(permissaoId))
+
+            val userWithPerm =
+                usuarioFactory.create {
+                    it.email.set("non_super_edit@test.com")
+                    it.password.set("senha123")
+                }
+            val roleComPermEditarRole =
+                roleFactory.create {
+                    it.permissions.set(
+                        setOf(permissionFactory.create { p -> p.nome.set(Permissao.ROLE_EDITAR.codigo) }),
+                    )
+                }
+            usuarioFactory.grantRole(userWithPerm.id, roleComPermEditarRole.id)
+            val nonSuperHeaders = loginAs("non_super_edit@test.com", "senha123")
+
+            val response =
+                restTemplate.exchange(
+                    "$ROLES_URL/${roleSistema.id}",
+                    HttpMethod.PUT,
+                    HttpEntity(editRequest, nonSuperHeaders),
                     ApiErrorResponse::class.java,
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
-            assertThat(response.body!!.errorCode).isEqualTo("ROLE_SISTEMA_IMUTAVEL")
+            assertThat(response.body!!.errorCode).isEqualTo("ROLE_SISTEMA_REQUER_ADMIN")
         }
 
         @Test
@@ -439,19 +477,50 @@ class RoleControllerIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("403: Deve retornar Forbidden ao deletar role de sistema")
-        fun `deve retornar 403 ao deletar role de sistema`() {
-            val roleSistema = criarRoleSistema("SISTEMA_ROLE")
+        @DisplayName("204: Superuser deve deletar role de sistema com sucesso")
+        fun `superuser deve deletar role de sistema com sucesso`() {
+            val roleSistema = criarRoleSistema("SISTEMA_DELETAVEL")
             val response =
                 restTemplate.exchange(
                     "$ROLES_URL/${roleSistema.id}",
                     HttpMethod.DELETE,
                     HttpEntity<Void>(adminHeaders),
+                    Void::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.NO_CONTENT)
+            assertThat(roleJpaRepository.findById(roleSistema.id)).isEmpty()
+        }
+
+        @Test
+        @DisplayName("403: Non-superuser deve receber Forbidden ao deletar role de sistema")
+        fun `non superuser deve receber 403 ao deletar role de sistema`() {
+            val roleSistema = criarRoleSistema("SISTEMA_PROTEGIDA")
+
+            val userWithPerm =
+                usuarioFactory.create {
+                    it.email.set("non_super_del@test.com")
+                    it.password.set("senha123")
+                }
+            val roleComPermDeletar =
+                roleFactory.create {
+                    it.permissions.set(
+                        setOf(permissionFactory.create { p -> p.nome.set(Permissao.ROLE_DELETAR.codigo) }),
+                    )
+                }
+            usuarioFactory.grantRole(userWithPerm.id, roleComPermDeletar.id)
+            val nonSuperHeaders = loginAs("non_super_del@test.com", "senha123")
+
+            val response =
+                restTemplate.exchange(
+                    "$ROLES_URL/${roleSistema.id}",
+                    HttpMethod.DELETE,
+                    HttpEntity<Void>(nonSuperHeaders),
                     ApiErrorResponse::class.java,
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
-            assertThat(response.body!!.errorCode).isEqualTo("ROLE_SISTEMA_IMUTAVEL")
+            assertThat(response.body!!.errorCode).isEqualTo("ROLE_SISTEMA_REQUER_ADMIN")
         }
 
         @Test

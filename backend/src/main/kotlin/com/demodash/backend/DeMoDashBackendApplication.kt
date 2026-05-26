@@ -1,6 +1,7 @@
 package com.demodash.backend
 
 import com.demodash.backend.config.AppEnvProperties
+import com.demodash.backend.config.AppFrontendProperties
 import com.demodash.backend.config.MailProperties
 import com.demodash.backend.config.bootstrap.BootstrapProperties
 import com.demodash.backend.config.security.dto.SecurityProperties
@@ -11,6 +12,7 @@ import org.springframework.boot.runApplication
 @SpringBootApplication
 @EnableConfigurationProperties(
     AppEnvProperties::class,
+    AppFrontendProperties::class,
     BootstrapProperties::class,
     MailProperties::class,
     SecurityProperties::class,

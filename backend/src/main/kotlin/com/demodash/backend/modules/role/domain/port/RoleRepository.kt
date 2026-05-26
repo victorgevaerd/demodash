@@ -14,11 +14,6 @@ interface RoleRepository {
 
     fun findAll(pageable: Pageable): Page<Role>
 
-    fun findAllBySistema(
-        sistema: Boolean,
-        pageable: Pageable,
-    ): Page<Role>
-
     fun findByNomeIgnoreCase(nome: String): Role?
 
     fun existsByNomeIgnoreCaseAndIdNot(
@@ -31,4 +26,6 @@ interface RoleRepository {
     fun deleteById(id: UUID)
 
     fun existsUsuariosWithRole(roleId: UUID): Boolean
+
+    fun findAllByIdIn(ids: Set<UUID>): List<Role>
 }

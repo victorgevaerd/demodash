@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-tb_usuarios-add-membro-id
+      author: Desenvolvimento
+      changes:
+        - addColumn:
+            tableName: TB_USUARIOS
+            columns:
+              - column:
+                  name: MEMBRO_ID
+                  type: uuid
+                  remarks: FK para TB_MEMBROS. Null apenas quando SUPERUSER=TRUE.
+        - addForeignKeyConstraint:
+            baseTableName: TB_USUARIOS
+            baseColumnNames: MEMBRO_ID
+            referencedTableName: TB_MEMBROS
+            referencedColumnNames: ID
+            constraintName: fk_usuario_membro
+            onDelete: RESTRICT

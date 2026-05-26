@@ -16,6 +16,7 @@ data class Role(
         fun create(
             nome: String,
             descricao: String?,
+            sistema: Boolean = false,
             permissions: Set<Permission>,
             createdAt: Instant,
             updatedAt: Instant,
@@ -24,7 +25,7 @@ data class Role(
                 id = UUID.randomUUID(),
                 nome = nome,
                 descricao = descricao,
-                sistema = false,
+                sistema = sistema,
                 permissions = permissions,
                 createdAt = createdAt,
                 updatedAt = updatedAt,

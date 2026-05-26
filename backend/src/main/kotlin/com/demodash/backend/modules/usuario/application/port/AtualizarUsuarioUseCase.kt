@@ -19,6 +19,5 @@ fun interface AtualizarUsuarioUseCase {
     data class AtualizarUsuarioCommand(
         val username: String?,
         val email: String?,
-        val password: String?,
     )
 }

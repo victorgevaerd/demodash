@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-tb_usuarios-precheck-superuser-or-membro
+      author: Desenvolvimento
+      preConditions:
+        onFail: HALT
+        onError: HALT
+        sqlCheck:
+          expectedResult: 0
+          sql: >
+            SELECT COUNT(*) FROM demodash.TB_USUARIOS
+            WHERE SUPERUSER = FALSE AND MEMBRO_ID IS NULL
+      changes:
+        - sql:
+            sql: SELECT 1
+            comment: Precondition passed — nenhum usuário não-superuser sem membro_id.

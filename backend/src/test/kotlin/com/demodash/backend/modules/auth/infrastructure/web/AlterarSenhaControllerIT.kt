@@ -166,8 +166,8 @@ class AlterarSenhaControllerIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("400: Deve retornar erro quando nova senha tiver menos de 12 caracteres")
-        fun `deve retornar erro quando nova senha tiver menos de 12 caracteres`() {
+        @DisplayName("400: Deve retornar SENHA_FRACA quando nova senha tiver menos de 12 caracteres")
+        fun `deve retornar SENHA_FRACA quando nova senha tiver menos de 12 caracteres`() {
             val body = mapOf("senha_atual" to USER_PASSWORD, "senha_nova" to "Abc123")
             val response =
                 restTemplate.exchange(
@@ -178,12 +178,12 @@ class AlterarSenhaControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
-            assertThat(response.body!!.errorCode).isEqualTo("VALIDATION_ERROR")
+            assertThat(response.body!!.errorCode).isEqualTo("SENHA_FRACA")
         }
 
         @Test
-        @DisplayName("400: Deve retornar erro quando nova senha não contiver letra e dígito")
-        fun `deve retornar erro quando nova senha nao contiver letra e digito`() {
+        @DisplayName("400: Deve retornar SENHA_FRACA quando nova senha não contiver letra e dígito")
+        fun `deve retornar SENHA_FRACA quando nova senha nao contiver letra e digito`() {
             val body = mapOf("senha_atual" to USER_PASSWORD, "senha_nova" to "123456789012")
             val response =
                 restTemplate.exchange(
@@ -194,7 +194,7 @@ class AlterarSenhaControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
-            assertThat(response.body!!.errorCode).isEqualTo("VALIDATION_ERROR")
+            assertThat(response.body!!.errorCode).isEqualTo("SENHA_FRACA")
         }
 
         @Test

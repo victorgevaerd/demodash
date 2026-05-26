@@ -61,10 +61,10 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
               >
                 <td className="py-3 pr-4 font-medium text-text-primary">
                   {role.nome}
-                  {role.sistema && me.superuser && (
+                  {role.sistema && (
                     <span
                       className="ml-2 rounded bg-yellow-500/20 px-1.5 py-0.5 text-xs text-yellow-400"
-                      aria-label="Perfil de sistema — imutável"
+                      aria-label="Perfil de sistema"
                     >
                       Sistema
                     </span>
@@ -75,7 +75,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
                 {(canEdit || canDelete) && (
                   <td className="py-3">
                     <div className="flex gap-2">
-                      {canEdit && !role.sistema && (
+                      {canEdit && (me.superuser || !role.sistema) && (
                         <Link
                           href={`/configuracoes/perfis/${role.id}/editar`}
                           className="rounded p-1 text-text-secondary transition-colors hover:bg-white/10 hover:text-text-primary"
@@ -84,7 +84,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
                           <EditOutlined fontSize="small" />
                         </Link>
                       )}
-                      {canDelete && !role.sistema && (
+                      {canDelete && (me.superuser || !role.sistema) && (
                         <button
                           onClick={() => {
                             setDeletingRole(role)
@@ -113,7 +113,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
           >
             <div className="mb-1 flex items-center gap-2">
               <span className="font-medium text-text-primary">{role.nome}</span>
-              {role.sistema && me.superuser && (
+              {role.sistema && (
                 <span className="rounded bg-yellow-500/20 px-1.5 py-0.5 text-xs text-yellow-400">
                   Sistema
                 </span>
@@ -121,7 +121,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
             </div>
             {role.descricao && <p className="mb-2 text-sm text-text-secondary">{role.descricao}</p>}
             <p className="text-xs text-text-secondary">{role.permissions.length} permissão(ões)</p>
-            {(canEdit || canDelete) && !role.sistema && (
+            {(canEdit || canDelete) && (me.superuser || !role.sistema) && (
               <div className="mt-3 flex gap-2">
                 {canEdit && (
                   <Link

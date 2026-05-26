@@ -3,7 +3,7 @@ package com.demodash.backend.modules.role.application.impl
 import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.port.DeletarRoleUseCase
-import com.demodash.backend.modules.role.domain.exception.RoleSistemaImutavelException
+import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
@@ -16,18 +16,16 @@ class DeletarRoleService(
     private val roleRepository: RoleRepository,
     private val sessionInvalidacaoService: SessionInvalidacaoService,
 ) : DeletarRoleUseCase {
-    /**
-     * Ordem: carrega role → bloqueia sistema → verifica usuários atribuídos → invalida sessões
-     * → delete (try/catch DataIntegrityViolationException para tratar race entre check e delete).
-     * A invalidação fica antes do delete; em caso de race, o catch cobre o delete falho.
-     */
-    override fun execute(id: UUID) {
+    override fun execute(
+        id: UUID,
+        callerSuperuser: Boolean,
+    ) {
         val role =
             roleRepository.findById(id)
                 ?: throw ResourceNotFoundException("Perfil", id.toString())
 
-        if (role.sistema) {
-            throw RoleSistemaImutavelException(role.nome)
+        if (role.sistema && !callerSuperuser) {
+            throw RoleSistemaRequerAdminException()
         }
 
         if (roleRepository.existsUsuariosWithRole(id)) {

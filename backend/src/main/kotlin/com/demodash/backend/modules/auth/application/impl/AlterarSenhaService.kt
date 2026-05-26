@@ -2,6 +2,7 @@ package com.demodash.backend.modules.auth.application.impl
 
 import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.BusinessRuleException
+import com.demodash.backend.common.exception.domain.validarSenhaForte
 import com.demodash.backend.modules.auth.application.port.AlterarSenhaUseCase
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
@@ -14,6 +15,8 @@ class AlterarSenhaService(
     private val clock: Clock,
 ) : AlterarSenhaUseCase {
     override fun execute(command: AlterarSenhaUseCase.AlterarSenhaCommand) {
+        validarSenhaForte(command.senhaNova)
+
         val usuario = usuarioRepository.findOneByEmail(command.email)
 
         if (!passwordEncoderPort.matches(command.senhaAtual, usuario.passwordHash)) {
@@ -23,6 +26,9 @@ class AlterarSenhaService(
             )
         }
 
+        // String equality cobre o no-op literal. A checagem via encoder (matches(senhaNova, hash)) foi
+        // removida porque colisão Argon2id é criptograficamente inviável na prática. Se o algoritmo
+        // de hash mudar para algo com risco de colisão real, restaurar o check de encoder aqui.
         if (command.senhaNova == command.senhaAtual) {
             throw BusinessRuleException(
                 message = "A nova senha deve ser diferente da senha atual.",

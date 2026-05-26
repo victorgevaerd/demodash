@@ -15,15 +15,6 @@ interface RoleJpaRepository : JpaRepository<RoleEntity, UUID> {
     )
     fun findAllWithPermissions(pageable: Pageable): Page<RoleEntity>
 
-    @Query(
-        value = "SELECT DISTINCT r FROM RoleEntity r LEFT JOIN FETCH r.permissions WHERE r.sistema = :sistema",
-        countQuery = "SELECT COUNT(r) FROM RoleEntity r WHERE r.sistema = :sistema",
-    )
-    fun findAllBySistemaWithPermissions(
-        @Param("sistema") sistema: Boolean,
-        pageable: Pageable,
-    ): Page<RoleEntity>
-
     @Query("SELECT r FROM RoleEntity r LEFT JOIN FETCH r.permissions WHERE r.id = :id")
     fun findByIdWithPermissions(
         @Param("id") id: UUID,
@@ -47,4 +38,9 @@ interface RoleJpaRepository : JpaRepository<RoleEntity, UUID> {
     fun existsUsuariosWithRole(
         @Param("roleId") roleId: UUID,
     ): Boolean
+
+    @Query("SELECT DISTINCT r FROM RoleEntity r LEFT JOIN FETCH r.permissions WHERE r.id IN :ids")
+    fun findAllByIdIn(
+        @Param("ids") ids: Set<UUID>,
+    ): List<RoleEntity>
 }
