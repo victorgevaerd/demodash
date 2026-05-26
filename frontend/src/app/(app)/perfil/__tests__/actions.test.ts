@@ -47,7 +47,7 @@ describe('atualizarPerfil', () => {
     })
 
     const [, options] = jest.mocked(global.fetch).mock.calls[0]
-    const body = JSON.parse((options as RequestInit).body as string) as Record<string, unknown>
+    const body = JSON.parse((options!).body as string) as Record<string, unknown>
     expect(body).toHaveProperty('data_nascimento', '2000-06-15')
     expect(body).not.toHaveProperty('dataNascimento')
   })
@@ -97,7 +97,7 @@ describe('atualizarPerfil', () => {
     await atualizarPerfil('joao.silva', { email: 'novo@test.com' })
 
     const [, options] = jest.mocked(global.fetch).mock.calls[0]
-    const body = JSON.parse((options as RequestInit).body as string) as Record<string, unknown>
+    const body = JSON.parse((options!).body as string) as Record<string, unknown>
     expect(body).toHaveProperty('email', 'novo@test.com')
     expect(body).not.toHaveProperty('nome')
     expect(body).not.toHaveProperty('data_nascimento')
