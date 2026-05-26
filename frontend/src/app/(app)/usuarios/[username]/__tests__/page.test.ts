@@ -33,6 +33,8 @@ jest.mock('../_components/usuario-actions-menu', () => ({
 import { cookies } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 
+import { StatusMembroBadge } from '@/app/(app)/configuracoes/usuarios/_components/status-membro-badge'
+
 import UsuarioDetailPage from '../page'
 
 const mockCookieStore = { get: jest.fn() }
@@ -198,5 +200,24 @@ describe('UsuarioDetailPage', () => {
 
     expect(redirect).not.toHaveBeenCalled()
     expect(notFound).not.toHaveBeenCalled()
+  })
+
+  it('não renderiza StatusMembroBadge quando status_membro é null', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(ME_BASE),
+      } as never)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ ...USUARIO_BASE, status_membro: null }),
+      } as never)
+
+    await renderPage('alvo')
+
+    expect(StatusMembroBadge).not.toHaveBeenCalled()
   })
 })

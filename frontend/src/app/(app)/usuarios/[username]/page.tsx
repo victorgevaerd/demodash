@@ -91,19 +91,21 @@ export default async function UsuarioDetailPage({ params }: Props) {
                 <dt className="text-xs text-text-secondary">Email</dt>
                 <dd className="mt-0.5 text-sm text-text-primary">{usuario.email}</dd>
               </div>
-              <div className="flex flex-wrap items-center gap-6">
+              <div className="flex flex-wrap items-start gap-6">
                 <div>
                   <dt className="text-xs text-text-secondary">Situação</dt>
                   <dd className="mt-0.5">
                     <SituacaoBadge ativo={usuario.ativo} />
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-xs text-text-secondary">Status</dt>
-                  <dd className="mt-0.5">
-                    <StatusMembroBadge status={usuario.status_membro} />
-                  </dd>
-                </div>
+                {usuario.status_membro && (
+                  <div>
+                    <dt className="text-xs text-text-secondary">Status</dt>
+                    <dd className="mt-0.5">
+                      <StatusMembroBadge status={usuario.status_membro} />
+                    </dd>
+                  </div>
+                )}
               </div>
             </dl>
           </div>
