@@ -29,6 +29,7 @@ interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
             JOIN demodash.TB_USUARIO_ROLES ur ON rp.ROLE_ID = ur.ROLE_ID
             JOIN demodash.TB_USUARIOS u ON ur.USUARIO_ID = u.ID
             WHERE LOWER(u.EMAIL) = LOWER(:email)
+              AND ur.DATA_FIM IS NULL
         """,
         nativeQuery = true,
     )
@@ -42,6 +43,7 @@ interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
             FROM demodash.TB_USUARIOS u
             JOIN demodash.TB_USUARIO_ROLES ur ON u.ID = ur.USUARIO_ID
             WHERE ur.ROLE_ID = :roleId
+              AND ur.DATA_FIM IS NULL
         """,
         nativeQuery = true,
     )
