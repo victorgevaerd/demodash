@@ -66,9 +66,7 @@ describe('schema perfil-form', () => {
     expect(parsed.success).toBe(false)
     if (parsed.success) return
     expect(
-      parsed.error.issues.some(
-        i => i.path[0] === 'dataNascimento' && i.message.includes('passado')
-      )
+      parsed.error.issues.some(i => i.path[0] === 'dataNascimento' && i.message.includes('passado'))
     ).toBe(true)
   })
 })
