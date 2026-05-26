@@ -50,6 +50,7 @@ class AtualizarUsuarioService(
 
         val usuario = usuarioRepository.update(usuarioAtualizado)
 
+        // Superuser bootstrap não tem Membro vinculado: nome/dataNascimento são ignorados silenciosamente.
         val membroAtualizado =
             if ((command.nome != null || command.dataNascimento != null) && usuario.membroId != null) {
                 val membroExistente = membroRepository.findById(usuario.membroId)

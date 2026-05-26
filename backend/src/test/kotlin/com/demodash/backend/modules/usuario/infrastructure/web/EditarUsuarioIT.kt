@@ -113,38 +113,41 @@ class EditarUsuarioIT : BaseIntegrationTest() {
     }
 
     @Test
-    @DisplayName("200: Caller renomeia o próprio username — PATCH com novo username ainda autorizado (SpEL por UUID)")
-    fun `caller renomeia proprio username e patch com novo username permanece autorizado`() {
-        val selfEmail = "self.rename@test.com"
-        val selfPassword = "selfSenha123"
-        val selfUsuario =
-            usuarioFactory.create {
-                it.email.set(selfEmail)
-                it.password.set(selfPassword)
-            }
-        val selfHeaders = loginAs(selfEmail, selfPassword)
-        val usernameOriginal = selfUsuario.username
+    @DisplayName("403: Self-user sem USUARIO:EDITAR não pode renomear o próprio username")
+    fun `self-user sem permissao nao pode renomear o proprio username`() {
         val usernameNovo = "novonome${System.nanoTime()}"
-
-        val renameResponse =
+        val response =
             restTemplate.exchange(
-                "$BASE_URL/$usernameOriginal",
+                "$BASE_URL/$callerSemPermUsername",
                 HttpMethod.PATCH,
-                HttpEntity(AtualizarUsuarioRequest(username = usernameNovo, email = null), selfHeaders),
+                HttpEntity(
+                    AtualizarUsuarioRequest(username = usernameNovo),
+                    callerSemPermHeaders,
+                ),
+                ApiErrorResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+        assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
+    }
+
+    @Test
+    @DisplayName("200: Admin com USUARIO:EDITAR pode renomear outro usuário")
+    fun `admin com permissao pode renomear outro usuario`() {
+        val usernameNovo = "adminrenomeia${System.nanoTime()}"
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$alvoUsername",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(username = usernameNovo),
+                    callerComPermHeaders,
+                ),
                 UsuarioResponse::class.java,
             )
-        assertThat(renameResponse.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(renameResponse.body!!.username).isEqualTo(usernameNovo)
 
-        val patchComNovoNomeResponse =
-            restTemplate.exchange(
-                "$BASE_URL/$usernameNovo",
-                HttpMethod.PATCH,
-                HttpEntity(AtualizarUsuarioRequest(username = null, email = "rename2@test.com"), selfHeaders),
-                UsuarioResponse::class.java,
-            )
-        assertThat(patchComNovoNomeResponse.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(patchComNovoNomeResponse.body!!.email).isEqualTo("rename2@test.com")
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.username).isEqualTo(usernameNovo)
     }
 
     @Test

@@ -39,7 +39,11 @@ export function PerfilForm({
     nome: currentNome,
     dataNascimento: currentDataNascimento,
   })
-  const [touched, setTouched] = useState<Record<string, boolean>>({})
+  const [touched, setTouched] = useState<Record<string, boolean>>({
+    email: !currentEmail,
+    nome: !currentNome,
+    dataNascimento: !currentDataNascimento,
+  })
   const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({})
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
