@@ -41,18 +41,18 @@ export const PermissionModuleLabels: Record<string, string> = {
 }
 
 export const PermissionActionLabels: Record<Permission, string> = {
-  'USUARIO:CRIAR': 'Criar',
-  'USUARIO:LISTAR': 'Listar',
-  'USUARIO:EDITAR': 'Editar',
-  'USUARIO:DESATIVAR': 'Desativar',
-  'USUARIO:REENVIAR_ATIVACAO': 'Reenviar ativação',
-  'USUARIO:RESETAR_SENHA': 'Resetar senha',
-  'USUARIO:LER_COMPLETO': 'Ler informações completas',
-  'ROLE:CRIAR': 'Criar',
-  'ROLE:LISTAR': 'Listar',
-  'ROLE:EDITAR': 'Editar',
-  'ROLE:DELETAR': 'Excluir',
-  'PERMISSION:LISTAR': 'Listar',
+  'USUARIO:CRIAR': 'Criar usuários',
+  'USUARIO:LISTAR': 'Listar usuários',
+  'USUARIO:EDITAR': 'Editar usuários',
+  'USUARIO:DESATIVAR': 'Desativar usuários',
+  'USUARIO:REENVIAR_ATIVACAO': 'Reenviar e-mail de ativação',
+  'USUARIO:RESETAR_SENHA': 'Resetar senha de usuário',
+  'USUARIO:LER_COMPLETO': 'Ver dados completos de usuários',
+  'ROLE:CRIAR': 'Criar perfis',
+  'ROLE:LISTAR': 'Listar perfis',
+  'ROLE:EDITAR': 'Editar perfis',
+  'ROLE:DELETAR': 'Excluir perfis',
+  'PERMISSION:LISTAR': 'Listar permissões',
 }
 
 export const PermissionsByModule: Record<string, readonly Permission[]> = {
