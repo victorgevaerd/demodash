@@ -5,9 +5,11 @@ import PersonOutlineOutlined from '@mui/icons-material/PersonOutlineOutlined'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
-import { buscarUsuario } from '@/app/(app)/configuracoes/usuarios/_actions'
+import { listarRoles } from '@/app/(app)/configuracoes/perfis/_actions'
+import { buscarUsuario, listarRolesDoUsuario } from '@/app/(app)/configuracoes/usuarios/_actions'
 import { SituacaoBadge } from '@/app/(app)/configuracoes/usuarios/_components/situacao-badge'
 import { StatusMembroBadge } from '@/app/(app)/configuracoes/usuarios/_components/status-membro-badge'
+import { UsuarioRolesEditor } from '@/app/(app)/configuracoes/usuarios/_components/usuario-roles-editor'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { getMeFromSession } from '@/utils/auth-server'
@@ -22,7 +24,11 @@ export default async function UsuarioDetailPage({ params }: Props) {
   if (!me) redirect('/login')
 
   const { username } = await params
-  const result = await buscarUsuario(username)
+  const [result, rolesAtribuidas, rolesDisponiveis] = await Promise.all([
+    buscarUsuario(username),
+    listarRolesDoUsuario(username),
+    listarRoles(0, 500),
+  ])
   if (!result.success) {
     if (result.error.status_code === 403) redirect('/configuracoes')
     notFound()
@@ -33,6 +39,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
   if (!isSelf && !hasAuthority(me, Permissions.USUARIO_LISTAR)) redirect('/configuracoes')
   const canSeeSensitive =
     me.superuser || hasAuthority(me, Permissions.USUARIO_LER_COMPLETO) || isSelf
+  const canEditRoles = me.superuser || hasAuthority(me, Permissions.USUARIO_EDITAR)
 
   return (
     <main className="p-4 md:p-8">
@@ -84,19 +91,21 @@ export default async function UsuarioDetailPage({ params }: Props) {
                 <dt className="text-xs text-text-secondary">Email</dt>
                 <dd className="mt-0.5 text-sm text-text-primary">{usuario.email}</dd>
               </div>
-              <div className="flex flex-wrap items-center gap-6">
+              <div className="flex flex-wrap items-start gap-6">
                 <div>
                   <dt className="text-xs text-text-secondary">Situação</dt>
                   <dd className="mt-0.5">
                     <SituacaoBadge ativo={usuario.ativo} />
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-xs text-text-secondary">Status</dt>
-                  <dd className="mt-0.5">
-                    <StatusMembroBadge status={usuario.status_membro} />
-                  </dd>
-                </div>
+                {usuario.status_membro && (
+                  <div>
+                    <dt className="text-xs text-text-secondary">Status</dt>
+                    <dd className="mt-0.5">
+                      <StatusMembroBadge status={usuario.status_membro} />
+                    </dd>
+                  </div>
+                )}
               </div>
             </dl>
           </div>
@@ -138,6 +147,35 @@ export default async function UsuarioDetailPage({ params }: Props) {
               <code className="rounded bg-white/5 px-1 py-0.5 text-xs">USUARIO:LER_COMPLETO</code>
             </div>
           )}
+
+          <div className="rounded-xl border border-white/10 bg-surface p-6">
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-text-secondary">
+              Perfis
+            </h2>
+            {canEditRoles ? (
+              <UsuarioRolesEditor
+                username={usuario.username}
+                rolesAtuais={rolesAtribuidas.success ? rolesAtribuidas.data : []}
+                rolesDisponiveis={rolesDisponiveis.success ? rolesDisponiveis.data.content : []}
+                isSuperuser={me.superuser}
+              />
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {rolesAtribuidas.success && rolesAtribuidas.data.length > 0 ? (
+                  rolesAtribuidas.data.map(role => (
+                    <span
+                      key={role.id}
+                      className="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-medium text-brand-primary"
+                    >
+                      {role.nome}
+                    </span>
+                  ))
+                ) : (
+                  <p className="text-sm text-text-secondary">Nenhum perfil atribuído.</p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </main>

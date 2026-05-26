@@ -38,7 +38,8 @@ class UsuarioFactory(
         roleId: UUID,
     ) {
         jdbcTemplate.update(
-            "INSERT INTO demodash.TB_USUARIO_ROLES (USUARIO_ID, ROLE_ID) VALUES (?, ?)",
+            "INSERT INTO demodash.TB_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, timezone('utc', now()))",
+            UUID.randomUUID(),
             usuarioId,
             roleId,
         )

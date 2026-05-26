@@ -9,6 +9,7 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.JoinTable
 import jakarta.persistence.ManyToMany
 import jakarta.persistence.Table
+import org.hibernate.annotations.SQLJoinTableRestriction
 import java.time.Instant
 import java.util.UUID
 
@@ -43,6 +44,7 @@ data class UsuarioEntity(
         joinColumns = [JoinColumn(name = "USUARIO_ID", insertable = false, updatable = false)],
         inverseJoinColumns = [JoinColumn(name = "ROLE_ID", insertable = false, updatable = false)],
     )
+    @SQLJoinTableRestriction("DATA_FIM IS NULL")
     val roles: Set<RoleEntity> = emptySet(),
 ) {
     override fun equals(other: Any?): Boolean = this === other || (other is UsuarioEntity && id == other.id)

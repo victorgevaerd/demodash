@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
+import { SystemPermissions } from '@/lib/auth/permissions.generated'
 
 import type { RoleItem } from '../../perfis/_types'
 import { criarUsuario } from '../_actions'
@@ -48,9 +49,14 @@ function primeiroErro(error: z.ZodError, campo: string): string | undefined {
 
 type Props = {
   roles: RoleItem[]
+  isSuperuser: boolean
 }
 
-export function UsuarioForm({ roles }: Readonly<Props>) {
+function roleTemPermissaoSistema(role: RoleItem): boolean {
+  return role.permissions.some(p => SystemPermissions.has(p.nome as never))
+}
+
+export function UsuarioForm({ roles, isSuperuser }: Readonly<Props>) {
   const router = useRouter()
 
   const [values, setValues] = useState({
@@ -246,31 +252,40 @@ export function UsuarioForm({ roles }: Readonly<Props>) {
         {roles.length === 0 ? (
           <p className="text-sm text-text-secondary">
             Nenhum perfil disponível.{' '}
-            <a
+            <Link
               href="/configuracoes/perfis/novo"
               className="text-brand-primary hover:underline"
             >
               Criar perfil
-            </a>
+            </Link>
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-            {roles.map(role => (
-              <label
-                key={role.id}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 p-3 text-sm transition-colors hover:border-white/20 has-[:checked]:border-brand-primary/50 has-[:checked]:bg-brand-primary/5"
-              >
-                <input
-                  type="checkbox"
-                  checked={selectedRoleIds.has(role.id)}
-                  onChange={() => {
-                    toggleRole(role.id)
-                  }}
-                  className="rounded"
-                />
-                <span className="text-text-primary">{role.nome}</span>
-              </label>
-            ))}
+            {roles.map(role => {
+              const restricted = !isSuperuser && roleTemPermissaoSistema(role)
+              return (
+                <label
+                  key={role.id}
+                  title={restricted ? 'Requer superusuário para atribuir este perfil' : undefined}
+                  className={`flex items-center gap-2 rounded-lg border p-3 text-sm transition-colors ${
+                    restricted
+                      ? 'cursor-not-allowed border-white/5 opacity-40'
+                      : 'cursor-pointer border-white/10 hover:border-white/20 has-[:checked]:border-brand-primary/50 has-[:checked]:bg-brand-primary/5'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedRoleIds.has(role.id)}
+                    onChange={() => {
+                      if (!restricted) toggleRole(role.id)
+                    }}
+                    disabled={restricted}
+                    className="rounded"
+                  />
+                  <span className="text-text-primary">{role.nome}</span>
+                </label>
+              )
+            })}
           </div>
         )}
         {rolesError && (

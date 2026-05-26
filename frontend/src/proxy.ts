@@ -49,5 +49,7 @@ export const config = {
   // permanece público (útil para monitoramento externo e SRE). TODO: quando o dashboard
   // for expandido para exibir dados sensíveis, filtrar o JSON de resposta do backend para
   // usuários anônimos (ex: omitir detalhes de infra, expor apenas health: ok/degraded).
-  matcher: [`/((?!status|_next/static|_next/image|demodash-logo\\.svg|favicon\\.ico).*)`],
+  matcher: [
+    `/((?!status|ativar|resetar-senha|_next/static|_next/image|demodash-logo\\.svg|favicon\\.ico).*)`,
+  ],
 }

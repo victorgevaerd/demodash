@@ -87,4 +87,7 @@ class UsuarioRepositoryImpl(
         jpaRepository.findPermissionNomesByEmailIgnoreCase(email).toSet()
 
     override fun findEmailsByRoleId(roleId: java.util.UUID): List<String> = jpaRepository.findEmailsByRoleId(roleId)
+
+    override fun findActiveUsersByRoleId(roleId: UUID): List<Usuario> =
+        jpaRepository.findAllByRoleId(roleId).map { mapper.toDomain(it) }
 }

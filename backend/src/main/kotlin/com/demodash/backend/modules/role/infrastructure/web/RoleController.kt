@@ -4,12 +4,15 @@ import com.demodash.backend.modules.role.application.port.BuscarRoleUseCase
 import com.demodash.backend.modules.role.application.port.CriarRoleUseCase
 import com.demodash.backend.modules.role.application.port.DeletarRoleUseCase
 import com.demodash.backend.modules.role.application.port.EditarRoleUseCase
+import com.demodash.backend.modules.role.application.port.GerenciarUsuariosDoRoleUseCase
 import com.demodash.backend.modules.role.application.port.ListarRolesUseCase
+import com.demodash.backend.modules.role.infrastructure.web.dto.AtualizarUsuariosDoRoleRequest
 import com.demodash.backend.modules.role.infrastructure.web.dto.CriarRoleRequest
 import com.demodash.backend.modules.role.infrastructure.web.dto.EditarRoleRequest
 import com.demodash.backend.modules.role.infrastructure.web.dto.RoleResponse
 import com.demodash.backend.modules.role.infrastructure.web.mapper.RoleWebMapper
 import com.demodash.backend.modules.usuario.infrastructure.security.UsuarioPrincipal
+import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResumoResponse
 import jakarta.validation.Valid
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -37,6 +40,7 @@ class RoleController(
     private val deletarRoleUseCase: DeletarRoleUseCase,
     private val listarRolesUseCase: ListarRolesUseCase,
     private val buscarRoleUseCase: BuscarRoleUseCase,
+    private val gerenciarUsuariosDoRoleUseCase: GerenciarUsuariosDoRoleUseCase,
     private val webMapper: RoleWebMapper,
 ) {
     @PostMapping
@@ -94,6 +98,26 @@ class RoleController(
         @AuthenticationPrincipal principal: UsuarioPrincipal,
     ): ResponseEntity<Void> {
         deletarRoleUseCase.execute(id, principal.superuser)
+        return ResponseEntity.noContent().build()
+    }
+
+    @GetMapping("/{id}/usuarios")
+    @PreAuthorize("hasAuthority('USUARIO:LISTAR')")
+    fun listarUsuariosDoRole(
+        @PathVariable id: UUID,
+    ): ResponseEntity<List<UsuarioResumoResponse>> {
+        val usuarios = gerenciarUsuariosDoRoleUseCase.listarUsuarios(id)
+        return ResponseEntity.ok(usuarios.map { UsuarioResumoResponse(it.id, it.username, it.email, it.ativo) })
+    }
+
+    @PutMapping("/{id}/usuarios")
+    @PreAuthorize("hasAuthority('USUARIO:EDITAR')")
+    fun atualizarUsuariosDoRole(
+        @PathVariable id: UUID,
+        @Valid @RequestBody request: AtualizarUsuariosDoRoleRequest,
+        @AuthenticationPrincipal principal: UsuarioPrincipal,
+    ): ResponseEntity<Void> {
+        gerenciarUsuariosDoRoleUseCase.atualizarUsuarios(id, request.usuarioIds, principal.superuser)
         return ResponseEntity.noContent().build()
     }
 }
