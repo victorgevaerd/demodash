@@ -58,20 +58,19 @@ class AtualizarUsuarioUseCaseTest {
     }
 
     @Test
-    @DisplayName("Deve atualizar username e email com sucesso")
-    fun `deve atualizar username e email com sucesso`() {
-        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = "userNovo", email = "novo@email.com")
+    @DisplayName("Deve atualizar username com sucesso e preservar o email original")
+    fun `deve atualizar username com sucesso`() {
+        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = "userNovo")
 
         whenever(usuarioRepository.findOneByUsername("userOriginal")).thenReturn(usuarioOriginal)
         whenever(usuarioRepository.findByUsername("userNovo")).thenReturn(null)
-        whenever(usuarioRepository.findByEmail("novo@email.com")).thenReturn(null)
         whenever(usuarioRepository.update(any<Usuario>())).thenAnswer { it.getArgument(0) }
 
         val result = atualizarUsuarioUseCase.execute("userOriginal", command)
 
         assertThat(result.usuario.id).isEqualTo(FAKE_UUID_USER_A)
         assertThat(result.usuario.username).isEqualTo("userNovo")
-        assertThat(result.usuario.email).isEqualTo("novo@email.com")
+        assertThat(result.usuario.email).isEqualTo("original@email.com")
         assertThat(result.usuario.passwordHash).isEqualTo("hash_senha123")
         assertThat(result.usuario.updatedAt > result.usuario.createdAt).isTrue
         verify(usuarioRepository).update(any<Usuario>())
@@ -80,17 +79,15 @@ class AtualizarUsuarioUseCaseTest {
     @Test
     @DisplayName("Deve atualizar apenas campos não nulos (atualização parcial) e preservar o hash da senha")
     fun `deve atualizar apenas campos nao nulos e preservar hash da senha`() {
-        val command =
-            AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = null, email = "email.parcial@email.com")
+        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = null)
 
         whenever(usuarioRepository.findOneByUsername("userOriginal")).thenReturn(usuarioOriginal)
-        whenever(usuarioRepository.findByEmail("email.parcial@email.com")).thenReturn(null)
         whenever(usuarioRepository.update(any<Usuario>())).thenAnswer { it.getArgument(0) }
 
         val result = atualizarUsuarioUseCase.execute("userOriginal", command)
 
         assertThat(result.usuario.username).isEqualTo("userOriginal")
-        assertThat(result.usuario.email).isEqualTo("email.parcial@email.com")
+        assertThat(result.usuario.email).isEqualTo("original@email.com")
         assertThat(result.usuario.passwordHash).isEqualTo("hash_senha123")
         assertThat(result.usuario.updatedAt > result.usuario.createdAt).isTrue
         verify(usuarioRepository, never()).findByUsername("userOriginal")
@@ -100,7 +97,7 @@ class AtualizarUsuarioUseCaseTest {
     @Test
     @DisplayName("Deve lançar ResourceNotFoundException se o usuário a ser atualizado não existir")
     fun `deve lancar ResourceNotFoundException se o usuario nao existir`() {
-        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(email = "q@q.com", username = null)
+        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = null)
 
         whenever(usuarioRepository.findOneByUsername("usuarioInexistente")).thenThrow(
             ResourceNotFoundException(resourceName = "Usuário", resourceId = "usuarioInexistente"),
@@ -119,7 +116,7 @@ class AtualizarUsuarioUseCaseTest {
     @Test
     @DisplayName("Deve lançar ConflictException se o novo username já estiver em uso por outro usuário")
     fun `deve lancar ConflictException se o novo username ja estiver em uso por outro`() {
-        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = "usernameConflitante", email = null)
+        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = "usernameConflitante")
 
         val outroUsuario =
             Usuario(
@@ -144,40 +141,9 @@ class AtualizarUsuarioUseCaseTest {
     }
 
     @Test
-    @DisplayName("Deve lançar ConflictException se o novo email já estiver em uso por outro usuário")
-    fun `deve lancar ConflictException se o novo email ja estiver em uso por outro`() {
-        val command =
-            AtualizarUsuarioUseCase.AtualizarUsuarioCommand(
-                username = null,
-                email = "emailConflitante@email.com",
-            )
-
-        val outroUsuario =
-            Usuario(
-                id = FAKE_UUID_USER_B,
-                username = "outroUser",
-                email = "emailConflitante@email.com",
-                passwordHash = "senha999",
-                createdAt = FAKE_INSTANT,
-                updatedAt = FAKE_INSTANT,
-            )
-
-        whenever(usuarioRepository.findOneByUsername("userOriginal")).thenReturn(usuarioOriginal)
-        whenever(usuarioRepository.findByEmail("emailConflitante@email.com")).thenReturn(outroUsuario)
-
-        val exception =
-            assertThrows<ConflictException> {
-                atualizarUsuarioUseCase.execute("userOriginal", command)
-            }
-
-        assertThat(exception.message).isEqualTo("Email 'emailConflitante@email.com' já está em uso.")
-        verify(usuarioRepository, never()).update(any())
-    }
-
-    @Test
     @DisplayName("NÃO deve lançar conflito se o username for o mesmo (apenas case diferente)")
     fun `nao deve lancar conflito se o username for o mesmo (apenas case diferente)`() {
-        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = "USERORIGINAL", email = null)
+        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = "USERORIGINAL")
 
         whenever(usuarioRepository.findOneByUsername("userOriginal")).thenReturn(usuarioOriginal)
         whenever(usuarioRepository.update(any<Usuario>())).thenAnswer { it.getArgument(0) }
@@ -187,22 +153,6 @@ class AtualizarUsuarioUseCaseTest {
         assertThat(result.usuario.username).isEqualTo("USERORIGINAL")
         assertThat(result.usuario.updatedAt > result.usuario.createdAt).isTrue
         verify(usuarioRepository, never()).findByUsername("USERORIGINAL")
-        verify(usuarioRepository).update(any<Usuario>())
-    }
-
-    @Test
-    @DisplayName("NÃO deve lançar conflito se o email for o mesmo (apenas case diferente)")
-    fun `nao deve lancar conflito se o email for o mesmo (apenas case diferente)`() {
-        val command = AtualizarUsuarioUseCase.AtualizarUsuarioCommand(username = null, email = "ORIGINAL@EMAIL.COM")
-
-        whenever(usuarioRepository.findOneByUsername("userOriginal")).thenReturn(usuarioOriginal)
-        whenever(usuarioRepository.update(any<Usuario>())).thenAnswer { it.getArgument(0) }
-
-        val result = atualizarUsuarioUseCase.execute("userOriginal", command)
-
-        assertThat(result.usuario.email).isEqualTo("ORIGINAL@EMAIL.COM")
-        assertThat(result.usuario.updatedAt > result.usuario.createdAt).isTrue
-        verify(usuarioRepository, never()).findByEmail("ORIGINAL@EMAIL.COM")
         verify(usuarioRepository).update(any<Usuario>())
     }
 }

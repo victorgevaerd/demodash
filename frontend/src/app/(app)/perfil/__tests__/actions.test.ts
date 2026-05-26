@@ -46,15 +46,15 @@ describe('atualizarPerfil', () => {
     } as never)
 
     await atualizarPerfil('joao.silva', {
-      email: 'joao@test.com',
       nome: 'João da Silva',
       dataNascimento: '2000-06-15',
     })
 
-    const [, options] = jest.mocked(global.fetch).mock.calls[0]
-    const body = JSON.parse((options!).body as string) as Record<string, unknown>
+    const fetchBody = jest.mocked(global.fetch).mock.calls[0][1]?.body as string
+    const body = JSON.parse(fetchBody) as Record<string, unknown>
     expect(body).toHaveProperty('data_nascimento', '2000-06-15')
     expect(body).not.toHaveProperty('dataNascimento')
+    expect(body).not.toHaveProperty('email')
   })
 
   it('chama revalidatePath("/perfil") e redireciona para /perfil em caso de sucesso', async () => {
@@ -65,7 +65,7 @@ describe('atualizarPerfil', () => {
       json: () => Promise.resolve({ id: 'uuid', username: 'joao.silva', email: 'joao@test.com' }),
     } as never)
 
-    await atualizarPerfil('joao.silva', { email: 'joao@test.com' })
+    await atualizarPerfil('joao.silva', { nome: 'João da Silva' })
 
     expect(revalidatePath).toHaveBeenCalledWith('/perfil')
     expect(redirect).toHaveBeenCalledWith('/perfil')
@@ -85,7 +85,7 @@ describe('atualizarPerfil', () => {
         }),
     } as never)
 
-    const result = await atualizarPerfil('joao.silva', { email: 'invalido' })
+    const result = await atualizarPerfil('joao.silva', { nome: 'X' })
 
     expect(result.success).toBe(false)
     expect(revalidatePath).not.toHaveBeenCalled()
@@ -96,15 +96,15 @@ describe('atualizarPerfil', () => {
       ok: true,
       status: 200,
       headers: { get: () => null, getSetCookie: () => [] },
-      json: () => Promise.resolve({ id: 'uuid', username: 'joao.silva', email: 'novo@test.com' }),
+      json: () => Promise.resolve({ id: 'uuid', username: 'joao.silva', email: 'joao@test.com' }),
     } as never)
 
-    await atualizarPerfil('joao.silva', { email: 'novo@test.com' })
+    await atualizarPerfil('joao.silva', { nome: 'João da Silva' })
 
-    const [, options] = jest.mocked(global.fetch).mock.calls[0]
-    const body = JSON.parse((options!).body as string) as Record<string, unknown>
-    expect(body).toHaveProperty('email', 'novo@test.com')
-    expect(body).not.toHaveProperty('nome')
+    const fetchBody = jest.mocked(global.fetch).mock.calls[0][1]?.body as string
+    const body = JSON.parse(fetchBody) as Record<string, unknown>
+    expect(body).toHaveProperty('nome', 'João da Silva')
     expect(body).not.toHaveProperty('data_nascimento')
+    expect(body).not.toHaveProperty('email')
   })
 })

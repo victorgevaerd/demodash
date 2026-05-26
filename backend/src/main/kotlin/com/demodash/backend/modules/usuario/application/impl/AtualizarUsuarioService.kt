@@ -31,20 +31,9 @@ class AtualizarUsuarioService(
             }
         }
 
-        if (command.email != null && !command.email.equals(usuarioExistente.email, ignoreCase = true)) {
-            val outroUsuarioComEmail = usuarioRepository.findByEmail(command.email)
-            if (outroUsuarioComEmail != null && outroUsuarioComEmail.id != usuarioExistente.id) {
-                throw ConflictException(
-                    message = "Email '${command.email}' já está em uso.",
-                    userAction = "O e-mail informado já está cadastrado. Por favor, utilize outro.",
-                )
-            }
-        }
-
         val usuarioAtualizado =
             usuarioExistente.copy(
                 username = command.username ?: usuarioExistente.username,
-                email = command.email ?: usuarioExistente.email,
                 updatedAt = clock.instant(),
             )
 

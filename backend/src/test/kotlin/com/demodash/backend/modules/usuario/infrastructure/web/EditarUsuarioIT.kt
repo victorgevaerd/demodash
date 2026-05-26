@@ -62,21 +62,21 @@ class EditarUsuarioIT : BaseIntegrationTest() {
     }
 
     @Test
-    @DisplayName("200: Caller com USUARIO:EDITAR edita outro usuário")
+    @DisplayName("200: Caller com USUARIO:EDITAR edita nome de outro usuário")
     fun `caller com permissao edita outro usuario`() {
         val response =
             restTemplate.exchange(
                 "$BASE_URL/$alvoUsername",
                 HttpMethod.PATCH,
                 HttpEntity(
-                    AtualizarUsuarioRequest(username = null, email = "novo.alvo@test.com"),
+                    AtualizarUsuarioRequest(nome = "Nome Editado pelo Admin"),
                     callerComPermHeaders,
                 ),
                 UsuarioResponse::class.java,
             )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body!!.email).isEqualTo("novo.alvo@test.com")
+        assertThat(response.body!!.nome).isEqualTo("Nome Editado pelo Admin")
     }
 
     @Test
@@ -86,7 +86,7 @@ class EditarUsuarioIT : BaseIntegrationTest() {
             restTemplate.exchange(
                 "$BASE_URL/$alvoUsername",
                 HttpMethod.PATCH,
-                HttpEntity(AtualizarUsuarioRequest(username = null, email = "hack@test.com"), callerSemPermHeaders),
+                HttpEntity(AtualizarUsuarioRequest(nome = "Tentativa Hack"), callerSemPermHeaders),
                 ApiErrorResponse::class.java,
             )
 
@@ -102,14 +102,14 @@ class EditarUsuarioIT : BaseIntegrationTest() {
                 "$BASE_URL/$callerSemPermUsername",
                 HttpMethod.PATCH,
                 HttpEntity(
-                    AtualizarUsuarioRequest(username = null, email = "self.novo@test.com"),
+                    AtualizarUsuarioRequest(nome = "Self Nome Editado"),
                     callerSemPermHeaders,
                 ),
                 UsuarioResponse::class.java,
             )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body!!.email).isEqualTo("self.novo@test.com")
+        assertThat(response.body!!.nome).isEqualTo("Self Nome Editado")
     }
 
     @Test
@@ -223,23 +223,6 @@ class EditarUsuarioIT : BaseIntegrationTest() {
     }
 
     @Test
-    @DisplayName("400: email inválido é rejeitado pela validação @Email")
-    fun `email invalido e rejeitado`() {
-        val response =
-            restTemplate.exchange(
-                "$BASE_URL/$callerSemPermUsername",
-                HttpMethod.PATCH,
-                HttpEntity(
-                    AtualizarUsuarioRequest(email = "nao-e-um-email"),
-                    callerSemPermHeaders,
-                ),
-                ApiErrorResponse::class.java,
-            )
-
-        assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
-    }
-
-    @Test
     @DisplayName("200: Superuser sem Membro pode receber PATCH com nome sem lançar exceção")
     fun `superuser sem membro ignora nome e dataNascimento silenciosamente`() {
         val superEmail = "super.nomed@test.com"
@@ -265,5 +248,23 @@ class EditarUsuarioIT : BaseIntegrationTest() {
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response.body!!.nome).isNull()
+    }
+
+    @Test
+    @DisplayName("200: Campo 'email' enviado no JSON é ignorado silenciosamente (email é imutável)")
+    fun `email no body e ignorado silenciosamente`() {
+        val emailOriginal = ALVO_EMAIL
+        val body = mapOf("email" to "tentativa.mudanca@test.com", "nome" to "Nome Editado")
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$alvoUsername",
+                HttpMethod.PATCH,
+                HttpEntity(body, callerComPermHeaders),
+                UsuarioResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.email).isEqualTo(emailOriginal)
+        assertThat(response.body!!.nome).isEqualTo("Nome Editado")
     }
 }

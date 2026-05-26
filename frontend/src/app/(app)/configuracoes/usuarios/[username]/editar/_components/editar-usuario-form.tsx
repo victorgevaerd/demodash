@@ -17,7 +17,6 @@ const schema = z.object({
     .min(3, 'Mínimo 3 caracteres.')
     .max(30, 'Máximo 30 caracteres.')
     .regex(/^[a-z0-9_.-]+$/, 'Apenas letras minúsculas, números, ponto, hífen e underscore.'),
-  email: z.email('Email inválido.'),
 })
 
 type Props = {
@@ -28,7 +27,7 @@ type Props = {
 export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Props>) {
   const router = useRouter()
 
-  const [values, setValues] = useState({ username: currentUsername, email: currentEmail })
+  const [values, setValues] = useState({ username: currentUsername })
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({})
   const [globalError, setGlobalError] = useState<string | null>(null)
@@ -54,7 +53,7 @@ export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Pr
 
     const parsed = schema.safeParse(values)
     if (!parsed.success) {
-      setTouched({ username: true, email: true })
+      setTouched({ username: true })
       return
     }
 
@@ -64,7 +63,6 @@ export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Pr
 
     const result = await editarUsuario(currentUsername, {
       username: values.username.trim(),
-      email: values.email.trim(),
     })
 
     setPending(false)
@@ -108,12 +106,9 @@ export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Pr
         label="Email"
         name="email"
         type="email"
-        isRequired
-        placeholder="email@exemplo.com"
-        value={values.email}
-        onChange={handleField('email')}
-        errorMessage={serverErrors.email ?? clientErrorFor('email')}
-        aria-invalid={!!(serverErrors.email ?? clientErrorFor('email'))}
+        value={currentEmail}
+        disabled
+        aria-disabled
       />
 
       <div className="flex gap-3 pt-2">

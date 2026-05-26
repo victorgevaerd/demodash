@@ -20,7 +20,7 @@ class UsuarioWebMapperTest {
 
     @Test
     fun `deve mapear de Atualizar Request DTO para Atualizar Command`() {
-        val request = AtualizarUsuarioRequest(username = "novoUser", email = "novo@email.com")
+        val request = AtualizarUsuarioRequest(username = "novoUser")
 
         val command = mapper.toCommand(request)
 
@@ -28,12 +28,11 @@ class UsuarioWebMapperTest {
             .isNotNull()
             .isInstanceOf(AtualizarUsuarioUseCase.AtualizarUsuarioCommand::class.java)
         assertThat(command.username).isEqualTo("novoUser")
-        assertThat(command.email).isEqualTo("novo@email.com")
     }
 
     @Test
     fun `deve mapear de Atualizar Request DTO para Atualizar Command (campos nulos)`() {
-        val request = AtualizarUsuarioRequest(username = null, email = "parcial@email.com")
+        val request = AtualizarUsuarioRequest(username = null)
 
         val command = mapper.toCommand(request)
 
@@ -41,7 +40,6 @@ class UsuarioWebMapperTest {
             .isNotNull()
             .isInstanceOf(AtualizarUsuarioUseCase.AtualizarUsuarioCommand::class.java)
         assertThat(command.username).isNull()
-        assertThat(command.email).isEqualTo("parcial@email.com")
     }
 
     @Test

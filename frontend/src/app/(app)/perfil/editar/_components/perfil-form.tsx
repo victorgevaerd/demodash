@@ -10,7 +10,6 @@ import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
 
 const schema = z.object({
-  email: z.email('Email inválido.'),
   nome: z.string().min(2, 'Mínimo 2 caracteres.').max(120, 'Máximo 120 caracteres.'),
   dataNascimento: z
     .string()
@@ -32,12 +31,10 @@ export function PerfilForm({
   currentDataNascimento,
 }: Readonly<Props>) {
   const [values, setValues] = useState({
-    email: currentEmail,
     nome: currentNome,
     dataNascimento: currentDataNascimento,
   })
   const [touched, setTouched] = useState<Record<string, boolean>>({
-    email: !currentEmail,
     nome: !currentNome,
     dataNascimento: !currentDataNascimento,
   })
@@ -65,7 +62,7 @@ export function PerfilForm({
 
     const parsed = schema.safeParse(values)
     if (!parsed.success) {
-      setTouched({ email: true, nome: true, dataNascimento: true })
+      setTouched({ nome: true, dataNascimento: true })
       return
     }
 
@@ -74,7 +71,6 @@ export function PerfilForm({
     setPending(true)
 
     const result = await atualizarPerfil(currentUsername, {
-      email: values.email.trim(),
       nome: values.nome.trim(),
       dataNascimento: values.dataNascimento,
     })
@@ -113,12 +109,9 @@ export function PerfilForm({
         label="Email"
         name="email"
         type="email"
-        isRequired
-        placeholder="email@exemplo.com"
-        value={values.email}
-        onChange={handleField('email')}
-        errorMessage={serverErrors.email ?? clientErrorFor('email')}
-        aria-invalid={!!(serverErrors.email ?? clientErrorFor('email'))}
+        value={currentEmail}
+        disabled
+        aria-disabled
       />
       <FormInput
         label="Nome completo"
