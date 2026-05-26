@@ -139,7 +139,7 @@ class UsuarioController(
         @RequestBody @Valid request: AtualizarUsuarioRequest,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
     ): ResponseEntity<UsuarioResponse> {
-        val temPermissaoEditar = principal.authorityNames.contains("USUARIO:EDITAR")
+        val temPermissaoEditar = principal.superuser || principal.authorityNames.contains("USUARIO:EDITAR")
         if (!temPermissaoEditar &&
             request.username != null &&
             !request.username.equals(username, ignoreCase = true)

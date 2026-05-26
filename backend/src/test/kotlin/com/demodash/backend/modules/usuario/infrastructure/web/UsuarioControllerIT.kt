@@ -241,13 +241,13 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             fun `deve atualizar username e email com sucesso`() {
                 val usuarioOriginal =
                     usuarioFactory.create {
-                        it.username.set("userPatch1")
+                        it.username.set("userpatch1")
                         it.email.set("patch1@email.com")
                         it.password.set("pass123")
                     }
 
                 val url = "$BASE_URL/${usuarioOriginal.username}"
-                val request = AtualizarUsuarioRequest(username = "userPatch1_novo", email = "patch1_novo@email.com")
+                val request = AtualizarUsuarioRequest(username = "userpatch1_novo", email = "patch1_novo@email.com")
                 whenever(clock.instant()).thenReturn(FAKE_INSTANT.plusSeconds(10000))
                 val requestEntity = RequestEntity.patch(url).headers(authHeaders).body(request)
                 val response = restTemplate.exchange(requestEntity, UsuarioResponse::class.java)
@@ -255,7 +255,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                 assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
                 assertThat(response.body).isNotNull.satisfies({ body ->
                     assertThat(body!!.id).isEqualTo(usuarioOriginal.id)
-                    assertThat(body.username).isEqualTo("userPatch1_novo")
+                    assertThat(body.username).isEqualTo("userpatch1_novo")
                     assertThat(body.email).isEqualTo("patch1_novo@email.com")
                     val expectedCreatedAt = usuarioOriginal.createdAt.truncatedTo(ChronoUnit.MICROS)
                     assertThat(body.createdAt).isEqualTo(expectedCreatedAt)
@@ -264,7 +264,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
 
                 val getAntigo =
                     restTemplate.exchange(
-                        "$BASE_URL/userPatch1",
+                        "$BASE_URL/userpatch1",
                         HttpMethod.GET,
                         HttpEntity<Void>(authHeaders),
                         ApiErrorResponse::class.java,
@@ -273,7 +273,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
 
                 val getNovo =
                     restTemplate.exchange(
-                        "$BASE_URL/userPatch1_novo",
+                        "$BASE_URL/userpatch1_novo",
                         HttpMethod.GET,
                         HttpEntity<Void>(authHeaders),
                         UsuarioResponse::class.java,
@@ -287,11 +287,11 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             fun `campo password enviado no JSON deve ser ignorado`() {
                 val usuarioOriginal =
                     usuarioFactory.create {
-                        it.username.set("userPatchPwd")
+                        it.username.set("userpatch_pwd")
                         it.email.set("patchPwd@email.com")
                         it.password.set("senhaOriginal@123")
                     }
-                val hashOriginal = usuarioRepository.findOneByUsername("userPatchPwd").passwordHash
+                val hashOriginal = usuarioRepository.findOneByUsername("userpatch_pwd").passwordHash
 
                 val url = "$BASE_URL/${usuarioOriginal.username}"
                 val body = mapOf("email" to "patchPwd_novo@email.com", "password" to "tentativaHack@123")
@@ -304,7 +304,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                 val response = restTemplate.exchange(requestEntity, UsuarioResponse::class.java)
 
                 assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-                val hashApos = usuarioRepository.findOneByUsername("userPatchPwd").passwordHash
+                val hashApos = usuarioRepository.findOneByUsername("userpatch_pwd").passwordHash
                 assertThat(hashApos).isEqualTo(hashOriginal)
             }
 
@@ -313,7 +313,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             fun `deve atualizar parcialmente (apenas email)`() {
                 val usuarioOriginal =
                     usuarioFactory.create {
-                        it.username.set("userPatch2")
+                        it.username.set("userpatch2")
                         it.email.set("patch2@email.com")
                         it.password.set("pass123")
                     }
@@ -327,7 +327,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                 assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
                 assertThat(response.body).isNotNull.satisfies({ body ->
                     assertThat(body!!.id).isEqualTo(usuarioOriginal.id)
-                    assertThat(body.username).isEqualTo("userPatch2")
+                    assertThat(body.username).isEqualTo("userpatch2")
                     assertThat(body.email).isEqualTo("patch2_parcial@email.com")
                     assertThat(body.updatedAt).isAfter(usuarioOriginal.updatedAt)
                 })
@@ -338,13 +338,13 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             fun `deve atualizar parcialmente (apenas username, com case-insensitivity na URL)`() {
                 val usuarioOriginal =
                     usuarioFactory.create {
-                        it.username.set("userPatch3")
+                        it.username.set("userpatch3")
                         it.email.set("patch3@email.com")
                         it.password.set("pass123")
                     }
 
                 val url = "$BASE_URL/USERPATCH3"
-                val request = AtualizarUsuarioRequest(username = "userPatch3_novo", email = null)
+                val request = AtualizarUsuarioRequest(username = "userpatch3_novo", email = null)
                 whenever(clock.instant()).thenReturn(FAKE_INSTANT.plusSeconds(10000))
                 val requestEntity = RequestEntity.patch(url).headers(authHeaders).body(request)
                 val response = restTemplate.exchange(requestEntity, UsuarioResponse::class.java)
@@ -352,7 +352,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                 assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
                 assertThat(response.body).isNotNull.satisfies({ body ->
                     assertThat(body!!.id).isEqualTo(usuarioOriginal.id)
-                    assertThat(body.username).isEqualTo("userPatch3_novo")
+                    assertThat(body.username).isEqualTo("userpatch3_novo")
                     assertThat(body.email).isEqualTo("patch3@email.com")
                     assertThat(body.updatedAt).isAfter(usuarioOriginal.updatedAt)
                 })
@@ -376,7 +376,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             fun `deve retornar Conflito ao tentar atualizar para um username que ja existe`() {
                 val usuarios =
                     usuarioFactory.create({
-                        it.username.set("userPatch")
+                        it.username.set("userpatch")
                         it.email.set("patch@email.com")
                         it.password.set("pass123")
                     }, 2)
@@ -397,7 +397,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
             fun `deve retornar Conflito ao tentar atualizar para um email que ja existe`() {
                 val usuarios =
                     usuarioFactory.create({
-                        it.username.set("userPatch")
+                        it.username.set("userpatch")
                         it.email.set("patch@email.com")
                         it.password.set("pass123")
                     }, 2)
