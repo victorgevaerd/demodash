@@ -79,11 +79,11 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
                 <td className="py-3 pr-4 text-text-secondary">{role.permissions.length}</td>
                 {(canEdit || canDelete) && (
                   <td className="py-3">
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
                       {canEdit && (me.superuser || !role.sistema) && (
                         <Link
                           href={`/configuracoes/perfis/${role.id}/editar`}
-                          className="rounded p-1 text-text-secondary transition-colors hover:bg-white/10 hover:text-text-primary"
+                          className="rounded p-1.5 text-text-secondary transition-colors hover:bg-white/10 hover:text-text-primary"
                           title="Editar"
                         >
                           <EditOutlined fontSize="small" />
@@ -94,7 +94,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
                           onClick={() => {
                             setDeletingRole(role)
                           }}
-                          className="rounded p-1 text-error transition-colors hover:bg-error/10"
+                          className="rounded p-1.5 text-error transition-colors hover:bg-error/10"
                           title="Excluir"
                         >
                           <DeleteOutlined fontSize="small" />
