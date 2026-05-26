@@ -1,8 +1,6 @@
 package com.demodash.backend.modules.usuario.infrastructure.security
 
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
-import org.springframework.security.core.userdetails.User
-import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.stereotype.Service
@@ -11,19 +9,20 @@ import org.springframework.stereotype.Service
 class UserDetailsServiceImpl(
     private val userRepository: UsuarioRepository,
 ) : UserDetailsService {
-    override fun loadUserByUsername(username: String): UserDetails {
+    override fun loadUserByUsername(username: String): UsuarioPrincipal {
         val user =
             userRepository.findByEmail(username)
                 ?: throw UsernameNotFoundException("Usuário não encontrado com o identificador: $username")
 
-        return User(
-            user.email,
-            user.passwordHash,
-            true, // enabled
-            true, // accountNonExpired
-            true, // credentialsNonExpired
-            true, // accountNonLocked
-            emptyList(), // authorities
+        return UsuarioPrincipal(
+            usuarioId = user.id,
+            usuarioUsername = user.username,
+            usuarioEmail = user.email,
+            superuser = user.superuser,
+            ativo = user.ativo,
+            deveAlterarSenha = user.deveAlterarSenha,
+            passwordHash = user.passwordHash,
+            grantedAuthorities = emptyList(), // PR2 popula com as permissions das roles
         )
     }
 }

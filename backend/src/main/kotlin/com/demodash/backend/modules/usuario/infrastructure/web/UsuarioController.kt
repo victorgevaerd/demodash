@@ -6,6 +6,7 @@ import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioUse
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
+import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import com.demodash.backend.modules.usuario.infrastructure.web.mapper.UsuarioWebMapper
 import jakarta.servlet.http.HttpServletRequest
@@ -36,7 +37,7 @@ class UsuarioController(
     fun getMe(
         @AuthenticationPrincipal userDetails: UserDetails?,
         request: HttpServletRequest,
-    ): ResponseEntity<UsuarioResponse> {
+    ): ResponseEntity<MeResponse> {
         // Se userDetails for nulo apesar do endpoint estar protegido por .authenticated(),
         // é estado inconsistente — trata como sessão inválida.
         val email =
@@ -60,7 +61,7 @@ class UsuarioController(
                 )
             }
 
-        val body = webMapper.toResponse(userDomain)
+        val body = webMapper.toMeResponse(userDomain)
 
         return ResponseEntity.ok(body)
     }

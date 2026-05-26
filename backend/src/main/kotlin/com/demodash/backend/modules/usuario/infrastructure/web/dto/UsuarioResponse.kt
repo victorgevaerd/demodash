@@ -7,6 +7,7 @@ data class UsuarioResponse(
     val id: UUID,
     val username: String,
     val email: String,
+    val ativo: Boolean,
     val createdAt: Instant,
     val updatedAt: Instant,
 )

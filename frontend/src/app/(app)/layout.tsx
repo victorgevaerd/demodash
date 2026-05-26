@@ -1,37 +1,32 @@
-'use client'
+import { cookies, headers } from 'next/headers'
+import { redirect } from 'next/navigation'
 
-import { useState } from 'react'
+import { buildRedirectUrl } from '@/utils/redirect'
 
-import { BottomNav } from './_components/bottom-nav'
-import { Header } from './_components/header'
-import { SideNav } from './_components/side-nav'
+import { AppShell } from './_components/app-shell'
 
-export default function AppLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [cookieStore, headersList] = await Promise.all([cookies(), headers()])
+  const sessionToken = cookieStore.get('session')?.value
+  const pathname = headersList.get('x-pathname') ?? '/'
 
-  return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <Header
-        isMobileMenuOpen={isMobileMenuOpen}
-        setIsMobileMenuOpen={setIsMobileMenuOpen}
-      />
+  // O middleware já garante autenticação e redireciona com base no cookie
+  // `deve-alterar-senha`. O layout lê o mesmo cookie como segunda linha de
+  // defesa para páginas do grupo (app) que não passaram pelo middleware redirect.
+  if (sessionToken) {
+    const deveAlterarSenha = cookieStore.get('deve-alterar-senha')?.value === 'true'
 
-      <div className="flex flex-1 overflow-hidden">
-        <SideNav
-          isMobileMenuOpen={isMobileMenuOpen}
-          setIsMobileMenuOpen={setIsMobileMenuOpen}
-        />
+    if (deveAlterarSenha && pathname !== '/alterar-senha') {
+      redirect(buildRedirectUrl('/alterar-senha', pathname))
+    }
+    if (!deveAlterarSenha && pathname === '/alterar-senha') {
+      redirect('/')
+    }
+  }
 
-        <main className="flex-1 overflow-y-auto p-4 pb-16 lg:p-6 lg:pb-6">{children}</main>
-      </div>
+  if (pathname === '/alterar-senha') {
+    return <>{children}</>
+  }
 
-      <div className="block lg:hidden">
-        <BottomNav />
-      </div>
-    </div>
-  )
+  return <AppShell>{children}</AppShell>
 }

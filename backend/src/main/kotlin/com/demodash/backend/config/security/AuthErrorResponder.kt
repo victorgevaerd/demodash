@@ -16,6 +16,14 @@ class AuthErrorResponder(
         status: HttpStatus,
         message: String,
         userAction: String?,
+    ) = respond(response, status, status.name, message, userAction)
+
+    fun respond(
+        response: HttpServletResponse,
+        status: HttpStatus,
+        errorCode: String,
+        message: String,
+        userAction: String?,
     ) {
         response.status = status.value()
         response.contentType = MediaType.APPLICATION_JSON_VALUE
@@ -23,7 +31,7 @@ class AuthErrorResponder(
         val errorResponse =
             ApiErrorResponse(
                 status = status,
-                errorCode = status.name,
+                errorCode = errorCode,
                 message = message,
                 userAction = userAction,
             )

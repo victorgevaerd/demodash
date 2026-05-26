@@ -55,4 +55,6 @@ class UsuarioRepositoryImpl(
             )
         return entity.let { mapper.toDomain(it) }
     }
+
+    override fun existsBySuperuserTrue(): Boolean = jpaRepository.existsBySuperuserTrue()
 }

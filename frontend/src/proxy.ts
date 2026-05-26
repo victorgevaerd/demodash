@@ -1,5 +1,13 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
+import { buildRedirectUrl } from '@/utils/redirect'
+
+function nextWithPathname(request: NextRequest) {
+  const response = NextResponse.next()
+  response.headers.set('x-pathname', request.nextUrl.pathname)
+  return response
+}
+
 export function proxy(request: NextRequest) {
   const session = request.cookies.get('session')
   const { pathname } = request.nextUrl
@@ -8,18 +16,32 @@ export function proxy(request: NextRequest) {
     if (session) {
       return NextResponse.redirect(new URL('/', request.url))
     }
-    return NextResponse.next()
+    return nextWithPathname(request)
+  }
+
+  // Route Handler de limpeza de cookies — passa sem interceptação independente
+  // do estado dos cookies, pois é ele quem os apaga e redireciona.
+  if (pathname === '/api/sessao/limpar') {
+    return nextWithPathname(request)
   }
 
   if (!session) {
     // Guarda a URL que ele tentou acessar para redirecionar de volta depois
-    const loginUrl = new URL('/login', request.url)
-    // Ex: /calendar -> /login?from=/calendar
-    loginUrl.searchParams.set('from', pathname)
-    return NextResponse.redirect(loginUrl)
+    // Ex: /calendario -> /login?para=%2Fcalendario
+    return NextResponse.redirect(new URL(buildRedirectUrl('/login', pathname), request.url))
   }
 
-  return NextResponse.next()
+  const deveAlterarSenha = request.cookies.get('deve-alterar-senha')?.value === 'true'
+
+  if (deveAlterarSenha && pathname !== '/alterar-senha') {
+    return NextResponse.redirect(new URL(buildRedirectUrl('/alterar-senha', pathname), request.url))
+  }
+
+  if (!deveAlterarSenha && pathname === '/alterar-senha') {
+    return NextResponse.redirect(new URL('/', request.url))
+  }
+
+  return nextWithPathname(request)
 }
 
 export const config = {

@@ -10,4 +10,6 @@ interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
     fun findByUsernameIgnoreCase(username: String): UsuarioEntity?
 
     fun findByEmailIgnoreCase(email: String): UsuarioEntity?
+
+    fun existsBySuperuserTrue(): Boolean
 }

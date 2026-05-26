@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 
 import { ApiError, ClientError } from '@/lib/api/errors'
 import { type ErrorResponse, isApiErrorResponse } from '@/lib/api/types'
+import { buildRedirectUrl, safeRedirectPath } from '@/utils/redirect'
 
 export async function authenticate(
   prevState: ErrorResponse | null,
@@ -103,9 +104,33 @@ export async function authenticate(
     path: '/',
   })
 
-  const from = formData.get('from')
-  const destination =
-    typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/'
+  const destination = safeRedirectPath(formData.get('para') as string | null)
+
+  // Consulta deve_alterar_senha com a nova sessão antes de redirecionar para evitar
+  // o double-hop: destino → layout redireciona para /alterar-senha.
+  let deveAlterarSenha = false
+  try {
+    const meResponse = await fetch(`${env.SERVER_API_URL}/v1/me`, {
+      headers: { Cookie: `SESSION=${sessionValue}` },
+    })
+    if (meResponse.ok) {
+      const meBody = (await meResponse.json()) as { deve_alterar_senha: boolean }
+      deveAlterarSenha = meBody.deve_alterar_senha
+    }
+  } catch {
+    // Se /v1/me falhar, o layout trata o redirecionamento como fallback
+  }
+
+  if (deveAlterarSenha) {
+    cookieStore.set('deve-alterar-senha', 'true', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 2,
+      path: '/',
+    })
+    redirect(buildRedirectUrl('/alterar-senha', destination))
+  }
+  cookieStore.delete({ name: 'deve-alterar-senha', path: '/' })
   redirect(destination)
 }
 
@@ -124,6 +149,7 @@ export async function logout() {
     }
   }
 
-  cookieStore.delete('session')
+  cookieStore.delete({ name: 'deve-alterar-senha', path: '/' })
+  cookieStore.delete({ name: 'session', path: '/' })
   redirect('/login')
 }

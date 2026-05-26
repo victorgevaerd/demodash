@@ -150,18 +150,21 @@ frontend/src/
 
 ## Security Controls (Authentication Module)
 
-Controls implemented in the `authentication` branch (issue #24):
+Controls implemented in the `authentication` branch (issue #24) and `authorization` branch (issue #26 PR1):
 
 | Control | Where | Notes |
 |---|---|---|
-| Session fixation protection | `AuthController.login` | Invalidates anonymous session before persisting authenticated context |
+| Session fixation protection | `AuthController.login` + `AuthController.alterarSenha` | Invalidates session before persisting authenticated context; also rotates session on password change |
 | `SessionCreationPolicy.IF_REQUIRED` | `SecurityConfig` | Prevents anonymous-request bloat in `TB_SESSIONS` |
 | Argon2id parameters | `application.yml` | m=19456 KiB, t=2, p=1 — OWASP minimum. Tests use m=4096 for speed. |
 | Timing attack mitigation | `SecurityConfig.daoAuthenticationProvider` | Spring Security 6 built-in `prepareTimingAttackProtection()` — executes a dummy Argon2 comparison for unknown emails |
-| Rate limiting | `LoginRateLimitFilter` | Bucket4j in-memory (token-bucket); 5 attempts/60s per IP; 429 + `Retry-After` header. **Single-node only** — needs Redis/Hazelcast if the backend scales horizontally. |
+| Rate limiting | `LoginRateLimitFilter` | Bucket4j in-memory (token-bucket); 5 attempts/60s per IP for `/v1/auth/login` and `PUT /v1/auth/alterar-senha`; 429 + `Retry-After` header. **Single-node only** — needs Redis/Hazelcast if the backend scales horizontally. |
 | CSRF disabled (justified) | `SecurityConfig` | Safe because the browser never holds a `SESSION` cookie for `api.demodash.com.br` — Next.js server actions extract and re-store it as `session` on `demodash.com.br`. **⚠️ Re-enable if any direct browser→API flow is introduced (e.g. mobile, SDK).** |
 | Cookie: `HttpOnly + Secure + SameSite=None` | `application.yml` + `application-dev.yml` | `Secure=false` only in dev |
-| Open redirect protection | `_actions.ts` | `from` param must start with `/` and not `//` |
+| Open redirect protection | `utils/redirect.ts` | `para` param must start with `/` and not `//`; `buildRedirectUrl` sanitizes on write, `readRedirectParam` + `safeRedirectPath` on read |
+| Bootstrap admin (`BootstrapAdminUsuarioRunner`) | `config/bootstrap/` | Idempotent `ApplicationRunner` creates superuser on first startup from `BOOTSTRAP_ADMIN_*` env vars. Fails fast if env vars are missing and no superuser exists. Never logs the password. |
+| Mandatory password change (`ForcarAlteracaoSenhaFilter`) | `config/security/` | `OncePerRequestFilter` that returns 403 `SENHA_EXPIRADA` for any request when `UsuarioPrincipal.deveAlterarSenha=true`, except `PUT /v1/auth/alterar-senha`, `POST /v1/auth/logout`, `GET /v1/me`. |
+| `Usuario.ativo` via `UserDetails.isEnabled()` | `UsuarioPrincipal` | When `ativo=false`, Spring Security's `DaoAuthenticationProvider` throws `DisabledException` → `GlobalExceptionHandler` returns 403 `ACCOUNT_RESTRICTED`. No custom filter needed. |
 
 ## API Error Response Format
 
@@ -222,4 +225,8 @@ Conventional Commits are enforced by CommitLint + Husky. Use `npm run commit` in
 - Message language: **Brazilian Portuguese** (e.g., `feat(auth): adiciona autenticação no backend`)
 - Scope is optional but recommended for module-level changes
 - Known types: `feat`, `fix`, `refactor`, `test`, `build`, `chore`, `docs`, `ci`
-- Known scopes (use the closest match): `auth`, `usuario`, `email`, `membro`, `financeiro`, `frequencia`, `calendario`, `transparencia`, `status`, `security`, `errors/exceptions`, `config`, `deps`, `npm`, `mvn`
+- Known scopes (use the closest match): `auth`, `usuario`, `role`, `email`, `membro`, `financeiro`, `frequencia`, `calendario`, `transparencia`, `status`, `security`, `errors/exceptions`, `config`, `deps`, `npm`, `mvn`
+
+**Branch workflow:** Feature branches always target `staging` via PR (not `main`). Use `gh pr create --base staging`. The `main` branch is production-only and is updated by merging `staging` into it on release.
+
+**Stacked PRs para features multi-fase:** features grandes (ex.: issue #26 RBAC) podem ser quebradas em múltiplas PRs que mergeiam em uma branch de integração intermediária (ex.: `authorization`), nomeada após a feature. A branch de integração é mergeada em `staging` apenas quando todas as PRs componentes estão concluídas. Naming: `authorization`, `nome-da-feature` — sem prefixo `feat/`. As PRs componentes seguem o padrão `feat/issue-N-prX` e usam `--base <branch-de-integracao>`.

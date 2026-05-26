@@ -3,3 +3,9 @@ databaseChangeLog:
       file: db/changelog/v0.1.0/usuario/create-tb_usuarios.yaml
   - include:
       file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-password.yaml
+  - include:
+      file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-superuser.yaml
+  - include:
+      file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-ativo.yaml
+  - include:
+      file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-deve-alterar-senha.yaml
