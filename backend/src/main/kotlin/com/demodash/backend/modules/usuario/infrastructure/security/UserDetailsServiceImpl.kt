@@ -1,6 +1,7 @@
 package com.demodash.backend.modules.usuario.infrastructure.security
 
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
+import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.stereotype.Service
@@ -14,6 +15,11 @@ class UserDetailsServiceImpl(
             userRepository.findByEmail(username)
                 ?: throw UsernameNotFoundException("Usuário não encontrado com o identificador: $username")
 
+        val authorities =
+            userRepository
+                .findPermissoesByEmail(username)
+                .map { SimpleGrantedAuthority(it) }
+
         return UsuarioPrincipal(
             usuarioId = user.id,
             usuarioUsername = user.username,
@@ -22,7 +28,7 @@ class UserDetailsServiceImpl(
             ativo = user.ativo,
             deveAlterarSenha = user.deveAlterarSenha,
             passwordHash = user.passwordHash,
-            grantedAuthorities = emptyList(), // PR2 popula com as permissions das roles
+            grantedAuthorities = authorities,
         )
     }
 }

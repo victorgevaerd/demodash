@@ -57,4 +57,9 @@ class UsuarioRepositoryImpl(
     }
 
     override fun existsBySuperuserTrue(): Boolean = jpaRepository.existsBySuperuserTrue()
+
+    override fun findPermissoesByEmail(email: String): Set<String> =
+        jpaRepository.findPermissionNomesByEmailIgnoreCase(email).toSet()
+
+    override fun findEmailsByRoleId(roleId: java.util.UUID): List<String> = jpaRepository.findEmailsByRoleId(roleId)
 }

@@ -3,7 +3,7 @@ package com.demodash.backend.modules.auth.infrastructure.web
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
 import com.demodash.backend.modules.usuario.infrastructure.persistence.repository.UsuarioJpaRepository
-import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
+import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
@@ -192,7 +192,7 @@ class AuthControllerIT : BaseIntegrationTest() {
                     ME_URL,
                     HttpMethod.GET,
                     HttpEntity<Void>(authHeaders),
-                    UsuarioResponse::class.java,
+                    MeResponse::class.java,
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.OK)

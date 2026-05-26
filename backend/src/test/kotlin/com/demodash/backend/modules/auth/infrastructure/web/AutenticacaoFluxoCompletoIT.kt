@@ -43,8 +43,11 @@ class AutenticacaoFluxoCompletoIT : BaseIntegrationTest() {
         private const val NOVA_SENHA = "NovaSenhaAdmin123"
     }
 
-    // O @AfterEach da BaseIntegrationTest resetaria o banco após cada step, invalidando a sessão.
-    // Substituído por um @AfterAll único no final da suite.
+    // O @BeforeEach da BaseIntegrationTest resetaria o banco antes de cada step,
+    // destruindo o admin bootstrap e invalidando a sessão entre os steps ordenados.
+    // Desabilitado via resetEntreTestes = false; cleanup via @AfterAll.
+    override val resetEntreTestes: Boolean = false
+
     override fun universalTearDown() = Unit
 
     @BeforeAll

@@ -7,8 +7,11 @@ import com.demodash.backend.common.factory.DataFactoryInMemoryCreationStrategy
 import com.demodash.backend.common.factory.SpecValue
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import java.time.Clock
+import java.util.UUID
 import java.util.function.Consumer
 
 @Component
@@ -18,6 +21,25 @@ class UsuarioFactory(
     private val passwordEncoderPort: PasswordEncoderPort,
     private val clock: Clock,
 ) : DataFactory<Usuario, UsuarioFactory.Spec>(creationStrategy, usuarioRepository::save) {
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
+
+    /**
+     * Atribui um role a um usuário inserindo direto em TB_USUARIO_ROLES.
+     * Helper de relacionamento — não é builder. Usar apenas em ITs (precisa de DB).
+     * Para unit tests com Mockito, simule via whenever(repo.findEmailsByRoleId(id)).thenReturn(...).
+     */
+    fun grantRole(
+        usuarioId: UUID,
+        roleId: UUID,
+    ) {
+        jdbcTemplate.update(
+            "INSERT INTO demodash.TB_USUARIO_ROLES (USUARIO_ID, ROLE_ID) VALUES (?, ?)",
+            usuarioId,
+            roleId,
+        )
+    }
+
     override fun build(spec: Spec): Usuario {
         val passwordHash = passwordEncoderPort.encode(spec.password.get())
         return Usuario.create(

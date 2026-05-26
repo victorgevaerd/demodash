@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException
 import org.springframework.security.authentication.BadCredentialsException
 import org.springframework.security.authentication.DisabledException
@@ -118,6 +119,24 @@ class GlobalExceptionHandler(
                 userAction = "Para sua segurança, a conta foi suspensa. Por favor, contacte o suporte técnico.",
             )
         return ResponseEntity.status(errorResponse.statusCode).body(errorResponse)
+    }
+
+    /**
+     * Captura AccessDeniedException lançada por @PreAuthorize (method security).
+     * O ExceptionTranslationFilter não intercepta exceções de dentro do dispatch do Spring MVC,
+     * então o handler precisa estar aqui para retornar 403 corretamente.
+     */
+    @ExceptionHandler(AccessDeniedException::class)
+    fun handleAccessDenied(ex: AccessDeniedException): ResponseEntity<ApiErrorResponse> {
+        if (log.isWarnEnabled) log.warn("Acesso negado [${ex.javaClass.simpleName}]: ${ex.message}", ex)
+        val errorResponse =
+            ApiErrorResponse(
+                status = HttpStatus.FORBIDDEN,
+                errorCode = "ACCESS_DENIED",
+                message = "Você não tem permissão para acessar este recurso.",
+                userAction = "Você não tem as permissões necessárias para esta operação.",
+            )
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse)
     }
 
     /**

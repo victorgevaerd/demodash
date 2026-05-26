@@ -8,6 +8,7 @@ import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioR
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import org.mapstruct.Mapper
+import org.mapstruct.Mapping
 
 @Mapper(componentModel = "spring")
 interface UsuarioWebMapper {
@@ -17,5 +18,9 @@ interface UsuarioWebMapper {
 
     fun toResponse(domain: Usuario): UsuarioResponse
 
-    fun toMeResponse(domain: Usuario): MeResponse
+    @Mapping(target = "authorities", source = "authorities")
+    fun toMeResponse(
+        domain: Usuario,
+        authorities: List<String>,
+    ): MeResponse
 }

@@ -4,6 +4,7 @@ import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUse
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioAutenticadoUseCase
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
+import com.demodash.backend.modules.usuario.infrastructure.security.UsuarioPrincipal
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
@@ -61,9 +62,8 @@ class UsuarioController(
                 )
             }
 
-        val body = webMapper.toMeResponse(userDomain)
-
-        return ResponseEntity.ok(body)
+        val authorities = (userDetails as? UsuarioPrincipal)?.authorities?.map { it.authority } ?: emptyList()
+        return ResponseEntity.ok(webMapper.toMeResponse(userDomain, authorities))
     }
 
     @PostMapping("/usuarios")

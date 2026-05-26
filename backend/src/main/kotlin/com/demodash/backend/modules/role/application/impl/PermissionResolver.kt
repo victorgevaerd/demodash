@@ -1,0 +1,31 @@
+package com.demodash.backend.modules.role.application.impl
+
+import com.demodash.backend.common.exception.domain.ResourceNotFoundException
+import com.demodash.backend.modules.role.domain.exception.PermissaoSistemaRequerAdminException
+import com.demodash.backend.modules.role.domain.model.Permission
+import com.demodash.backend.modules.role.domain.port.PermissionRepository
+import org.springframework.stereotype.Component
+import java.util.UUID
+
+@Component
+class PermissionResolver(
+    private val permissionRepository: PermissionRepository,
+) {
+    fun resolve(
+        permissionIds: Set<UUID>,
+        superuser: Boolean,
+    ): List<Permission> {
+        val found = permissionRepository.findAllByIdIn(permissionIds)
+
+        val notFound = permissionIds - found.map { it.id }.toSet()
+        if (notFound.isNotEmpty()) {
+            throw ResourceNotFoundException("Permissão", notFound.first().toString())
+        }
+
+        if (!superuser && found.any { it.sistema }) {
+            throw PermissaoSistemaRequerAdminException()
+        }
+
+        return found
+    }
+}

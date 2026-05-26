@@ -1,0 +1,37 @@
+package com.demodash.backend.modules.role.application.impl
+
+import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
+import org.slf4j.LoggerFactory
+import org.springframework.session.FindByIndexNameSessionRepository
+import org.springframework.session.Session
+import org.springframework.stereotype.Component
+import java.util.UUID
+
+@Component
+class SessionInvalidacaoService(
+    private val sessionRepository: FindByIndexNameSessionRepository<out Session>,
+    private val usuarioRepository: UsuarioRepository,
+) {
+    private val log = LoggerFactory.getLogger(SessionInvalidacaoService::class.java)
+
+    fun invalidarSessoesDoUsuariosComRole(roleId: UUID) {
+        val emails = usuarioRepository.findEmailsByRoleId(roleId)
+        if (emails.isEmpty()) return
+
+        var invalidadas = 0
+        val falhas = mutableListOf<String>()
+        for (email in emails) {
+            try {
+                val sessions = sessionRepository.findByPrincipalName(email)
+                sessions.forEach { (sessionId, _) -> sessionRepository.deleteById(sessionId) }
+                invalidadas += sessions.size
+            } catch (ex: Exception) {
+                falhas += email
+                log.warn("Falha ao invalidar sessões do usuário <$email> (roleId=$roleId): ${ex.message}", ex)
+            }
+        }
+        log.info(
+            "Invalidação de sessões para roleId=$roleId concluída: $invalidadas sessão(ões), ${falhas.size} falha(s).",
+        )
+    }
+}

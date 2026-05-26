@@ -1,0 +1,56 @@
+package com.demodash.backend.modules.role.application.impl
+
+import com.demodash.backend.common.exception.domain.ResourceNotFoundException
+import com.demodash.backend.modules.role.application.port.EditarRoleUseCase
+import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoException
+import com.demodash.backend.modules.role.domain.exception.RoleSistemaImutavelException
+import com.demodash.backend.modules.role.domain.model.Role
+import com.demodash.backend.modules.role.domain.port.RoleRepository
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.Clock
+import java.time.Instant
+import java.util.UUID
+
+@Service
+@Transactional
+class EditarRoleService(
+    private val roleRepository: RoleRepository,
+    private val permissionResolver: PermissionResolver,
+    private val sessionInvalidacaoService: SessionInvalidacaoService,
+    private val clock: Clock,
+) : EditarRoleUseCase {
+    override fun execute(
+        id: UUID,
+        command: EditarRoleUseCase.EditarRoleCommand,
+        superuser: Boolean,
+    ): Role {
+        val role =
+            roleRepository.findById(id)
+                ?: throw ResourceNotFoundException("Perfil", id.toString())
+
+        if (role.sistema) {
+            throw RoleSistemaImutavelException(role.nome)
+        }
+
+        val nomeNormalizado = command.nome.trim().replace(Regex("\\s+"), " ")
+
+        if (roleRepository.existsByNomeIgnoreCaseAndIdNot(nomeNormalizado, id)) {
+            throw RoleNomeDuplicadoException(nomeNormalizado)
+        }
+
+        val permissions = permissionResolver.resolve(command.permissionIds, superuser)
+
+        val updatedRole =
+            role.copy(
+                nome = nomeNormalizado,
+                descricao = command.descricao,
+                permissions = permissions.toSet(),
+                updatedAt = Instant.now(clock),
+            )
+
+        val saved = roleRepository.update(updatedRole)
+        sessionInvalidacaoService.invalidarSessoesDoUsuariosComRole(id)
+        return saved
+    }
+}

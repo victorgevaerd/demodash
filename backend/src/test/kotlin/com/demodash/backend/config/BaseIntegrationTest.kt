@@ -4,8 +4,11 @@ import com.demodash.backend.annotation.IntegrationTest
 import com.demodash.backend.common.util.DatabaseCleaner
 import com.demodash.backend.common.util.MailpitTestClient
 import com.demodash.backend.config.security.LoginRateLimitFilter
+import com.demodash.backend.modules.role.factory.PermissionFactory
+import com.demodash.backend.modules.role.factory.RoleFactory
 import com.demodash.backend.modules.usuario.factory.UsuarioFactory
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.http.HttpHeaders
@@ -24,6 +27,12 @@ abstract class BaseIntegrationTest {
 
     @Autowired
     protected lateinit var usuarioFactory: UsuarioFactory
+
+    @Autowired
+    protected lateinit var roleFactory: RoleFactory
+
+    @Autowired
+    protected lateinit var permissionFactory: PermissionFactory
 
     @Autowired
     private lateinit var loginRateLimitFilter: LoginRateLimitFilter
@@ -57,6 +66,17 @@ abstract class BaseIntegrationTest {
             registry.add("app.mail.smtp.host") { mailpit.host }
             registry.add("app.mail.smtp.port") { mailpit.getMappedPort(1025) }
         }
+    }
+
+    /**
+     * Sobrescreva como `false` em ITs que dependem de estado preservado entre @Test
+     * (ex.: fluxos sequenciais com @Order). Padrão é `true`.
+     */
+    protected open val resetEntreTestes: Boolean = true
+
+    @BeforeEach
+    open fun universalSetUp() {
+        if (resetEntreTestes) databaseCleaner.resetDatabase()
     }
 
     @AfterEach

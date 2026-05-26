@@ -215,6 +215,9 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>com.demodash.backend.DeMoDashBackendApplicationKt</mainClass>
+        </configuration>
         <executions>
           <execution>
             <goals>
@@ -310,6 +313,42 @@
             <goals>
               <goal>properties</goal>
             </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.1</version>
+        <executions>
+          <!-- Manual: ./mvnw exec:java@gen-permissions-ts -->
+          <execution>
+            <id>gen-permissions-ts</id>
+            <phase>none</phase>
+            <goals>
+              <goal>java</goal>
+            </goals>
+            <configuration>
+              <mainClass>com.demodash.backend.codegen.GeneratePermissionsTsKt</mainClass>
+              <arguments>
+                <argument>generate</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- Automático em verify: falha se permissions.generated.ts não está em sincronia -->
+          <execution>
+            <id>check-permissions-ts</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>java</goal>
+            </goals>
+            <configuration>
+              <mainClass>com.demodash.backend.codegen.GeneratePermissionsTsKt</mainClass>
+              <arguments>
+                <argument>check</argument>
+              </arguments>
+            </configuration>
           </execution>
         </executions>
       </plugin>

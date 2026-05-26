@@ -42,7 +42,7 @@ export function SideNav({ isMobileMenuOpen, setIsMobileMenuOpen }: Readonly<Side
           <Logo />
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex flex-1 flex-col overflow-y-auto p-4">
           <NavLinks
             onLinkClick={() => {
               setIsMobileMenuOpen(false)

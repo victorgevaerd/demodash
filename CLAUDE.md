@@ -111,7 +111,12 @@ Current modules: `auth`, `usuario` (users), `status` (system health), `email` (a
 - `domain/port/` holds all outbound port interfaces (repositories, services). Implemented in `infrastructure/`.
 - `application/port/` holds inbound port interfaces (use cases). Implemented in `application/impl/`.
 - Use cases in `application/` depend only on `domain/` interfaces (never on JPA directly).
-- Infrastructure adapters (`SmtpEmailSender`, `UsuarioRepositoryImpl`) implement `domain/port/` interfaces — not annotated with `@Service`, wired via `@Bean` methods in a module-local `@Configuration`.
+- Infrastructure adapters (`SmtpEmailSender`, `UsuarioRepositoryImpl`) implement `domain/port/` interfaces. Wiring conventions:
+  - Adapters em `infrastructure/persistence/` usam `@Repository("nomeImpl")` direto.
+  - Adapters em `infrastructure/security/` usam `@Service` (ex.: `UserDetailsServiceImpl`).
+  - Use cases em `application/impl/` usam `@Service`.
+  - Helpers de aplicação (resolvers, services internos) usam `@Component`.
+  - `@Configuration/@Bean` é reservado para casos onde a wiring requer composição complexa ou plugagem de implementações condicionais (ex.: `EmailConfig` com SMTP vs Log adapter).
 - Cross-cutting `@ConfigurationProperties` classes (`MailProperties`, `AppEnvProperties`, `SecurityProperties`) live in `config/`, not in modules.
 - MapStruct is used for entity ↔ DTO mapping.
 - QueryDSL for type-safe queries.
@@ -230,3 +235,20 @@ Conventional Commits are enforced by CommitLint + Husky. Use `npm run commit` in
 **Branch workflow:** Feature branches always target `staging` via PR (not `main`). Use `gh pr create --base staging`. The `main` branch is production-only and is updated by merging `staging` into it on release.
 
 **Stacked PRs para features multi-fase:** features grandes (ex.: issue #26 RBAC) podem ser quebradas em múltiplas PRs que mergeiam em uma branch de integração intermediária (ex.: `authorization`), nomeada após a feature. A branch de integração é mergeada em `staging` apenas quando todas as PRs componentes estão concluídas. Naming: `authorization`, `nome-da-feature` — sem prefixo `feat/`. As PRs componentes seguem o padrão `feat/issue-N-prX` e usam `--base <branch-de-integracao>`.
+
+## Cross-stack constants (single source of truth)
+
+Para constantes/enums compartilhados entre backend (Kotlin) e frontend (TypeScript):
+
+**Tier atual (1 caso): `Permissao`** — enum Kotlin é a fonte. Codegen Maven `exec:java`:
+- Gerar: `./mvnw exec:java@gen-permissions-ts` (manual, após editar enum)
+- Checar drift: executado automaticamente em `verify` via `exec:java@check-permissions-ts`
+- Frontend importa de `frontend/src/lib/auth/permissions.generated.ts` (não editar à mão)
+- DB seed: `PermissionsBootstrapRunner` (idempotente, lê do enum, roda no startup)
+
+**Quando promover para Tier 2 (framework genérico):** ao introduzir o 2º enum cross-stack
+(StatusMembro, TipoTransacao, etc.), refatorar para annotation `@SharedWithFrontend(path)`
++ um único generator que descobre todos os tipos anotados via reflection ou KSP.
+
+**Quando ir para Tier 3 (OpenAPI):** quando shapes de DTO começarem a duplicar muito.
+springdoc-openapi + openapi-typescript geram tipos completos a partir do spec.

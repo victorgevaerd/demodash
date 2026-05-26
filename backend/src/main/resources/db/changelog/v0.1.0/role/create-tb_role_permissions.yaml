@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tb_role_permissions
+      author: Desenvolvimento
+      changes:
+        - createTable:
+            tableName: TB_ROLE_PERMISSIONS
+            remarks: Tabela de junção entre perfis (TB_ROLES) e permissões (TB_PERMISSIONS).
+            columns:
+              - column:
+                  name: ROLE_ID
+                  type: uuid
+                  remarks: Referência ao perfil.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: PERMISSION_ID
+                  type: uuid
+                  remarks: Referência à permissão.
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: TB_ROLE_PERMISSIONS
+            columnNames: ROLE_ID, PERMISSION_ID
+            constraintName: PK_ROLE_PERMISSIONS
+        - addForeignKeyConstraint:
+            baseTableName: TB_ROLE_PERMISSIONS
+            baseColumnNames: ROLE_ID
+            referencedTableName: TB_ROLES
+            referencedColumnNames: ID
+            constraintName: FK_RP_ROLE
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: TB_ROLE_PERMISSIONS
+            baseColumnNames: PERMISSION_ID
+            referencedTableName: TB_PERMISSIONS
+            referencedColumnNames: ID
+            constraintName: FK_RP_PERMISSION
+            onDelete: RESTRICT

@@ -2,6 +2,8 @@ package com.demodash.backend.modules.usuario.infrastructure.persistence.reposito
 
 import com.demodash.backend.modules.usuario.infrastructure.persistence.entity.UsuarioEntity
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -12,4 +14,32 @@ interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
     fun findByEmailIgnoreCase(email: String): UsuarioEntity?
 
     fun existsBySuperuserTrue(): Boolean
+
+    @Query(
+        value = """
+            SELECT DISTINCT p.NOME
+            FROM demodash.TB_PERMISSIONS p
+            JOIN demodash.TB_ROLE_PERMISSIONS rp ON p.ID = rp.PERMISSION_ID
+            JOIN demodash.TB_USUARIO_ROLES ur ON rp.ROLE_ID = ur.ROLE_ID
+            JOIN demodash.TB_USUARIOS u ON ur.USUARIO_ID = u.ID
+            WHERE LOWER(u.EMAIL) = LOWER(:email)
+        """,
+        nativeQuery = true,
+    )
+    fun findPermissionNomesByEmailIgnoreCase(
+        @Param("email") email: String,
+    ): List<String>
+
+    @Query(
+        value = """
+            SELECT u.EMAIL
+            FROM demodash.TB_USUARIOS u
+            JOIN demodash.TB_USUARIO_ROLES ur ON u.ID = ur.USUARIO_ID
+            WHERE ur.ROLE_ID = :roleId
+        """,
+        nativeQuery = true,
+    )
+    fun findEmailsByRoleId(
+        @Param("roleId") roleId: java.util.UUID,
+    ): List<String>
 }

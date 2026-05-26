@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-idx-tb_usuario_roles-role_id
+      author: Desenvolvimento
+      changes:
+        - createIndex:
+            tableName: TB_USUARIO_ROLES
+            indexName: IDX_USUARIO_ROLES_ROLE_ID
+            columns:
+              - column:
+                  name: ROLE_ID
+  - changeSet:
+      id: add-idx-tb_role_permissions-permission_id
+      author: Desenvolvimento
+      changes:
+        - createIndex:
+            tableName: TB_ROLE_PERMISSIONS
+            indexName: IDX_ROLE_PERMISSIONS_PERMISSION_ID
+            columns:
+              - column:
+                  name: PERMISSION_ID

@@ -24,6 +24,7 @@ const config: Config = {
         primary: '#A63F65',
         secondary: '#6B72A6',
         error: '#BF3F3F',
+        'action-primary': '#3FA697',
       },
       animation: {
         'star-shine': 'star-shine 2s linear infinite alternate',

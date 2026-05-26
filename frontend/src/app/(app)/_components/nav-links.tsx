@@ -16,6 +16,7 @@ export type NavLinkItem = {
   Icon: React.ElementType
   showSideNav: boolean
   showBottomNav: boolean
+  utility?: boolean
 }
 
 export const NAV_LINKS_RECORD: Record<
@@ -52,10 +53,11 @@ export const NAV_LINKS_RECORD: Record<
   },
   config: {
     name: 'Configurações',
-    href: '/settings',
+    href: '/configuracoes',
     Icon: SettingsOutlined,
-    showSideNav: false,
-    showBottomNav: false,
+    showSideNav: true,
+    showBottomNav: true,
+    utility: true,
   },
 }
 
@@ -90,11 +92,16 @@ type NavLinksProps = {
 }
 
 export function NavLinks({ onLinkClick }: Readonly<NavLinksProps>) {
+  const mainLinks = Object.values(NAV_LINKS_RECORD).filter(
+    link => link.showSideNav && !link.utility
+  )
+  const utilityLinks = Object.values(NAV_LINKS_RECORD).filter(
+    link => link.showSideNav && link.utility
+  )
   return (
-    <nav className="flex flex-col gap-1">
-      {Object.values(NAV_LINKS_RECORD)
-        .filter(link => link.showSideNav)
-        .map(link => (
+    <nav className="flex h-full flex-col gap-1">
+      <div className="flex flex-col gap-1">
+        {mainLinks.map(link => (
           <NavLinkItem
             key={link.name}
             href={link.href}
@@ -103,6 +110,18 @@ export function NavLinks({ onLinkClick }: Readonly<NavLinksProps>) {
             onLinkClick={onLinkClick}
           />
         ))}
+      </div>
+      <div className="mt-auto flex flex-col gap-1">
+        {utilityLinks.map(link => (
+          <NavLinkItem
+            key={link.name}
+            href={link.href}
+            name={link.name}
+            icon={link.Icon}
+            onLinkClick={onLinkClick}
+          />
+        ))}
+      </div>
     </nav>
   )
 }

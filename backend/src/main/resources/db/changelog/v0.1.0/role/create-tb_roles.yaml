@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tb_roles
+      author: Desenvolvimento
+      changes:
+        - createTable:
+            tableName: TB_ROLES
+            remarks: Tabela de perfis de acesso (roles) do sistema RBAC.
+            columns:
+              - column:
+                  name: ID
+                  type: uuid
+                  remarks: Identificador único do perfil.
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: PK_ROLES
+                    nullable: false
+              - column:
+                  name: NOME
+                  type: varchar(60)
+                  remarks: Nome do perfil. Único sem distinção de maiúsculas/minúsculas (ver índice idx_tb_roles_nome_ci).
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DESCRICAO
+                  type: varchar(255)
+                  remarks: Descrição opcional do propósito do perfil.
+              - column:
+                  name: SISTEMA
+                  type: boolean
+                  remarks: Perfil de sistema (true) é imutável via API; apenas Liquibase pode criar.
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: CREATED_AT
+                  type: timestamptz
+                  remarks: Instante de criação do perfil.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
+              - column:
+                  name: UPDATED_AT
+                  type: timestamptz
+                  remarks: Instante da última atualização do perfil.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: CREATE UNIQUE INDEX idx_tb_roles_nome_ci ON demodash.TB_ROLES (LOWER(NOME))
+            remarks: Índice único case-insensitive em NOME — impede duplicatas como "Admin" vs "admin".
