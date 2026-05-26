@@ -45,6 +45,17 @@ class UsuarioFactory(
         )
     }
 
+    fun revokeRole(
+        usuarioId: UUID,
+        roleId: UUID,
+    ) {
+        jdbcTemplate.update(
+            "UPDATE demodash.TB_USUARIO_ROLES SET DATA_FIM = timezone('utc', now()) WHERE USUARIO_ID = ? AND ROLE_ID = ? AND DATA_FIM IS NULL",
+            usuarioId,
+            roleId,
+        )
+    }
+
     override fun build(spec: Spec): Usuario {
         val passwordHash = passwordEncoderPort.encode(spec.password.get())
         val resolvedMembroId =

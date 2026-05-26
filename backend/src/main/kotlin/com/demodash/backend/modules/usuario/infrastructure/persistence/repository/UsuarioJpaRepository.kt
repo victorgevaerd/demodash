@@ -48,6 +48,20 @@ interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
         nativeQuery = true,
     )
     fun findEmailsByRoleId(
-        @Param("roleId") roleId: java.util.UUID,
+        @Param("roleId") roleId: UUID,
     ): List<String>
+
+    @Query(
+        value = """
+            SELECT u.*
+            FROM demodash.TB_USUARIOS u
+            JOIN demodash.TB_USUARIO_ROLES ur ON u.ID = ur.USUARIO_ID
+            WHERE ur.ROLE_ID = :roleId
+              AND ur.DATA_FIM IS NULL
+        """,
+        nativeQuery = true,
+    )
+    fun findActiveUsersByRoleId(
+        @Param("roleId") roleId: UUID,
+    ): List<UsuarioEntity>
 }

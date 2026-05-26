@@ -60,7 +60,12 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
                 className="border-b border-white/5 hover:bg-white/5"
               >
                 <td className="py-3 pr-4 font-medium text-text-primary">
-                  {role.nome}
+                  <Link
+                    href={`/configuracoes/perfis/${role.id}`}
+                    className="hover:underline"
+                  >
+                    {role.nome}
+                  </Link>
                   {role.sistema && (
                     <span
                       className="ml-2 rounded bg-yellow-500/20 px-1.5 py-0.5 text-xs text-yellow-400"
@@ -112,7 +117,12 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
             className="rounded-lg border border-white/10 bg-surface p-4"
           >
             <div className="mb-1 flex items-center gap-2">
-              <span className="font-medium text-text-primary">{role.nome}</span>
+              <Link
+                href={`/configuracoes/perfis/${role.id}`}
+                className="font-medium text-text-primary hover:underline"
+              >
+                {role.nome}
+              </Link>
               {role.sistema && (
                 <span className="rounded bg-yellow-500/20 px-1.5 py-0.5 text-xs text-yellow-400">
                   Sistema
