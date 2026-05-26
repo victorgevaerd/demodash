@@ -39,7 +39,12 @@ class EditarRoleService(
             throw RoleNomeDuplicadoException(nomeNormalizado)
         }
 
-        val permissions = permissionResolver.resolve(command.permissionIds, superuser)
+        val sistemaAtuaisIds =
+            role.permissions
+                .filter { it.sistema }
+                .map { it.id }
+                .toSet()
+        val permissions = permissionResolver.resolveParaEdicao(command.permissionIds, superuser, sistemaAtuaisIds)
 
         val updatedRole =
             role.copy(

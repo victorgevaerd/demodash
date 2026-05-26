@@ -6,12 +6,14 @@ type MasterCheckboxProps = {
   allSelected: boolean
   someSelected: boolean
   onChange: () => void
+  disabled?: boolean
 }
 
 export function MasterCheckbox({
   allSelected,
   someSelected,
   onChange,
+  disabled = false,
 }: Readonly<MasterCheckboxProps>) {
   const ref = useRef<HTMLInputElement>(null)
 
@@ -25,6 +27,7 @@ export function MasterCheckbox({
       type="checkbox"
       className="accent-brand-primary"
       checked={allSelected}
+      disabled={disabled}
       onChange={onChange}
     />
   )

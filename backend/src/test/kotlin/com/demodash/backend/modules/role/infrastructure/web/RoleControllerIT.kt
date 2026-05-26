@@ -433,6 +433,122 @@ class RoleControllerIT : BaseIntegrationTest() {
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.UNAUTHORIZED)
         }
+
+        @Test
+        @DisplayName("200: Non-superuser pode editar permissões normais preservando permissão-sistema existente")
+        fun `nao-superuser pode editar permissoes normais preservando permissao sistema`() {
+            val permEditarRole = permissionFactory.create { it.nome.set(Permissao.ROLE_EDITAR.codigo) }
+            val roleEditorPerm = roleFactory.create { it.permissions.set(setOf(permEditarRole)) }
+            val editor =
+                usuarioFactory.create {
+                    it.email.set("editor.perm@test.com")
+                    it.password.set("senha123")
+                }
+            usuarioFactory.grantRole(editor.id, roleEditorPerm.id)
+            val editorHeaders = loginAs("editor.perm@test.com", "senha123")
+
+            val permSistema = permissionFactory.create { it.sistema.set(true) }
+            val permNormal = permissionFactory.create()
+            val role = roleFactory.create { it.permissions.set(setOf(permSistema, permNormal)) }
+
+            val outraPermNormal = permissionFactory.create()
+            val editRequest =
+                mapOf(
+                    "nome" to "Perfil Editado",
+                    "descricao" to null,
+                    "permission_ids" to setOf(permSistema.id, outraPermNormal.id),
+                )
+
+            val response =
+                restTemplate.exchange(
+                    "$ROLES_URL/${role.id}",
+                    HttpMethod.PUT,
+                    HttpEntity(editRequest, editorHeaders),
+                    RoleResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            val permIds =
+                response.body!!
+                    .permissions
+                    .map { it.id }
+                    .toSet()
+            assertThat(permIds).contains(permSistema.id)
+            assertThat(permIds).contains(outraPermNormal.id)
+            assertThat(permIds).doesNotContain(permNormal.id)
+        }
+
+        @Test
+        @DisplayName("403: Non-superuser não pode adicionar permissão-sistema ao editar perfil")
+        fun `nao-superuser nao pode adicionar permissao sistema ao editar`() {
+            val permEditarRole = permissionFactory.create { it.nome.set(Permissao.ROLE_EDITAR.codigo) }
+            val roleEditorPerm = roleFactory.create { it.permissions.set(setOf(permEditarRole)) }
+            val editor =
+                usuarioFactory.create {
+                    it.email.set("editor.add.sys@test.com")
+                    it.password.set("senha123")
+                }
+            usuarioFactory.grantRole(editor.id, roleEditorPerm.id)
+            val editorHeaders = loginAs("editor.add.sys@test.com", "senha123")
+
+            val permNormal = permissionFactory.create()
+            val role = roleFactory.create { it.permissions.set(setOf(permNormal)) }
+
+            val permSistema = permissionFactory.create { it.sistema.set(true) }
+            val editRequest =
+                mapOf(
+                    "nome" to "Perfil",
+                    "descricao" to null,
+                    "permission_ids" to setOf(permNormal.id, permSistema.id),
+                )
+
+            val response =
+                restTemplate.exchange(
+                    "$ROLES_URL/${role.id}",
+                    HttpMethod.PUT,
+                    HttpEntity(editRequest, editorHeaders),
+                    ApiErrorResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+            assertThat(response.body!!.errorCode).isEqualTo("PERMISSAO_SISTEMA_REQUER_ADMIN")
+        }
+
+        @Test
+        @DisplayName("403: Non-superuser não pode remover permissão-sistema ao editar perfil")
+        fun `nao-superuser nao pode remover permissao sistema ao editar`() {
+            val permEditarRole = permissionFactory.create { it.nome.set(Permissao.ROLE_EDITAR.codigo) }
+            val roleEditorPerm = roleFactory.create { it.permissions.set(setOf(permEditarRole)) }
+            val editor =
+                usuarioFactory.create {
+                    it.email.set("editor.rem.sys@test.com")
+                    it.password.set("senha123")
+                }
+            usuarioFactory.grantRole(editor.id, roleEditorPerm.id)
+            val editorHeaders = loginAs("editor.rem.sys@test.com", "senha123")
+
+            val permSistema = permissionFactory.create { it.sistema.set(true) }
+            val permNormal = permissionFactory.create()
+            val role = roleFactory.create { it.permissions.set(setOf(permSistema, permNormal)) }
+
+            val editRequest =
+                mapOf(
+                    "nome" to "Perfil",
+                    "descricao" to null,
+                    "permission_ids" to setOf(permNormal.id),
+                )
+
+            val response =
+                restTemplate.exchange(
+                    "$ROLES_URL/${role.id}",
+                    HttpMethod.PUT,
+                    HttpEntity(editRequest, editorHeaders),
+                    ApiErrorResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+            assertThat(response.body!!.errorCode).isEqualTo("PERMISSAO_SISTEMA_REQUER_ADMIN")
+        }
     }
 
     @Nested
