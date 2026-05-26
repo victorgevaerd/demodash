@@ -1,13 +1,16 @@
 package com.demodash.backend.modules.usuario.infrastructure.web
 
 import com.demodash.backend.modules.ativacao.application.port.ReenviarAtivacaoUseCase
+import com.demodash.backend.modules.role.infrastructure.web.dto.RoleResumoResponse
 import com.demodash.backend.modules.usuario.application.port.AlterarStatusUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioAutenticadoUseCase
 import com.demodash.backend.modules.usuario.application.port.ConsultarUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
+import com.demodash.backend.modules.usuario.application.port.GerenciarRolesUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.ListarUsuariosUseCase
 import com.demodash.backend.modules.usuario.infrastructure.security.UsuarioPrincipal
+import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarRolesRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
@@ -31,6 +34,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -47,6 +51,7 @@ class UsuarioController(
     private val alterarStatusUsuarioUseCase: AlterarStatusUsuarioUseCase,
     private val consultarUsuarioAutenticadoUseCase: ConsultarUsuarioAutenticadoUseCase,
     private val reenviarAtivacaoUseCase: ReenviarAtivacaoUseCase,
+    private val gerenciarRolesUsuarioUseCase: GerenciarRolesUsuarioUseCase,
     private val sessionRepository: FindByIndexNameSessionRepository<out Session>,
     private val webMapper: UsuarioWebMapper,
 ) {
@@ -163,6 +168,26 @@ class UsuarioController(
         @PathVariable username: String,
     ): ResponseEntity<Void> {
         alterarStatusUsuarioUseCase.reativar(username)
+        return ResponseEntity.noContent().build()
+    }
+
+    @GetMapping("/usuarios/{username}/roles")
+    @PreAuthorize("hasAuthority('USUARIO:LISTAR') or @usuarioAcessoExpressao.isSelf(#username, principal)")
+    fun listarRolesDoUsuario(
+        @PathVariable username: String,
+    ): ResponseEntity<List<RoleResumoResponse>> {
+        val roles = gerenciarRolesUsuarioUseCase.listarRoles(username)
+        return ResponseEntity.ok(roles.map { RoleResumoResponse(it.id, it.nome, it.sistema) })
+    }
+
+    @PutMapping("/usuarios/{username}/roles")
+    @PreAuthorize("hasAuthority('USUARIO:EDITAR')")
+    fun atualizarRolesDoUsuario(
+        @PathVariable username: String,
+        @Valid @RequestBody request: AtualizarRolesRequest,
+        @AuthenticationPrincipal principal: UsuarioPrincipal,
+    ): ResponseEntity<Void> {
+        gerenciarRolesUsuarioUseCase.atualizarRoles(username, request.roleIds, principal.superuser)
         return ResponseEntity.noContent().build()
     }
 }

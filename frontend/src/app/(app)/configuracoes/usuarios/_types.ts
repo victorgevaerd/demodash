@@ -2,6 +2,12 @@ import type { PageResponse } from '../perfis/_types'
 
 export type { PageResponse }
 
+export type RoleResumo = {
+  id: string
+  nome: string
+  sistema: boolean
+}
+
 export type UsuarioItem = {
   id: string
   username: string

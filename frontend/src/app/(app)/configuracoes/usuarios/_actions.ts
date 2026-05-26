@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 
 import { serverFetch } from '@/lib/api/server-fetch'
 
-import type { PageResponse, UsuarioItem, UsuarioPayload } from './_types'
+import type { PageResponse, RoleResumo, UsuarioItem, UsuarioPayload } from './_types'
 
 function toUsuarioApiPayload(payload: UsuarioPayload) {
   return {
@@ -87,5 +87,22 @@ export async function reativarUsuario(username: string) {
     path: `/v1/usuarios/${encodeURIComponent(username)}/reativar`,
   })
   if (result.success) revalidatePath('/configuracoes/usuarios')
+  return result
+}
+
+export async function listarRolesDoUsuario(username: string) {
+  return serverFetch<RoleResumo[]>({
+    method: 'GET',
+    path: `/v1/usuarios/${encodeURIComponent(username)}/roles`,
+  })
+}
+
+export async function atualizarRolesDoUsuario(username: string, roleIds: string[]) {
+  const result = await serverFetch<undefined>({
+    method: 'PUT',
+    path: `/v1/usuarios/${encodeURIComponent(username)}/roles`,
+    body: { role_ids: roleIds },
+  })
+  if (result.success) revalidatePath(`/usuarios/${encodeURIComponent(username)}`)
   return result
 }
