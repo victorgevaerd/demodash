@@ -41,7 +41,10 @@ export default async function NovoUsuarioPage() {
           </p>
         </div>
         <div className="rounded-xl border border-white/10 bg-surface p-6">
-          <UsuarioForm roles={roles} />
+          <UsuarioForm
+            roles={roles}
+            isSuperuser={me.superuser}
+          />
         </div>
       </div>
     </main>

@@ -9,9 +9,9 @@ import com.demodash.backend.modules.email.domain.model.EmailMensagem
 import com.demodash.backend.modules.email.domain.port.EmailSender
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.role.domain.model.Role
-import com.demodash.backend.modules.role.domain.port.RoleRepository
 import com.demodash.backend.modules.usuario.application.impl.AtribuirRoleService
 import com.demodash.backend.modules.usuario.application.impl.CriarUsuarioService
+import com.demodash.backend.modules.usuario.application.impl.ValidarAtribuicaoRoleService
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
@@ -45,7 +45,7 @@ class CriarUsuarioUseCaseTest {
     private lateinit var membroRepository: MembroRepository
 
     @Mock
-    private lateinit var roleRepository: RoleRepository
+    private lateinit var validarAtribuicaoRoleService: ValidarAtribuicaoRoleService
 
     @Mock
     private lateinit var atribuirRoleService: AtribuirRoleService
@@ -87,7 +87,7 @@ class CriarUsuarioUseCaseTest {
             CriarUsuarioService(
                 usuarioRepository,
                 membroRepository,
-                roleRepository,
+                validarAtribuicaoRoleService,
                 atribuirRoleService,
                 gerarTokenAtivacaoUseCase,
                 montarEmailAtivacaoService,
@@ -128,7 +128,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Deve criar membro, usuário e registrar email para afterCommit com sucesso")
     fun `deve criar usuario completo com sucesso`() {
         val command = buildCommand()
-        whenever(roleRepository.findAllByIdIn(setOf(roleId))).thenReturn(listOf(fakeRole))
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(command.username)).thenReturn(null)
         whenever(membroRepository.existsByEmail(command.email)).thenReturn(false)
         whenever(membroRepository.existsByIdDeMolay(command.idDeMolay)).thenReturn(false)
@@ -157,7 +157,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Falha no envio de email não deve propagar exceção após commit")
     fun `falha de email nao propaga excecao apos commit`() {
         val command = buildCommand()
-        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
         whenever(membroRepository.existsByEmail(any())).thenReturn(false)
         whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)
@@ -180,7 +180,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Deve lançar ConflictException se username já existir")
     fun `deve lancar ConflictException se username ja existir`() {
         val command = buildCommand()
-        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
         val existente =
             com.demodash.backend.modules.usuario.domain.model.Usuario(
                 id = UUID.randomUUID(),
@@ -204,7 +204,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Deve lançar ConflictException se email do membro já estiver em uso")
     fun `deve lancar ConflictException se email ja estiver em uso`() {
         val command = buildCommand()
-        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
         whenever(membroRepository.existsByEmail("novo@test.com")).thenReturn(true)
 
@@ -220,7 +220,8 @@ class CriarUsuarioUseCaseTest {
     fun `deve lancar ResourceNotFoundException se roleId nao existir`() {
         val idInexistente = UUID.randomUUID()
         val command = buildCommand(roleIds = setOf(idInexistente))
-        whenever(roleRepository.findAllByIdIn(setOf(idInexistente))).thenReturn(emptyList())
+        whenever(validarAtribuicaoRoleService.validar(any(), any()))
+            .thenThrow(ResourceNotFoundException("Perfil", idInexistente.toString()))
 
         assertThrows<ResourceNotFoundException> { service.execute(command) }
 
@@ -232,7 +233,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Deve lançar ConflictException se ID DeMolay já estiver em uso")
     fun `deve lancar ConflictException se idDeMolay ja estiver em uso`() {
         val command = buildCommand()
-        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
         whenever(membroRepository.existsByEmail(any())).thenReturn(false)
         whenever(membroRepository.existsByIdDeMolay("1234567890")).thenReturn(true)
@@ -248,7 +249,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Deve lançar ConflictException se membroRepository.save lançar DataIntegrityViolationException (race)")
     fun `deve lancar ConflictException quando membro save falha por race condition`() {
         val command = buildCommand()
-        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
         whenever(membroRepository.existsByEmail(any())).thenReturn(false)
         whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)
@@ -264,7 +265,7 @@ class CriarUsuarioUseCaseTest {
     @DisplayName("Deve lançar ConflictException se usuarioRepository.save lançar DataIntegrityViolationException")
     fun `deve lancar ConflictException quando usuario save falha por race condition`() {
         val command = buildCommand()
-        whenever(roleRepository.findAllByIdIn(any())).thenReturn(listOf(fakeRole))
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
         whenever(membroRepository.existsByEmail(any())).thenReturn(false)
         whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)

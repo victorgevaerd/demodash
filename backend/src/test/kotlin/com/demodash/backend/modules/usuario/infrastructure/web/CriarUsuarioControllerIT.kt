@@ -268,6 +268,58 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
             assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
             assertThat(response.body!!.ativo).isFalse()
         }
+
+        @Test
+        @DisplayName("403: Não-superuser não pode atribuir role com permission-sistema")
+        fun `nao superuser nao pode atribuir role com permission sistema`() {
+            val permSistema = permissionFactory.create { it.sistema.set(true) }
+            val roleComPermSistema = roleFactory.create { it.permissions.set(setOf(permSistema)) }
+
+            val response =
+                restTemplate.exchange(
+                    BASE_URL,
+                    HttpMethod.POST,
+                    HttpEntity(
+                        criarRequest(
+                            username = "membropermsis",
+                            email = "membropermsis@test.com",
+                            idDeMolay = "DM0004",
+                            roleIds = setOf(roleComPermSistema.id),
+                        ),
+                        callerHeaders,
+                    ),
+                    ApiErrorResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+            assertThat(response.body!!.errorCode).isEqualTo("PERMISSAO_SISTEMA_REQUER_ADMIN")
+        }
+
+        @Test
+        @DisplayName("201: Superuser pode atribuir role com permission-sistema")
+        fun `superuser pode atribuir role com permission sistema`() {
+            val permSistema = permissionFactory.create { it.sistema.set(true) }
+            val roleComPermSistema = roleFactory.create { it.permissions.set(setOf(permSistema)) }
+
+            val response =
+                restTemplate.exchange(
+                    BASE_URL,
+                    HttpMethod.POST,
+                    HttpEntity(
+                        criarRequest(
+                            username = "membrosuperusr",
+                            email = "membrosuperusr@test.com",
+                            idDeMolay = "DM0005",
+                            roleIds = setOf(roleComPermSistema.id),
+                        ),
+                        adminHeaders,
+                    ),
+                    UsuarioResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
+            assertThat(response.body!!.ativo).isFalse()
+        }
     }
 
     @Nested
