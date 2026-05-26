@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.usuario.infrastructure.web.mapper
 
+import com.demodash.backend.modules.membro.domain.model.Membro
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsuarioRequest
@@ -13,11 +14,35 @@ interface UsuarioWebMapper {
     fun toCommand(request: AtualizarUsuarioRequest): AtualizarUsuarioUseCase.AtualizarUsuarioCommand
 
     @Mapping(target = "statusMembro", ignore = true)
-    fun toResponse(domain: Usuario): UsuarioResponse
+    @Mapping(target = "id", source = "usuario.id")
+    @Mapping(target = "username", source = "usuario.username")
+    @Mapping(target = "email", source = "usuario.email")
+    @Mapping(target = "ativo", source = "usuario.ativo")
+    @Mapping(target = "superuser", source = "usuario.superuser")
+    @Mapping(target = "createdAt", source = "usuario.createdAt")
+    @Mapping(target = "updatedAt", source = "usuario.updatedAt")
+    @Mapping(target = "nome", source = "membro.nome")
+    @Mapping(target = "idDeMolay", source = "membro.idDeMolay")
+    @Mapping(target = "dataNascimento", source = "membro.dataNascimento")
+    @Mapping(target = "dataIniciacao", source = "membro.dataIniciacao")
+    @Mapping(target = "dataElevacao", source = "membro.dataElevacao")
+    fun toResponse(
+        usuario: Usuario,
+        membro: Membro?,
+    ): UsuarioResponse
 
+    @Mapping(target = "id", source = "usuario.id")
+    @Mapping(target = "email", source = "usuario.email")
     @Mapping(target = "authorities", source = "authorities")
+    @Mapping(target = "createdAt", source = "usuario.createdAt")
+    @Mapping(target = "updatedAt", source = "usuario.updatedAt")
+    @Mapping(target = "idDeMolay", source = "membro.idDeMolay")
+    @Mapping(target = "dataNascimento", source = "membro.dataNascimento")
+    @Mapping(target = "dataIniciacao", source = "membro.dataIniciacao")
+    @Mapping(target = "dataElevacao", source = "membro.dataElevacao")
     fun toMeResponse(
-        domain: Usuario,
+        usuario: Usuario,
+        membro: Membro?,
         authorities: List<String>,
     ): MeResponse
 }

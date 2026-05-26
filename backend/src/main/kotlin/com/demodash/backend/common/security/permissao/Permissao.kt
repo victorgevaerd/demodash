@@ -1,4 +1,4 @@
-package com.demodash.backend.modules.role.domain.model
+package com.demodash.backend.common.security.permissao
 
 /**
  * Catálogo de permissões do sistema. Fonte única de verdade para:
@@ -21,6 +21,7 @@ enum class Permissao(
     USUARIO_DESATIVAR("USUARIO:DESATIVAR", false, "USUARIO", "Usuários", "Desativar"),
     USUARIO_REENVIAR_ATIVACAO("USUARIO:REENVIAR_ATIVACAO", false, "USUARIO", "Usuários", "Reenviar ativação"),
     USUARIO_RESETAR_SENHA("USUARIO:RESETAR_SENHA", true, "USUARIO", "Usuários", "Resetar senha"),
+    USUARIO_LER_COMPLETO("USUARIO:LER_COMPLETO", false, "USUARIO", "Usuários", "Ler informações completas"),
     ROLE_CRIAR("ROLE:CRIAR", true, "ROLE", "Perfis", "Criar"),
     ROLE_LISTAR("ROLE:LISTAR", false, "ROLE", "Perfis", "Listar"),
     ROLE_EDITAR("ROLE:EDITAR", true, "ROLE", "Perfis", "Editar"),

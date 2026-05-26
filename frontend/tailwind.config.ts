@@ -25,6 +25,8 @@ const config: Config = {
         secondary: '#6B72A6',
         error: '#BF3F3F',
         'action-primary': '#3FA697',
+        inactive: '#FACC15',
+        'inactive-bg': 'rgba(234, 179, 8, 0.15)',
       },
       animation: {
         'star-shine': 'star-shine 2s linear infinite alternate',

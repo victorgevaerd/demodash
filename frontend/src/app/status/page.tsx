@@ -28,6 +28,9 @@ export default function StatusPage() {
   const isSystemOperational =
     dependencies.database.status === 'healthy' && dependencies.webserver.status === 'healthy'
 
+  const db = dependencies.database
+  const ws = dependencies.webserver
+
   return (
     <div className="mx-auto max-w-4xl">
       <header className="mb-6">
@@ -37,7 +40,6 @@ export default function StatusPage() {
         </p>
       </header>
 
-      {/* Banner de Status Principal */}
       <div
         className={`mb-8 flex items-center rounded-lg p-4 ${
           isSystemOperational ? 'bg-green-500/10 text-green-300' : 'bg-error/10 text-error'
@@ -55,48 +57,61 @@ export default function StatusPage() {
         </span>
       </div>
 
-      {/* Grid de Cards */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <StatusCard
           title="API Backend (Webserver)"
           icon={<DnsIcon fontSize="inherit" />}
-          status={dependencies.webserver.status}
+          status={ws.status}
         >
-          <StatusRow
-            label="Provedor"
-            value={dependencies.webserver.provider ?? 'N/A'}
-          />
-          <StatusRow
-            label="Ambiente"
-            value={dependencies.webserver.environment}
-          />
-          <StatusRow
-            label="Versão"
-            value={dependencies.webserver.version}
-          />
-          <StatusRow
-            label="Timezone"
-            value={dependencies.webserver.timezone}
-          />
+          {ws.provider != null && (
+            <StatusRow
+              label="Provedor"
+              value={ws.provider}
+            />
+          )}
+          {ws.environment != null && (
+            <StatusRow
+              label="Ambiente"
+              value={ws.environment}
+            />
+          )}
+          {ws.version != null && (
+            <StatusRow
+              label="Versão"
+              value={ws.version}
+            />
+          )}
+          {ws.timezone != null && (
+            <StatusRow
+              label="Timezone"
+              value={ws.timezone}
+            />
+          )}
         </StatusCard>
 
         <StatusCard
           title="Banco de Dados"
           icon={<StorageIcon fontSize="inherit" />}
-          status={dependencies.database.status}
+          status={db.status}
         >
-          <StatusRow
-            label="Versão"
-            value={dependencies.database.version}
-          />
-          <StatusRow
-            label="Conexões (Abertas / Max)"
-            value={`${dependencies.database.opened_connections.toString()} / ${dependencies.database.max_connections.toString()}`}
-          />
-          <StatusRow
-            label="Latência"
-            value={`${dependencies.database.latency.toFixed(2)} ms`}
-          />
+          {db.version != null && (
+            <StatusRow
+              label="Versão"
+              value={db.version}
+            />
+          )}
+          {db.opened_connections != null && db.max_connections != null && (
+            <StatusRow
+              label="Conexões (Abertas / Max)"
+              value={`${db.opened_connections.toString()} / ${db.max_connections.toString()}`}
+            />
+          )}
+          {db.latency != null && (
+            <StatusRow
+              label="Latência"
+              value={`${db.latency.toFixed(2)} ms`}
+            />
+          )}
         </StatusCard>
       </div>
     </div>

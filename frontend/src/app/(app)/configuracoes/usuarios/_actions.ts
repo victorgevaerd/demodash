@@ -58,3 +58,34 @@ export async function solicitarResetSenhaUsuario(username: string) {
     path: `/v1/usuarios/${encodeURIComponent(username)}/resetar-senha`,
   })
 }
+
+export async function editarUsuario(
+  username: string,
+  payload: { username: string; email: string }
+) {
+  const result = await serverFetch<UsuarioItem>({
+    method: 'PATCH',
+    path: `/v1/usuarios/${encodeURIComponent(username)}`,
+    body: payload,
+  })
+  if (result.success) revalidatePath('/configuracoes/usuarios')
+  return result
+}
+
+export async function desativarUsuario(username: string) {
+  const result = await serverFetch<undefined>({
+    method: 'PATCH',
+    path: `/v1/usuarios/${encodeURIComponent(username)}/desativar`,
+  })
+  if (result.success) revalidatePath('/configuracoes/usuarios')
+  return result
+}
+
+export async function reativarUsuario(username: string) {
+  const result = await serverFetch<undefined>({
+    method: 'PATCH',
+    path: `/v1/usuarios/${encodeURIComponent(username)}/reativar`,
+  })
+  if (result.success) revalidatePath('/configuracoes/usuarios')
+  return result
+}

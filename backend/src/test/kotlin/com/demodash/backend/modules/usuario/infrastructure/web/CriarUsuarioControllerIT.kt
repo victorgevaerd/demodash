@@ -1,8 +1,8 @@
 package com.demodash.backend.modules.usuario.infrastructure.web
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
+import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.role.domain.model.Permissao
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
@@ -293,7 +293,7 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
                 assertThat(body.ativo).isFalse()
             })
 
-            val email = mailpitTestClient.aguardarUltimaMensagem()
+            val email = mailpitTestClient.aguardarMensagemPara("novomembro@test.com")
             assertThat(email).isNotNull()
             assertThat(email!!.assunto).isEqualTo("Ative sua conta DeMoDash")
             assertThat(email.paraPrincipal()).isEqualTo("novomembro@test.com")

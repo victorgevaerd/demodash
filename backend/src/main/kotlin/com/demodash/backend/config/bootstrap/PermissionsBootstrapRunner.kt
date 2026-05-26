@@ -1,6 +1,6 @@
 package com.demodash.backend.config.bootstrap
 
-import com.demodash.backend.modules.role.domain.model.Permissao
+import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.modules.role.infrastructure.persistence.entity.PermissionEntity
 import com.demodash.backend.modules.role.infrastructure.persistence.repository.PermissionJpaRepository
 import org.slf4j.LoggerFactory

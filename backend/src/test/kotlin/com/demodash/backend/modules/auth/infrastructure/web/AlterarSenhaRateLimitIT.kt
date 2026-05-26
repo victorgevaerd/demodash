@@ -33,8 +33,8 @@ class AlterarSenhaRateLimitIT : BaseIntegrationTest() {
     @Test
     @DisplayName("429: Deve bloquear na 4ª tentativa e retornar Retry-After")
     fun `deve bloquear na 4a tentativa e retornar Retry-After`() {
-        // application-integration-test.yml: login-capacity=3
-        // As 3 primeiras tentativas passam pelo rate limiter (retornam 422 por senha errada)
+        // application-integration-test.yml: login-capacity=4; @BeforeEach consome 1 token (login).
+        // As 3 tentativas abaixo consomem os 3 tokens restantes (retornam 422 por senha errada)
         val wrongBody = mapOf("senha_atual" to "senhaErrada", "senha_nova" to "NovaSenha123")
         repeat(3) {
             restTemplate.exchange(

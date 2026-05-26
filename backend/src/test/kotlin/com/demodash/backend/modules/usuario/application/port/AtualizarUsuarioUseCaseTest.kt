@@ -2,6 +2,7 @@ package com.demodash.backend.modules.usuario.application.port
 
 import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
+import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.application.impl.AtualizarUsuarioService
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
@@ -27,6 +28,9 @@ class AtualizarUsuarioUseCaseTest {
     @Mock
     private lateinit var usuarioRepository: UsuarioRepository
 
+    @Mock
+    private lateinit var membroRepository: MembroRepository
+
     private lateinit var atualizarUsuarioUseCase: AtualizarUsuarioUseCase
 
     companion object {
@@ -50,7 +54,7 @@ class AtualizarUsuarioUseCaseTest {
 
     @BeforeEach
     fun setupMocks() {
-        atualizarUsuarioUseCase = AtualizarUsuarioService(usuarioRepository, fixedClock)
+        atualizarUsuarioUseCase = AtualizarUsuarioService(usuarioRepository, membroRepository, fixedClock)
     }
 
     @Test
@@ -63,13 +67,13 @@ class AtualizarUsuarioUseCaseTest {
         whenever(usuarioRepository.findByEmail("novo@email.com")).thenReturn(null)
         whenever(usuarioRepository.update(any<Usuario>())).thenAnswer { it.getArgument(0) }
 
-        val usuarioAtualizado = atualizarUsuarioUseCase.execute("userOriginal", command)
+        val result = atualizarUsuarioUseCase.execute("userOriginal", command)
 
-        assertThat(usuarioAtualizado.id).isEqualTo(FAKE_UUID_USER_A)
-        assertThat(usuarioAtualizado.username).isEqualTo("userNovo")
-        assertThat(usuarioAtualizado.email).isEqualTo("novo@email.com")
-        assertThat(usuarioAtualizado.passwordHash).isEqualTo("hash_senha123")
-        assertThat(usuarioAtualizado.updatedAt > usuarioAtualizado.createdAt).isTrue
+        assertThat(result.usuario.id).isEqualTo(FAKE_UUID_USER_A)
+        assertThat(result.usuario.username).isEqualTo("userNovo")
+        assertThat(result.usuario.email).isEqualTo("novo@email.com")
+        assertThat(result.usuario.passwordHash).isEqualTo("hash_senha123")
+        assertThat(result.usuario.updatedAt > result.usuario.createdAt).isTrue
         verify(usuarioRepository).update(any<Usuario>())
     }
 
@@ -83,12 +87,12 @@ class AtualizarUsuarioUseCaseTest {
         whenever(usuarioRepository.findByEmail("email.parcial@email.com")).thenReturn(null)
         whenever(usuarioRepository.update(any<Usuario>())).thenAnswer { it.getArgument(0) }
 
-        val usuarioAtualizado = atualizarUsuarioUseCase.execute("userOriginal", command)
+        val result = atualizarUsuarioUseCase.execute("userOriginal", command)
 
-        assertThat(usuarioAtualizado.username).isEqualTo("userOriginal")
-        assertThat(usuarioAtualizado.email).isEqualTo("email.parcial@email.com")
-        assertThat(usuarioAtualizado.passwordHash).isEqualTo("hash_senha123")
-        assertThat(usuarioAtualizado.updatedAt > usuarioAtualizado.createdAt).isTrue
+        assertThat(result.usuario.username).isEqualTo("userOriginal")
+        assertThat(result.usuario.email).isEqualTo("email.parcial@email.com")
+        assertThat(result.usuario.passwordHash).isEqualTo("hash_senha123")
+        assertThat(result.usuario.updatedAt > result.usuario.createdAt).isTrue
         verify(usuarioRepository, never()).findByUsername("userOriginal")
         verify(usuarioRepository).update(any<Usuario>())
     }
@@ -178,10 +182,10 @@ class AtualizarUsuarioUseCaseTest {
         whenever(usuarioRepository.findOneByUsername("userOriginal")).thenReturn(usuarioOriginal)
         whenever(usuarioRepository.update(any<Usuario>())).thenAnswer { it.getArgument(0) }
 
-        val usuarioAtualizado = atualizarUsuarioUseCase.execute("userOriginal", command)
+        val result = atualizarUsuarioUseCase.execute("userOriginal", command)
 
-        assertThat(usuarioAtualizado.username).isEqualTo("USERORIGINAL")
-        assertThat(usuarioAtualizado.updatedAt > usuarioAtualizado.createdAt).isTrue
+        assertThat(result.usuario.username).isEqualTo("USERORIGINAL")
+        assertThat(result.usuario.updatedAt > result.usuario.createdAt).isTrue
         verify(usuarioRepository, never()).findByUsername("USERORIGINAL")
         verify(usuarioRepository).update(any<Usuario>())
     }
@@ -194,10 +198,10 @@ class AtualizarUsuarioUseCaseTest {
         whenever(usuarioRepository.findOneByUsername("userOriginal")).thenReturn(usuarioOriginal)
         whenever(usuarioRepository.update(any<Usuario>())).thenAnswer { it.getArgument(0) }
 
-        val usuarioAtualizado = atualizarUsuarioUseCase.execute("userOriginal", command)
+        val result = atualizarUsuarioUseCase.execute("userOriginal", command)
 
-        assertThat(usuarioAtualizado.email).isEqualTo("ORIGINAL@EMAIL.COM")
-        assertThat(usuarioAtualizado.updatedAt > usuarioAtualizado.createdAt).isTrue
+        assertThat(result.usuario.email).isEqualTo("ORIGINAL@EMAIL.COM")
+        assertThat(result.usuario.updatedAt > result.usuario.createdAt).isTrue
         verify(usuarioRepository, never()).findByEmail("ORIGINAL@EMAIL.COM")
         verify(usuarioRepository).update(any<Usuario>())
     }
