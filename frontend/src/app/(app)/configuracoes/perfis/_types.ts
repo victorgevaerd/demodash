@@ -28,3 +28,10 @@ export type PageResponse<T> = {
   number: number
   size: number
 }
+
+export type UsuarioResumo = {
+  id: string
+  username: string
+  email: string
+  ativo: boolean
+}

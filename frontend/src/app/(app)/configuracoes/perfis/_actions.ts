@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 
 import { serverFetch } from '@/lib/api/server-fetch'
 
-import type { PageResponse, PermissionItem, RoleItem, RolePayload } from './_types'
+import type { PageResponse, PermissionItem, RoleItem, RolePayload, UsuarioResumo } from './_types'
 
 // Backend usa Jackson com PropertyNamingStrategies.SNAKE_CASE —
 // permissionIds (camelCase) precisa virar permission_ids na wire.
@@ -64,5 +64,22 @@ export async function deletarRole(id: string) {
     path: `/v1/roles/${id}`,
   })
   if (result.success) revalidatePath('/configuracoes/perfis')
+  return result
+}
+
+export async function listarUsuariosDoRole(id: string) {
+  return serverFetch<UsuarioResumo[]>({
+    method: 'GET',
+    path: `/v1/roles/${id}/usuarios`,
+  })
+}
+
+export async function atualizarUsuariosDoRole(id: string, usuarioIds: string[]) {
+  const result = await serverFetch<undefined>({
+    method: 'PUT',
+    path: `/v1/roles/${id}/usuarios`,
+    body: { usuario_ids: usuarioIds },
+  })
+  if (result.success) revalidatePath(`/configuracoes/perfis/${id}`)
   return result
 }

@@ -50,4 +50,9 @@ interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
     fun findEmailsByRoleId(
         @Param("roleId") roleId: java.util.UUID,
     ): List<String>
+
+    @Query("SELECT u FROM UsuarioEntity u JOIN u.roles r WHERE r.id = :roleId")
+    fun findAllByRoleId(
+        @Param("roleId") roleId: UUID,
+    ): List<UsuarioEntity>
 }

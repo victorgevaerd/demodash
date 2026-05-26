@@ -252,12 +252,12 @@ export function UsuarioForm({ roles, isSuperuser }: Readonly<Props>) {
         {roles.length === 0 ? (
           <p className="text-sm text-text-secondary">
             Nenhum perfil disponível.{' '}
-            <a
+            <Link
               href="/configuracoes/perfis/novo"
               className="text-brand-primary hover:underline"
             >
               Criar perfil
-            </a>
+            </Link>
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
