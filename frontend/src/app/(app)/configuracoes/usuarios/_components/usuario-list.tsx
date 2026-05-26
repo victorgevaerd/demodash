@@ -4,6 +4,7 @@ import PersonAddOutlined from '@mui/icons-material/PersonAddOutlined'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { SkeletonList } from '@/components/ui/skeleton'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
@@ -96,14 +97,7 @@ export function UsuarioListClient({ me }: Readonly<Props>) {
       </div>
 
       {isLoading ? (
-        <div className="space-y-2">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-12 animate-pulse rounded-lg bg-surface"
-            />
-          ))}
-        </div>
+        <SkeletonList />
       ) : usuarios.length === 0 ? (
         <p className="py-8 text-center text-sm text-text-secondary">
           {incluirInativos ? 'Nenhum usuário encontrado.' : 'Nenhum usuário ativo encontrado.'}
