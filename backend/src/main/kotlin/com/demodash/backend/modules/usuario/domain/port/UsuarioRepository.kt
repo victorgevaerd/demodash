@@ -35,5 +35,7 @@ interface UsuarioRepository {
 
     fun findEmailsByRoleId(roleId: UUID): List<String>
 
+    fun findEmailsByIds(ids: Collection<UUID>): List<String>
+
     fun findActiveUsersByRoleId(roleId: UUID): List<Usuario>
 }

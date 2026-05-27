@@ -51,6 +51,11 @@ interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
         @Param("roleId") roleId: UUID,
     ): List<String>
 
+    @Query("SELECT u.email FROM UsuarioEntity u WHERE u.id IN :ids")
+    fun findEmailsByIds(
+        @Param("ids") ids: Collection<UUID>,
+    ): List<String>
+
     @Query(
         value = """
             SELECT u.*

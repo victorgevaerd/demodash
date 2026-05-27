@@ -88,6 +88,9 @@ class UsuarioRepositoryImpl(
 
     override fun findEmailsByRoleId(roleId: UUID): List<String> = jpaRepository.findEmailsByRoleId(roleId)
 
+    override fun findEmailsByIds(ids: Collection<UUID>): List<String> =
+        if (ids.isEmpty()) emptyList() else jpaRepository.findEmailsByIds(ids)
+
     override fun findActiveUsersByRoleId(roleId: UUID): List<Usuario> =
         jpaRepository.findActiveUsersByRoleId(roleId).map { mapper.toDomain(it) }
 }

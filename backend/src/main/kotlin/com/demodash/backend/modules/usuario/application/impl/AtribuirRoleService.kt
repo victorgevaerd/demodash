@@ -22,7 +22,7 @@ class AtribuirRoleService(
     fun atribuirRoles(
         usuarioId: UUID,
         roleIds: Set<UUID>,
-    ) {
+    ): Boolean {
         val now = Timestamp.from(clock.instant())
 
         val activeRoleIds =
@@ -33,7 +33,10 @@ class AtribuirRoleService(
                     usuarioId,
                 ).toSet()
 
-        (activeRoleIds - roleIds).forEach { roleId ->
+        val removidos = activeRoleIds - roleIds
+        val adicionados = roleIds - activeRoleIds
+
+        removidos.forEach { roleId ->
             jdbcTemplate.update(
                 "UPDATE demodash.TB_USUARIO_ROLES SET DATA_FIM = ? WHERE USUARIO_ID = ? AND ROLE_ID = ? AND DATA_FIM IS NULL",
                 now,
@@ -42,7 +45,7 @@ class AtribuirRoleService(
             )
         }
 
-        (roleIds - activeRoleIds).forEach { roleId ->
+        adicionados.forEach { roleId ->
             jdbcTemplate.update(
                 "INSERT INTO demodash.TB_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, ?)",
                 UUID.randomUUID(),
@@ -51,6 +54,8 @@ class AtribuirRoleService(
                 now,
             )
         }
+
+        return removidos.isNotEmpty() || adicionados.isNotEmpty()
     }
 
     /**
@@ -61,7 +66,7 @@ class AtribuirRoleService(
     fun definirUsuariosDoRole(
         roleId: UUID,
         usuarioIds: Set<UUID>,
-    ) {
+    ): Set<UUID> {
         val now = Timestamp.from(clock.instant())
 
         val activeUsuarioIds =
@@ -72,7 +77,10 @@ class AtribuirRoleService(
                     roleId,
                 ).toSet()
 
-        (activeUsuarioIds - usuarioIds).forEach { usuarioId ->
+        val removidos = activeUsuarioIds - usuarioIds
+        val adicionados = usuarioIds - activeUsuarioIds
+
+        removidos.forEach { usuarioId ->
             jdbcTemplate.update(
                 "UPDATE demodash.TB_USUARIO_ROLES SET DATA_FIM = ? WHERE ROLE_ID = ? AND USUARIO_ID = ? AND DATA_FIM IS NULL",
                 now,
@@ -81,7 +89,7 @@ class AtribuirRoleService(
             )
         }
 
-        (usuarioIds - activeUsuarioIds).forEach { usuarioId ->
+        adicionados.forEach { usuarioId ->
             jdbcTemplate.update(
                 "INSERT INTO demodash.TB_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, ?)",
                 UUID.randomUUID(),
@@ -90,5 +98,7 @@ class AtribuirRoleService(
                 now,
             )
         }
+
+        return removidos + adicionados
     }
 }

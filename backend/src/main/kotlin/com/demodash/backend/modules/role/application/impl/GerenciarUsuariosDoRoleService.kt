@@ -17,6 +17,7 @@ class GerenciarUsuariosDoRoleService(
     private val usuarioRepository: UsuarioRepository,
     private val validarAtribuicaoRoleService: ValidarAtribuicaoRoleService,
     private val atribuirRoleService: AtribuirRoleService,
+    private val sessionInvalidacaoService: SessionInvalidacaoService,
 ) : GerenciarUsuariosDoRoleUseCase {
     override fun listarUsuarios(roleId: UUID): List<Usuario> {
         roleRepository.findById(roleId) ?: throw ResourceNotFoundException("Perfil", roleId.toString())
@@ -30,6 +31,9 @@ class GerenciarUsuariosDoRoleService(
         callerSuperuser: Boolean,
     ) {
         validarAtribuicaoRoleService.validar(setOf(roleId), callerSuperuser)
-        atribuirRoleService.definirUsuariosDoRole(roleId, usuarioIds)
+        val afetados = atribuirRoleService.definirUsuariosDoRole(roleId, usuarioIds)
+        if (afetados.isNotEmpty()) {
+            sessionInvalidacaoService.invalidarSessoesDosUsuarios(usuarioRepository.findEmailsByIds(afetados))
+        }
     }
 }
