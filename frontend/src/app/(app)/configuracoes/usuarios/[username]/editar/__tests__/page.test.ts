@@ -78,7 +78,7 @@ async function renderPage(username: string) {
 }
 
 describe('EditarUsuarioPage', () => {
-  it('redireciona para /login quando não há sessão', async () => {
+  it('redireciona para limpeza de sessão quando /v1/me retorna 401 (sessão inválida)', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValueOnce({
       ok: false,
       status: 401,
@@ -87,7 +87,7 @@ describe('EditarUsuarioPage', () => {
 
     await renderPage('alvo')
 
-    expect(redirect).toHaveBeenCalledWith('/login')
+    expect(redirect).toHaveBeenCalledWith('/api/sessao/limpar?para=/login')
   })
 
   it('redireciona para detalhe quando caller não tem USUARIO:EDITAR e não é self', async () => {

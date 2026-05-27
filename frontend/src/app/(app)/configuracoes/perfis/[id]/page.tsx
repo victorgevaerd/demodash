@@ -7,7 +7,7 @@ import { listarUsuarios } from '@/app/(app)/configuracoes/usuarios/_actions'
 import { Breadcrumbs } from '@/components/app/breadcrumbs'
 import { Permissions, SystemPermissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 
 import { buscarRole, listarUsuariosDoRole } from '../_actions'
 import { RoleUsuariosEditor } from '../_components/role-usuarios-editor'
@@ -17,8 +17,7 @@ export default async function PerfilDetailPage({
   params,
 }: Readonly<{ params: Promise<{ id: string }> }>) {
   const { id } = await params
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
   if (!hasAuthority(me, Permissions.ROLE_LISTAR)) redirect('/configuracoes')
 
   const [roleResult, usuariosDoRoleResult, todosUsuariosResult] = await Promise.all([

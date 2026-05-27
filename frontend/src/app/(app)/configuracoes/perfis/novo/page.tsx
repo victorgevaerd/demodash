@@ -5,14 +5,13 @@ import { redirect } from 'next/navigation'
 import { Breadcrumbs } from '@/components/app/breadcrumbs'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 
 import { listarPermissions } from '../_actions'
 import { RoleForm } from '../_components/role-form'
 
 export default async function NovoPerfilPage() {
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
   if (!hasAuthority(me, Permissions.ROLE_CRIAR)) redirect('/configuracoes/perfis')
 
   const permissionsResult = await listarPermissions()

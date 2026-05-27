@@ -1,7 +1,7 @@
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 import { buildRedirectUrl } from '@/utils/redirect'
 
 import { AppShell } from './_components/app-shell'
@@ -29,8 +29,7 @@ export default async function AppLayout({ children }: Readonly<{ children: React
     return <>{children}</>
   }
 
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
 
   return <AppShell me={me}>{children}</AppShell>
 }

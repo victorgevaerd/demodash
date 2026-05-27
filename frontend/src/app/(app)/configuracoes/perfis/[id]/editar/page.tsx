@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { Breadcrumbs } from '@/components/app/breadcrumbs'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 
 import { buscarRole, listarPermissions } from '../../_actions'
 import { RoleForm } from '../../_components/role-form'
@@ -14,8 +14,7 @@ export default async function EditarPerfilPage({
   params,
 }: Readonly<{ params: Promise<{ id: string }> }>) {
   const { id } = await params
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
   if (!hasAuthority(me, Permissions.ROLE_EDITAR)) redirect('/configuracoes/perfis')
 
   const [roleResult, permissionsResult] = await Promise.all([buscarRole(id), listarPermissions()])

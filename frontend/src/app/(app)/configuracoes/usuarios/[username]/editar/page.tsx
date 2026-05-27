@@ -6,15 +6,14 @@ import { buscarUsuario } from '@/app/(app)/configuracoes/usuarios/_actions'
 import { Breadcrumbs } from '@/components/app/breadcrumbs'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 
 import { EditarUsuarioForm } from './_components/editar-usuario-form'
 
 type Props = { params: Promise<{ username: string }> }
 
 export default async function EditarUsuarioPage({ params }: Props) {
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
 
   const { username } = await params
 

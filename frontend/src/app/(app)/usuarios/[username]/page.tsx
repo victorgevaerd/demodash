@@ -12,7 +12,7 @@ import { StatusMembroBadge } from '@/app/(app)/configuracoes/usuarios/_component
 import { UsuarioRolesEditor } from '@/app/(app)/configuracoes/usuarios/_components/usuario-roles-editor'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 import { formatDate } from '@/utils/formatters'
 
 import { UsuarioActionsMenu } from './_components/usuario-actions-menu'
@@ -20,8 +20,7 @@ import { UsuarioActionsMenu } from './_components/usuario-actions-menu'
 type Props = { params: Promise<{ username: string }> }
 
 export default async function UsuarioDetailPage({ params }: Props) {
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
 
   const { username } = await params
   const [result, rolesAtribuidas, rolesDisponiveis] = await Promise.all([
