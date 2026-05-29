@@ -4,10 +4,10 @@ databaseChangeLog:
       author: Desenvolvimento
       changes:
         - dropPrimaryKey:
-            tableName: TB_USUARIO_ROLES
+            tableName: RL_USUARIO_ROLES
             constraintName: PK_USUARIO_ROLES
         - addColumn:
-            tableName: TB_USUARIO_ROLES
+            tableName: RL_USUARIO_ROLES
             columns:
               - column:
                   name: ID
@@ -28,12 +28,12 @@ databaseChangeLog:
                   type: timestamptz
                   remarks: Instante em que o perfil foi desatribuído. Nulo indica atribuição ainda ativa.
         - addPrimaryKey:
-            tableName: TB_USUARIO_ROLES
+            tableName: RL_USUARIO_ROLES
             columnNames: ID
             constraintName: PK_USUARIO_ROLES
         - sql:
             sql: >
               CREATE UNIQUE INDEX UQ_USUARIO_ROLE_ATIVO
-              ON demodash.TB_USUARIO_ROLES (USUARIO_ID, ROLE_ID)
+              ON demodash.RL_USUARIO_ROLES (USUARIO_ID, ROLE_ID)
               WHERE DATA_FIM IS NULL
             remarks: Garante que cada par (usuário, perfil) tenha no máximo uma atribuição ativa por vez.

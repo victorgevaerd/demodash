@@ -28,7 +28,7 @@ class AtribuirRoleService(
         val activeRoleIds =
             jdbcTemplate
                 .queryForList(
-                    "SELECT ROLE_ID FROM demodash.TB_USUARIO_ROLES WHERE USUARIO_ID = ? AND DATA_FIM IS NULL",
+                    "SELECT ROLE_ID FROM demodash.RL_USUARIO_ROLES WHERE USUARIO_ID = ? AND DATA_FIM IS NULL",
                     UUID::class.java,
                     usuarioId,
                 ).toSet()
@@ -38,7 +38,7 @@ class AtribuirRoleService(
 
         removidos.forEach { roleId ->
             jdbcTemplate.update(
-                "UPDATE demodash.TB_USUARIO_ROLES SET DATA_FIM = ? WHERE USUARIO_ID = ? AND ROLE_ID = ? AND DATA_FIM IS NULL",
+                "UPDATE demodash.RL_USUARIO_ROLES SET DATA_FIM = ? WHERE USUARIO_ID = ? AND ROLE_ID = ? AND DATA_FIM IS NULL",
                 now,
                 usuarioId,
                 roleId,
@@ -47,7 +47,7 @@ class AtribuirRoleService(
 
         adicionados.forEach { roleId ->
             jdbcTemplate.update(
-                "INSERT INTO demodash.TB_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, ?)",
+                "INSERT INTO demodash.RL_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, ?)",
                 UUID.randomUUID(),
                 usuarioId,
                 roleId,
@@ -72,7 +72,7 @@ class AtribuirRoleService(
         val activeUsuarioIds =
             jdbcTemplate
                 .queryForList(
-                    "SELECT USUARIO_ID FROM demodash.TB_USUARIO_ROLES WHERE ROLE_ID = ? AND DATA_FIM IS NULL",
+                    "SELECT USUARIO_ID FROM demodash.RL_USUARIO_ROLES WHERE ROLE_ID = ? AND DATA_FIM IS NULL",
                     UUID::class.java,
                     roleId,
                 ).toSet()
@@ -82,7 +82,7 @@ class AtribuirRoleService(
 
         removidos.forEach { usuarioId ->
             jdbcTemplate.update(
-                "UPDATE demodash.TB_USUARIO_ROLES SET DATA_FIM = ? WHERE ROLE_ID = ? AND USUARIO_ID = ? AND DATA_FIM IS NULL",
+                "UPDATE demodash.RL_USUARIO_ROLES SET DATA_FIM = ? WHERE ROLE_ID = ? AND USUARIO_ID = ? AND DATA_FIM IS NULL",
                 now,
                 roleId,
                 usuarioId,
@@ -91,7 +91,7 @@ class AtribuirRoleService(
 
         adicionados.forEach { usuarioId ->
             jdbcTemplate.update(
-                "INSERT INTO demodash.TB_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, ?)",
+                "INSERT INTO demodash.RL_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, ?)",
                 UUID.randomUUID(),
                 usuarioId,
                 roleId,

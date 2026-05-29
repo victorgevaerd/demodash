@@ -25,7 +25,7 @@ class RoleEntity(
     val sistema: Boolean,
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-        name = "TB_ROLE_PERMISSIONS",
+        name = "RL_ROLE_PERMISSIONS",
         joinColumns = [JoinColumn(name = "ROLE_ID")],
         inverseJoinColumns = [JoinColumn(name = "PERMISSION_ID")],
     )

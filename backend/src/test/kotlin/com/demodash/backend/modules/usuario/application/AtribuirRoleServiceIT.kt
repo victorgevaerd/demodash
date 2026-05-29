@@ -35,14 +35,14 @@ class AtribuirRoleServiceIT : BaseIntegrationTest() {
 
     private fun countAtivas(usuarioId: UUID) =
         jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM demodash.TB_USUARIO_ROLES WHERE USUARIO_ID = ? AND DATA_FIM IS NULL",
+            "SELECT COUNT(*) FROM demodash.RL_USUARIO_ROLES WHERE USUARIO_ID = ? AND DATA_FIM IS NULL",
             Long::class.java,
             usuarioId,
         )!!
 
     private fun countTotal(usuarioId: UUID) =
         jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM demodash.TB_USUARIO_ROLES WHERE USUARIO_ID = ?",
+            "SELECT COUNT(*) FROM demodash.RL_USUARIO_ROLES WHERE USUARIO_ID = ?",
             Long::class.java,
             usuarioId,
         )!!
@@ -54,7 +54,7 @@ class AtribuirRoleServiceIT : BaseIntegrationTest() {
 
         val dataInicio =
             jdbcTemplate.queryForObject(
-                "SELECT DATA_INICIO FROM demodash.TB_USUARIO_ROLES WHERE USUARIO_ID = ? AND ROLE_ID = ? AND DATA_FIM IS NULL",
+                "SELECT DATA_INICIO FROM demodash.RL_USUARIO_ROLES WHERE USUARIO_ID = ? AND ROLE_ID = ? AND DATA_FIM IS NULL",
                 java.sql.Timestamp::class.java,
                 usuarioId,
                 roleId1,
@@ -75,7 +75,7 @@ class AtribuirRoleServiceIT : BaseIntegrationTest() {
 
         val dataFim =
             jdbcTemplate.queryForObject(
-                "SELECT DATA_FIM FROM demodash.TB_USUARIO_ROLES WHERE USUARIO_ID = ?",
+                "SELECT DATA_FIM FROM demodash.RL_USUARIO_ROLES WHERE USUARIO_ID = ?",
                 java.sql.Timestamp::class.java,
                 usuarioId,
             )
@@ -89,7 +89,7 @@ class AtribuirRoleServiceIT : BaseIntegrationTest() {
 
         assertThrows<DataIntegrityViolationException> {
             jdbcTemplate.update(
-                "INSERT INTO demodash.TB_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, timezone('utc', now()))",
+                "INSERT INTO demodash.RL_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, timezone('utc', now()))",
                 UUID.randomUUID(),
                 usuarioId,
                 roleId1,

@@ -25,7 +25,8 @@ import java.util.UUID
 @ExtendWith(MockitoExtension::class)
 @DisplayName("AtribuirRoleService")
 class AtribuirRoleServiceTest {
-    @Mock private lateinit var jdbcTemplate: JdbcTemplate
+    @Mock
+    private lateinit var jdbcTemplate: JdbcTemplate
 
     private val fixedClock = Clock.fixed(Instant.parse("2025-01-01T10:00:00Z"), ZoneId.of("UTC"))
     private lateinit var service: AtribuirRoleService
@@ -62,7 +63,7 @@ class AtribuirRoleServiceTest {
 
             assertThat(changed).isTrue()
             verify(jdbcTemplate, times(2)).update(
-                argThat<String> { contains("INSERT") && contains("TB_USUARIO_ROLES") },
+                argThat<String> { contains("INSERT") && contains("RL_USUARIO_ROLES") },
                 any(),
                 eq(usuarioId),
                 any<UUID>(),
@@ -91,7 +92,7 @@ class AtribuirRoleServiceTest {
                 eq(roleId1),
             )
             verify(jdbcTemplate).update(
-                argThat<String> { contains("INSERT") && contains("TB_USUARIO_ROLES") },
+                argThat<String> { contains("INSERT") && contains("RL_USUARIO_ROLES") },
                 any(),
                 eq(usuarioId),
                 eq(roleId2),

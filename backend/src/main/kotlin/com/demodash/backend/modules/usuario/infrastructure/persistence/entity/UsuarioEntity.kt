@@ -37,10 +37,10 @@ data class UsuarioEntity(
     val createdAt: Instant,
     @Column(name = "UPDATED_AT", nullable = false)
     val updatedAt: Instant,
-    // Read-only: writes em TB_USUARIO_ROLES são feitas via AtribuirRoleService.
+    // Read-only: writes em RL_USUARIO_ROLES são feitas via AtribuirRoleService.
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-        name = "TB_USUARIO_ROLES",
+        name = "RL_USUARIO_ROLES",
         joinColumns = [JoinColumn(name = "USUARIO_ID", insertable = false, updatable = false)],
         inverseJoinColumns = [JoinColumn(name = "ROLE_ID", insertable = false, updatable = false)],
     )

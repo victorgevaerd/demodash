@@ -5,7 +5,7 @@ databaseChangeLog:
       changes:
         - createTable:
             tableName: TB_PERMISSIONS
-            remarks: Tabela de permissões do sistema RBAC. Populada via seed Liquibase; não editável via API.
+            remarks: Tabela de permissões do sistema RBAC. Populada via seed no Bootstrap da aplicação; não editável via API.
             columns:
               - column:
                   name: ID
