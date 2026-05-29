@@ -76,7 +76,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
                   )}
                 </td>
                 <td className="py-3 pr-4 text-text-secondary">{role.descricao ?? '—'}</td>
-                <td className="py-3 pr-4 text-text-secondary">{role.permissions.length}</td>
+                <td className="py-3 pr-4 text-text-secondary">{role.permissions?.length ?? '—'}</td>
                 {(canEdit || canDelete) && (
                   <td className="py-3">
                     <div className="flex gap-3">
@@ -130,7 +130,9 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
               )}
             </div>
             {role.descricao && <p className="mb-2 text-sm text-text-secondary">{role.descricao}</p>}
-            <p className="text-xs text-text-secondary">{role.permissions.length} permissão(ões)</p>
+            <p className="text-xs text-text-secondary">
+              {role.permissions?.length ?? '—'} permissão(ões)
+            </p>
             {(canEdit || canDelete) && (me.superuser || !role.sistema) && (
               <div className="mt-3 flex gap-2">
                 {canEdit && (

@@ -32,9 +32,8 @@ export default async function PerfilDetailPage({
   }
 
   const role = roleResult.data
-  const roleHasSystemPermissions = role.permissions.some(p =>
-    SystemPermissions.has(p.nome as never)
-  )
+  const roleHasSystemPermissions =
+    role.permissions?.some(p => SystemPermissions.has(p.nome as never)) ?? true
   const canListUsers = me.superuser || hasAuthority(me, Permissions.USUARIO_LISTAR)
   const canEditUsers =
     (me.superuser || hasAuthority(me, Permissions.USUARIO_EDITAR)) &&
@@ -104,7 +103,9 @@ export default async function PerfilDetailPage({
               <div>
                 <dt className="text-xs text-text-secondary">Permissões</dt>
                 <dd className="mt-1.5">
-                  {role.permissions.length === 0 ? (
+                  {!role.permissions ? (
+                    <p className="text-sm text-text-secondary">Informações restritas.</p>
+                  ) : role.permissions.length === 0 ? (
                     <p className="text-sm text-text-secondary">Nenhuma permissão atribuída.</p>
                   ) : (
                     <div className="flex flex-wrap gap-1.5">

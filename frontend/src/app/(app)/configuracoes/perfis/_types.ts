@@ -16,7 +16,7 @@ export type RoleItem = {
   nome: string
   descricao: string | null
   sistema: boolean
-  permissions: PermissionItem[]
+  permissions: PermissionItem[] | null
   created_at: string
   updated_at: string
 }

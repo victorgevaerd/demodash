@@ -11,29 +11,31 @@ import { mapUsuarioError } from '@/lib/api/error-mapper'
 
 import { editarUsuario } from '../_actions'
 
-const schema = z.object({
-  username: z
-    .string()
-    .min(3, 'Mínimo 3 caracteres.')
-    .max(30, 'Máximo 30 caracteres.')
-    .regex(/^[a-z0-9_.-]+$/, 'Apenas letras minúsculas, números, ponto, hífen e underscore.'),
-  email: z.email('Email inválido.'),
-})
+const usernameSchema = z
+  .string()
+  .min(3, 'Mínimo 3 caracteres.')
+  .max(30, 'Máximo 30 caracteres.')
+  .regex(/^[a-z0-9_.-]+$/, 'Apenas letras minúsculas, números, ponto, hífen e underscore.')
+
+const schemaComEmail = z.object({ username: usernameSchema, email: z.email('Email inválido.') })
+const schemaSemEmail = z.object({ username: usernameSchema })
 
 type Props = {
   currentUsername: string
-  currentEmail: string
+  currentEmail?: string | null
 }
 
 export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Props>) {
   const router = useRouter()
+  const hasEmail = currentEmail != null
 
-  const [values, setValues] = useState({ username: currentUsername, email: currentEmail })
+  const [values, setValues] = useState({ username: currentUsername, email: currentEmail ?? '' })
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({})
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
+  const schema = hasEmail ? schemaComEmail : schemaSemEmail
   const validation = schema.safeParse(values)
   const clientError = !validation.success ? validation.error : null
 
@@ -54,7 +56,7 @@ export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Pr
 
     const parsed = schema.safeParse(values)
     if (!parsed.success) {
-      setTouched({ username: true, email: true })
+      setTouched(hasEmail ? { username: true, email: true } : { username: true })
       return
     }
 
@@ -64,7 +66,7 @@ export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Pr
 
     const result = await editarUsuario(currentUsername, {
       username: values.username.trim(),
-      email: values.email.trim(),
+      ...(hasEmail ? { email: values.email.trim() } : {}),
     })
 
     setPending(false)
@@ -104,17 +106,21 @@ export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Pr
         errorMessage={serverErrors.username ?? clientErrorFor('username')}
         aria-invalid={!!(serverErrors.username ?? clientErrorFor('username'))}
       />
-      <FormInput
-        label="Email"
-        name="email"
-        type="email"
-        isRequired
-        placeholder="email@exemplo.com"
-        value={values.email}
-        onChange={handleField('email')}
-        errorMessage={serverErrors.email ?? clientErrorFor('email')}
-        aria-invalid={!!(serverErrors.email ?? clientErrorFor('email'))}
-      />
+      {hasEmail ? (
+        <FormInput
+          label="Email"
+          name="email"
+          type="email"
+          isRequired
+          placeholder="email@exemplo.com"
+          value={values.email}
+          onChange={handleField('email')}
+          errorMessage={serverErrors.email ?? clientErrorFor('email')}
+          aria-invalid={!!(serverErrors.email ?? clientErrorFor('email'))}
+        />
+      ) : (
+        <p className="text-sm text-text-secondary">Email não disponível.</p>
+      )}
 
       <div className="flex gap-3 pt-2">
         <Link

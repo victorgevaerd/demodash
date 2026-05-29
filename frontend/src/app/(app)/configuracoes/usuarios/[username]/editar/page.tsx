@@ -51,7 +51,7 @@ export default async function EditarUsuarioPage({ params }: Props) {
         <div className="rounded-xl border border-white/10 bg-surface p-6">
           <EditarUsuarioForm
             currentUsername={usuario.username}
-            currentEmail={usuario.email}
+            currentEmail={usuario.email ?? undefined}
           />
         </div>
       </div>

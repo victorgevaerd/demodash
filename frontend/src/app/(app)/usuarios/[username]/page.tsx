@@ -88,10 +88,12 @@ export default async function UsuarioDetailPage({ params }: Props) {
                   <dd className="mt-0.5 text-sm text-text-primary">{usuario.nome}</dd>
                 </div>
               )}
-              <div>
-                <dt className="text-xs text-text-secondary">Email</dt>
-                <dd className="mt-0.5 text-sm text-text-primary">{usuario.email}</dd>
-              </div>
+              {canSeeSensitive && (
+                <div>
+                  <dt className="text-xs text-text-secondary">Email</dt>
+                  <dd className="mt-0.5 text-sm text-text-primary">{usuario.email}</dd>
+                </div>
+              )}
               <div className="flex flex-wrap items-start gap-6">
                 <div>
                   <dt className="text-xs text-text-secondary">Situação</dt>
@@ -144,8 +146,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
           ) : (
             <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-surface px-5 py-4 text-sm text-text-secondary">
               <InfoOutlined fontSize="small" />
-              Informações restritas — requer permissão{' '}
-              <code className="rounded bg-white/5 px-1 py-0.5 text-xs">USUARIO:LER_COMPLETO</code>
+              Informações restritas
             </div>
           )}
 

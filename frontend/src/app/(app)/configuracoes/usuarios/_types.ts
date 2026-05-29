@@ -11,7 +11,7 @@ export type RoleResumo = {
 export type UsuarioItem = {
   id: string
   username: string
-  email: string
+  email?: string | null
   nome?: string | null
   ativo: boolean
   superuser: boolean

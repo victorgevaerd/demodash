@@ -470,7 +470,7 @@ class RoleControllerIT : BaseIntegrationTest() {
             assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
             val permIds =
                 response.body!!
-                    .permissions
+                    .permissions!!
                     .map { it.id }
                     .toSet()
             assertThat(permIds).contains(permSistema.id)

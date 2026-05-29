@@ -61,7 +61,7 @@ export async function solicitarResetSenhaUsuario(username: string) {
 
 export async function editarUsuario(
   username: string,
-  payload: { username: string; email: string }
+  payload: { username: string; email?: string }
 ) {
   const result = await serverFetch<UsuarioItem>({
     method: 'PATCH',

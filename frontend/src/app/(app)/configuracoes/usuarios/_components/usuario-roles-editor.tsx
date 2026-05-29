@@ -11,7 +11,7 @@ import { atualizarRolesDoUsuario } from '../_actions'
 import type { RoleResumo } from '../_types'
 
 function roleTemPermissaoSistema(role: RoleItem): boolean {
-  return role.permissions.some(p => SystemPermissions.has(p.nome as never))
+  return role.permissions?.some(p => SystemPermissions.has(p.nome as never)) ?? true
 }
 
 type Props = {
