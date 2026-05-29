@@ -5,9 +5,11 @@ import com.demodash.backend.modules.usuario.application.port.CriarUsuarioAdminUs
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 @Service
+@Transactional
 class CriarUsuarioAdminService(
     private val usuarioRepository: UsuarioRepository,
     private val passwordEncoderPort: PasswordEncoderPort,

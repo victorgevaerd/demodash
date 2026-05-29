@@ -5,9 +5,11 @@ import com.demodash.backend.modules.role.domain.exception.PermissaoSistemaRequer
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.port.PermissionRepository
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Component
+@Transactional(readOnly = true)
 class PermissionResolver(
     private val permissionRepository: PermissionRepository,
 ) {

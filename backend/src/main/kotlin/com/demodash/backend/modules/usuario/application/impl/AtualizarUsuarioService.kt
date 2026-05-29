@@ -5,9 +5,11 @@ import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 @Service
+@Transactional
 class AtualizarUsuarioService(
     private val usuarioRepository: UsuarioRepository,
     private val membroRepository: MembroRepository,

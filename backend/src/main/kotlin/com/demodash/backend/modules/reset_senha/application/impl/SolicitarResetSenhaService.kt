@@ -5,8 +5,12 @@ import com.demodash.backend.modules.reset_senha.application.port.SolicitarResetS
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 
 @Service
+@Transactional
 class SolicitarResetSenhaService(
     private val usuarioRepository: UsuarioRepository,
     private val gerarTokenResetSenhaService: GerarTokenResetSenhaService,
@@ -33,10 +37,17 @@ class SolicitarResetSenhaService(
                 emailDestino = usuario.email,
                 tokenClaro = tokenClaro,
             )
-        try {
-            emailSender.send(email)
-        } catch (e: Exception) {
-            log.warn("Falha ao enviar email de reset de senha para usuário $username: ${e.message}", e)
-        }
+
+        TransactionSynchronizationManager.registerSynchronization(
+            object : TransactionSynchronization {
+                override fun afterCommit() {
+                    try {
+                        emailSender.send(email)
+                    } catch (e: Exception) {
+                        log.warn("Falha ao enviar email de reset de senha para usuário $username: ${e.message}", e)
+                    }
+                }
+            },
+        )
     }
 }

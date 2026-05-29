@@ -9,6 +9,7 @@ import java.time.Clock
 import java.util.UUID
 
 @Service
+@Transactional
 class AtribuirRoleService(
     private val jdbcTemplate: JdbcTemplate,
     private val clock: Clock,
@@ -19,7 +20,6 @@ class AtribuirRoleService(
      * - Perfis que saem têm DATA_FIM preenchido (soft-delete), preservando o histórico.
      * - Perfis que permanecem não são tocados.
      */
-    @Transactional
     override fun atribuirRoles(
         usuarioId: UUID,
         roleIds: Set<UUID>,
@@ -63,7 +63,6 @@ class AtribuirRoleService(
      * Define o conjunto ativo de usuários de um perfil de forma temporal (eixo perfil→usuários).
      * Não afeta os demais perfis dos usuários — opera exclusivamente neste role_id.
      */
-    @Transactional
     override fun definirUsuariosDoRole(
         roleId: UUID,
         usuarioIds: Set<UUID>,

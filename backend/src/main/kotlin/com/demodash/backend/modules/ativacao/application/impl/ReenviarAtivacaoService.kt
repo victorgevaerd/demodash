@@ -9,12 +9,16 @@ import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
 import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 @Service
+@Transactional
 class ReenviarAtivacaoService(
     private val usuarioRepository: UsuarioRepository,
     private val membroRepository: MembroRepository,
@@ -45,11 +49,18 @@ class ReenviarAtivacaoService(
                 emailDestino = usuario.email,
                 tokenClaro = tokenClaro,
             )
-        try {
-            emailSender.send(email)
-        } catch (e: Exception) {
-            log.warn("Falha ao enviar email de ativação para usuário $username: ${e.message}", e)
-        }
+
+        TransactionSynchronizationManager.registerSynchronization(
+            object : TransactionSynchronization {
+                override fun afterCommit() {
+                    try {
+                        emailSender.send(email)
+                    } catch (e: Exception) {
+                        log.warn("Falha ao enviar email de ativação para usuário $username: ${e.message}", e)
+                    }
+                }
+            },
+        )
     }
 
     private fun verificarRateLimit(usuarioId: UUID) {

@@ -5,10 +5,12 @@ import com.demodash.backend.modules.ativacao.domain.model.TokenAtivacao
 import com.demodash.backend.modules.ativacao.domain.port.TokenAtivacaoRepository
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.util.UUID
 
 @Service
+@Transactional
 class GerarTokenAtivacaoService(
     private val tokenAtivacaoRepository: TokenAtivacaoRepository,
     private val clock: Clock,

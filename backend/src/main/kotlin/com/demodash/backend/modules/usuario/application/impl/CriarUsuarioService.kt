@@ -22,6 +22,7 @@ import java.time.Clock
 import java.util.UUID
 
 @Service
+@Transactional
 class CriarUsuarioService(
     private val usuarioRepository: UsuarioRepository,
     private val membroRepository: MembroRepository,
@@ -35,7 +36,6 @@ class CriarUsuarioService(
 ) : CriarUsuarioUseCase {
     private val log = LoggerFactory.getLogger(CriarUsuarioService::class.java)
 
-    @Transactional
     override fun execute(command: CriarUsuarioUseCase.CriarUsuarioCommand): Usuario {
         validarAtribuicaoRoleService.validar(command.roleIds, command.callerSuperuser)
 

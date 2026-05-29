@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Service
+@Transactional(readOnly = true)
 class GerenciarUsuariosDoRoleService(
     private val roleRepository: RoleRepository,
     private val usuarioRepository: UsuarioRepository,

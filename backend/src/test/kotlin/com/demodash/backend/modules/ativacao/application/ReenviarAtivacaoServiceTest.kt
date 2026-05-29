@@ -12,6 +12,7 @@ import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -23,6 +24,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -80,6 +82,7 @@ class ReenviarAtivacaoServiceTest {
 
     @BeforeEach
     fun setUp() {
+        TransactionSynchronizationManager.initSynchronization()
         service =
             ReenviarAtivacaoService(
                 usuarioRepository,
@@ -89,6 +92,11 @@ class ReenviarAtivacaoServiceTest {
                 emailSender,
                 fixedClock,
             )
+    }
+
+    @AfterEach
+    fun tearDown() {
+        TransactionSynchronizationManager.clearSynchronization()
     }
 
     @Test
@@ -103,7 +111,7 @@ class ReenviarAtivacaoServiceTest {
     }
 
     @Test
-    @DisplayName("Reenvio com sucesso usa nome do membro na saudação")
+    @DisplayName("Reenvio com sucesso registra email para afterCommit")
     fun `reenvio com sucesso usa nome do membro`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
@@ -113,6 +121,9 @@ class ReenviarAtivacaoServiceTest {
         service.execute("membroinativo")
 
         verify(montarEmailAtivacaoService).montar("João da Silva", "inativo@test.com", "tokenAleatorio")
+        verify(emailSender, never()).send(any())
+
+        TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
         verify(emailSender).send(emailFake)
     }
 
@@ -144,7 +155,7 @@ class ReenviarAtivacaoServiceTest {
     }
 
     @Test
-    @DisplayName("Falha no emailSender não propaga exceção (log warn apenas)")
+    @DisplayName("Falha no emailSender não propaga exceção após commit")
     fun `falha no emailSender nao propaga excecao`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
@@ -153,5 +164,6 @@ class ReenviarAtivacaoServiceTest {
         whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP indisponível"))
 
         service.execute("membroinativo")
+        TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
     }
 }

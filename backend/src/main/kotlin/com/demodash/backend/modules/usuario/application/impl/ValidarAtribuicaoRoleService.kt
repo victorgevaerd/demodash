@@ -6,9 +6,11 @@ import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import com.demodash.backend.modules.usuario.application.port.ValidarAtribuicaoRoleUseCase
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Component
+@Transactional(readOnly = true)
 class ValidarAtribuicaoRoleService(
     private val roleRepository: RoleRepository,
 ) : ValidarAtribuicaoRoleUseCase {
