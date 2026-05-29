@@ -121,7 +121,7 @@ class UsuarioController(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun reenviarAtivacao(
         @PathVariable username: String,
-    ): ResponseEntity<Void> {
+    ): ResponseEntity<Unit> {
         reenviarAtivacaoUseCase.executar(username)
         return ResponseEntity.noContent().build()
     }
@@ -159,7 +159,7 @@ class UsuarioController(
     fun desativarUsuario(
         @PathVariable username: String,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
-    ): ResponseEntity<Void> {
+    ): ResponseEntity<Unit> {
         val usuario = alterarStatusUsuarioUseCase.desativar(username, principal.usuarioId)
         sessionRepository
             .findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, usuario.email)
@@ -174,7 +174,7 @@ class UsuarioController(
     )
     fun reativarUsuario(
         @PathVariable username: String,
-    ): ResponseEntity<Void> {
+    ): ResponseEntity<Unit> {
         alterarStatusUsuarioUseCase.reativar(username)
         return ResponseEntity.noContent().build()
     }
@@ -196,7 +196,7 @@ class UsuarioController(
         @PathVariable username: String,
         @Valid @RequestBody request: AtualizarRolesRequest,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
-    ): ResponseEntity<Void> {
+    ): ResponseEntity<Unit> {
         gerenciarRolesUsuarioUseCase.atualizarRoles(username, request.roleIds, principal.superuser)
         return ResponseEntity.noContent().build()
     }
