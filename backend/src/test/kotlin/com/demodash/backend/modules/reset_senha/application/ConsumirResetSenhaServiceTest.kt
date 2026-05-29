@@ -96,7 +96,7 @@ class ConsumirResetSenhaServiceTest {
         whenever(tokenResetSenhaRepository.update(any())).thenAnswer { it.getArgument(0) as TokenResetSenha }
         whenever(sessionRepository.findByIndexNameAndIndexValue(any(), any())).thenReturn(emptyMap())
 
-        service.executar(
+        service.execute(
             ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand(token = tokenClaro, senhaNova = "senhaValida123"),
         )
 
@@ -110,7 +110,7 @@ class ConsumirResetSenhaServiceTest {
         whenever(tokenResetSenhaRepository.findByTokenHash(any())).thenReturn(null)
 
         assertThrows<TokenResetSenhaInvalidoException> {
-            service.executar(
+            service.execute(
                 ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand(token = tokenClaro, senhaNova = "senhaValida123"),
             )
         }
@@ -125,7 +125,7 @@ class ConsumirResetSenhaServiceTest {
         whenever(tokenResetSenhaRepository.findByTokenHash(tokenHash)).thenReturn(tokenUsado)
 
         assertThrows<TokenResetSenhaInvalidoException> {
-            service.executar(
+            service.execute(
                 ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand(token = tokenClaro, senhaNova = "senhaValida123"),
             )
         }
@@ -138,7 +138,7 @@ class ConsumirResetSenhaServiceTest {
         whenever(tokenResetSenhaRepository.findByTokenHash(tokenHash)).thenReturn(tokenExpirado)
 
         assertThrows<TokenResetSenhaInvalidoException> {
-            service.executar(
+            service.execute(
                 ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand(token = tokenClaro, senhaNova = "senhaValida123"),
             )
         }
@@ -151,7 +151,7 @@ class ConsumirResetSenhaServiceTest {
         whenever(tokenResetSenhaRepository.findByTokenHash(tokenHash)).thenReturn(tokenInvalidado)
 
         assertThrows<TokenResetSenhaInvalidoException> {
-            service.executar(
+            service.execute(
                 ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand(token = tokenClaro, senhaNova = "senhaValida123"),
             )
         }
@@ -162,7 +162,7 @@ class ConsumirResetSenhaServiceTest {
     @DisplayName("Senha fraca lança SenhaFracaException antes de consultar o token")
     fun `senha fraca lanca SenhaFracaException`(senhaFraca: String) {
         assertThrows<SenhaFracaException> {
-            service.executar(
+            service.execute(
                 ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand(token = tokenClaro, senhaNova = senhaFraca),
             )
         }
@@ -178,7 +178,7 @@ class ConsumirResetSenhaServiceTest {
         whenever(usuarioRepository.findOneById(usuarioId)).thenReturn(usuarioInativo)
 
         assertThrows<TokenResetSenhaInvalidoException> {
-            service.executar(
+            service.execute(
                 ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand(token = tokenClaro, senhaNova = "senhaValida123"),
             )
         }
@@ -196,7 +196,7 @@ class ConsumirResetSenhaServiceTest {
         whenever(tokenResetSenhaRepository.update(any())).thenAnswer { it.getArgument(0) as TokenResetSenha }
         whenever(sessionRepository.findByIndexNameAndIndexValue(any(), any())).thenReturn(emptyMap())
 
-        service.executar(
+        service.execute(
             ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand(token = tokenClaro, senhaNova = "senhaValida123"),
         )
 

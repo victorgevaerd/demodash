@@ -84,7 +84,7 @@ class AtivarContaServiceTest {
         whenever(usuarioRepository.update(any())).thenAnswer { it.getArgument(0) as Usuario }
         whenever(tokenAtivacaoRepository.update(any())).thenAnswer { it.getArgument(0) as TokenAtivacao }
 
-        service.executar(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
+        service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
 
         verify(usuarioRepository).update(argThat { ativo && !deveAlterarSenha && passwordHash == "HASH_NOVA" })
         verify(tokenAtivacaoRepository).update(argThat { usadoEm != null })
@@ -96,7 +96,7 @@ class AtivarContaServiceTest {
         whenever(tokenAtivacaoRepository.findByTokenHash(any())).thenReturn(null)
 
         assertThrows<TokenInvalidoException> {
-            service.executar(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
+            service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
         }
 
         verify(usuarioRepository, never()).update(any())
@@ -109,7 +109,7 @@ class AtivarContaServiceTest {
         whenever(tokenAtivacaoRepository.findByTokenHash(tokenHash)).thenReturn(tokenUsado)
 
         assertThrows<TokenInvalidoException> {
-            service.executar(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
+            service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
         }
     }
 
@@ -120,7 +120,7 @@ class AtivarContaServiceTest {
         whenever(tokenAtivacaoRepository.findByTokenHash(tokenHash)).thenReturn(tokenExpirado)
 
         assertThrows<TokenInvalidoException> {
-            service.executar(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
+            service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
         }
     }
 
@@ -131,7 +131,7 @@ class AtivarContaServiceTest {
         whenever(tokenAtivacaoRepository.findByTokenHash(tokenHash)).thenReturn(tokenInvalidado)
 
         assertThrows<TokenInvalidoException> {
-            service.executar(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
+            service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
         }
     }
 
@@ -140,7 +140,7 @@ class AtivarContaServiceTest {
     @DisplayName("Senha fraca lança SenhaFracaException antes de consultar o token")
     fun `senha fraca lanca SenhaFracaException`(senhaFraca: String) {
         assertThrows<SenhaFracaException> {
-            service.executar(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = senhaFraca))
+            service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = senhaFraca))
         }
 
         verify(tokenAtivacaoRepository, never()).findByTokenHash(any())
@@ -154,7 +154,7 @@ class AtivarContaServiceTest {
         whenever(usuarioRepository.findOneById(usuarioId)).thenReturn(usuarioAtivo)
 
         assertThrows<TokenInvalidoException> {
-            service.executar(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
+            service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
         }
 
         verify(usuarioRepository, never()).update(any())
@@ -169,7 +169,7 @@ class AtivarContaServiceTest {
         whenever(usuarioRepository.update(any())).thenAnswer { it.getArgument(0) as Usuario }
         whenever(tokenAtivacaoRepository.update(any())).thenAnswer { it.getArgument(0) as TokenAtivacao }
 
-        service.executar(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
+        service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
 
         verify(tokenAtivacaoRepository).invalidarTokensAtivos(usuarioId)
     }

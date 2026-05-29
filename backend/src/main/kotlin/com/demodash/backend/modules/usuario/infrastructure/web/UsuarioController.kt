@@ -122,7 +122,7 @@ class UsuarioController(
     fun reenviarAtivacao(
         @PathVariable username: String,
     ): ResponseEntity<Unit> {
-        reenviarAtivacaoUseCase.executar(username)
+        reenviarAtivacaoUseCase.execute(username)
         return ResponseEntity.noContent().build()
     }
 

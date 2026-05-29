@@ -20,7 +20,7 @@ class AtivacaoController(
     fun ativarConta(
         @Valid @RequestBody request: AtivarContaRequest,
     ) {
-        ativarContaUseCase.executar(
+        ativarContaUseCase.execute(
             AtivarContaUseCase.AtivarContaCommand(
                 token = request.token,
                 senha = request.senha,

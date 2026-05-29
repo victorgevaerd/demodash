@@ -38,7 +38,7 @@ class GerarTokenAtivacaoServiceTest {
     @Test
     @DisplayName("Token retornado tem 43 caracteres (32 bytes em base64url sem padding)")
     fun `token retornado tem tamanho correto para 32 bytes`() {
-        val tokenClaro = service.executar(usuarioId)
+        val tokenClaro = service.execute(usuarioId)
 
         assertThat(tokenClaro).hasSize(43)
         assertThat(tokenClaro).matches("[A-Za-z0-9_-]+")
@@ -47,7 +47,7 @@ class GerarTokenAtivacaoServiceTest {
     @Test
     @DisplayName("Hash do token salvo é SHA-256 hex determinístico do token em claro")
     fun `hash salvo e sha256 do token em claro`() {
-        val tokenClaro = service.executar(usuarioId)
+        val tokenClaro = service.execute(usuarioId)
         val esperadoHash = TokenAtivacao.sha256hex(tokenClaro)
 
         val captor = argumentCaptor<TokenAtivacao>()
@@ -58,8 +58,8 @@ class GerarTokenAtivacaoServiceTest {
     @Test
     @DisplayName("Cada chamada gera tokens em claro distintos")
     fun `cada chamada gera token distinto`() {
-        val token1 = service.executar(usuarioId)
-        val token2 = service.executar(usuarioId)
+        val token1 = service.execute(usuarioId)
+        val token2 = service.execute(usuarioId)
 
         assertThat(token1).isNotEqualTo(token2)
     }
@@ -67,7 +67,7 @@ class GerarTokenAtivacaoServiceTest {
     @Test
     @DisplayName("Invalida tokens ativos do usuário antes de salvar o novo")
     fun `invalida tokens ativos antes de gerar novo`() {
-        service.executar(usuarioId)
+        service.execute(usuarioId)
 
         val order = Mockito.inOrder(tokenAtivacaoRepository)
         order.verify(tokenAtivacaoRepository).invalidarTokensAtivos(usuarioId)
@@ -77,7 +77,7 @@ class GerarTokenAtivacaoServiceTest {
     @Test
     @DisplayName("Token salvo expira em TTL horas a partir do instante fixo")
     fun `token expira no instante correto`() {
-        service.executar(usuarioId)
+        service.execute(usuarioId)
 
         val captor = argumentCaptor<TokenAtivacao>()
         verify(tokenAtivacaoRepository).save(captor.capture())

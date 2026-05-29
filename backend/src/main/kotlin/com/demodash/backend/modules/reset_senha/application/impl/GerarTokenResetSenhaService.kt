@@ -14,7 +14,7 @@ class GerarTokenResetSenhaService(
     @Value("\${app.reset-senha.token-ttl-horas:48}")
     private val tokenTtlHoras: Long,
 ) {
-    fun executar(usuarioId: UUID): String {
+    fun execute(usuarioId: UUID): String {
         tokenResetSenhaRepository.invalidarTokensAtivos(usuarioId)
         val tokenClaro = TokenResetSenha.gerarTokenClaro()
         tokenResetSenhaRepository.save(

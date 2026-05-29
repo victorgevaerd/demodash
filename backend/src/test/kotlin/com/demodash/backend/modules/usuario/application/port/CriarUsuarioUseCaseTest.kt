@@ -135,7 +135,7 @@ class CriarUsuarioUseCaseTest {
         whenever(membroRepository.save(any())).thenAnswer { it.getArgument(0) }
         whenever(passwordEncoderPort.encode(any())).thenReturn("HASH-DUMMY")
         whenever(usuarioRepository.save(any())).thenAnswer { it.getArgument(0) }
-        whenever(gerarTokenAtivacaoUseCase.executar(any())).thenReturn("token-claro")
+        whenever(gerarTokenAtivacaoUseCase.execute(any())).thenReturn("token-claro")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(fakeEmail)
 
         val resultado = service.execute(command)
@@ -146,7 +146,7 @@ class CriarUsuarioUseCaseTest {
         assertThat(resultado.deveAlterarSenha).isFalse()
         assertThat(resultado.membroId).isNotNull()
         verify(atribuirRoleService).atribuirRoles(any(), any())
-        verify(gerarTokenAtivacaoUseCase).executar(any())
+        verify(gerarTokenAtivacaoUseCase).execute(any())
         verify(emailSender, never()).send(any())
 
         TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
@@ -164,7 +164,7 @@ class CriarUsuarioUseCaseTest {
         whenever(membroRepository.save(any())).thenAnswer { it.getArgument(0) }
         whenever(passwordEncoderPort.encode(any())).thenReturn("HASH-DUMMY")
         whenever(usuarioRepository.save(any())).thenAnswer { it.getArgument(0) }
-        whenever(gerarTokenAtivacaoUseCase.executar(any())).thenReturn("token-claro")
+        whenever(gerarTokenAtivacaoUseCase.execute(any())).thenReturn("token-claro")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(fakeEmail)
         whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP down"))
 

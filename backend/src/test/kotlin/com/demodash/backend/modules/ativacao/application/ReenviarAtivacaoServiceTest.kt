@@ -96,9 +96,9 @@ class ReenviarAtivacaoServiceTest {
     fun `usuario ativo lanca excecao`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioAtivo)
 
-        assertThrows<UsuarioJaAtivoException> { service.executar("membroinativo") }
+        assertThrows<UsuarioJaAtivoException> { service.execute("membroinativo") }
 
-        verify(gerarTokenAtivacaoUseCase, never()).executar(any())
+        verify(gerarTokenAtivacaoUseCase, never()).execute(any())
         verify(emailSender, never()).send(any())
     }
 
@@ -107,10 +107,10 @@ class ReenviarAtivacaoServiceTest {
     fun `reenvio com sucesso usa nome do membro`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
-        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("tokenAleatorio")
+        whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("tokenAleatorio")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
 
-        service.executar("membroinativo")
+        service.execute("membroinativo")
 
         verify(montarEmailAtivacaoService).montar("João da Silva", "inativo@test.com", "tokenAleatorio")
         verify(emailSender).send(emailFake)
@@ -121,10 +121,10 @@ class ReenviarAtivacaoServiceTest {
     fun `reenvio sem membro vinculado usa username`() {
         val usuarioSemMembro = usuarioInativo.copy(membroId = null)
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioSemMembro)
-        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
+        whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("token")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
 
-        service.executar("membroinativo")
+        service.execute("membroinativo")
 
         verify(montarEmailAtivacaoService).montar("membroinativo", "inativo@test.com", "token")
     }
@@ -134,12 +134,12 @@ class ReenviarAtivacaoServiceTest {
     fun `quarto reenvio na janela lanca excecao`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
-        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
+        whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("token")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
 
-        repeat(3) { service.executar("membroinativo") }
+        repeat(3) { service.execute("membroinativo") }
 
-        val ex = assertThrows<ReenvioLimitExceededException> { service.executar("membroinativo") }
+        val ex = assertThrows<ReenvioLimitExceededException> { service.execute("membroinativo") }
         assertThat(ex.errorCode).isEqualTo("REENVIO_LIMITE_EXCEDIDO")
     }
 
@@ -148,10 +148,10 @@ class ReenviarAtivacaoServiceTest {
     fun `falha no emailSender nao propaga excecao`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
-        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
+        whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("token")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
         whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP indisponível"))
 
-        service.executar("membroinativo")
+        service.execute("membroinativo")
     }
 }

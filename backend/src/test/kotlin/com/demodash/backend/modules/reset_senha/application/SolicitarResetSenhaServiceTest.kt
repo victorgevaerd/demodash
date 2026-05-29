@@ -66,9 +66,9 @@ class SolicitarResetSenhaServiceTest {
     fun `usuario nao encontrado retorna silenciosamente`() {
         whenever(usuarioRepository.findOneByUsername("nao-existe")).thenThrow(RuntimeException("not found"))
 
-        service.executar("nao-existe")
+        service.execute("nao-existe")
 
-        verify(gerarTokenResetSenhaService, never()).executar(any())
+        verify(gerarTokenResetSenhaService, never()).execute(any())
         verify(emailSender, never()).send(any())
     }
 
@@ -78,9 +78,9 @@ class SolicitarResetSenhaServiceTest {
         val usuarioInativo = usuarioAtivo.copy(ativo = false)
         whenever(usuarioRepository.findOneByUsername("membro")).thenReturn(usuarioInativo)
 
-        service.executar("membro")
+        service.execute("membro")
 
-        verify(gerarTokenResetSenhaService, never()).executar(any())
+        verify(gerarTokenResetSenhaService, never()).execute(any())
         verify(emailSender, never()).send(any())
     }
 
@@ -88,12 +88,12 @@ class SolicitarResetSenhaServiceTest {
     @DisplayName("Usuário ativo: gera token e envia email")
     fun `usuario ativo gera token e envia email`() {
         whenever(usuarioRepository.findOneByUsername("membro")).thenReturn(usuarioAtivo)
-        whenever(gerarTokenResetSenhaService.executar(usuarioId)).thenReturn("tokenClaro")
+        whenever(gerarTokenResetSenhaService.execute(usuarioId)).thenReturn("tokenClaro")
         whenever(montarEmailResetSenhaService.montar(any(), any(), any())).thenReturn(emailFake)
 
-        service.executar("membro")
+        service.execute("membro")
 
-        verify(gerarTokenResetSenhaService).executar(usuarioId)
+        verify(gerarTokenResetSenhaService).execute(usuarioId)
         verify(montarEmailResetSenhaService).montar("membro", "membro@test.com", "tokenClaro")
         verify(emailSender).send(emailFake)
     }
@@ -102,10 +102,10 @@ class SolicitarResetSenhaServiceTest {
     @DisplayName("Falha no emailSender não propaga exceção (log warn apenas)")
     fun `falha no emailSender nao propaga excecao`() {
         whenever(usuarioRepository.findOneByUsername("membro")).thenReturn(usuarioAtivo)
-        whenever(gerarTokenResetSenhaService.executar(usuarioId)).thenReturn("tokenClaro")
+        whenever(gerarTokenResetSenhaService.execute(usuarioId)).thenReturn("tokenClaro")
         whenever(montarEmailResetSenhaService.montar(any(), any(), any())).thenReturn(emailFake)
         whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP indisponível"))
 
-        service.executar("membro")
+        service.execute("membro")
     }
 }

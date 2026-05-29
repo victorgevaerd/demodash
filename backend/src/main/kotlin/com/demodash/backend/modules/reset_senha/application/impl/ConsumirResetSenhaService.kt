@@ -22,7 +22,7 @@ class ConsumirResetSenhaService(
     private val clock: Clock,
 ) : ConsumirResetSenhaUseCase {
     @Transactional
-    override fun executar(command: ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand) {
+    override fun execute(command: ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand) {
         validarSenhaForte(command.senhaNova)
 
         val tokenHash = TokenResetSenha.sha256hex(command.token)

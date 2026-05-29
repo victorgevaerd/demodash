@@ -16,7 +16,7 @@ class SolicitarResetSenhaService(
     private val log = LoggerFactory.getLogger(SolicitarResetSenhaService::class.java)
 
     // Resposta sempre 204: não expõe ao admin se o usuário existe ou está ativo.
-    override fun executar(username: String) {
+    override fun execute(username: String) {
         val usuario =
             try {
                 usuarioRepository.findOneByUsername(username)
@@ -26,7 +26,7 @@ class SolicitarResetSenhaService(
 
         if (!usuario.ativo) return
 
-        val tokenClaro = gerarTokenResetSenhaService.executar(usuario.id)
+        val tokenClaro = gerarTokenResetSenhaService.execute(usuario.id)
         val email =
             montarEmailResetSenhaService.montar(
                 nomeUsuario = usuario.username,

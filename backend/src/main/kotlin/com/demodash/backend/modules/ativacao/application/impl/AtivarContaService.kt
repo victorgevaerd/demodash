@@ -19,7 +19,7 @@ class AtivarContaService(
     private val clock: Clock,
 ) : AtivarContaUseCase {
     @Transactional
-    override fun executar(command: AtivarContaUseCase.AtivarContaCommand) {
+    override fun execute(command: AtivarContaUseCase.AtivarContaCommand) {
         validarSenhaForte(command.senha)
 
         val tokenHash = TokenAtivacao.sha256hex(command.token)

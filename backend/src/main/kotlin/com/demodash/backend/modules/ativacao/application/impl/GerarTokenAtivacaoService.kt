@@ -15,7 +15,7 @@ class GerarTokenAtivacaoService(
     @Value("\${app.ativacao.token-ttl-horas:48}")
     private val tokenTtlHoras: Long,
 ) : GerarTokenAtivacaoUseCase {
-    override fun executar(usuarioId: UUID): String {
+    override fun execute(usuarioId: UUID): String {
         tokenAtivacaoRepository.invalidarTokensAtivos(usuarioId)
         val tokenClaro = TokenAtivacao.gerarTokenClaro()
         tokenAtivacaoRepository.save(

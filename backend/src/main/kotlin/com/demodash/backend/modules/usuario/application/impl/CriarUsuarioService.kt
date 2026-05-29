@@ -101,7 +101,7 @@ class CriarUsuarioService(
 
         atribuirRoleService.atribuirRoles(novoUsuario.id, command.roleIds)
 
-        val tokenClaro = gerarTokenAtivacaoUseCase.executar(novoUsuario.id)
+        val tokenClaro = gerarTokenAtivacaoUseCase.execute(novoUsuario.id)
         val email =
             montarEmailAtivacaoService.montar(
                 nomeMembro = membro.nome,
