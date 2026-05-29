@@ -60,7 +60,7 @@ class DeletarRoleServiceTest {
 
         service.execute(roleId, callerSuperuser = false)
 
-        verify(sessionInvalidacaoService).invalidarSessoesDoUsuariosComRole(roleId)
+        verify(sessionInvalidacaoService).invalidarSessoesDosUsuariosComRole(roleId)
         verify(roleRepository).deleteById(roleId)
     }
 
@@ -72,7 +72,7 @@ class DeletarRoleServiceTest {
         assertThrows<ResourceNotFoundException> { service.execute(roleId, callerSuperuser = false) }
 
         verify(roleRepository, never()).deleteById(any())
-        verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+        verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuariosComRole(any())
     }
 
     @Test
@@ -84,7 +84,7 @@ class DeletarRoleServiceTest {
         assertThrows<RoleSistemaRequerAdminException> { service.execute(roleId, callerSuperuser = false) }
 
         verify(roleRepository, never()).deleteById(any())
-        verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+        verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuariosComRole(any())
     }
 
     @Test
@@ -96,7 +96,7 @@ class DeletarRoleServiceTest {
 
         service.execute(roleId, callerSuperuser = true)
 
-        verify(sessionInvalidacaoService).invalidarSessoesDoUsuariosComRole(roleId)
+        verify(sessionInvalidacaoService).invalidarSessoesDosUsuariosComRole(roleId)
         verify(roleRepository).deleteById(roleId)
     }
 
@@ -109,7 +109,7 @@ class DeletarRoleServiceTest {
         assertThrows<ConflictException> { service.execute(roleId, callerSuperuser = false) }
 
         verify(roleRepository, never()).deleteById(any())
-        verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+        verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuariosComRole(any())
     }
 
     @Test
@@ -119,7 +119,7 @@ class DeletarRoleServiceTest {
         whenever(roleRepository.existsUsuariosWithRole(roleId)).thenReturn(false)
 
         val order = mutableListOf<String>()
-        whenever(sessionInvalidacaoService.invalidarSessoesDoUsuariosComRole(roleId)).thenAnswer {
+        whenever(sessionInvalidacaoService.invalidarSessoesDosUsuariosComRole(roleId)).thenAnswer {
             order.add("invalidar")
             Unit
         }

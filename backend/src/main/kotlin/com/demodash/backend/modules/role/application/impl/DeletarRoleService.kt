@@ -35,7 +35,7 @@ class DeletarRoleService(
             )
         }
 
-        sessionInvalidacaoService.invalidarSessoesDoUsuariosComRole(id)
+        sessionInvalidacaoService.invalidarSessoesDosUsuariosComRole(id)
         try {
             roleRepository.deleteById(id)
         } catch (ex: DataIntegrityViolationException) {

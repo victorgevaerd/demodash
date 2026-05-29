@@ -55,7 +55,7 @@ class EditarRoleService(
             )
 
         val saved = roleRepository.update(updatedRole)
-        sessionInvalidacaoService.invalidarSessoesDoUsuariosComRole(id)
+        sessionInvalidacaoService.invalidarSessoesDosUsuariosComRole(id)
         return saved
     }
 }

@@ -33,6 +33,6 @@ class SessionInvalidacaoService(
         log.info("Invalidação de sessões concluída: $invalidadas sessão(ões), ${falhas.size} falha(s).")
     }
 
-    fun invalidarSessoesDoUsuariosComRole(roleId: UUID) =
+    fun invalidarSessoesDosUsuariosComRole(roleId: UUID) =
         invalidarSessoesDosUsuarios(usuarioRepository.findEmailsByRoleId(roleId))
 }

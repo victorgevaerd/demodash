@@ -84,7 +84,7 @@ class EditarRoleServiceTest {
         assertThat(result.descricao).isEqualTo("Nova descrição")
         assertThat(result.permissions).containsExactly(novaPermissao)
         assertThat(result.updatedAt).isEqualTo(Instant.parse("2025-06-01T12:00:00Z"))
-        verify(sessionInvalidacaoService).invalidarSessoesDoUsuariosComRole(roleId)
+        verify(sessionInvalidacaoService).invalidarSessoesDosUsuariosComRole(roleId)
     }
 
     @Test
@@ -96,7 +96,7 @@ class EditarRoleServiceTest {
         assertThrows<ResourceNotFoundException> { service.execute(roleId, command, superuser = false) }
 
         verify(roleRepository, never()).update(any())
-        verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+        verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuariosComRole(any())
     }
 
     @Test
@@ -178,7 +178,7 @@ class EditarRoleServiceTest {
         assertThrows<PermissaoSistemaRequerAdminException> { service.execute(roleId, command, superuser = false) }
 
         verify(roleRepository, never()).update(any())
-        verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+        verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuariosComRole(any())
     }
 
     @Test
@@ -201,7 +201,7 @@ class EditarRoleServiceTest {
             order.add("update")
             it.getArgument(0) as Role
         }
-        whenever(sessionInvalidacaoService.invalidarSessoesDoUsuariosComRole(roleId)).thenAnswer {
+        whenever(sessionInvalidacaoService.invalidarSessoesDosUsuariosComRole(roleId)).thenAnswer {
             order.add("invalidar")
             Unit
         }
