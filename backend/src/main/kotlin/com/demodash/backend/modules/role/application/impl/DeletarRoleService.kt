@@ -3,6 +3,7 @@ package com.demodash.backend.modules.role.application.impl
 import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.port.DeletarRoleUseCase
+import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import org.springframework.dao.DataIntegrityViolationException
@@ -14,7 +15,7 @@ import java.util.UUID
 @Transactional
 class DeletarRoleService(
     private val roleRepository: RoleRepository,
-    private val sessionInvalidacaoService: SessionInvalidacaoService,
+    private val sessionInvalidacaoService: SessionInvalidacaoUseCase,
 ) : DeletarRoleUseCase {
     override fun execute(
         id: UUID,

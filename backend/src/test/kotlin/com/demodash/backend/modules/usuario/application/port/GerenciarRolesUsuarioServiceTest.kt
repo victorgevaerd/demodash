@@ -1,10 +1,10 @@
 package com.demodash.backend.modules.usuario.application.port
 
-import com.demodash.backend.modules.role.application.impl.SessionInvalidacaoService
+import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
 import com.demodash.backend.modules.role.domain.port.RoleRepository
-import com.demodash.backend.modules.usuario.application.impl.AtribuirRoleService
 import com.demodash.backend.modules.usuario.application.impl.GerenciarRolesUsuarioService
-import com.demodash.backend.modules.usuario.application.impl.ValidarAtribuicaoRoleService
+import com.demodash.backend.modules.usuario.application.port.AtribuirRoleUseCase
+import com.demodash.backend.modules.usuario.application.port.ValidarAtribuicaoRoleUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.junit.jupiter.api.BeforeEach
@@ -26,11 +26,11 @@ class GerenciarRolesUsuarioServiceTest {
 
     @Mock private lateinit var roleRepository: RoleRepository
 
-    @Mock private lateinit var validarAtribuicaoRoleService: ValidarAtribuicaoRoleService
+    @Mock private lateinit var validarAtribuicaoRoleService: ValidarAtribuicaoRoleUseCase
 
-    @Mock private lateinit var atribuirRoleService: AtribuirRoleService
+    @Mock private lateinit var atribuirRoleService: AtribuirRoleUseCase
 
-    @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoService
+    @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoUseCase
 
     private lateinit var service: GerenciarRolesUsuarioService
 

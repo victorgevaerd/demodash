@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.usuario.application.impl
 
+import com.demodash.backend.modules.usuario.application.port.AtribuirRoleUseCase
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -11,7 +12,7 @@ import java.util.UUID
 class AtribuirRoleService(
     private val jdbcTemplate: JdbcTemplate,
     private val clock: Clock,
-) {
+) : AtribuirRoleUseCase {
     /**
      * Define o conjunto ativo de perfis de um usuário de forma temporal:
      * - Perfis que entram recebem uma nova linha com DATA_INICIO.
@@ -19,7 +20,7 @@ class AtribuirRoleService(
      * - Perfis que permanecem não são tocados.
      */
     @Transactional
-    fun atribuirRoles(
+    override fun atribuirRoles(
         usuarioId: UUID,
         roleIds: Set<UUID>,
     ): Boolean {
@@ -63,7 +64,7 @@ class AtribuirRoleService(
      * Não afeta os demais perfis dos usuários — opera exclusivamente neste role_id.
      */
     @Transactional
-    fun definirUsuariosDoRole(
+    override fun definirUsuariosDoRole(
         roleId: UUID,
         usuarioIds: Set<UUID>,
     ): Set<UUID> {

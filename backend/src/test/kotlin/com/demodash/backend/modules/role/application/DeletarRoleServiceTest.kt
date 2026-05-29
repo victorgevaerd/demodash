@@ -3,8 +3,8 @@ package com.demodash.backend.modules.role.application
 import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.impl.DeletarRoleService
-import com.demodash.backend.modules.role.application.impl.SessionInvalidacaoService
 import com.demodash.backend.modules.role.application.port.DeletarRoleUseCase
+import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.model.Role
@@ -29,7 +29,7 @@ import java.util.UUID
 class DeletarRoleServiceTest {
     @Mock private lateinit var roleRepository: RoleRepository
 
-    @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoService
+    @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoUseCase
 
     private lateinit var service: DeletarRoleUseCase
 

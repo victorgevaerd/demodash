@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.role.application.impl
 
+import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.slf4j.LoggerFactory
 import org.springframework.session.FindByIndexNameSessionRepository
@@ -11,10 +12,10 @@ import java.util.UUID
 class SessionInvalidacaoService(
     private val sessionRepository: FindByIndexNameSessionRepository<out Session>,
     private val usuarioRepository: UsuarioRepository,
-) {
+) : SessionInvalidacaoUseCase {
     private val log = LoggerFactory.getLogger(SessionInvalidacaoService::class.java)
 
-    fun invalidarSessoesDosUsuarios(emails: Collection<String>) {
+    override fun invalidarSessoesDosUsuarios(emails: Collection<String>) {
         if (emails.isEmpty()) return
 
         val unique = emails.distinct()
@@ -33,6 +34,6 @@ class SessionInvalidacaoService(
         log.info("Invalidação de sessões concluída: $invalidadas sessão(ões), ${falhas.size} falha(s).")
     }
 
-    fun invalidarSessoesDosUsuariosComRole(roleId: UUID) =
+    override fun invalidarSessoesDosUsuariosComRole(roleId: UUID) =
         invalidarSessoesDosUsuarios(usuarioRepository.findEmailsByRoleId(roleId))
 }

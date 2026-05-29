@@ -3,8 +3,8 @@ package com.demodash.backend.modules.role.application
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.impl.EditarRoleService
 import com.demodash.backend.modules.role.application.impl.PermissionResolver
-import com.demodash.backend.modules.role.application.impl.SessionInvalidacaoService
 import com.demodash.backend.modules.role.application.port.EditarRoleUseCase
+import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
 import com.demodash.backend.modules.role.domain.exception.PermissaoSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoException
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
@@ -35,7 +35,7 @@ class EditarRoleServiceTest {
 
     @Mock private lateinit var permissionResolver: PermissionResolver
 
-    @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoService
+    @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoUseCase
 
     private val fixedClock = Clock.fixed(Instant.parse("2025-06-01T12:00:00Z"), ZoneId.of("UTC"))
     private lateinit var service: EditarRoleUseCase

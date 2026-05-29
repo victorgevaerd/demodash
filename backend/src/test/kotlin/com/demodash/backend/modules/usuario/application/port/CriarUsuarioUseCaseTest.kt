@@ -9,9 +9,9 @@ import com.demodash.backend.modules.email.domain.model.EmailMensagem
 import com.demodash.backend.modules.email.domain.port.EmailSender
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.role.domain.model.Role
-import com.demodash.backend.modules.usuario.application.impl.AtribuirRoleService
 import com.demodash.backend.modules.usuario.application.impl.CriarUsuarioService
-import com.demodash.backend.modules.usuario.application.impl.ValidarAtribuicaoRoleService
+import com.demodash.backend.modules.usuario.application.port.AtribuirRoleUseCase
+import com.demodash.backend.modules.usuario.application.port.ValidarAtribuicaoRoleUseCase
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
@@ -45,10 +45,10 @@ class CriarUsuarioUseCaseTest {
     private lateinit var membroRepository: MembroRepository
 
     @Mock
-    private lateinit var validarAtribuicaoRoleService: ValidarAtribuicaoRoleService
+    private lateinit var validarAtribuicaoRoleService: ValidarAtribuicaoRoleUseCase
 
     @Mock
-    private lateinit var atribuirRoleService: AtribuirRoleService
+    private lateinit var atribuirRoleService: AtribuirRoleUseCase
 
     @Mock
     private lateinit var gerarTokenAtivacaoUseCase: GerarTokenAtivacaoUseCase
