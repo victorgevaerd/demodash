@@ -17,21 +17,13 @@ class SessionInvalidacaoService(
 
     override fun invalidarSessoesDosUsuarios(emails: Collection<String>) {
         if (emails.isEmpty()) return
-
-        val unique = emails.distinct()
         var invalidadas = 0
-        val falhas = mutableListOf<String>()
-        for (email in unique) {
-            try {
-                val sessions = sessionRepository.findByPrincipalName(email)
-                sessions.forEach { (sessionId, _) -> sessionRepository.deleteById(sessionId) }
-                invalidadas += sessions.size
-            } catch (ex: Exception) {
-                falhas += email
-                log.warn("Falha ao invalidar sessões do usuário <$email>: ${ex.message}", ex)
-            }
+        for (email in emails.distinct()) {
+            val sessions = sessionRepository.findByPrincipalName(email)
+            sessions.forEach { (sessionId, _) -> sessionRepository.deleteById(sessionId) }
+            invalidadas += sessions.size
         }
-        log.info("Invalidação de sessões concluída: $invalidadas sessão(ões), ${falhas.size} falha(s).")
+        log.info("Invalidação de sessões concluída: $invalidadas sessão(ões).")
     }
 
     override fun invalidarSessoesDosUsuariosComRole(roleId: UUID) =

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
+import org.junit.jupiter.api.assertThrows
 import org.mockito.kotlin.any
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -67,17 +68,15 @@ class SessionInvalidacaoServiceTest {
     }
 
     @Test
-    @DisplayName("Deve continuar invalidando demais usuários quando um falha")
-    fun `continua apos falha em um email`() {
+    @DisplayName("Deve propagar falha ao chamador sem continuar os demais")
+    fun `propaga falha ao chamador`() {
         whenever(sessionRepository.findByPrincipalName("a@ex.com"))
-            .thenThrow(RuntimeException("erro"))
-        val mockSession = org.mockito.Mockito.mock(Session::class.java)
-        whenever(sessionRepository.findByPrincipalName("b@ex.com"))
-            .thenReturn(mapOf("sid" to mockSession))
+            .thenThrow(RuntimeException("erro de sessão"))
 
-        service.invalidarSessoesDosUsuarios(listOf("a@ex.com", "b@ex.com"))
+        assertThrows<RuntimeException> {
+            service.invalidarSessoesDosUsuarios(listOf("a@ex.com", "b@ex.com"))
+        }
 
-        verify(sessionRepository).findByPrincipalName("b@ex.com")
-        verify(sessionRepository).deleteById("sid")
+        verify(sessionRepository, never()).findByPrincipalName("b@ex.com")
     }
 }
