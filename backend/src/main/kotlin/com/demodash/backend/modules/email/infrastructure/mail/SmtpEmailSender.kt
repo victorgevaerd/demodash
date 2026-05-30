@@ -25,7 +25,12 @@ class SmtpEmailSender(
                 subject = message.assunto
                 text = message.corpo
             }
-        mailSender.send(mail)
+        try {
+            mailSender.send(mail)
+        } catch (e: Exception) {
+            log.error("Falha ao enviar email: para={} assunto={}", message.para, message.assunto, e)
+            return
+        }
         log.debug("Email enviado: para={} assunto={}", message.para, message.assunto)
     }
 }
