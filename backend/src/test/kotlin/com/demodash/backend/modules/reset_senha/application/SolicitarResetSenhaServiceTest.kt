@@ -72,7 +72,7 @@ class SolicitarResetSenhaServiceTest {
     @Test
     @DisplayName("Usuário não encontrado retorna silenciosamente (anti-enumeração)")
     fun `usuario nao encontrado retorna silenciosamente`() {
-        whenever(usuarioRepository.findOneByUsername("nao-existe")).thenThrow(RuntimeException("not found"))
+        whenever(usuarioRepository.findByUsername("nao-existe")).thenReturn(null)
 
         service.execute("nao-existe")
 
@@ -84,7 +84,7 @@ class SolicitarResetSenhaServiceTest {
     @DisplayName("Usuário inativo retorna silenciosamente (anti-enumeração)")
     fun `usuario inativo retorna silenciosamente`() {
         val usuarioInativo = usuarioAtivo.copy(ativo = false)
-        whenever(usuarioRepository.findOneByUsername("membro")).thenReturn(usuarioInativo)
+        whenever(usuarioRepository.findByUsername("membro")).thenReturn(usuarioInativo)
 
         service.execute("membro")
 
@@ -95,7 +95,7 @@ class SolicitarResetSenhaServiceTest {
     @Test
     @DisplayName("Usuário ativo: gera token e registra email para afterCommit")
     fun `usuario ativo gera token e envia email`() {
-        whenever(usuarioRepository.findOneByUsername("membro")).thenReturn(usuarioAtivo)
+        whenever(usuarioRepository.findByUsername("membro")).thenReturn(usuarioAtivo)
         whenever(gerarTokenResetSenhaService.execute(usuarioId)).thenReturn("tokenClaro")
         whenever(montarEmailResetSenhaService.montar(any(), any(), any())).thenReturn(emailFake)
 
@@ -112,7 +112,7 @@ class SolicitarResetSenhaServiceTest {
     @Test
     @DisplayName("Falha no emailSender não propaga exceção após commit")
     fun `falha no emailSender nao propaga excecao`() {
-        whenever(usuarioRepository.findOneByUsername("membro")).thenReturn(usuarioAtivo)
+        whenever(usuarioRepository.findByUsername("membro")).thenReturn(usuarioAtivo)
         whenever(gerarTokenResetSenhaService.execute(usuarioId)).thenReturn("tokenClaro")
         whenever(montarEmailResetSenhaService.montar(any(), any(), any())).thenReturn(emailFake)
         whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP indisponível"))

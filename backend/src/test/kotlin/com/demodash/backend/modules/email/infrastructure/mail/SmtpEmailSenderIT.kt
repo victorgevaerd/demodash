@@ -39,7 +39,7 @@ class SmtpEmailSenderIT : BaseIntegrationTest() {
         emailSender.send(mensagem)
 
         await()
-            .atMost(Duration.ofSeconds(5))
+            .atMost(Duration.ofSeconds(15))
             .pollInterval(Duration.ofMillis(100))
             .untilAsserted {
                 val mensagens = mailpitTestClient.listarMensagens()
@@ -63,7 +63,7 @@ class SmtpEmailSenderIT : BaseIntegrationTest() {
         destinatarios.forEach { emailSender.send(it) }
 
         await()
-            .atMost(Duration.ofSeconds(5))
+            .atMost(Duration.ofSeconds(15))
             .pollInterval(Duration.ofMillis(100))
             .untilAsserted {
                 val capturadas = mailpitTestClient.listarMensagens()
@@ -95,7 +95,7 @@ class SmtpEmailSenderIT : BaseIntegrationTest() {
         )
 
         await()
-            .atMost(Duration.ofSeconds(5))
+            .atMost(Duration.ofSeconds(15))
             .pollInterval(Duration.ofMillis(100))
             .untilAsserted {
                 val mensagem = mailpitTestClient.ultimaMensagem()

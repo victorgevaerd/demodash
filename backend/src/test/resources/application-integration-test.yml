@@ -12,6 +12,10 @@ app:
       auth: false
       starttls: false
       # host e port são injetados via @DynamicPropertySource em BaseIntegrationTest
+    executor:
+      # SyncTaskExecutor: e-mails entregues de forma síncrona antes do HTTP response retornar.
+      # Elimina race conditions onde e-mails assíncronos chegam após o teardown limpar o Mailpit.
+      sync: true
   security:
     rate-limit:
       login-capacity: 4

@@ -21,12 +21,9 @@ class SolicitarResetSenhaService(
 
     // Resposta sempre 204: não expõe ao admin se o usuário existe ou está ativo.
     override fun execute(username: String) {
-        val usuario =
-            try {
-                usuarioRepository.findOneByUsername(username)
-            } catch (e: Exception) {
-                return
-            }
+        // findByUsername retorna null (em vez de lançar) para evitar que a exceção da camada
+        // de repositório marque a transação como rollback-only antes do catch ser atingido.
+        val usuario = usuarioRepository.findByUsername(username) ?: return
 
         if (!usuario.ativo) return
 

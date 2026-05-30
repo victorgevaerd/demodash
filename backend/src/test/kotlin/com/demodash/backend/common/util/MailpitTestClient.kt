@@ -48,7 +48,7 @@ class MailpitTestClient(
 
     fun ultimaMensagem(): MailpitMessage? = listarMensagens().firstOrNull()
 
-    fun aguardarUltimaMensagem(timeoutMs: Long = 5000): MailpitMessage? {
+    fun aguardarUltimaMensagem(timeoutMs: Long = 15_000): MailpitMessage? {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             val msg = ultimaMensagem()
@@ -60,7 +60,7 @@ class MailpitTestClient(
 
     fun aguardarMensagemPara(
         emailDestino: String,
-        timeoutMs: Long = 5000,
+        timeoutMs: Long = 15_000,
     ): MailpitMessage? {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
