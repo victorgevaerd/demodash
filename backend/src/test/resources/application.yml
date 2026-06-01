@@ -1,4 +1,8 @@
 app:
+  bootstrap:
+    admin-username: admin
+    admin-email: admin@test.local
+    admin-password: Senha123Teste
   mail:
     enabled: false
     from: ""

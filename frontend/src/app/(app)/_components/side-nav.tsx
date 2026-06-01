@@ -6,15 +6,17 @@ import React from 'react'
 import { logout } from '@/app/login/_actions'
 import { Logo } from '@/components/app/logo'
 import { cn } from '@/lib/utils'
+import type { MeData } from '@/utils/auth'
 
 import { NavLinks } from './nav-links'
 
 type SideNavProps = {
+  me: MeData
   isMobileMenuOpen: boolean
   setIsMobileMenuOpen: (isOpen: boolean) => void
 }
 
-export function SideNav({ isMobileMenuOpen, setIsMobileMenuOpen }: Readonly<SideNavProps>) {
+export function SideNav({ me, isMobileMenuOpen, setIsMobileMenuOpen }: Readonly<SideNavProps>) {
   return (
     <React.Fragment>
       {/* Backdrop (Fundo escuro no mobile) */}
@@ -42,8 +44,9 @@ export function SideNav({ isMobileMenuOpen, setIsMobileMenuOpen }: Readonly<Side
           <Logo />
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex flex-1 flex-col overflow-y-auto p-4">
           <NavLinks
+            me={me}
             onLinkClick={() => {
               setIsMobileMenuOpen(false)
             }}

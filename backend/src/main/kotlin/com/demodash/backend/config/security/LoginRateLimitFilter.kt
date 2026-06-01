@@ -6,18 +6,26 @@ import io.github.bucket4j.Bucket
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.web.filter.OncePerRequestFilter
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Filtro de rate limiting para o endpoint de login (POST /v1/auth/login).
+ * Filtro de rate limiting para os endpoints de autenticação custosos (POST /v1/auth/login
+ * e PUT /v1/auth/alterar-senha).
  *
  * Aplica um limite de tentativas por IP baseado no algoritmo token-bucket (Bucket4j).
  * O filtro roda antes do pipeline de autenticação do Spring Security, rejeitando
  * requisições excessivas ANTES de qualquer hash Argon2 ser executado — fundamental
  * para evitar DoS aproveitando o custo intencional de ~100ms por hash.
+ *
+ * **Bucket compartilhado por IP:** login e alterar-senha consomem o mesmo bucket.
+ * Decisão intencional — ambos envolvem hashing Argon2, e a superfície de ataque é a
+ * mesma (enumeração de credenciais por força bruta). Efeito colateral esperado: 5
+ * tentativas erradas em alterar-senha bloqueiam temporariamente o login do mesmo IP,
+ * e vice-versa. Aceitável para o porte atual (single-node, usuários internos).
  *
  * A chave de rate limiting é o IP do cliente: X-Forwarded-For (primeiro IP válido
  * da cadeia) se presente, senão remoteAddr.
@@ -32,10 +40,11 @@ class LoginRateLimitFilter(
 ) : OncePerRequestFilter() {
     companion object {
         private const val LOGIN_PATH = "/v1/auth/login"
-        private const val HTTP_METHOD_POST = "POST"
+        private const val ALTERAR_SENHA_PATH = "/v1/auth/alterar-senha"
         private const val RETRY_AFTER_HEADER = "Retry-After"
     }
 
+    // See #52 — mapa sem eviction; substituir por Caffeine Cache com expireAfterAccess.
     private val buckets = ConcurrentHashMap<String, Bucket>()
 
     /**
@@ -44,8 +53,11 @@ class LoginRateLimitFilter(
      */
     fun resetBuckets() = buckets.clear()
 
-    override fun shouldNotFilter(request: HttpServletRequest): Boolean =
-        !(request.method == HTTP_METHOD_POST && request.requestURI == LOGIN_PATH)
+    override fun shouldNotFilter(request: HttpServletRequest): Boolean {
+        val isLogin = request.method == HttpMethod.POST.name() && request.servletPath == LOGIN_PATH
+        val isAlterarSenha = request.method == HttpMethod.PUT.name() && request.servletPath == ALTERAR_SENHA_PATH
+        return !(isLogin || isAlterarSenha)
+    }
 
     override fun doFilterInternal(
         request: HttpServletRequest,
@@ -84,12 +96,13 @@ class LoginRateLimitFilter(
             ).build()
 
     private fun resolveClientIp(request: HttpServletRequest): String {
-        val forwardedFor = request.getHeader("X-Forwarded-For")
-        return if (!forwardedFor.isNullOrBlank()) {
-            // X-Forwarded-For pode ser "client, proxy1, proxy2" — pega apenas o primeiro IP
-            forwardedFor.split(",").first().trim()
-        } else {
-            request.remoteAddr
+        if (properties.rateLimit.trustForwardedFor) {
+            val forwardedFor = request.getHeader("X-Forwarded-For")
+            if (!forwardedFor.isNullOrBlank()) {
+                // X-Forwarded-For pode ser "client, proxy1, proxy2" — pega apenas o primeiro IP
+                return forwardedFor.split(",").first().trim()
+            }
         }
+        return request.remoteAddr
     }
 }

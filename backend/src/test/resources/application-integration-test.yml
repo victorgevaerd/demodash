@@ -1,4 +1,10 @@
 app:
+  frontend:
+    base-url: http://localhost:3000
+  ativacao:
+    token-ttl-horas: 48
+  reset-senha:
+    token-ttl-horas: 48
   mail:
     enabled: true
     from: test@demodash.test
@@ -6,10 +12,18 @@ app:
       auth: false
       starttls: false
       # host e port são injetados via @DynamicPropertySource em BaseIntegrationTest
+    executor:
+      # SyncTaskExecutor: e-mails entregues de forma síncrona antes do HTTP response retornar.
+      # Elimina race conditions onde e-mails assíncronos chegam após o teardown limpar o Mailpit.
+      sync: true
   security:
     rate-limit:
-      login-capacity: 3          # valor reduzido para testes (evitar 5+ chamadas no IT)
+      login-capacity: 4
       login-refill-period-seconds: 60
+      ativacao-capacity: 3
+      ativacao-refill-period-seconds: 60
+      reset-senha-capacity: 3
+      reset-senha-refill-period-seconds: 60
 
 spring:
   session:

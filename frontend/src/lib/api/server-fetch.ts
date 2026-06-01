@@ -1,0 +1,88 @@
+import { env } from 'env.mts'
+import { cookies } from 'next/headers'
+
+import { ApiError, ClientError } from './errors'
+import { isApiErrorResponse, type ServerActionResponse } from './types'
+
+type FetchOptions = {
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  path: string
+  body?: unknown
+}
+
+export async function serverFetch<T>(opts: FetchOptions): Promise<ServerActionResponse<T>> {
+  const cookieStore = await cookies()
+  const token = cookieStore.get('session')?.value
+
+  let response: Response
+  try {
+    response = await fetch(`${env.SERVER_API_URL}${opts.path}`, {
+      method: opts.method,
+      headers: {
+        ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Cookie: `SESSION=${token}` } : {}),
+      },
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store',
+    })
+  } catch (err) {
+    return {
+      success: false,
+      error: new ClientError(
+        'NETWORK_ERROR',
+        err instanceof Error ? err.message : 'Erro de rede',
+        'Não foi possível conectar ao servidor.'
+      ).toJSON(),
+    }
+  }
+
+  if (response.status === 204) {
+    return { success: true, data: undefined as T }
+  }
+
+  let body: unknown
+  try {
+    body = await response.json()
+  } catch {
+    return {
+      success: false,
+      error: new ApiError(
+        'UNKNOWN_API_ERROR',
+        `API retornou ${String(response.status)} sem corpo JSON.`,
+        response.status
+      ).toJSON(),
+    }
+  }
+
+  if (!response.ok) {
+    if (isApiErrorResponse(body)) {
+      const fieldErrors = body.details?.reduce(
+        (acc, { field, message }) => {
+          acc[field] = message
+          return acc
+        },
+        {} as Record<string, string>
+      )
+      return {
+        success: false,
+        error: new ApiError(
+          body.error_code,
+          body.message,
+          body.status_code,
+          body.user_action,
+          fieldErrors
+        ).toJSON(),
+      }
+    }
+    return {
+      success: false,
+      error: new ApiError(
+        'UNKNOWN_API_ERROR',
+        `Erro ${String(response.status)}`,
+        response.status
+      ).toJSON(),
+    }
+  }
+
+  return { success: true, data: body as T }
+}

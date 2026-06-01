@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-tb_usuarios-add-ativo
+      author: Desenvolvimento
+      changes:
+        - addColumn:
+            tableName: TB_USUARIOS
+            columns:
+              - column:
+                  name: ST_ATIVO
+                  type: boolean
+                  remarks: Indica se o usuário está ativo e pode autenticar no sistema.
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+        - update:
+            tableName: TB_USUARIOS
+            columns:
+              - column:
+                  name: ST_ATIVO
+                  valueBoolean: true
+            where: "ST_ATIVO = false"

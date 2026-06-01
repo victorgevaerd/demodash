@@ -9,10 +9,12 @@ import com.demodash.backend.modules.status.domain.port.SystemStatusRepository
 import org.springframework.boot.info.BuildProperties
 import org.springframework.core.env.Environment
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.ZonedDateTime
 
 @Service
+@Transactional(readOnly = true)
 class GetSystemStatusService(
     private val clock: Clock,
     private val systemStatusRepository: SystemStatusRepository,

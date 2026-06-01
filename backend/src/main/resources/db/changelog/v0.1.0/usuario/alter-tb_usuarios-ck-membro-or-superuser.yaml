@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-tb_usuarios-ck-membro-or-superuser
+      author: Desenvolvimento
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE demodash.TB_USUARIOS
+              ADD CONSTRAINT ck_usuario_membro_or_superuser
+              CHECK (MEMBRO_ID IS NOT NULL OR SUPERUSER = TRUE) NOT VALID
+            comment: >
+              Garante que todo usuário não-superuser tem um membro associado.
+              NOT VALID evita lock de escrita durante validação em tabelas grandes.
+        - sql:
+            sql: >
+              ALTER TABLE demodash.TB_USUARIOS
+              VALIDATE CONSTRAINT ck_usuario_membro_or_superuser
+            comment: Valida a constraint retroativamente (safe para tabela pequena em dev/prod inicial).

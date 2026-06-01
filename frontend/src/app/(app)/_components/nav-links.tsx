@@ -8,7 +8,10 @@ import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
+import { Permissions } from '@/lib/auth/permissions.generated'
 import { cn } from '@/lib/utils'
+import type { MeData } from '@/utils/auth'
+import { hasAuthority } from '@/utils/auth'
 
 export type NavLinkItem = {
   href: string
@@ -16,6 +19,8 @@ export type NavLinkItem = {
   Icon: React.ElementType
   showSideNav: boolean
   showBottomNav: boolean
+  utility?: boolean
+  requiredAnyOf?: readonly string[]
 }
 
 export const NAV_LINKS_RECORD: Record<
@@ -52,10 +57,12 @@ export const NAV_LINKS_RECORD: Record<
   },
   config: {
     name: 'Configurações',
-    href: '/settings',
+    href: '/configuracoes',
     Icon: SettingsOutlined,
-    showSideNav: false,
-    showBottomNav: false,
+    showSideNav: true,
+    showBottomNav: true,
+    utility: true,
+    requiredAnyOf: [Permissions.ROLE_LISTAR, Permissions.USUARIO_LISTAR],
   },
 }
 
@@ -86,15 +93,26 @@ export function NavLinkItem({ href, name, icon: Icon, onLinkClick }: Readonly<Na
 }
 
 type NavLinksProps = {
+  me: MeData
   onLinkClick?: () => void
 }
 
-export function NavLinks({ onLinkClick }: Readonly<NavLinksProps>) {
+function isAllowed(link: NavLinkItem, me: MeData): boolean {
+  if (!link.requiredAnyOf) return true
+  return link.requiredAnyOf.some(p => hasAuthority(me, p as Parameters<typeof hasAuthority>[1]))
+}
+
+export function NavLinks({ me, onLinkClick }: Readonly<NavLinksProps>) {
+  const mainLinks = Object.values(NAV_LINKS_RECORD).filter(
+    link => link.showSideNav && !link.utility && isAllowed(link, me)
+  )
+  const utilityLinks = Object.values(NAV_LINKS_RECORD).filter(
+    link => link.showSideNav && link.utility && isAllowed(link, me)
+  )
   return (
-    <nav className="flex flex-col gap-1">
-      {Object.values(NAV_LINKS_RECORD)
-        .filter(link => link.showSideNav)
-        .map(link => (
+    <nav className="flex h-full flex-col gap-1">
+      <div className="flex flex-col gap-1">
+        {mainLinks.map(link => (
           <NavLinkItem
             key={link.name}
             href={link.href}
@@ -103,6 +121,18 @@ export function NavLinks({ onLinkClick }: Readonly<NavLinksProps>) {
             onLinkClick={onLinkClick}
           />
         ))}
+      </div>
+      <div className="mt-auto flex flex-col gap-1">
+        {utilityLinks.map(link => (
+          <NavLinkItem
+            key={link.name}
+            href={link.href}
+            name={link.name}
+            icon={link.Icon}
+            onLinkClick={onLinkClick}
+          />
+        ))}
+      </div>
     </nav>
   )
 }

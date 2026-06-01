@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-rl_usuario_roles
+      author: Desenvolvimento
+      changes:
+        - createTable:
+            tableName: RL_USUARIO_ROLES
+            remarks: Tabela de junção entre usuários (TB_USUARIOS) e perfis (TB_ROLES).
+            columns:
+              - column:
+                  name: USUARIO_ID
+                  type: uuid
+                  remarks: Referência ao usuário.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ROLE_ID
+                  type: uuid
+                  remarks: Referência ao perfil.
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: RL_USUARIO_ROLES
+            columnNames: USUARIO_ID, ROLE_ID
+            constraintName: PK_USUARIO_ROLES
+        - addForeignKeyConstraint:
+            baseTableName: RL_USUARIO_ROLES
+            baseColumnNames: USUARIO_ID
+            referencedTableName: TB_USUARIOS
+            referencedColumnNames: ID
+            constraintName: FK_UR_USUARIO
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: RL_USUARIO_ROLES
+            baseColumnNames: ROLE_ID
+            referencedTableName: TB_ROLES
+            referencedColumnNames: ID
+            constraintName: FK_UR_ROLE
+            onDelete: RESTRICT

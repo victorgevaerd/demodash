@@ -1,4 +1,17 @@
 /**
+ * Formata uma string de data no formato "YYYY-MM-DD" para "DD/MM/YYYY".
+ * Retorna "—" para valores nulos/undefined/vazios.
+ *
+ * @param iso String de data no formato ISO "YYYY-MM-DD" (ex: "2000-01-15")
+ * @returns Data no formato "DD/MM/YYYY" (ex: "15/01/2000") ou "—"
+ */
+export function formatDate(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const [year, month, day] = iso.split('-')
+  return `${day}/${month}/${year}`
+}
+
+/**
  * Formata uma string de data ISO ou um objeto Date para o padrão "pt-BR"
  * com data e hora.
  * * @param date A string de data (ISO 8601) ou objeto Date.

@@ -1,6 +1,7 @@
 package com.demodash.backend.modules.usuario.application.port
 
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
+import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.application.impl.ConsultarUsuarioService
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
@@ -22,6 +23,9 @@ class ConsultarUsuarioUseCaseTest {
     @Mock
     private lateinit var usuarioRepository: UsuarioRepository
 
+    @Mock
+    private lateinit var membroRepository: MembroRepository
+
     private lateinit var consultarUsuarioUseCase: ConsultarUsuarioUseCase
 
     companion object {
@@ -31,11 +35,11 @@ class ConsultarUsuarioUseCaseTest {
 
     @BeforeEach
     fun setupMocks() {
-        consultarUsuarioUseCase = ConsultarUsuarioService(usuarioRepository)
+        consultarUsuarioUseCase = ConsultarUsuarioService(usuarioRepository, membroRepository)
     }
 
     @Test
-    @DisplayName("Deve retornar o usuário com sucesso se encontrado")
+    @DisplayName("Deve retornar o usuário e statusMembro null quando membroId é null")
     fun `deve retornar o usuario com sucesso se encontrado`() {
         val username = "usuarioExistente"
         val usuarioMock =
@@ -50,11 +54,12 @@ class ConsultarUsuarioUseCaseTest {
 
         whenever(usuarioRepository.findOneByUsername(username)).thenReturn(usuarioMock)
 
-        val usuarioEncontrado = consultarUsuarioUseCase.execute(username)
+        val result = consultarUsuarioUseCase.execute(username)
 
-        assertThat(usuarioEncontrado).isNotNull()
-        assertThat(usuarioEncontrado.id).isEqualTo(FAKE_UUID)
-        assertThat(usuarioEncontrado.username).isEqualTo(username)
+        assertThat(result.usuario).isNotNull()
+        assertThat(result.usuario.id).isEqualTo(FAKE_UUID)
+        assertThat(result.usuario.username).isEqualTo(username)
+        assertThat(result.statusMembro).isNull()
 
         verify(usuarioRepository).findOneByUsername(username)
     }

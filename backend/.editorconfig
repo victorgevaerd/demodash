@@ -13,3 +13,8 @@ continuation_indent_size = 4
 
 [*.{kt,kts}]
 ktlint_code_style = ktlint_official
+
+# O módulo reset_senha usa underscore no nome do pacote por convenção de módulo (snake_case).
+# Isso é intencional e consistente com o nome da pasta.
+[**/reset_senha/**/*.kt]
+ktlint_standard_package-name = disabled

@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tb_permissions
+      author: Desenvolvimento
+      changes:
+        - createTable:
+            tableName: TB_PERMISSIONS
+            remarks: Tabela de permissões do sistema RBAC. Populada via seed no Bootstrap da aplicação; não editável via API.
+            columns:
+              - column:
+                  name: ID
+                  type: uuid
+                  remarks: Identificador único da permissão.
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: PK_PERMISSIONS
+                    nullable: false
+              - column:
+                  name: NOME
+                  type: varchar(80)
+                  remarks: Nome da permissão no formato RECURSO:ACAO (ex. USUARIO:CRIAR).
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: UQ_PERMISSIONS_NOME
+              - column:
+                  name: SISTEMA
+                  type: boolean
+                  remarks: Indica se a permissão é crítica (sistema=true requer superuser para atribuir).
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

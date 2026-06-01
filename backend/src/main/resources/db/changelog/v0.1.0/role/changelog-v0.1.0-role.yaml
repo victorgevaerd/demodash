@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/v0.1.0/role/create-tb_permissions.yaml
+  - include:
+      file: db/changelog/v0.1.0/role/create-tb_roles.yaml
+  - include:
+      file: db/changelog/v0.1.0/role/create-rl_role_permissions.yaml
+  - include:
+      file: db/changelog/v0.1.0/role/create-rl_usuario_roles.yaml
+  - include:
+      file: db/changelog/v0.1.0/role/add-indexes.yaml
+  - include:
+      file: db/changelog/v0.1.0/role/alter-rl_usuario_roles-temporal.yaml

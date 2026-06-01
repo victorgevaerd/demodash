@@ -48,6 +48,46 @@ class MailpitTestClient(
 
     fun ultimaMensagem(): MailpitMessage? = listarMensagens().firstOrNull()
 
+    fun aguardarUltimaMensagem(timeoutMs: Long = 15_000): MailpitMessage? {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val msg = ultimaMensagem()
+            if (msg != null) return msg
+            Thread.sleep(200)
+        }
+        return null
+    }
+
+    fun aguardarMensagemPara(
+        emailDestino: String,
+        timeoutMs: Long = 15_000,
+    ): MailpitMessage? {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val msg = listarMensagens().firstOrNull { m -> m.destinatarios.any { it.address == emailDestino } }
+            if (msg != null) return msg
+            Thread.sleep(200)
+        }
+        return null
+    }
+
+    fun buscarMensagem(id: String): MailpitMessageDetail {
+        val req =
+            HttpRequest
+                .newBuilder(URI.create("$baseUrl/api/v1/message/$id"))
+                .GET()
+                .build()
+        val resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString())
+        check(resp.statusCode() == 200) { "Mailpit GET /api/v1/message/$id retornou ${resp.statusCode()}" }
+        return objectMapper.readValue(resp.body())
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    data class MailpitMessageDetail(
+        @JsonProperty("ID") val id: String,
+        @JsonProperty("Text") val text: String = "",
+    )
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     data class MailpitListResponse(
         val messages: List<MailpitMessage> = emptyList(),

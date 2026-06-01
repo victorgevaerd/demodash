@@ -2,8 +2,10 @@ package com.demodash.backend.config
 
 import org.slf4j.LoggerFactory
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.core.task.SyncTaskExecutor
 import org.springframework.scheduling.annotation.AsyncConfigurer
 import org.springframework.scheduling.annotation.EnableAsync
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
@@ -34,9 +36,16 @@ class AsyncConfig : AsyncConfigurer {
     /**
      * Executor dedicado para envio de emails (@Async("mailExecutor")).
      * Pool menor e separado para evitar que picos de envio de email bloqueiem outras tasks.
+     *
+     * Quando [syncMode] é `true` (ex.: perfil integration-test), usa [SyncTaskExecutor] para
+     * entregar e-mails de forma síncrona no thread do chamador — elimina race conditions em ITs
+     * onde o e-mail assíncrono pode chegar após o teardown limpar o Mailpit.
      */
     @Bean(name = ["mailExecutor"])
-    fun mailExecutor(): Executor {
+    fun mailExecutor(
+        @Value("\${app.mail.executor.sync:false}") syncMode: Boolean,
+    ): Executor {
+        if (syncMode) return SyncTaskExecutor()
         val executor = ThreadPoolTaskExecutor()
         executor.corePoolSize = 2
         executor.maxPoolSize = 5

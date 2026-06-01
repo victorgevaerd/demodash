@@ -2,13 +2,23 @@ package com.demodash.backend.modules.usuario.application.port
 
 import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.ConflictException
+import com.demodash.backend.common.exception.domain.ResourceNotFoundException
+import com.demodash.backend.modules.ativacao.application.impl.MontarEmailAtivacaoService
+import com.demodash.backend.modules.ativacao.application.port.GerarTokenAtivacaoUseCase
+import com.demodash.backend.modules.email.domain.model.EmailMensagem
+import com.demodash.backend.modules.email.domain.port.EmailSender
+import com.demodash.backend.modules.membro.domain.port.MembroRepository
+import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.usuario.application.impl.CriarUsuarioService
-import com.demodash.backend.modules.usuario.domain.model.Usuario
+import com.demodash.backend.modules.usuario.application.port.AtribuirRoleUseCase
+import com.demodash.backend.modules.usuario.application.port.ValidarAtribuicaoRoleUseCase
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mock
@@ -17,131 +27,254 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
 @ExtendWith(MockitoExtension::class)
+@DisplayName("CriarUsuarioService")
 class CriarUsuarioUseCaseTest {
     @Mock
     private lateinit var usuarioRepository: UsuarioRepository
 
     @Mock
+    private lateinit var membroRepository: MembroRepository
+
+    @Mock
+    private lateinit var validarAtribuicaoRoleService: ValidarAtribuicaoRoleUseCase
+
+    @Mock
+    private lateinit var atribuirRoleService: AtribuirRoleUseCase
+
+    @Mock
+    private lateinit var gerarTokenAtivacaoUseCase: GerarTokenAtivacaoUseCase
+
+    @Mock
+    private lateinit var montarEmailAtivacaoService: MontarEmailAtivacaoService
+
+    @Mock
+    private lateinit var emailSender: EmailSender
+
+    @Mock
     private lateinit var passwordEncoderPort: PasswordEncoderPort
 
-    private lateinit var criarUsuarioUseCase: CriarUsuarioUseCase
+    private val fakeInstant = Instant.parse("2025-01-01T10:00:00Z")
+    private val fixedClock = Clock.fixed(fakeInstant, ZoneId.of("UTC"))
+    private val roleId = UUID.randomUUID()
+    private val fakeRole =
+        Role(
+            id = roleId,
+            nome = "Tesoureiro",
+            descricao = null,
+            sistema = false,
+            permissions = emptySet(),
+            createdAt = fakeInstant,
+            updatedAt = fakeInstant,
+        )
+    private val fakeEmail =
+        EmailMensagem(para = "membro@test.com", assunto = "Ative sua conta DeMoDash", corpo = "link...")
 
-    companion object {
-        private val FAKE_INSTANT = Instant.parse("2025-01-01T10:00:00Z")
-        private val FAKE_ZONE_ID = ZoneId.of("UTC")
-        private val FAKE_UUID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000")
-    }
-
-    private val fixedClock = Clock.fixed(FAKE_INSTANT, FAKE_ZONE_ID)
+    private lateinit var service: CriarUsuarioService
 
     @BeforeEach
-    fun setupMocks() {
-        criarUsuarioUseCase = CriarUsuarioService(usuarioRepository, passwordEncoderPort, fixedClock)
+    fun setup() {
+        TransactionSynchronizationManager.initSynchronization()
+        service =
+            CriarUsuarioService(
+                usuarioRepository,
+                membroRepository,
+                validarAtribuicaoRoleService,
+                atribuirRoleService,
+                gerarTokenAtivacaoUseCase,
+                montarEmailAtivacaoService,
+                emailSender,
+                passwordEncoderPort,
+                fixedClock,
+            )
+    }
+
+    @AfterEach
+    fun cleanup() {
+        TransactionSynchronizationManager.clearSynchronization()
+    }
+
+    private fun buildCommand(
+        username: String = "novousuario",
+        email: String = "novo@test.com",
+        nome: String = "Novo Usuário",
+        idDeMolay: String = "1234567890",
+        dataNascimento: LocalDate = LocalDate.of(2000, 1, 1),
+        dataIniciacao: LocalDate = LocalDate.of(2018, 6, 1),
+        dataElevacao: LocalDate? = null,
+        roleIds: Set<UUID> = setOf(roleId),
+        callerSuperuser: Boolean = true,
+    ) = CriarUsuarioUseCase.CriarUsuarioCommand(
+        username = username,
+        email = email,
+        nome = nome,
+        idDeMolay = idDeMolay,
+        dataNascimento = dataNascimento,
+        dataIniciacao = dataIniciacao,
+        dataElevacao = dataElevacao,
+        roleIds = roleIds,
+        callerSuperuser = callerSuperuser,
+    )
+
+    @Test
+    @DisplayName("Deve criar membro, usuário e registrar email para afterCommit com sucesso")
+    fun `deve criar usuario completo com sucesso`() {
+        val command = buildCommand()
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
+        whenever(usuarioRepository.findByUsername(command.username)).thenReturn(null)
+        whenever(membroRepository.existsByEmail(command.email)).thenReturn(false)
+        whenever(membroRepository.existsByIdDeMolay(command.idDeMolay)).thenReturn(false)
+        whenever(membroRepository.save(any())).thenAnswer { it.getArgument(0) }
+        whenever(passwordEncoderPort.encode(any())).thenReturn("HASH-DUMMY")
+        whenever(usuarioRepository.save(any())).thenAnswer { it.getArgument(0) }
+        whenever(gerarTokenAtivacaoUseCase.execute(any())).thenReturn("token-claro")
+        whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(fakeEmail)
+
+        val resultado = service.execute(command)
+
+        assertThat(resultado.username).isEqualTo("novousuario")
+        assertThat(resultado.ativo).isFalse()
+        assertThat(resultado.superuser).isFalse()
+        assertThat(resultado.deveAlterarSenha).isFalse()
+        assertThat(resultado.membroId).isNotNull()
+        verify(atribuirRoleService).atribuirRoles(any(), any())
+        verify(gerarTokenAtivacaoUseCase).execute(any())
+        verify(emailSender, never()).send(any())
+
+        TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
+        verify(emailSender).send(fakeEmail)
     }
 
     @Test
-    @DisplayName("Deve criar um novo usuário com sucesso")
-    fun `deve criar um novo usuario com sucesso`() {
-        val command =
-            CriarUsuarioUseCase.CriarUsuarioCommand(
-                username = "novoUsuario",
-                email = "novo@email.com",
-                password = "senha123",
-            )
+    @DisplayName("Falha no envio de email não deve propagar exceção após commit")
+    fun `falha de email nao propaga excecao apos commit`() {
+        val command = buildCommand()
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
+        whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
+        whenever(membroRepository.existsByEmail(any())).thenReturn(false)
+        whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)
+        whenever(membroRepository.save(any())).thenAnswer { it.getArgument(0) }
+        whenever(passwordEncoderPort.encode(any())).thenReturn("HASH-DUMMY")
+        whenever(usuarioRepository.save(any())).thenAnswer { it.getArgument(0) }
+        whenever(gerarTokenAtivacaoUseCase.execute(any())).thenReturn("token-claro")
+        whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(fakeEmail)
+        whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP down"))
 
-        whenever(usuarioRepository.findByUsername("novoUsuario")).thenReturn(null)
-        whenever(usuarioRepository.findByEmail("novo@email.com")).thenReturn(null)
-        whenever(passwordEncoderPort.encode("senha123")).thenReturn("HASH-SENHA123")
+        val resultado = service.execute(command)
+        assertThat(resultado).isNotNull()
 
-        whenever(usuarioRepository.save(any<Usuario>())).thenAnswer {
-            it.getArgument(0)
+        TransactionSynchronizationManager.getSynchronizations().forEach { sync ->
+            assertDoesNotThrow { sync.afterCommit() }
         }
-
-        val usuarioCriado = criarUsuarioUseCase.execute(command)
-
-        assertThat(usuarioCriado).isNotNull()
-        assertThat(usuarioCriado.username).isEqualTo("novoUsuario")
-        assertThat(usuarioCriado.email).isEqualTo("novo@email.com")
-        assertThat(usuarioCriado.passwordHash).isEqualTo("HASH-SENHA123")
-        assertThat(usuarioCriado.createdAt).isEqualTo(FAKE_INSTANT)
-        assertThat(usuarioCriado.updatedAt).isEqualTo(FAKE_INSTANT)
-
-        verify(usuarioRepository).save(any<Usuario>())
     }
 
     @Test
-    @DisplayName("Deve lançar ConflictException se o username já existir")
-    fun `deve lancar ConflictException se o username ja existir`() {
-        val command =
-            CriarUsuarioUseCase.CriarUsuarioCommand(
-                username = "usuarioExistente",
-                email = "novo@email.com",
-                password = "senha123",
+    @DisplayName("Deve lançar ConflictException se username já existir")
+    fun `deve lancar ConflictException se username ja existir`() {
+        val command = buildCommand()
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
+        val existente =
+            com.demodash.backend.modules.usuario.domain.model.Usuario(
+                id = UUID.randomUUID(),
+                username = "novousuario",
+                email = "existente@test.com",
+                passwordHash = "hash",
+                createdAt = fakeInstant,
+                updatedAt = fakeInstant,
             )
+        whenever(usuarioRepository.findByUsername("novousuario")).thenReturn(existente)
 
-        val usuarioExistente =
-            Usuario(
-                id = FAKE_UUID,
-                username = "usuarioExistente",
-                email = "existente@email.com",
-                passwordHash = "outrasenha",
-                createdAt = FAKE_INSTANT.minusSeconds(1000),
-                updatedAt = FAKE_INSTANT.minusSeconds(1000),
-            )
+        val ex = assertThrows<ConflictException> { service.execute(command) }
+        assertThat(ex.message).contains("novousuario")
 
-        whenever(usuarioRepository.findByUsername("usuarioExistente")).thenReturn(usuarioExistente)
-
-        val exception =
-            assertThrows<ConflictException> {
-                criarUsuarioUseCase.execute(command)
-            }
-
-        assertThat(exception.message).isEqualTo("Username 'usuarioExistente' já está em uso.")
-        assertThat(
-            exception.userAction,
-        ).isEqualTo("O nome de usuário informado já está cadastrado. Por favor, escolha outro.")
-
-        verify(usuarioRepository, never()).findByEmail(any())
+        verify(membroRepository, never()).save(any())
         verify(usuarioRepository, never()).save(any())
+        verify(emailSender, never()).send(any())
     }
 
     @Test
-    @DisplayName("Deve lançar ConflictException se o email já existir")
-    fun `deve lancar ConflictException se o email ja existir`() {
-        val command =
-            CriarUsuarioUseCase.CriarUsuarioCommand(
-                username = "novoUsuario",
-                email = "email.existente@email.com",
-                password = "senha123",
-            )
+    @DisplayName("Deve lançar ConflictException se email do membro já estiver em uso")
+    fun `deve lancar ConflictException se email ja estiver em uso`() {
+        val command = buildCommand()
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
+        whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
+        whenever(membroRepository.existsByEmail("novo@test.com")).thenReturn(true)
 
-        val usuarioExistente =
-            Usuario(
-                id = FAKE_UUID,
-                username = "outroUsuario",
-                email = "email.existente@email.com",
-                passwordHash = "outrasenha",
-                createdAt = FAKE_INSTANT.minusSeconds(1000),
-                updatedAt = FAKE_INSTANT.minusSeconds(1000),
-            )
-
-        whenever(usuarioRepository.findByUsername("novoUsuario")).thenReturn(null)
-        whenever(usuarioRepository.findByEmail("email.existente@email.com")).thenReturn(usuarioExistente)
-
-        val exception =
-            assertThrows<ConflictException> {
-                criarUsuarioUseCase.execute(command)
-            }
-
-        assertThat(exception.message).isEqualTo("Email 'email.existente@email.com' já está em uso.")
-        assertThat(exception.userAction).isEqualTo("O e-mail informado já está cadastrado. Por favor, utilize outro.")
+        val ex = assertThrows<ConflictException> { service.execute(command) }
+        assertThat(ex.message).contains("novo@test.com")
 
         verify(usuarioRepository, never()).save(any())
+        verify(emailSender, never()).send(any())
+    }
+
+    @Test
+    @DisplayName("Deve lançar ResourceNotFoundException se roleId não existir")
+    fun `deve lancar ResourceNotFoundException se roleId nao existir`() {
+        val idInexistente = UUID.randomUUID()
+        val command = buildCommand(roleIds = setOf(idInexistente))
+        whenever(validarAtribuicaoRoleService.validar(any(), any()))
+            .thenThrow(ResourceNotFoundException("Perfil", idInexistente.toString()))
+
+        assertThrows<ResourceNotFoundException> { service.execute(command) }
+
+        verify(usuarioRepository, never()).save(any())
+        verify(membroRepository, never()).save(any())
+    }
+
+    @Test
+    @DisplayName("Deve lançar ConflictException se ID DeMolay já estiver em uso")
+    fun `deve lancar ConflictException se idDeMolay ja estiver em uso`() {
+        val command = buildCommand()
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
+        whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
+        whenever(membroRepository.existsByEmail(any())).thenReturn(false)
+        whenever(membroRepository.existsByIdDeMolay("1234567890")).thenReturn(true)
+
+        val ex = assertThrows<ConflictException> { service.execute(command) }
+        assertThat(ex.message).contains("1234567890")
+
+        verify(usuarioRepository, never()).save(any())
+        verify(emailSender, never()).send(any())
+    }
+
+    @Test
+    @DisplayName("Deve lançar ConflictException se membroRepository.save lançar DataIntegrityViolationException (race)")
+    fun `deve lancar ConflictException quando membro save falha por race condition`() {
+        val command = buildCommand()
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
+        whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
+        whenever(membroRepository.existsByEmail(any())).thenReturn(false)
+        whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)
+        whenever(membroRepository.save(any())).thenThrow(DataIntegrityViolationException("unique constraint"))
+
+        assertThrows<ConflictException> { service.execute(command) }
+
+        verify(usuarioRepository, never()).save(any())
+        verify(emailSender, never()).send(any())
+    }
+
+    @Test
+    @DisplayName("Deve lançar ConflictException se usuarioRepository.save lançar DataIntegrityViolationException")
+    fun `deve lancar ConflictException quando usuario save falha por race condition`() {
+        val command = buildCommand()
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
+        whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
+        whenever(membroRepository.existsByEmail(any())).thenReturn(false)
+        whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)
+        whenever(membroRepository.save(any())).thenAnswer { it.getArgument(0) }
+        whenever(passwordEncoderPort.encode(any())).thenReturn("HASH-DUMMY")
+        whenever(usuarioRepository.save(any())).thenThrow(DataIntegrityViolationException("unique constraint"))
+
+        assertThrows<ConflictException> { service.execute(command) }
+
+        verify(emailSender, never()).send(any())
     }
 }

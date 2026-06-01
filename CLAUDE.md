@@ -20,8 +20,8 @@ Key DeMolay-specific terms that map to system concepts:
 | Gestão | A leadership term/period (the current board's mandate) |
 | Mestre Conselheiro | Chapter president (highest elected office) |
 | 1º / 2º Conselheiro | Vice-president / Vice-VP |
-| Ativo | Member status: age 12–21, full voting rights |
-| Sênior | Member status: age 22+, advisory role |
+| Ativo | Member status: age 12–20 (under 21), full voting rights |
+| Sênior | Member status: age 21+, advisory role |
 
 ## Product Scope (Full Module Roadmap)
 
@@ -111,7 +111,12 @@ Current modules: `auth`, `usuario` (users), `status` (system health), `email` (a
 - `domain/port/` holds all outbound port interfaces (repositories, services). Implemented in `infrastructure/`.
 - `application/port/` holds inbound port interfaces (use cases). Implemented in `application/impl/`.
 - Use cases in `application/` depend only on `domain/` interfaces (never on JPA directly).
-- Infrastructure adapters (`SmtpEmailSender`, `UsuarioRepositoryImpl`) implement `domain/port/` interfaces — not annotated with `@Service`, wired via `@Bean` methods in a module-local `@Configuration`.
+- Infrastructure adapters (`SmtpEmailSender`, `UsuarioRepositoryImpl`) implement `domain/port/` interfaces. Wiring conventions:
+  - Adapters em `infrastructure/persistence/` usam `@Repository("nomeImpl")` direto.
+  - Adapters em `infrastructure/security/` usam `@Service` (ex.: `UserDetailsServiceImpl`).
+  - Use cases em `application/impl/` usam `@Service`.
+  - Helpers de aplicação (resolvers, services internos) usam `@Component`.
+  - `@Configuration/@Bean` é reservado para casos onde a wiring requer composição complexa ou plugagem de implementações condicionais (ex.: `EmailConfig` com SMTP vs Log adapter).
 - Cross-cutting `@ConfigurationProperties` classes (`MailProperties`, `AppEnvProperties`, `SecurityProperties`) live in `config/`, not in modules.
 - MapStruct is used for entity ↔ DTO mapping.
 - QueryDSL for type-safe queries.
@@ -150,18 +155,22 @@ frontend/src/
 
 ## Security Controls (Authentication Module)
 
-Controls implemented in the `authentication` branch (issue #24):
+Controls implemented in the `authentication` branch (issue #24) and `authorization` branch (issue #26 PR1):
 
 | Control | Where | Notes |
 |---|---|---|
-| Session fixation protection | `AuthController.login` | Invalidates anonymous session before persisting authenticated context |
+| Session fixation protection | `AuthController.login` + `AuthController.alterarSenha` | Invalidates session before persisting authenticated context; also rotates session on password change |
 | `SessionCreationPolicy.IF_REQUIRED` | `SecurityConfig` | Prevents anonymous-request bloat in `TB_SESSIONS` |
 | Argon2id parameters | `application.yml` | m=19456 KiB, t=2, p=1 — OWASP minimum. Tests use m=4096 for speed. |
 | Timing attack mitigation | `SecurityConfig.daoAuthenticationProvider` | Spring Security 6 built-in `prepareTimingAttackProtection()` — executes a dummy Argon2 comparison for unknown emails |
-| Rate limiting | `LoginRateLimitFilter` | Bucket4j in-memory (token-bucket); 5 attempts/60s per IP; 429 + `Retry-After` header. **Single-node only** — needs Redis/Hazelcast if the backend scales horizontally. |
+| Rate limiting | `LoginRateLimitFilter` | Bucket4j in-memory (token-bucket); 5 attempts/60s per IP for `/v1/auth/login` and `PUT /v1/auth/alterar-senha`; 429 + `Retry-After` header. **Single-node only** — needs Redis/Hazelcast if the backend scales horizontally. |
 | CSRF disabled (justified) | `SecurityConfig` | Safe because the browser never holds a `SESSION` cookie for `api.demodash.com.br` — Next.js server actions extract and re-store it as `session` on `demodash.com.br`. **⚠️ Re-enable if any direct browser→API flow is introduced (e.g. mobile, SDK).** |
 | Cookie: `HttpOnly + Secure + SameSite=None` | `application.yml` + `application-dev.yml` | `Secure=false` only in dev |
-| Open redirect protection | `_actions.ts` | `from` param must start with `/` and not `//` |
+| Open redirect protection | `utils/redirect.ts` | `para` param must start with `/` and not `//`; `buildRedirectUrl` sanitizes on write, `readRedirectParam` + `safeRedirectPath` on read |
+| Bootstrap admin (`BootstrapAdminUsuarioRunner`) | `config/bootstrap/` | Idempotent `ApplicationRunner` creates superuser on first startup from `BOOTSTRAP_ADMIN_*` env vars. Fails fast if env vars are missing and no superuser exists. Never logs the password. |
+| Mandatory password change (`ForcarAlteracaoSenhaFilter`) | `config/security/` | `OncePerRequestFilter` that returns 403 `SENHA_EXPIRADA` for any request when `UsuarioPrincipal.deveAlterarSenha=true`, except `PUT /v1/auth/alterar-senha`, `POST /v1/auth/logout`, `GET /v1/me`. |
+| `Usuario.ativo` via `UserDetails.isEnabled()` | `UsuarioPrincipal` | When `ativo=false`, Spring Security's `DaoAuthenticationProvider` throws `DisabledException` → `GlobalExceptionHandler` returns 403 `ACCOUNT_RESTRICTED`. No custom filter needed. |
+| Activation token | `modules/ativacao/` | SHA-256 hex hash stored; 48h TTL (`app.ativacao.token-ttl-horas`); rate-limited (10/60s per IP via `AtivacaoRateLimitFilter`); previous tokens invalidated on re-issue; all failure modes return unified `TOKEN_INVALIDO` 400 (prevents user enumeration). |
 
 ## API Error Response Format
 
@@ -212,7 +221,7 @@ These issues define upcoming work — follow their design decisions when impleme
 
 - **#24 — Authentication** (closed): `POST /auth/login`, session in PostgreSQL via JDBC, session token in cookie.
 - **#25 — Email Service** (implemented, branch `staging`): `EmailSender` port in `modules/email/domain/port/`, `SmtpEmailSender` and `LogEmailSender` adapters. Mailpit as mail catcher in `compose.yaml`. `MailProperties` in `config/`. Feature-gated via `app.mail.enabled`. Text/plain only.
-- **#26 — Authorization (RBAC)**: Custom `Role` and `Permission` entities with Many-to-Many to `Usuario`; `@PreAuthorize` on controllers/services; `@EnableGlobalMethodSecurity(prePostEnabled = true)`; Admin creates user accounts (no self-registration). Permissions follow the pattern `RECURSO:ACAO` (e.g., `EVENTO:CRIAR`, `USUARIO:LISTAR`).
+- **#26 — Authorization (RBAC)** (in progress, branch `authorization`): Custom `Role` and `Permission` entities with Many-to-Many to `Usuario`; `@PreAuthorize` on controllers/services; Admin creates user accounts with activation email (no self-registration). Permissions follow `RECURSO:ACAO`. PRs: #48 (PR1 — roles/permissions), #49 (PR2 — assign roles to users), PR3 (current — Membro entity + activation flow) open/in-review on `feat/issue-26-pr3`.
 
 ## Git Conventions
 
@@ -222,4 +231,35 @@ Conventional Commits are enforced by CommitLint + Husky. Use `npm run commit` in
 - Message language: **Brazilian Portuguese** (e.g., `feat(auth): adiciona autenticação no backend`)
 - Scope is optional but recommended for module-level changes
 - Known types: `feat`, `fix`, `refactor`, `test`, `build`, `chore`, `docs`, `ci`
-- Known scopes (use the closest match): `auth`, `usuario`, `email`, `membro`, `financeiro`, `frequencia`, `calendario`, `transparencia`, `status`, `security`, `errors/exceptions`, `config`, `deps`, `npm`, `mvn`
+- Known scopes (use the closest match): `auth`, `usuario`, `role`, `email`, `membro`, `financeiro`, `frequencia`, `calendario`, `transparencia`, `status`, `security`, `errors/exceptions`, `config`, `deps`, `npm`, `mvn`
+
+**Branch workflow:** Feature branches always target `staging` via PR (not `main`). Use `gh pr create --base staging`. The `main` branch is production-only and is updated by merging `staging` into it on release.
+
+**Stacked PRs para features multi-fase:** features grandes (ex.: issue #26 RBAC) podem ser quebradas em múltiplas PRs que mergeiam em uma branch de integração intermediária (ex.: `authorization`), nomeada após a feature. A branch de integração é mergeada em `staging` apenas quando todas as PRs componentes estão concluídas. Naming: `authorization`, `nome-da-feature` — sem prefixo `feat/`. As PRs componentes seguem o padrão `feat/issue-N-prX` e usam `--base <branch-de-integracao>`.
+
+## Cross-stack constants (single source of truth)
+
+Para constantes/enums compartilhados entre backend (Kotlin) e frontend (TypeScript):
+
+**Tier atual (1 caso): `Permissao`** — enum Kotlin é a fonte. Codegen Maven `exec:java`:
+- Gerar: `./mvnw exec:java@gen-permissions-ts` (manual, após editar enum)
+- Checar drift: executado automaticamente em `verify` via `exec:java@check-permissions-ts`
+- Frontend importa de `frontend/src/lib/auth/permissions.generated.ts` (não editar à mão)
+- DB seed: `PermissionsBootstrapRunner` (idempotente, lê do enum, roda no startup)
+
+**Quando promover para Tier 2 (framework genérico):** ao introduzir o 2º enum cross-stack
+(StatusMembro, TipoTransacao, etc.), refatorar para annotation `@SharedWithFrontend(path)`
++ um único generator que descobre todos os tipos anotados via reflection ou KSP.
+
+**Quando ir para Tier 3 (OpenAPI):** quando shapes de DTO começarem a duplicar muito.
+springdoc-openapi + openapi-typescript geram tipos completos a partir do spec.
+
+## Frontend URL Resolution
+
+The backend builds activation email links using a static `APP_FRONTEND_BASE_URL` env var:
+
+- `AppFrontendProperties` (`config/AppFrontendProperties.kt`): `@ConfigurationProperties("app.frontend")`, field `baseUrl` validated `@NotBlank` — fails fast on startup if missing.
+- `application-dev.yml` default: `http://localhost:3000`; integration tests: `http://localhost:3000` (fixed in `application-integration-test.yml`); prod/staging: set via Render env vars.
+- `MontarEmailAtivacaoService` uses `properties.baseUrl.trimEnd('/') + "/ativar?token=" + tokenClaro`.
+
+**Why not Origin header or Vercel preview URLs:** environments are fixed (prod/staging/local), no spoofing risk, no preview-URL support needed. Fail-fast `@NotBlank` ensures the URL is always configured.

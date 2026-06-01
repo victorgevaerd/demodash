@@ -26,16 +26,27 @@ beforeEach(() => {
   jest.mocked(cookies).mockResolvedValue(mockCookieStore as never)
 })
 
+const LOGIN_RESPONSE_MOCK = {
+  ok: true,
+  headers: {
+    get: (header: string) =>
+      header === 'set-cookie' ? 'SESSION=abc123; Path=/; Max-Age=7200; HttpOnly' : null,
+    getSetCookie: () => ['SESSION=abc123; Path=/; Max-Age=7200; HttpOnly'],
+  },
+}
+
+function mockLoginThenMe(deveAlterarSenha: boolean) {
+  const fetchSpy = jest.spyOn(global, 'fetch')
+  fetchSpy.mockResolvedValueOnce(LOGIN_RESPONSE_MOCK as never)
+  fetchSpy.mockResolvedValueOnce({
+    ok: true,
+    json: () => Promise.resolve({ deve_alterar_senha: deveAlterarSenha }),
+  } as never)
+}
+
 describe('authenticate', () => {
-  it('deve armazenar cookie de sessão e redirecionar para "/" em caso de sucesso', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValue({
-      ok: true,
-      headers: {
-        get: (header: string) =>
-          header === 'set-cookie' ? 'SESSION=abc123; Path=/; Max-Age=7200; HttpOnly' : null,
-        getSetCookie: () => ['SESSION=abc123; Path=/; Max-Age=7200; HttpOnly'],
-      },
-    } as never)
+  it('deve armazenar cookie de sessão, limpar deve-alterar-senha e redirecionar para "/" em caso de sucesso', async () => {
+    mockLoginThenMe(false)
 
     const formData = new FormData()
     formData.set('email', 'usuario@test.com')
@@ -48,43 +59,76 @@ describe('authenticate', () => {
       'abc123',
       expect.objectContaining({ httpOnly: true, path: '/' })
     )
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'deve-alterar-senha', path: '/' })
     expect(redirect).toHaveBeenCalledWith('/')
   })
 
-  it('deve redirecionar para a página original quando "from" está presente', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValue({
-      ok: true,
-      headers: {
-        get: (header: string) =>
-          header === 'set-cookie' ? 'SESSION=abc123; Path=/; Max-Age=7200; HttpOnly' : null,
-        getSetCookie: () => ['SESSION=abc123; Path=/; Max-Age=7200; HttpOnly'],
-      },
-    } as never)
+  it('deve redirecionar para a página original quando "para" está presente e não requer alteração de senha', async () => {
+    mockLoginThenMe(false)
 
     const formData = new FormData()
     formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
-    formData.set('from', '/calendario')
+    formData.set('para', '/calendario')
 
     await authenticate(null, formData)
 
     expect(redirect).toHaveBeenCalledWith('/calendario')
   })
 
-  it('deve redirecionar para "/" se "from" for inválido (open redirect)', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValue({
-      ok: true,
-      headers: {
-        get: (header: string) =>
-          header === 'set-cookie' ? 'SESSION=abc123; Path=/; Max-Age=7200; HttpOnly' : null,
-        getSetCookie: () => ['SESSION=abc123; Path=/; Max-Age=7200; HttpOnly'],
-      },
-    } as never)
+  it('deve definir cookie deve-alterar-senha e redirecionar para /alterar-senha preservando "para"', async () => {
+    mockLoginThenMe(true)
 
     const formData = new FormData()
     formData.set('email', 'usuario@test.com')
     formData.set('password', 'senha123')
-    formData.set('from', '//evil.com')
+    formData.set('para', '/calendario')
+
+    await authenticate(null, formData)
+
+    expect(mockCookieStore.set).toHaveBeenCalledWith(
+      'deve-alterar-senha',
+      'true',
+      expect.objectContaining({ httpOnly: true, path: '/' })
+    )
+    expect(redirect).toHaveBeenCalledWith('/alterar-senha?para=%2Fcalendario')
+  })
+
+  it('deve redirecionar para /alterar-senha?para=/ quando deveAlterarSenha=true sem "para"', async () => {
+    mockLoginThenMe(true)
+
+    const formData = new FormData()
+    formData.set('email', 'usuario@test.com')
+    formData.set('password', 'senha123')
+
+    await authenticate(null, formData)
+
+    expect(redirect).toHaveBeenCalledWith('/alterar-senha?para=%2F')
+  })
+
+  it('deve redirecionar para destino quando /v1/me falha (fallback sem loop)', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(LOGIN_RESPONSE_MOCK as never)
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    const formData = new FormData()
+    formData.set('email', 'usuario@test.com')
+    formData.set('password', 'senha123')
+    formData.set('para', '/calendario')
+
+    await authenticate(null, formData)
+
+    expect(redirect).toHaveBeenCalledWith('/calendario')
+  })
+
+  it('deve redirecionar para "/" se "para" for inválido (open redirect)', async () => {
+    mockLoginThenMe(false)
+
+    const formData = new FormData()
+    formData.set('email', 'usuario@test.com')
+    formData.set('password', 'senha123')
+    formData.set('para', '//evil.com')
 
     await authenticate(null, formData)
 
@@ -173,7 +217,7 @@ describe('authenticate', () => {
 })
 
 describe('logout', () => {
-  it('deve chamar logout no backend com o cookie SESSION e deletar o cookie local', async () => {
+  it('deve chamar logout no backend com o cookie SESSION e deletar os cookies locais', async () => {
     mockCookieStore.get.mockReturnValue({ value: 'abc123' })
     const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({ ok: true } as never)
 
@@ -186,18 +230,20 @@ describe('logout', () => {
         headers: { Cookie: 'SESSION=abc123' },
       })
     )
-    expect(mockCookieStore.delete).toHaveBeenCalledWith('session')
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'deve-alterar-senha', path: '/' })
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'session', path: '/' })
     expect(redirect).toHaveBeenCalledWith('/login')
   })
 
-  it('deve deletar o cookie local e redirecionar mesmo sem sessão ativa', async () => {
+  it('deve deletar os cookies locais e redirecionar mesmo sem sessão ativa', async () => {
     mockCookieStore.get.mockReturnValue(undefined)
     const fetchSpy = jest.spyOn(global, 'fetch')
 
     await logout()
 
     expect(fetchSpy).not.toHaveBeenCalled()
-    expect(mockCookieStore.delete).toHaveBeenCalledWith('session')
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'deve-alterar-senha', path: '/' })
+    expect(mockCookieStore.delete).toHaveBeenCalledWith({ name: 'session', path: '/' })
     expect(redirect).toHaveBeenCalledWith('/login')
   })
 })

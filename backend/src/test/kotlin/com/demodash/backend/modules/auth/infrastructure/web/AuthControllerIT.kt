@@ -3,7 +3,7 @@ package com.demodash.backend.modules.auth.infrastructure.web
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.config.BaseIntegrationTest
 import com.demodash.backend.modules.usuario.infrastructure.persistence.repository.UsuarioJpaRepository
-import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
+import com.demodash.backend.modules.usuario.infrastructure.web.dto.MeResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
@@ -137,10 +137,10 @@ class AuthControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("429: Deve retornar Too Many Requests ao exceder o limite de tentativas de login")
         fun `deve retornar 429 ao exceder o limite de tentativas de login`() {
-            // application-integration-test.yml define login-capacity=3, portanto a 4ª
+            // application-integration-test.yml define login-capacity=4, portanto a 5ª
             // tentativa (capacity + 1) deve ser bloqueada com 429.
             val request = mapOf("email" to USER_EMAIL, "password" to "senhaErrada")
-            repeat(3) {
+            repeat(4) {
                 restTemplate.postForEntity(LOGIN_URL, request, Void::class.java)
             }
 
@@ -192,7 +192,7 @@ class AuthControllerIT : BaseIntegrationTest() {
                     ME_URL,
                     HttpMethod.GET,
                     HttpEntity<Void>(authHeaders),
-                    UsuarioResponse::class.java,
+                    MeResponse::class.java,
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.OK)

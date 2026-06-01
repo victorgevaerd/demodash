@@ -12,10 +12,10 @@ import { SubmitButton } from '@/components/ui/submit-button'
 import { authenticate } from '../_actions'
 
 type Props = {
-  from?: string
+  para?: string
 }
 
-export default function LoginForm({ from }: Props) {
+export default function LoginForm({ para }: Readonly<Props>) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -62,11 +62,11 @@ export default function LoginForm({ from }: Props) {
       action={formAction}
       className="w-full space-y-2"
     >
-      {from && (
+      {para && (
         <input
           type="hidden"
-          name="from"
-          value={from}
+          name="para"
+          value={para}
         />
       )}
 
@@ -102,7 +102,7 @@ export default function LoginForm({ from }: Props) {
       />
 
       <div className="pt-4">
-        <SubmitButton>Conectar</SubmitButton>
+        <SubmitButton pendingText="Conectando...">Conectar</SubmitButton>
       </div>
 
       {state?.message && !state.field_errors && (

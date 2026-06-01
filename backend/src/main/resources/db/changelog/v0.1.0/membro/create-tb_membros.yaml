@@ -1,0 +1,67 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tb_membros
+      author: Desenvolvimento
+      changes:
+        - createTable:
+            tableName: TB_MEMBROS
+            remarks: Tabela de membros do capítulo DeMolay.
+            columns:
+              - column:
+                  name: ID
+                  type: uuid
+                  remarks: Identificador único do membro. Chave primária.
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: PK_MEMBROS
+                    nullable: false
+              - column:
+                  name: NM_NOME
+                  type: varchar(120)
+                  remarks: Nome completo do membro.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: EMAIL
+                  type: varchar(254)  # Por que tamanho 254? https://stackoverflow.com/a/1199238
+                  remarks: Email de contato do membro. Único.
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: ID_DEMOLAY
+                  type: varchar(20)
+                  remarks: Identificador DeMolay do membro. Único globalmente.
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: DT_NASCIMENTO
+                  type: date
+                  remarks: Data de nascimento do membro. Usada para calcular StatusMembro.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DT_INICIACAO
+                  type: date
+                  remarks: Data de iniciação no capítulo.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DT_ELEVACAO
+                  type: date
+                  remarks: Data de elevação (Knight) — opcional.
+              - column:
+                  name: CREATED_AT
+                  type: timestamptz  # Por que timestamp com timezone? https://justatheory.com/2012/04/postgres-use-timestamptz/
+                  remarks: Instante que o registro foi criado.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
+              - column:
+                  name: UPDATED_AT
+                  type: timestamptz
+                  remarks: Instante que o registro foi atualizado pela última vez.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false

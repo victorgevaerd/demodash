@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-tb_usuario_roles-temporal
+      author: Desenvolvimento
+      changes:
+        - dropPrimaryKey:
+            tableName: RL_USUARIO_ROLES
+            constraintName: PK_USUARIO_ROLES
+        - addColumn:
+            tableName: RL_USUARIO_ROLES
+            columns:
+              - column:
+                  name: ID
+                  type: uuid
+                  remarks: Identificador único da atribuição (surrogate PK — permite múltiplas entradas históricas do mesmo par).
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DATA_INICIO
+                  type: timestamptz
+                  remarks: Instante em que o perfil foi atribuído ao usuário.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DATA_FIM
+                  type: timestamptz
+                  remarks: Instante em que o perfil foi desatribuído. Nulo indica atribuição ainda ativa.
+        - addPrimaryKey:
+            tableName: RL_USUARIO_ROLES
+            columnNames: ID
+            constraintName: PK_USUARIO_ROLES
+        - sql:
+            sql: >
+              CREATE UNIQUE INDEX UQ_USUARIO_ROLE_ATIVO
+              ON demodash.RL_USUARIO_ROLES (USUARIO_ID, ROLE_ID)
+              WHERE DATA_FIM IS NULL
+            remarks: Garante que cada par (usuário, perfil) tenha no máximo uma atribuição ativa por vez.

@@ -1,10 +1,8 @@
 package com.demodash.backend.modules.usuario.infrastructure.web.mapper
 
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
-import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsuarioRequest
-import com.demodash.backend.modules.usuario.infrastructure.web.dto.CriarUsuarioRequest
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.UsuarioResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -21,32 +19,8 @@ class UsuarioWebMapperTest {
     }
 
     @Test
-    fun `deve mapear de Criar Request DTO para Criar Command`() {
-        val request =
-            CriarUsuarioRequest(
-                username = "teste",
-                email = "teste@email.com",
-                password = "senha123",
-            )
-
-        val command = mapper.toCommand(request)
-
-        assertThat(command)
-            .isNotNull()
-            .isInstanceOf(CriarUsuarioUseCase.CriarUsuarioCommand::class.java)
-        assertThat(command.username).isEqualTo("teste")
-        assertThat(command.email).isEqualTo("teste@email.com")
-        assertThat(command.password).isEqualTo("senha123")
-    }
-
-    @Test
     fun `deve mapear de Atualizar Request DTO para Atualizar Command`() {
-        val request =
-            AtualizarUsuarioRequest(
-                username = "novoUser",
-                email = "novo@email.com",
-                password = "novaSenha",
-            )
+        val request = AtualizarUsuarioRequest(username = "novoUser", email = "novo@email.com")
 
         val command = mapper.toCommand(request)
 
@@ -55,17 +29,11 @@ class UsuarioWebMapperTest {
             .isInstanceOf(AtualizarUsuarioUseCase.AtualizarUsuarioCommand::class.java)
         assertThat(command.username).isEqualTo("novoUser")
         assertThat(command.email).isEqualTo("novo@email.com")
-        assertThat(command.password).isEqualTo("novaSenha")
     }
 
     @Test
     fun `deve mapear de Atualizar Request DTO para Atualizar Command (campos nulos)`() {
-        val request =
-            AtualizarUsuarioRequest(
-                username = null,
-                email = "parcial@email.com",
-                password = null,
-            )
+        val request = AtualizarUsuarioRequest(username = null, email = "parcial@email.com")
 
         val command = mapper.toCommand(request)
 
@@ -74,7 +42,6 @@ class UsuarioWebMapperTest {
             .isInstanceOf(AtualizarUsuarioUseCase.AtualizarUsuarioCommand::class.java)
         assertThat(command.username).isNull()
         assertThat(command.email).isEqualTo("parcial@email.com")
-        assertThat(command.password).isNull()
     }
 
     @Test
@@ -89,7 +56,7 @@ class UsuarioWebMapperTest {
                 updatedAt = FAKE_INSTANT,
             )
 
-        val response = mapper.toResponse(domain)
+        val response = mapper.toResponse(domain, null)
 
         assertThat(response)
             .isNotNull()

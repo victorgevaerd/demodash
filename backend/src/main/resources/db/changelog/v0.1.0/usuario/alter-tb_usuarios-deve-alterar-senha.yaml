@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-tb_usuarios-add-deve-alterar-senha
+      author: Desenvolvimento
+      changes:
+        - addColumn:
+            tableName: TB_USUARIOS
+            columns:
+              - column:
+                  name: ST_DEVE_ALTERAR_SENHA
+                  type: boolean
+                  remarks: Indica que o usuário deve alterar a senha antes de acessar o sistema.
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

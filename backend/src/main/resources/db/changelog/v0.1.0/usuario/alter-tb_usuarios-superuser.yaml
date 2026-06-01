@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-tb_usuarios-add-superuser
+      author: Desenvolvimento
+      changes:
+        - addColumn:
+            tableName: TB_USUARIOS
+            columns:
+              - column:
+                  name: SUPERUSER
+                  type: boolean
+                  remarks: Indica que o usuário tem acesso irrestrito ao sistema.
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

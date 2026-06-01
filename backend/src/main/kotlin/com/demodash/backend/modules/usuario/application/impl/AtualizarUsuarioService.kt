@@ -1,23 +1,24 @@
 package com.demodash.backend.modules.usuario.application.impl
 
-import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.ConflictException
+import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.application.port.AtualizarUsuarioUseCase
-import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 @Service
+@Transactional
 class AtualizarUsuarioService(
     private val usuarioRepository: UsuarioRepository,
-    private val passwordEncoderPort: PasswordEncoderPort,
+    private val membroRepository: MembroRepository,
     private val clock: Clock,
 ) : AtualizarUsuarioUseCase {
     override fun execute(
         username: String,
         command: AtualizarUsuarioUseCase.AtualizarUsuarioCommand,
-    ): Usuario {
+    ): AtualizarUsuarioUseCase.Result {
         val usuarioExistente = usuarioRepository.findOneByUsername(username)
 
         if (command.username != null && !command.username.equals(usuarioExistente.username, ignoreCase = true)) {
@@ -40,21 +41,16 @@ class AtualizarUsuarioService(
             }
         }
 
-        val newPasswordHash =
-            if (command.password != null) {
-                passwordEncoderPort.encode(command.password)
-            } else {
-                usuarioExistente.passwordHash
-            }
-
         val usuarioAtualizado =
             usuarioExistente.copy(
                 username = command.username ?: usuarioExistente.username,
                 email = command.email ?: usuarioExistente.email,
-                passwordHash = newPasswordHash,
                 updatedAt = clock.instant(),
             )
 
-        return usuarioRepository.update(usuarioAtualizado)
+        val usuario = usuarioRepository.update(usuarioAtualizado)
+        val membro = usuario.membroId?.let { membroRepository.findById(it) }
+        val statusMembro = membro?.calcularStatus()
+        return AtualizarUsuarioUseCase.Result(usuario, membro, statusMembro)
     }
 }
