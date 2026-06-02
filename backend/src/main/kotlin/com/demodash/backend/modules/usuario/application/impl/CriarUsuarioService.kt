@@ -43,6 +43,7 @@ class CriarUsuarioService(
             throw ConflictException(
                 message = "Username '${command.username}' já está em uso.",
                 userAction = "O nome de usuário informado já está cadastrado. Por favor, escolha outro.",
+                errorCode = "USERNAME_DUPLICADO",
             )
         }
 
@@ -50,6 +51,7 @@ class CriarUsuarioService(
             throw ConflictException(
                 message = "Email '${command.email}' já está em uso.",
                 userAction = "O e-mail informado já está cadastrado. Por favor, utilize outro.",
+                errorCode = "EMAIL_DUPLICADO",
             )
         }
 
@@ -57,6 +59,7 @@ class CriarUsuarioService(
             throw ConflictException(
                 message = "ID DeMolay '${command.idDeMolay}' já está em uso.",
                 userAction = "O ID DeMolay informado já está cadastrado.",
+                errorCode = "ID_DEMOLAY_DUPLICADO",
             )
         }
 

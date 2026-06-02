@@ -15,6 +15,8 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import java.time.LocalDate
 
+@Suppress("LongMethod")
+
 @DisplayName("PATCH /v1/usuarios/{username} — SpEL @usuarioAcessoExpressao.isSelf")
 class EditarUsuarioIT : BaseIntegrationTest() {
     companion object {
@@ -248,6 +250,143 @@ class EditarUsuarioIT : BaseIntegrationTest() {
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response.body!!.nome).isNull()
+    }
+
+    @Test
+    @DisplayName("200: Admin com USUARIO:EDITAR edita idDeMolay, dataIniciacao e dataElevacao")
+    fun `admin edita campos organizacionais do membro`() {
+        val novoIdDeMolay = "DM-NOVO-${System.nanoTime()}"
+        val novaIniciacao = LocalDate.of(2018, 3, 10)
+        val novaElevacao = LocalDate.of(2020, 5, 20)
+
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$alvoUsername",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(
+                        idDeMolay = novoIdDeMolay,
+                        dataIniciacao = novaIniciacao,
+                        dataElevacao = novaElevacao,
+                    ),
+                    callerComPermHeaders,
+                ),
+                UsuarioResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.idDeMolay).isEqualTo(novoIdDeMolay)
+        assertThat(response.body!!.dataIniciacao).isEqualTo(novaIniciacao)
+        assertThat(response.body!!.dataElevacao).isEqualTo(novaElevacao)
+    }
+
+    @Test
+    @DisplayName("409: Admin recebe ID_DEMOLAY_DUPLICADO ao usar idDeMolay de outro membro")
+    fun `admin recebe 409 ao usar idDeMolay de outro membro`() {
+        val idDuplicado = "DM-DUPLICADO-99"
+        val membroDuplicado = membroFactory.create { it.idDeMolay.set(idDuplicado) }
+        usuarioFactory.create { it.membroId.set(membroDuplicado.id) }
+
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$alvoUsername",
+                HttpMethod.PATCH,
+                HttpEntity(AtualizarUsuarioRequest(idDeMolay = idDuplicado), callerComPermHeaders),
+                ApiErrorResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
+        assertThat(response.body!!.errorCode).isEqualTo("ID_DEMOLAY_DUPLICADO")
+    }
+
+    @Test
+    @DisplayName("400: dataElevacao anterior à dataIniciacao é rejeitada")
+    fun `dataElevacao anterior a dataIniciacao e rejeitada`() {
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$alvoUsername",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(
+                        dataIniciacao = LocalDate.of(2020, 1, 1),
+                        dataElevacao = LocalDate.of(2019, 12, 31),
+                    ),
+                    callerComPermHeaders,
+                ),
+                ApiErrorResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+        assertThat(response.body!!.errorCode).isEqualTo("VALIDACAO")
+    }
+
+    @Test
+    @DisplayName("403: Self-user sem USUARIO:EDITAR não pode alterar idDeMolay")
+    fun `self-user sem permissao nao pode alterar idDeMolay`() {
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$callerSemPermUsername",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(idDeMolay = "DM-HACK"),
+                    callerSemPermHeaders,
+                ),
+                ApiErrorResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+        assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
+    }
+
+    @Test
+    @DisplayName("200: Superuser sem Membro ignora idDeMolay, dataIniciacao e dataElevacao silenciosamente")
+    fun `superuser sem membro ignora campos organizacionais silenciosamente`() {
+        val superEmail = "super.org@test.com"
+        val superPassword = "superSenha123"
+        val superUsuario =
+            usuarioFactory.create {
+                it.email.set(superEmail)
+                it.password.set(superPassword)
+                it.superuser.set(true)
+            }
+        val superHeaders = loginAs(superEmail, superPassword)
+
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/${superUsuario.username}",
+                HttpMethod.PATCH,
+                HttpEntity(
+                    AtualizarUsuarioRequest(
+                        idDeMolay = "DM-SUPER",
+                        dataIniciacao = LocalDate.of(2018, 1, 1),
+                        dataElevacao = LocalDate.of(2020, 1, 1),
+                    ),
+                    superHeaders,
+                ),
+                UsuarioResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.idDeMolay).isNull()
+        assertThat(response.body!!.dataIniciacao).isNull()
+        assertThat(response.body!!.dataElevacao).isNull()
+    }
+
+    @Test
+    @DisplayName("200: Admin com USUARIO:EDITAR (sem LER_COMPLETO) vê idDeMolay e datas no GET")
+    fun `admin com USUARIO_EDITAR ve campos sensiveis no get`() {
+        val response =
+            restTemplate.exchange(
+                "$BASE_URL/$alvoUsername",
+                HttpMethod.GET,
+                HttpEntity<Unit>(callerComPermHeaders),
+                UsuarioResponse::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.idDeMolay).isNotNull()
+        assertThat(response.body!!.dataIniciacao).isNotNull()
+        assertThat(response.body!!.dataNascimento).isNotNull()
     }
 
     @Test

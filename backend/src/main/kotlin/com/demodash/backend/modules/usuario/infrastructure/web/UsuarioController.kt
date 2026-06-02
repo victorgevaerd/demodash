@@ -155,6 +155,11 @@ class UsuarioController(
         ) {
             throw AccessDeniedException("Usuário não tem permissão para alterar o próprio username.")
         }
+        if (!temPermissaoEditar &&
+            (request.idDeMolay != null || request.dataIniciacao != null || request.dataElevacao != null)
+        ) {
+            throw AccessDeniedException("Usuário não tem permissão para alterar campos organizacionais.")
+        }
         val command = webMapper.toCommand(request)
         val result = atualizarUsuarioUseCase.execute(username, command)
         val body = webMapper.toResponse(result.usuario, result.membro).copy(statusMembro = result.statusMembro?.name)

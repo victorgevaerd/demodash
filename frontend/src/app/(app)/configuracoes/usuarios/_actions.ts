@@ -4,7 +4,13 @@ import { revalidatePath } from 'next/cache'
 
 import { serverFetch } from '@/lib/api/server-fetch'
 
-import type { PageResponse, RoleResumo, UsuarioItem, UsuarioPayload } from './_types'
+import type {
+  EditarUsuarioPayload,
+  PageResponse,
+  RoleResumo,
+  UsuarioItem,
+  UsuarioPayload,
+} from './_types'
 
 function toUsuarioApiPayload(payload: UsuarioPayload) {
   return {
@@ -59,11 +65,17 @@ export async function solicitarResetSenhaUsuario(username: string) {
   })
 }
 
-export async function editarUsuario(username: string, payload: { username: string }) {
+export async function editarUsuario(username: string, payload: EditarUsuarioPayload) {
   const result = await serverFetch<UsuarioItem>({
     method: 'PATCH',
     path: `/v1/usuarios/${encodeURIComponent(username)}`,
-    body: payload,
+    body: {
+      nome: payload.nome,
+      id_de_molay: payload.idDeMolay,
+      data_nascimento: payload.dataNascimento,
+      data_iniciacao: payload.dataIniciacao,
+      data_elevacao: payload.dataElevacao,
+    },
   })
   if (result.success) revalidatePath('/configuracoes/usuarios')
   return result
