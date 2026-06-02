@@ -13,6 +13,7 @@ app:
       password: ""
       auth: false
       starttls: false
+      ssl: false
   security:
     cors:
       allowed-origins:

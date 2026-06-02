@@ -17,6 +17,7 @@ app:
       port: ${APP_MAIL_SMTP_PORT:1025}
       auth: ${APP_MAIL_SMTP_AUTH:false}
       starttls: ${APP_MAIL_SMTP_STARTTLS:false}
+      ssl: ${APP_MAIL_SMTP_SSL:false}
   security:
     cors:
       allowed-origins:

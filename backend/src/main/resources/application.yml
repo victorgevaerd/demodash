@@ -13,6 +13,7 @@ app:
       password: ${APP_MAIL_SMTP_PASSWORD:}
       auth: ${APP_MAIL_SMTP_AUTH:true}
       starttls: ${APP_MAIL_SMTP_STARTTLS:true}
+      ssl: ${APP_MAIL_SMTP_SSL:false}
   frontend:
     base-url: ${APP_FRONTEND_BASE_URL:}
   ativacao:
