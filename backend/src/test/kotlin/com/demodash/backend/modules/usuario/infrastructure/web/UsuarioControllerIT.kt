@@ -391,7 +391,7 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                 val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)
 
                 assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
-                assertThat(response.body!!.errorCode).isEqualTo("RESOURCE_CONFLICT")
+                assertThat(response.body!!.errorCode).isEqualTo("USERNAME_DUPLICADO")
                 assertThat(response.body!!.message).contains(usuarios[1].username)
                 assertThat(response.body!!.userAction).contains("nome de usuário")
             }
