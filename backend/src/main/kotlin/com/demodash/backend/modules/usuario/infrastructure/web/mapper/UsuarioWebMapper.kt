@@ -10,8 +10,15 @@ import org.mapstruct.Mapper
 import org.mapstruct.Mapping
 
 @Mapper(componentModel = "spring")
-interface UsuarioWebMapper {
-    fun toCommand(request: AtualizarUsuarioRequest): AtualizarUsuarioUseCase.AtualizarUsuarioCommand
+abstract class UsuarioWebMapper {
+    fun toCommand(request: AtualizarUsuarioRequest): AtualizarUsuarioUseCase.AtualizarUsuarioCommand =
+        AtualizarUsuarioUseCase.AtualizarUsuarioCommand(
+            nome = request.nome,
+            dataNascimento = request.dataNascimento,
+            idDeMolay = request.idDeMolay,
+            dataIniciacao = request.dataIniciacao,
+            dataElevacao = request.dataElevacao,
+        )
 
     @Mapping(target = "statusMembro", ignore = true)
     @Mapping(target = "id", source = "usuario.id")
@@ -26,7 +33,7 @@ interface UsuarioWebMapper {
     @Mapping(target = "dataNascimento", source = "membro.dataNascimento")
     @Mapping(target = "dataIniciacao", source = "membro.dataIniciacao")
     @Mapping(target = "dataElevacao", source = "membro.dataElevacao")
-    fun toResponse(
+    abstract fun toResponse(
         usuario: Usuario,
         membro: Membro?,
     ): UsuarioResponse
@@ -41,7 +48,7 @@ interface UsuarioWebMapper {
     @Mapping(target = "dataNascimento", source = "membro.dataNascimento")
     @Mapping(target = "dataIniciacao", source = "membro.dataIniciacao")
     @Mapping(target = "dataElevacao", source = "membro.dataElevacao")
-    fun toMeResponse(
+    abstract fun toMeResponse(
         usuario: Usuario,
         membro: Membro?,
         authorities: List<String>,

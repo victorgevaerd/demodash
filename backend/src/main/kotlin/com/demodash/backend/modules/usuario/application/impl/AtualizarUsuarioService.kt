@@ -22,23 +22,7 @@ class AtualizarUsuarioService(
     ): AtualizarUsuarioUseCase.Result {
         val usuarioExistente = usuarioRepository.findOneByUsername(username)
 
-        if (command.username != null && !command.username.equals(usuarioExistente.username, ignoreCase = true)) {
-            val outroUsuarioComUsername = usuarioRepository.findByUsername(command.username)
-            if (outroUsuarioComUsername != null && outroUsuarioComUsername.id != usuarioExistente.id) {
-                throw ConflictException(
-                    message = "Username '${command.username}' já está em uso.",
-                    userAction = "O nome de usuário informado já está cadastrado. Por favor, escolha outro.",
-                    errorCode = "USERNAME_DUPLICADO",
-                )
-            }
-        }
-
-        val usuarioAtualizado =
-            usuarioExistente.copy(
-                username = command.username ?: usuarioExistente.username,
-                updatedAt = clock.instant(),
-            )
-
+        val usuarioAtualizado = usuarioExistente.copy(updatedAt = clock.instant())
         val usuario = usuarioRepository.update(usuarioAtualizado)
 
         val temAlteracaoMembro =

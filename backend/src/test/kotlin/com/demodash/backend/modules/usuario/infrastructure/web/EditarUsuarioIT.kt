@@ -114,43 +114,6 @@ class EditarUsuarioIT : BaseIntegrationTest() {
         assertThat(response.body!!.nome).isEqualTo("Self Nome Editado")
     }
 
-    @Test
-    @DisplayName("403: Self-user sem USUARIO:EDITAR não pode renomear o próprio username")
-    fun `self-user sem permissao nao pode renomear o proprio username`() {
-        val usernameNovo = "novonome${System.nanoTime()}"
-        val response =
-            restTemplate.exchange(
-                "$BASE_URL/$callerSemPermUsername",
-                HttpMethod.PATCH,
-                HttpEntity(
-                    AtualizarUsuarioRequest(username = usernameNovo),
-                    callerSemPermHeaders,
-                ),
-                ApiErrorResponse::class.java,
-            )
-
-        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
-        assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
-    }
-
-    @Test
-    @DisplayName("200: Admin com USUARIO:EDITAR pode renomear outro usuário")
-    fun `admin com permissao pode renomear outro usuario`() {
-        val usernameNovo = "adminrenomeia${System.nanoTime()}"
-        val response =
-            restTemplate.exchange(
-                "$BASE_URL/$alvoUsername",
-                HttpMethod.PATCH,
-                HttpEntity(
-                    AtualizarUsuarioRequest(username = usernameNovo),
-                    callerComPermHeaders,
-                ),
-                UsuarioResponse::class.java,
-            )
-
-        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body!!.username).isEqualTo(usernameNovo)
-    }
 
     @Test
     @DisplayName("200: Self-edit altera nome e dataNascimento no Membro associado")

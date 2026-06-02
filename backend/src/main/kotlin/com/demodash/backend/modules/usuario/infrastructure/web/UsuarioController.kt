@@ -150,12 +150,6 @@ class UsuarioController(
     ): ResponseEntity<UsuarioResponse> {
         val temPermissaoEditar = principal.superuser || principal.authorityNames.contains("USUARIO:EDITAR")
         if (!temPermissaoEditar &&
-            request.username != null &&
-            !request.username.equals(username, ignoreCase = true)
-        ) {
-            throw AccessDeniedException("Usuário não tem permissão para alterar o próprio username.")
-        }
-        if (!temPermissaoEditar &&
             (request.idDeMolay != null || request.dataIniciacao != null || request.dataElevacao != null)
         ) {
             throw AccessDeniedException("Usuário não tem permissão para alterar campos organizacionais.")
