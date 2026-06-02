@@ -8,9 +8,11 @@ app:
   mail:
     enabled: true
     from: test@demodash.test
+    from-nome: ""
     smtp:
       auth: false
       starttls: false
+      ssl: false
       # host e port são injetados via @DynamicPropertySource em BaseIntegrationTest
     executor:
       # SyncTaskExecutor: e-mails entregues de forma síncrona antes do HTTP response retornar.
