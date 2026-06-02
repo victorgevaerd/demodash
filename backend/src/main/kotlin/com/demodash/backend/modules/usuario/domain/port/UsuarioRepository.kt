@@ -33,7 +33,9 @@ interface UsuarioRepository {
 
     fun findPermissoesByEmail(email: String): Set<String>
 
-    fun findEmailsByRoleId(roleId: java.util.UUID): List<String>
+    fun findEmailsByRoleId(roleId: UUID): List<String>
+
+    fun findEmailsByIds(ids: Collection<UUID>): List<String>
 
     fun findActiveUsersByRoleId(roleId: UUID): List<Usuario>
 }

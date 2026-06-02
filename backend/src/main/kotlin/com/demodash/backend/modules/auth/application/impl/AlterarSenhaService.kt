@@ -6,9 +6,11 @@ import com.demodash.backend.common.exception.domain.validarSenhaForte
 import com.demodash.backend.modules.auth.application.port.AlterarSenhaUseCase
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 @Service
+@Transactional
 class AlterarSenhaService(
     private val usuarioRepository: UsuarioRepository,
     private val passwordEncoderPort: PasswordEncoderPort,

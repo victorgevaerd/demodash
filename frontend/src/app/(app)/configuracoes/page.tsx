@@ -5,11 +5,10 @@ import { redirect } from 'next/navigation'
 
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 
 export default async function ConfiguracoesPage() {
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
 
   const podeVerPerfis = hasAuthority(me, Permissions.ROLE_LISTAR)
   const podeVerUsuarios = hasAuthority(me, Permissions.USUARIO_LISTAR)

@@ -7,7 +7,9 @@ import com.demodash.backend.modules.ativacao.application.port.GerarTokenAtivacao
 import com.demodash.backend.modules.email.domain.port.EmailSender
 import com.demodash.backend.modules.membro.domain.model.Membro
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
+import com.demodash.backend.modules.usuario.application.port.AtribuirRoleUseCase
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
+import com.demodash.backend.modules.usuario.application.port.ValidarAtribuicaoRoleUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.slf4j.LoggerFactory
@@ -20,11 +22,12 @@ import java.time.Clock
 import java.util.UUID
 
 @Service
+@Transactional
 class CriarUsuarioService(
     private val usuarioRepository: UsuarioRepository,
     private val membroRepository: MembroRepository,
-    private val validarAtribuicaoRoleService: ValidarAtribuicaoRoleService,
-    private val atribuirRoleService: AtribuirRoleService,
+    private val validarAtribuicaoRoleService: ValidarAtribuicaoRoleUseCase,
+    private val atribuirRoleService: AtribuirRoleUseCase,
     private val gerarTokenAtivacaoUseCase: GerarTokenAtivacaoUseCase,
     private val montarEmailAtivacaoService: MontarEmailAtivacaoService,
     private val emailSender: EmailSender,
@@ -33,7 +36,6 @@ class CriarUsuarioService(
 ) : CriarUsuarioUseCase {
     private val log = LoggerFactory.getLogger(CriarUsuarioService::class.java)
 
-    @Transactional
     override fun execute(command: CriarUsuarioUseCase.CriarUsuarioCommand): Usuario {
         validarAtribuicaoRoleService.validar(command.roleIds, command.callerSuperuser)
 
@@ -101,7 +103,7 @@ class CriarUsuarioService(
 
         atribuirRoleService.atribuirRoles(novoUsuario.id, command.roleIds)
 
-        val tokenClaro = gerarTokenAtivacaoUseCase.executar(novoUsuario.id)
+        val tokenClaro = gerarTokenAtivacaoUseCase.execute(novoUsuario.id)
         val email =
             montarEmailAtivacaoService.montar(
                 nomeMembro = membro.nome,

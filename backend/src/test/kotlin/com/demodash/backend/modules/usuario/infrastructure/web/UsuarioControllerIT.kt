@@ -1,6 +1,7 @@
 package com.demodash.backend.modules.usuario.infrastructure.web
 
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
+import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.config.BaseIntegrationTest
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import com.demodash.backend.modules.usuario.infrastructure.web.dto.AtualizarUsuarioRequest
@@ -413,6 +414,36 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                 val request = AtualizarUsuarioRequest(username = "novo")
                 val requestEntity =
                     RequestEntity.patch("$BASE_URL/qualquerUser").headers(semPermissaoHeaders).body(request)
+                val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)
+
+                assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+                assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
+            }
+
+            @Test
+            @DisplayName("403: Caller não-superuser com USUARIO:EDITAR não pode editar superusuário")
+            fun `caller nao-superuser nao pode editar superusuario`() {
+                val permEditar = permissionFactory.create { it.nome.set(Permissao.USUARIO_EDITAR.codigo) }
+                val roleEditor = roleFactory.create { it.permissions.set(setOf(permEditar)) }
+                val editorNaoSuperuser =
+                    usuarioFactory.create {
+                        it.email.set("editor.ns@test.com")
+                        it.password.set("editorSenha123")
+                    }
+                usuarioFactory.grantRole(editorNaoSuperuser.id, roleEditor.id)
+                val editorHeaders = loginAs("editor.ns@test.com", "editorSenha123")
+
+                val superusuarioAlvo =
+                    usuarioFactory.create {
+                        it.superuser.set(true)
+                        it.username.set("superusuarioAlvo")
+                    }
+                val request = AtualizarUsuarioRequest(username = "outro")
+                val requestEntity =
+                    RequestEntity
+                        .patch("$BASE_URL/${superusuarioAlvo.username}")
+                        .headers(editorHeaders)
+                        .body(request)
                 val response = restTemplate.exchange(requestEntity, ApiErrorResponse::class.java)
 
                 assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)

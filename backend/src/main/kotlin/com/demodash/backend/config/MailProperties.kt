@@ -12,6 +12,8 @@ data class MailProperties(
     val enabled: Boolean,
     @field:Email
     val from: String,
+    // Nome de exibição do remetente (ex: "DeMoDash"). Opcional — string vazia omite o nome.
+    val fromNome: String,
     @field:Valid
     val smtp: SmtpProperties,
 ) {
@@ -19,11 +21,13 @@ data class MailProperties(
     // Este @AssertTrue só verifica a presença dos campos obrigatórios quando enabled=true.
     @AssertTrue(
         message =
-            "Quando app.mail.enabled=true, os campos app.mail.from, " +
-                "app.mail.smtp.host e app.mail.smtp.port (> 0) são obrigatórios.",
+            "Quando app.mail.enabled=true, os campos app.mail.from, app.mail.smtp.host e " +
+                "app.mail.smtp.port (> 0) são obrigatórios. Além disso, app.mail.smtp.ssl e " +
+                "app.mail.smtp.starttls não podem ser ambos true (modos de TLS incompatíveis).",
     )
     fun isConfigValid(): Boolean {
         if (!enabled) return true
+        if (smtp.ssl && smtp.starttls) return false
         return from.isNotBlank() && smtp.host.isNotBlank() && smtp.port > 0
     }
 }
@@ -38,4 +42,7 @@ data class SmtpProperties(
     val password: String,
     val auth: Boolean,
     val starttls: Boolean,
+    // ssl=true → SMTPS implícito (porta 465); starttls=true → STARTTLS explícito (porta 587).
+    // Ativar ambos ao mesmo tempo é inválido e é bloqueado por MailProperties.isConfigValid().
+    val ssl: Boolean,
 )

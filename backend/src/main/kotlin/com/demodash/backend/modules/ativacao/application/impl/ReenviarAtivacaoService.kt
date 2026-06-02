@@ -9,12 +9,16 @@ import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
 import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 @Service
+@Transactional
 class ReenviarAtivacaoService(
     private val usuarioRepository: UsuarioRepository,
     private val membroRepository: MembroRepository,
@@ -28,7 +32,7 @@ class ReenviarAtivacaoService(
     // See #52 — mapa sem eviction; UUIDs inativos nunca são purgados. Substituir por Caffeine Cache com expireAfterWrite.
     private val reenvioHistorico = ConcurrentHashMap<UUID, MutableList<java.time.Instant>>()
 
-    override fun executar(username: String) {
+    override fun execute(username: String) {
         val usuario = usuarioRepository.findOneByUsername(username)
 
         if (usuario.ativo) throw UsuarioJaAtivoException()
@@ -38,18 +42,25 @@ class ReenviarAtivacaoService(
         val nomeSaudacao =
             usuario.membroId?.let { membroRepository.findById(it)?.nome } ?: usuario.username
 
-        val tokenClaro = gerarTokenAtivacaoUseCase.executar(usuario.id)
+        val tokenClaro = gerarTokenAtivacaoUseCase.execute(usuario.id)
         val email =
             montarEmailAtivacaoService.montar(
                 nomeMembro = nomeSaudacao,
                 emailDestino = usuario.email,
                 tokenClaro = tokenClaro,
             )
-        try {
-            emailSender.send(email)
-        } catch (e: Exception) {
-            log.warn("Falha ao enviar email de ativação para usuário $username: ${e.message}", e)
-        }
+
+        TransactionSynchronizationManager.registerSynchronization(
+            object : TransactionSynchronization {
+                override fun afterCommit() {
+                    try {
+                        emailSender.send(email)
+                    } catch (e: Exception) {
+                        log.warn("Falha ao enviar email de ativação para usuário $username: ${e.message}", e)
+                    }
+                }
+            },
+        )
     }
 
     private fun verificarRateLimit(usuarioId: UUID) {

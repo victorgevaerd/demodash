@@ -1,7 +1,7 @@
 package com.demodash.backend.modules.ativacao.application.port
 
 interface AtivarContaUseCase {
-    fun executar(command: AtivarContaCommand)
+    fun execute(command: AtivarContaCommand)
 
     data class AtivarContaCommand(
         val token: String,

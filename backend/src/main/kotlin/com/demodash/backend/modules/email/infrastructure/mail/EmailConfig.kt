@@ -23,9 +23,11 @@ class EmailConfig {
         mailProperties.smtp.password
             .takeIf { it.isNotBlank() }
             ?.let { sender.password = it }
+        if (mailProperties.smtp.ssl) sender.protocol = "smtps"
         sender.javaMailProperties.apply {
             put("mail.smtp.auth", mailProperties.smtp.auth.toString())
             put("mail.smtp.starttls.enable", mailProperties.smtp.starttls.toString())
+            put("mail.smtp.ssl.enable", mailProperties.smtp.ssl.toString())
         }
         return sender
     }

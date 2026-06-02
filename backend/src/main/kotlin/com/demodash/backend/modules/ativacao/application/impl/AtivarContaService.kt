@@ -12,14 +12,14 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 @Service
+@Transactional
 class AtivarContaService(
     private val tokenAtivacaoRepository: TokenAtivacaoRepository,
     private val usuarioRepository: UsuarioRepository,
     private val passwordEncoderPort: PasswordEncoderPort,
     private val clock: Clock,
 ) : AtivarContaUseCase {
-    @Transactional
-    override fun executar(command: AtivarContaUseCase.AtivarContaCommand) {
+    override fun execute(command: AtivarContaUseCase.AtivarContaCommand) {
         validarSenhaForte(command.senha)
 
         val tokenHash = TokenAtivacao.sha256hex(command.token)

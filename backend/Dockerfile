@@ -5,7 +5,7 @@ COPY .mvn/ .mvn
 COPY mvnw pom.xml .editorconfig ./
 RUN ./mvnw dependency:go-offline
 COPY src ./src
-RUN ./mvnw clean install -DskipTests
+RUN ./mvnw clean package -DskipTests
 
 # ESTÁGIO 2: Runtime
 FROM azul/zulu-openjdk:21-jre

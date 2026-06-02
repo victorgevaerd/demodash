@@ -7,7 +7,7 @@ import { listarUsuarios } from '@/app/(app)/configuracoes/usuarios/_actions'
 import { Breadcrumbs } from '@/components/app/breadcrumbs'
 import { Permissions, SystemPermissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 
 import { buscarRole, listarUsuariosDoRole } from '../_actions'
 import { RoleUsuariosEditor } from '../_components/role-usuarios-editor'
@@ -17,8 +17,7 @@ export default async function PerfilDetailPage({
   params,
 }: Readonly<{ params: Promise<{ id: string }> }>) {
   const { id } = await params
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
   if (!hasAuthority(me, Permissions.ROLE_LISTAR)) redirect('/configuracoes')
 
   const [roleResult, usuariosDoRoleResult, todosUsuariosResult] = await Promise.all([
@@ -33,9 +32,8 @@ export default async function PerfilDetailPage({
   }
 
   const role = roleResult.data
-  const roleHasSystemPermissions = role.permissions.some(p =>
-    SystemPermissions.has(p.nome as never)
-  )
+  const roleHasSystemPermissions =
+    role.permissions?.some(p => SystemPermissions.has(p.nome as never)) ?? true
   const canListUsers = me.superuser || hasAuthority(me, Permissions.USUARIO_LISTAR)
   const canEditUsers =
     (me.superuser || hasAuthority(me, Permissions.USUARIO_EDITAR)) &&
@@ -48,7 +46,6 @@ export default async function PerfilDetailPage({
     ? todosUsuariosResult.data.content.map(u => ({
         id: u.id,
         username: u.username,
-        email: u.email,
         ativo: u.ativo,
       }))
     : []
@@ -106,7 +103,9 @@ export default async function PerfilDetailPage({
               <div>
                 <dt className="text-xs text-text-secondary">Permissões</dt>
                 <dd className="mt-1.5">
-                  {role.permissions.length === 0 ? (
+                  {!role.permissions ? (
+                    <p className="text-sm text-text-secondary">Informações restritas.</p>
+                  ) : role.permissions.length === 0 ? (
                     <p className="text-sm text-text-secondary">Nenhuma permissão atribuída.</p>
                   ) : (
                     <div className="flex flex-wrap gap-1.5">

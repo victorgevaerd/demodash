@@ -53,7 +53,7 @@ type Props = {
 }
 
 function roleTemPermissaoSistema(role: RoleItem): boolean {
-  return role.permissions.some(p => SystemPermissions.has(p.nome as never))
+  return role.permissions?.some(p => SystemPermissions.has(p.nome as never)) ?? true
 }
 
 export function UsuarioForm({ roles, isSuperuser }: Readonly<Props>) {

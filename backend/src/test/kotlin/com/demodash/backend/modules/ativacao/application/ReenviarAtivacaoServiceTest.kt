@@ -12,6 +12,7 @@ import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -23,6 +24,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -80,6 +82,7 @@ class ReenviarAtivacaoServiceTest {
 
     @BeforeEach
     fun setUp() {
+        TransactionSynchronizationManager.initSynchronization()
         service =
             ReenviarAtivacaoService(
                 usuarioRepository,
@@ -91,28 +94,36 @@ class ReenviarAtivacaoServiceTest {
             )
     }
 
+    @AfterEach
+    fun tearDown() {
+        TransactionSynchronizationManager.clearSynchronization()
+    }
+
     @Test
     @DisplayName("Usuário já ativo lança UsuarioJaAtivoException")
     fun `usuario ativo lanca excecao`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioAtivo)
 
-        assertThrows<UsuarioJaAtivoException> { service.executar("membroinativo") }
+        assertThrows<UsuarioJaAtivoException> { service.execute("membroinativo") }
 
-        verify(gerarTokenAtivacaoUseCase, never()).executar(any())
+        verify(gerarTokenAtivacaoUseCase, never()).execute(any())
         verify(emailSender, never()).send(any())
     }
 
     @Test
-    @DisplayName("Reenvio com sucesso usa nome do membro na saudação")
+    @DisplayName("Reenvio com sucesso registra email para afterCommit")
     fun `reenvio com sucesso usa nome do membro`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
-        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("tokenAleatorio")
+        whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("tokenAleatorio")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
 
-        service.executar("membroinativo")
+        service.execute("membroinativo")
 
         verify(montarEmailAtivacaoService).montar("João da Silva", "inativo@test.com", "tokenAleatorio")
+        verify(emailSender, never()).send(any())
+
+        TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
         verify(emailSender).send(emailFake)
     }
 
@@ -121,10 +132,10 @@ class ReenviarAtivacaoServiceTest {
     fun `reenvio sem membro vinculado usa username`() {
         val usuarioSemMembro = usuarioInativo.copy(membroId = null)
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioSemMembro)
-        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
+        whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("token")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
 
-        service.executar("membroinativo")
+        service.execute("membroinativo")
 
         verify(montarEmailAtivacaoService).montar("membroinativo", "inativo@test.com", "token")
     }
@@ -134,24 +145,25 @@ class ReenviarAtivacaoServiceTest {
     fun `quarto reenvio na janela lanca excecao`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
-        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
+        whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("token")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
 
-        repeat(3) { service.executar("membroinativo") }
+        repeat(3) { service.execute("membroinativo") }
 
-        val ex = assertThrows<ReenvioLimitExceededException> { service.executar("membroinativo") }
+        val ex = assertThrows<ReenvioLimitExceededException> { service.execute("membroinativo") }
         assertThat(ex.errorCode).isEqualTo("REENVIO_LIMITE_EXCEDIDO")
     }
 
     @Test
-    @DisplayName("Falha no emailSender não propaga exceção (log warn apenas)")
+    @DisplayName("Falha no emailSender não propaga exceção após commit")
     fun `falha no emailSender nao propaga excecao`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
-        whenever(gerarTokenAtivacaoUseCase.executar(usuarioId)).thenReturn("token")
+        whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("token")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
         whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP indisponível"))
 
-        service.executar("membroinativo")
+        service.execute("membroinativo")
+        TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
     }
 }

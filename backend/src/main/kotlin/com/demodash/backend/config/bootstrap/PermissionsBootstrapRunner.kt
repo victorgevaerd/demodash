@@ -18,7 +18,7 @@ import java.util.UUID
  *    (`./mvnw exec:java@gen-permissions-ts`).
  * 2. Criar changelog Liquibase em `db/changelog/vX.Y.Z/role/` que:
  *    a. Remove a permissão de todos os roles:
- *       `DELETE FROM TB_ROLE_PERMISSIONS WHERE PERMISSION_ID IN
+ *       `DELETE FROM RL_ROLE_PERMISSIONS WHERE PERMISSION_ID IN
  *        (SELECT ID FROM TB_PERMISSIONS WHERE NOME = 'RECURSO:ACAO')`.
  *    b. Remove a row de TB_PERMISSIONS:
  *       `DELETE FROM TB_PERMISSIONS WHERE NOME = 'RECURSO:ACAO'`.
@@ -50,11 +50,15 @@ class PermissionsBootstrapRunner(
                     )
                     criadas++
                 }
+
                 existente.sistema != permissao.sistema -> {
                     permissionJpaRepository.save(existente.copy(sistema = permissao.sistema))
                     atualizadas++
                 }
-                else -> sincronizadas++
+
+                else -> {
+                    sincronizadas++
+                }
             }
         }
 

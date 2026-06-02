@@ -12,7 +12,7 @@ import { StatusMembroBadge } from '@/app/(app)/configuracoes/usuarios/_component
 import { UsuarioRolesEditor } from '@/app/(app)/configuracoes/usuarios/_components/usuario-roles-editor'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 import { formatDate } from '@/utils/formatters'
 
 import { UsuarioActionsMenu } from './_components/usuario-actions-menu'
@@ -20,8 +20,7 @@ import { UsuarioActionsMenu } from './_components/usuario-actions-menu'
 type Props = { params: Promise<{ username: string }> }
 
 export default async function UsuarioDetailPage({ params }: Props) {
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
 
   const { username } = await params
   const [result, rolesAtribuidas, rolesDisponiveis] = await Promise.all([
@@ -39,7 +38,9 @@ export default async function UsuarioDetailPage({ params }: Props) {
   if (!isSelf && !hasAuthority(me, Permissions.USUARIO_LISTAR)) redirect('/configuracoes')
   const canSeeSensitive =
     me.superuser || hasAuthority(me, Permissions.USUARIO_LER_COMPLETO) || isSelf
-  const canEditRoles = me.superuser || hasAuthority(me, Permissions.USUARIO_EDITAR)
+  const canEditRoles =
+    (me.superuser || hasAuthority(me, Permissions.USUARIO_EDITAR)) &&
+    (me.superuser || !usuario.superuser)
 
   return (
     <main className="p-4 md:p-8">
@@ -87,10 +88,12 @@ export default async function UsuarioDetailPage({ params }: Props) {
                   <dd className="mt-0.5 text-sm text-text-primary">{usuario.nome}</dd>
                 </div>
               )}
-              <div>
-                <dt className="text-xs text-text-secondary">Email</dt>
-                <dd className="mt-0.5 text-sm text-text-primary">{usuario.email}</dd>
-              </div>
+              {canSeeSensitive && (
+                <div>
+                  <dt className="text-xs text-text-secondary">Email</dt>
+                  <dd className="mt-0.5 text-sm text-text-primary">{usuario.email}</dd>
+                </div>
+              )}
               <div className="flex flex-wrap items-start gap-6">
                 <div>
                   <dt className="text-xs text-text-secondary">Situação</dt>
@@ -143,8 +146,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
           ) : (
             <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-surface px-5 py-4 text-sm text-text-secondary">
               <InfoOutlined fontSize="small" />
-              Informações restritas — requer permissão{' '}
-              <code className="rounded bg-white/5 px-1 py-0.5 text-xs">USUARIO:LER_COMPLETO</code>
+              Informações restritas
             </div>
           )}
 

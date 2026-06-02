@@ -11,7 +11,8 @@ import java.util.UUID
 data class UsuarioResponse(
     val id: UUID,
     val username: String,
-    val email: String,
+    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO, Permissao.USUARIO_EDITAR], allowOwner = true)
+    val email: String?,
     val nome: String?,
     val ativo: Boolean,
     val superuser: Boolean,

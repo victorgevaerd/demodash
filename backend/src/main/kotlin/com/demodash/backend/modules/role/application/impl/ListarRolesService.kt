@@ -6,8 +6,10 @@ import com.demodash.backend.modules.role.domain.port.RoleRepository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
+@Transactional(readOnly = true)
 class ListarRolesService(
     private val roleRepository: RoleRepository,
 ) : ListarRolesUseCase {

@@ -5,13 +5,12 @@ import { redirect } from 'next/navigation'
 import { Breadcrumbs } from '@/components/app/breadcrumbs'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 
 import { RoleListClient } from './_components/role-list-client'
 
 export default async function PerfisPage() {
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
   if (!hasAuthority(me, Permissions.ROLE_LISTAR)) redirect('/configuracoes')
 
   return (

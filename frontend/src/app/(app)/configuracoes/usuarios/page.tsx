@@ -3,13 +3,12 @@ import { redirect } from 'next/navigation'
 import { Breadcrumbs } from '@/components/app/breadcrumbs'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 
 import { UsuarioFab, UsuarioListActions, UsuarioListClient } from './_components/usuario-list'
 
 export default async function UsuariosPage() {
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
   if (!hasAuthority(me, Permissions.USUARIO_LISTAR)) redirect('/configuracoes')
 
   return (

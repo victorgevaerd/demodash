@@ -26,7 +26,7 @@ function UsuarioRow({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvia
           className="group block"
         >
           <p className="font-medium text-text-primary group-hover:underline">{usuario.username}</p>
-          <p className="text-xs text-text-secondary">{usuario.email}</p>
+          {usuario.email && <p className="text-xs text-text-secondary">{usuario.email}</p>}
         </Link>
       </td>
       <td className="hidden px-4 py-3 md:table-cell">
@@ -51,7 +51,7 @@ function UsuarioCard({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvi
           className="group block"
         >
           <p className="font-medium text-text-primary group-hover:underline">{usuario.username}</p>
-          <p className="text-xs text-text-secondary">{usuario.email}</p>
+          {usuario.email && <p className="text-xs text-text-secondary">{usuario.email}</p>}
         </Link>
         <SituacaoBadge ativo={usuario.ativo} />
       </div>

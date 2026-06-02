@@ -5,10 +5,12 @@ import com.demodash.backend.modules.usuario.application.port.AlterarStatusUsuari
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.util.UUID
 
 @Service
+@Transactional
 class AlterarStatusUsuarioService(
     private val usuarioRepository: UsuarioRepository,
     private val clock: Clock,

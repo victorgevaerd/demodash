@@ -21,11 +21,12 @@ const schema = z.object({
 
 type Props = {
   currentUsername: string
-  currentEmail: string
+  currentEmail?: string | null
 }
 
 export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Props>) {
   const router = useRouter()
+  const hasEmail = currentEmail != null
 
   const [values, setValues] = useState({ username: currentUsername })
   const [touched, setTouched] = useState<Record<string, boolean>>({})
@@ -102,14 +103,18 @@ export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Pr
         errorMessage={serverErrors.username ?? clientErrorFor('username')}
         aria-invalid={!!(serverErrors.username ?? clientErrorFor('username'))}
       />
-      <FormInput
-        label="Email"
-        name="email"
-        type="email"
-        value={currentEmail}
-        disabled
-        aria-disabled
-      />
+      {hasEmail ? (
+        <FormInput
+          label="Email"
+          name="email"
+          type="email"
+          value={currentEmail}
+          disabled
+          aria-disabled
+        />
+      ) : (
+        <p className="text-sm text-text-secondary">Email não disponível.</p>
+      )}
 
       <div className="flex gap-3 pt-2">
         <Link

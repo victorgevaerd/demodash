@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -18,6 +19,7 @@ export function RoleUsuariosEditor({
   usuariosAtuais,
   usuariosDisponiveis,
 }: Readonly<Props>) {
+  const router = useRouter()
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     new Set(usuariosAtuais.map(u => u.id))
   )
@@ -49,6 +51,7 @@ export function RoleUsuariosEditor({
 
     if (result.success) {
       setSaved(true)
+      router.refresh()
     } else {
       setServerError(result.error.message)
     }

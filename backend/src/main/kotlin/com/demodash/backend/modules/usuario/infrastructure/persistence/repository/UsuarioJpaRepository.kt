@@ -25,8 +25,8 @@ interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
         value = """
             SELECT DISTINCT p.NOME
             FROM demodash.TB_PERMISSIONS p
-            JOIN demodash.TB_ROLE_PERMISSIONS rp ON p.ID = rp.PERMISSION_ID
-            JOIN demodash.TB_USUARIO_ROLES ur ON rp.ROLE_ID = ur.ROLE_ID
+            JOIN demodash.RL_ROLE_PERMISSIONS rp ON p.ID = rp.PERMISSION_ID
+            JOIN demodash.RL_USUARIO_ROLES ur ON rp.ROLE_ID = ur.ROLE_ID
             JOIN demodash.TB_USUARIOS u ON ur.USUARIO_ID = u.ID
             WHERE LOWER(u.EMAIL) = LOWER(:email)
               AND ur.DATA_FIM IS NULL
@@ -41,18 +41,32 @@ interface UsuarioJpaRepository : JpaRepository<UsuarioEntity, UUID> {
         value = """
             SELECT u.EMAIL
             FROM demodash.TB_USUARIOS u
-            JOIN demodash.TB_USUARIO_ROLES ur ON u.ID = ur.USUARIO_ID
+            JOIN demodash.RL_USUARIO_ROLES ur ON u.ID = ur.USUARIO_ID
             WHERE ur.ROLE_ID = :roleId
               AND ur.DATA_FIM IS NULL
         """,
         nativeQuery = true,
     )
     fun findEmailsByRoleId(
-        @Param("roleId") roleId: java.util.UUID,
+        @Param("roleId") roleId: UUID,
     ): List<String>
 
-    @Query("SELECT u FROM UsuarioEntity u JOIN u.roles r WHERE r.id = :roleId")
-    fun findAllByRoleId(
+    @Query("SELECT u.email FROM UsuarioEntity u WHERE u.id IN :ids")
+    fun findEmailsByIds(
+        @Param("ids") ids: Collection<UUID>,
+    ): List<String>
+
+    @Query(
+        value = """
+            SELECT u.*
+            FROM demodash.TB_USUARIOS u
+            JOIN demodash.RL_USUARIO_ROLES ur ON u.ID = ur.USUARIO_ID
+            WHERE ur.ROLE_ID = :roleId
+              AND ur.DATA_FIM IS NULL
+        """,
+        nativeQuery = true,
+    )
+    fun findActiveUsersByRoleId(
         @Param("roleId") roleId: UUID,
     ): List<UsuarioEntity>
 }

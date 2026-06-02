@@ -223,5 +223,24 @@ class GerenciarRolesUsuarioControllerIT : BaseIntegrationTest() {
                 )
             assertThat(response.statusCode).isEqualTo(HttpStatus.NO_CONTENT)
         }
+
+        @Test
+        @DisplayName("403: Não-superuser com USUARIO:EDITAR não pode atualizar roles de superusuário")
+        fun `nao-superuser nao pode atualizar roles de superusuario`() {
+            val superusuarioAlvo =
+                usuarioFactory.create {
+                    it.superuser.set(true)
+                }
+
+            val response =
+                restTemplate.exchange(
+                    "/v1/usuarios/${superusuarioAlvo.username}/roles",
+                    HttpMethod.PUT,
+                    HttpEntity(AtualizarRolesRequest(setOf(roleId1)), editorHeaders),
+                    ApiErrorResponse::class.java,
+                )
+            assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+            assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
+        }
     }
 }

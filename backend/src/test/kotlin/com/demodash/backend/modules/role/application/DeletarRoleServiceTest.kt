@@ -3,8 +3,8 @@ package com.demodash.backend.modules.role.application
 import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.impl.DeletarRoleService
-import com.demodash.backend.modules.role.application.impl.SessionInvalidacaoService
 import com.demodash.backend.modules.role.application.port.DeletarRoleUseCase
+import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.model.Role
@@ -29,7 +29,7 @@ import java.util.UUID
 class DeletarRoleServiceTest {
     @Mock private lateinit var roleRepository: RoleRepository
 
-    @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoService
+    @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoUseCase
 
     private lateinit var service: DeletarRoleUseCase
 
@@ -60,7 +60,7 @@ class DeletarRoleServiceTest {
 
         service.execute(roleId, callerSuperuser = false)
 
-        verify(sessionInvalidacaoService).invalidarSessoesDoUsuariosComRole(roleId)
+        verify(sessionInvalidacaoService).invalidarSessoesDosUsuariosComRole(roleId)
         verify(roleRepository).deleteById(roleId)
     }
 
@@ -72,7 +72,7 @@ class DeletarRoleServiceTest {
         assertThrows<ResourceNotFoundException> { service.execute(roleId, callerSuperuser = false) }
 
         verify(roleRepository, never()).deleteById(any())
-        verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+        verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuariosComRole(any())
     }
 
     @Test
@@ -84,7 +84,7 @@ class DeletarRoleServiceTest {
         assertThrows<RoleSistemaRequerAdminException> { service.execute(roleId, callerSuperuser = false) }
 
         verify(roleRepository, never()).deleteById(any())
-        verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+        verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuariosComRole(any())
     }
 
     @Test
@@ -96,7 +96,7 @@ class DeletarRoleServiceTest {
 
         service.execute(roleId, callerSuperuser = true)
 
-        verify(sessionInvalidacaoService).invalidarSessoesDoUsuariosComRole(roleId)
+        verify(sessionInvalidacaoService).invalidarSessoesDosUsuariosComRole(roleId)
         verify(roleRepository).deleteById(roleId)
     }
 
@@ -109,7 +109,7 @@ class DeletarRoleServiceTest {
         assertThrows<ConflictException> { service.execute(roleId, callerSuperuser = false) }
 
         verify(roleRepository, never()).deleteById(any())
-        verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+        verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuariosComRole(any())
     }
 
     @Test
@@ -119,7 +119,7 @@ class DeletarRoleServiceTest {
         whenever(roleRepository.existsUsuariosWithRole(roleId)).thenReturn(false)
 
         val order = mutableListOf<String>()
-        whenever(sessionInvalidacaoService.invalidarSessoesDoUsuariosComRole(roleId)).thenAnswer {
+        whenever(sessionInvalidacaoService.invalidarSessoesDosUsuariosComRole(roleId)).thenAnswer {
             order.add("invalidar")
             Unit
         }

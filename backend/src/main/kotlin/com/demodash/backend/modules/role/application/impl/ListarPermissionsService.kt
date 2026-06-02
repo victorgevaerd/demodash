@@ -4,8 +4,10 @@ import com.demodash.backend.modules.role.application.port.ListarPermissionsUseCa
 import com.demodash.backend.modules.role.domain.model.Permission
 import com.demodash.backend.modules.role.domain.port.PermissionRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
+@Transactional(readOnly = true)
 class ListarPermissionsService(
     private val permissionRepository: PermissionRepository,
 ) : ListarPermissionsUseCase {

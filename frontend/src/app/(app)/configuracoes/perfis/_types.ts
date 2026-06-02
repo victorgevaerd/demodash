@@ -16,7 +16,7 @@ export type RoleItem = {
   nome: string
   descricao: string | null
   sistema: boolean
-  permissions: PermissionItem[]
+  permissions: PermissionItem[] | null
   created_at: string
   updated_at: string
 }
@@ -32,6 +32,5 @@ export type PageResponse<T> = {
 export type UsuarioResumo = {
   id: string
   username: string
-  email: string
   ativo: boolean
 }

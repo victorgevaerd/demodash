@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 @Service
+@Transactional
 class ConsumirResetSenhaService(
     private val tokenResetSenhaRepository: TokenResetSenhaRepository,
     private val usuarioRepository: UsuarioRepository,
@@ -21,8 +22,7 @@ class ConsumirResetSenhaService(
     private val sessionRepository: FindByIndexNameSessionRepository<out Session>,
     private val clock: Clock,
 ) : ConsumirResetSenhaUseCase {
-    @Transactional
-    override fun executar(command: ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand) {
+    override fun execute(command: ConsumirResetSenhaUseCase.ConsumirResetSenhaCommand) {
         validarSenhaForte(command.senhaNova)
 
         val tokenHash = TokenResetSenha.sha256hex(command.token)

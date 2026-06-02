@@ -3,8 +3,8 @@ package com.demodash.backend.modules.role.application
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.impl.EditarRoleService
 import com.demodash.backend.modules.role.application.impl.PermissionResolver
-import com.demodash.backend.modules.role.application.impl.SessionInvalidacaoService
 import com.demodash.backend.modules.role.application.port.EditarRoleUseCase
+import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
 import com.demodash.backend.modules.role.domain.exception.PermissaoSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoException
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
@@ -35,7 +35,7 @@ class EditarRoleServiceTest {
 
     @Mock private lateinit var permissionResolver: PermissionResolver
 
-    @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoService
+    @Mock private lateinit var sessionInvalidacaoService: SessionInvalidacaoUseCase
 
     private val fixedClock = Clock.fixed(Instant.parse("2025-06-01T12:00:00Z"), ZoneId.of("UTC"))
     private lateinit var service: EditarRoleUseCase
@@ -72,7 +72,10 @@ class EditarRoleServiceTest {
             )
         whenever(roleRepository.findById(roleId)).thenReturn(roleExistente)
         whenever(roleRepository.existsByNomeIgnoreCaseAndIdNot("Novo Nome", roleId)).thenReturn(false)
-        whenever(permissionResolver.resolve(setOf(novaPermissao.id), false)).thenReturn(listOf(novaPermissao))
+        // roleExistente.permissions = {permissaoNormal (sistema=false)} → sistemaAtuaisIds = emptySet
+        whenever(permissionResolver.resolveParaEdicao(setOf(novaPermissao.id), false, emptySet())).thenReturn(
+            listOf(novaPermissao),
+        )
         whenever(roleRepository.update(any())).thenAnswer { it.getArgument(0) as Role }
 
         val result = service.execute(roleId, command, superuser = false)
@@ -81,7 +84,7 @@ class EditarRoleServiceTest {
         assertThat(result.descricao).isEqualTo("Nova descrição")
         assertThat(result.permissions).containsExactly(novaPermissao)
         assertThat(result.updatedAt).isEqualTo(Instant.parse("2025-06-01T12:00:00Z"))
-        verify(sessionInvalidacaoService).invalidarSessoesDoUsuariosComRole(roleId)
+        verify(sessionInvalidacaoService).invalidarSessoesDosUsuariosComRole(roleId)
     }
 
     @Test
@@ -93,7 +96,7 @@ class EditarRoleServiceTest {
         assertThrows<ResourceNotFoundException> { service.execute(roleId, command, superuser = false) }
 
         verify(roleRepository, never()).update(any())
-        verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+        verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuariosComRole(any())
     }
 
     @Test
@@ -115,7 +118,9 @@ class EditarRoleServiceTest {
         val command = EditarRoleUseCase.EditarRoleCommand("ROOT Editado", null, setOf(permissaoNormal.id))
         whenever(roleRepository.findById(roleId)).thenReturn(roleSistema)
         whenever(roleRepository.existsByNomeIgnoreCaseAndIdNot("ROOT Editado", roleId)).thenReturn(false)
-        whenever(permissionResolver.resolve(setOf(permissaoNormal.id), true)).thenReturn(listOf(permissaoNormal))
+        whenever(permissionResolver.resolveParaEdicao(setOf(permissaoNormal.id), true, emptySet())).thenReturn(
+            listOf(permissaoNormal),
+        )
         whenever(roleRepository.update(any())).thenAnswer { it.getArgument(0) as Role }
 
         val result = service.execute(roleId, command, superuser = true)
@@ -130,7 +135,9 @@ class EditarRoleServiceTest {
         val command = EditarRoleUseCase.EditarRoleCommand("Secretário", null, setOf(permissaoNormal.id))
         whenever(roleRepository.findById(roleId)).thenReturn(roleExistente)
         whenever(roleRepository.existsByNomeIgnoreCaseAndIdNot("Secretário", roleId)).thenReturn(false)
-        whenever(permissionResolver.resolve(setOf(permissaoNormal.id), true)).thenReturn(listOf(permissaoNormal))
+        whenever(permissionResolver.resolveParaEdicao(setOf(permissaoNormal.id), true, emptySet())).thenReturn(
+            listOf(permissaoNormal),
+        )
         whenever(roleRepository.update(any())).thenAnswer { it.getArgument(0) as Role }
 
         val result = service.execute(roleId, command, superuser = true)
@@ -152,9 +159,11 @@ class EditarRoleServiceTest {
 
     @Test
     @DisplayName(
-        "Deve lançar PermissaoSistemaRequerAdminException quando usuário comum tenta usar permissão de sistema",
+        "Deve lançar PermissaoSistemaRequerAdminException quando usuário comum tenta adicionar permissão de sistema",
     )
     fun `deve lancar PermissaoSistemaRequerAdminException quando usuario comum tenta usar permissao de sistema`() {
+        // roleExistente tem apenas permissaoNormal (sistema=false) → sistemaAtuaisIds = emptySet
+        // command tenta incluir permissaoSistema → conjunto de sistema solicitado ≠ emptySet → lança exceção
         val command =
             EditarRoleUseCase.EditarRoleCommand(
                 nome = "Secretário",
@@ -163,13 +172,13 @@ class EditarRoleServiceTest {
             )
         whenever(roleRepository.findById(roleId)).thenReturn(roleExistente)
         whenever(roleRepository.existsByNomeIgnoreCaseAndIdNot("Secretário", roleId)).thenReturn(false)
-        whenever(permissionResolver.resolve(setOf(permissaoSistema.id), false))
+        whenever(permissionResolver.resolveParaEdicao(setOf(permissaoSistema.id), false, emptySet()))
             .thenThrow(PermissaoSistemaRequerAdminException())
 
         assertThrows<PermissaoSistemaRequerAdminException> { service.execute(roleId, command, superuser = false) }
 
         verify(roleRepository, never()).update(any())
-        verify(sessionInvalidacaoService, never()).invalidarSessoesDoUsuariosComRole(any())
+        verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuariosComRole(any())
     }
 
     @Test
@@ -183,14 +192,16 @@ class EditarRoleServiceTest {
             )
         whenever(roleRepository.findById(roleId)).thenReturn(roleExistente)
         whenever(roleRepository.existsByNomeIgnoreCaseAndIdNot("Secretário", roleId)).thenReturn(false)
-        whenever(permissionResolver.resolve(setOf(permissaoNormal.id), false)).thenReturn(listOf(permissaoNormal))
+        whenever(permissionResolver.resolveParaEdicao(setOf(permissaoNormal.id), false, emptySet())).thenReturn(
+            listOf(permissaoNormal),
+        )
 
         val order = mutableListOf<String>()
         whenever(roleRepository.update(any())).thenAnswer {
             order.add("update")
             it.getArgument(0) as Role
         }
-        whenever(sessionInvalidacaoService.invalidarSessoesDoUsuariosComRole(roleId)).thenAnswer {
+        whenever(sessionInvalidacaoService.invalidarSessoesDosUsuariosComRole(roleId)).thenAnswer {
             order.add("invalidar")
             Unit
         }

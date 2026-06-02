@@ -64,6 +64,8 @@ export const PermissionsByModule: Record<string, readonly Permission[]> = {
 export const SystemPermissions: ReadonlySet<Permission> = new Set([
   'USUARIO:CRIAR',
   'USUARIO:EDITAR',
+  'USUARIO:DESATIVAR',
+  'USUARIO:REENVIAR_ATIVACAO',
   'USUARIO:RESETAR_SENHA',
   'ROLE:CRIAR',
   'ROLE:EDITAR',

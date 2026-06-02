@@ -29,7 +29,7 @@ class UsuarioFactory(
     private lateinit var membroFactory: MembroFactory
 
     /**
-     * Atribui um role a um usuário inserindo direto em TB_USUARIO_ROLES.
+     * Atribui um role a um usuário inserindo direto em RL_USUARIO_ROLES.
      * Helper de relacionamento — não é builder. Usar apenas em ITs (precisa de DB).
      * Para unit tests com Mockito, simule via whenever(repo.findEmailsByRoleId(id)).thenReturn(...).
      */
@@ -38,8 +38,19 @@ class UsuarioFactory(
         roleId: UUID,
     ) {
         jdbcTemplate.update(
-            "INSERT INTO demodash.TB_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, timezone('utc', now()))",
+            "INSERT INTO demodash.RL_USUARIO_ROLES (ID, USUARIO_ID, ROLE_ID, DATA_INICIO) VALUES (?, ?, ?, timezone('utc', now()))",
             UUID.randomUUID(),
+            usuarioId,
+            roleId,
+        )
+    }
+
+    fun revokeRole(
+        usuarioId: UUID,
+        roleId: UUID,
+    ) {
+        jdbcTemplate.update(
+            "UPDATE demodash.RL_USUARIO_ROLES SET DATA_FIM = timezone('utc', now()) WHERE USUARIO_ID = ? AND ROLE_ID = ? AND DATA_FIM IS NULL",
             usuarioId,
             roleId,
         )

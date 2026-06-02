@@ -6,6 +6,7 @@ app:
   mail:
     enabled: false
     from: ""
+    from-nome: ""
     smtp:
       host: ""
       port: 0
@@ -13,6 +14,7 @@ app:
       password: ""
       auth: false
       starttls: false
+      ssl: false
   security:
     cors:
       allowed-origins:

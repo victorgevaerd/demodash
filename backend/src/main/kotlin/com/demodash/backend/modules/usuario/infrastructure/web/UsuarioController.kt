@@ -116,12 +116,14 @@ class UsuarioController(
     }
 
     @PostMapping("/usuarios/{username}/reenviar-ativacao")
-    @PreAuthorize("hasAuthority('USUARIO:REENVIAR_ATIVACAO')")
+    @PreAuthorize(
+        "hasAuthority('USUARIO:REENVIAR_ATIVACAO') and @usuarioAcessoExpressao.podeAlterarUsuario(#username)",
+    )
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun reenviarAtivacao(
         @PathVariable username: String,
-    ): ResponseEntity<Void> {
-        reenviarAtivacaoUseCase.executar(username)
+    ): ResponseEntity<Unit> {
+        reenviarAtivacaoUseCase.execute(username)
         return ResponseEntity.noContent().build()
     }
 
@@ -137,7 +139,9 @@ class UsuarioController(
     }
 
     @PatchMapping("/usuarios/{username}")
-    @PreAuthorize("hasAuthority('USUARIO:EDITAR') or @usuarioAcessoExpressao.isSelf(#username, principal)")
+    @PreAuthorize(
+        "(hasAuthority('USUARIO:EDITAR') or @usuarioAcessoExpressao.isSelf(#username, principal)) and @usuarioAcessoExpressao.podeAlterarUsuario(#username)",
+    )
     @ResponseStatus(HttpStatus.OK)
     fun atualizarUsuario(
         @PathVariable username: String,
@@ -158,11 +162,13 @@ class UsuarioController(
     }
 
     @PatchMapping("/usuarios/{username}/desativar")
-    @PreAuthorize("hasAuthority('USUARIO:DESATIVAR')")
+    @PreAuthorize(
+        "hasAuthority('USUARIO:DESATIVAR') and @usuarioAcessoExpressao.podeAlterarUsuario(#username)",
+    )
     fun desativarUsuario(
         @PathVariable username: String,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
-    ): ResponseEntity<Void> {
+    ): ResponseEntity<Unit> {
         val usuario = alterarStatusUsuarioUseCase.desativar(username, principal.usuarioId)
         sessionRepository
             .findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, usuario.email)
@@ -172,10 +178,12 @@ class UsuarioController(
     }
 
     @PatchMapping("/usuarios/{username}/reativar")
-    @PreAuthorize("hasAuthority('USUARIO:DESATIVAR')")
+    @PreAuthorize(
+        "hasAuthority('USUARIO:DESATIVAR') and @usuarioAcessoExpressao.podeAlterarUsuario(#username)",
+    )
     fun reativarUsuario(
         @PathVariable username: String,
-    ): ResponseEntity<Void> {
+    ): ResponseEntity<Unit> {
         alterarStatusUsuarioUseCase.reativar(username)
         return ResponseEntity.noContent().build()
     }
@@ -190,12 +198,14 @@ class UsuarioController(
     }
 
     @PutMapping("/usuarios/{username}/roles")
-    @PreAuthorize("hasAuthority('USUARIO:EDITAR')")
+    @PreAuthorize(
+        "hasAuthority('USUARIO:EDITAR') and @usuarioAcessoExpressao.podeAlterarUsuario(#username)",
+    )
     fun atualizarRolesDoUsuario(
         @PathVariable username: String,
         @Valid @RequestBody request: AtualizarRolesRequest,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
-    ): ResponseEntity<Void> {
+    ): ResponseEntity<Unit> {
         gerenciarRolesUsuarioUseCase.atualizarRoles(username, request.roleIds, principal.superuser)
         return ResponseEntity.noContent().build()
     }

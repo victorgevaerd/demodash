@@ -28,7 +28,10 @@ class GetUsuarioPermissionsIT : BaseIntegrationTest() {
         private const val ALVO_EMAIL = "alvo@test.com"
         private const val ALVO_PASSWORD = "alvoSenha@123"
 
-        private val CAMPOS_SENSIVEIS = listOf("id_de_molay", "data_nascimento", "data_iniciacao", "data_elevacao")
+        // email também é sensível desde o commit que aplicou @SensitiveField em email:
+        // requer USUARIO:LER_COMPLETO, USUARIO:EDITAR ou ser o dono.
+        private val CAMPOS_SENSIVEIS =
+            listOf("email", "id_de_molay", "data_nascimento", "data_iniciacao", "data_elevacao")
     }
 
     @Autowired
@@ -119,9 +122,10 @@ class GetUsuarioPermissionsIT : BaseIntegrationTest() {
 
             assertThat(body.containsKey("id")).isTrue()
             assertThat(body.containsKey("username")).isTrue()
-            assertThat(body.containsKey("email")).isTrue()
+            // email é @SensitiveField — ausente para caller sem LER_COMPLETO/EDITAR vendo outro usuário
+            assertThat(body.containsKey("email")).isFalse()
             assertThat(body.containsKey("ativo")).isTrue()
-            // owner_id é um campo interno de OwnedResource e nunca deve ser exposto
+            // owner_id é campo interno de OwnedResource e nunca deve ser exposto
             assertThat(body.containsKey("owner_id")).isFalse()
         }
     }

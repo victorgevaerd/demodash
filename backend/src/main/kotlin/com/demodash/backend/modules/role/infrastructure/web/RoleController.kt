@@ -96,7 +96,7 @@ class RoleController(
     fun deletarRole(
         @PathVariable id: UUID,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
-    ): ResponseEntity<Void> {
+    ): ResponseEntity<Unit> {
         deletarRoleUseCase.execute(id, principal.superuser)
         return ResponseEntity.noContent().build()
     }
@@ -107,7 +107,7 @@ class RoleController(
         @PathVariable id: UUID,
     ): ResponseEntity<List<UsuarioResumoResponse>> {
         val usuarios = gerenciarUsuariosDoRoleUseCase.listarUsuarios(id)
-        return ResponseEntity.ok(usuarios.map { UsuarioResumoResponse(it.id, it.username, it.email, it.ativo) })
+        return ResponseEntity.ok(usuarios.map { UsuarioResumoResponse(it.id, it.username, it.ativo) })
     }
 
     @PutMapping("/{id}/usuarios")
@@ -116,7 +116,7 @@ class RoleController(
         @PathVariable id: UUID,
         @Valid @RequestBody request: AtualizarUsuariosDoRoleRequest,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
-    ): ResponseEntity<Void> {
+    ): ResponseEntity<Unit> {
         gerenciarUsuariosDoRoleUseCase.atualizarUsuarios(id, request.usuarioIds, principal.superuser)
         return ResponseEntity.noContent().build()
     }

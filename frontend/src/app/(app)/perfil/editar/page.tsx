@@ -3,13 +3,12 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { buscarUsuario } from '@/app/(app)/configuracoes/usuarios/_actions'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 
 import { PerfilForm } from './_components/perfil-form'
 
 export default async function EditarPerfilPage() {
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
 
   const result = await buscarUsuario(me.username)
   if (!result.success) redirect('/perfil')

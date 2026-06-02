@@ -6,15 +6,14 @@ import { buscarUsuario } from '@/app/(app)/configuracoes/usuarios/_actions'
 import { Breadcrumbs } from '@/components/app/breadcrumbs'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
-import { getMeFromSession } from '@/utils/auth-server'
+import { requireMe } from '@/utils/auth-server'
 
 import { EditarUsuarioForm } from './_components/editar-usuario-form'
 
 type Props = { params: Promise<{ username: string }> }
 
 export default async function EditarUsuarioPage({ params }: Props) {
-  const me = await getMeFromSession()
-  if (!me) redirect('/login')
+  const me = await requireMe()
 
   const { username } = await params
 
@@ -24,6 +23,9 @@ export default async function EditarUsuarioPage({ params }: Props) {
 
   const isSelf = me.id === usuario.id
   if (!isSelf && !hasAuthority(me, Permissions.USUARIO_EDITAR)) {
+    redirect(`/usuarios/${encodeURIComponent(username)}`)
+  }
+  if (!me.superuser && usuario.superuser) {
     redirect(`/usuarios/${encodeURIComponent(username)}`)
   }
 
@@ -49,7 +51,7 @@ export default async function EditarUsuarioPage({ params }: Props) {
         <div className="rounded-xl border border-white/10 bg-surface p-6">
           <EditarUsuarioForm
             currentUsername={usuario.username}
-            currentEmail={usuario.email}
+            currentEmail={usuario.email ?? undefined}
           />
         </div>
       </div>

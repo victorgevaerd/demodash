@@ -4,7 +4,6 @@ databaseChangeLog:
       author: Desenvolvimento
       changes:
         - createTable:
-            applyOnTa: true
             tableName: TB_USUARIOS
             remarks: Tabela contendo usuários do sistema.
             columns:

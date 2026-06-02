@@ -159,10 +159,8 @@ class DesativarUsuarioIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("409 ULTIMO_SUPERUSER: Não pode desativar o único superusuário ativo")
-        fun `nao pode desativar o unico superusuario ativo`() {
-            // admin@test.com é o único superusuário ativo (criado no @BeforeEach)
-            // caller (com USUARIO:DESATIVAR, não-superuser) tenta desativá-lo
+        @DisplayName("403: Caller não-superuser com USUARIO:DESATIVAR não pode desativar superusuário")
+        fun `nao-superuser nao pode desativar superusuario`() {
             val response =
                 restTemplate.exchange(
                     "$BASE_URL/$adminUsername/desativar",
@@ -171,8 +169,29 @@ class DesativarUsuarioIT : BaseIntegrationTest() {
                     ApiErrorResponse::class.java,
                 )
 
-            assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
-            assertThat(response.body!!.errorCode).isEqualTo("ULTIMO_SUPERUSER")
+            assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+            assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
+        }
+
+        @Test
+        @DisplayName("204: Superuser pode desativar outro superusuário quando não é o único")
+        fun `superuser pode desativar outro superusuario quando nao e o unico`() {
+            val outroSuperuser =
+                usuarioFactory.create {
+                    it.superuser.set(true)
+                    it.email.set(ALVO_EMAIL)
+                    it.password.set(ALVO_PASSWORD)
+                }
+
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL/${outroSuperuser.username}/desativar",
+                    HttpMethod.PATCH,
+                    HttpEntity<Void>(adminHeaders),
+                    Void::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.NO_CONTENT)
         }
 
         @Test
@@ -262,6 +281,29 @@ class DesativarUsuarioIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+        }
+
+        @Test
+        @DisplayName("403: Caller não-superuser com USUARIO:DESATIVAR não pode reativar superusuário")
+        fun `nao-superuser nao pode reativar superusuario`() {
+            val superusuarioInativo =
+                usuarioFactory.create {
+                    it.superuser.set(true)
+                    it.email.set(ALVO_EMAIL)
+                    it.password.set(ALVO_PASSWORD)
+                    it.ativo.set(false)
+                }
+
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL/${superusuarioInativo.username}/reativar",
+                    HttpMethod.PATCH,
+                    HttpEntity<Void>(callerHeaders),
+                    ApiErrorResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+            assertThat(response.body!!.errorCode).isEqualTo("ACCESS_DENIED")
         }
     }
 }

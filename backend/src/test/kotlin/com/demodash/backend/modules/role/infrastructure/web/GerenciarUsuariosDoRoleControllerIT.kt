@@ -104,10 +104,14 @@ class GerenciarUsuariosDoRoleControllerIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("200: Retorna apenas usuários com atribuição ativa")
+        @DisplayName("200: Retorna apenas usuários com atribuição ativa (DATA_FIM IS NULL)")
         fun `retorna somente usuarios ativos`() {
-            val usuario = usuarioFactory.create()
-            usuarioFactory.grantRole(usuario.id, targetRoleId)
+            val ativo = usuarioFactory.create()
+            usuarioFactory.grantRole(ativo.id, targetRoleId)
+
+            val expirado = usuarioFactory.create()
+            usuarioFactory.grantRole(expirado.id, targetRoleId)
+            usuarioFactory.revokeRole(expirado.id, targetRoleId)
 
             val response =
                 restTemplate.exchange(
@@ -118,7 +122,7 @@ class GerenciarUsuariosDoRoleControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-            assertThat(response.body!!.map { it.id }).containsExactly(usuario.id)
+            assertThat(response.body!!.map { it.id }).containsExactly(ativo.id)
         }
 
         @Test
