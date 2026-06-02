@@ -12,6 +12,8 @@ data class MailProperties(
     val enabled: Boolean,
     @field:Email
     val from: String,
+    // Nome de exibição do remetente (ex: "DeMoDash"). Opcional — string vazia omite o nome.
+    val fromNome: String,
     @field:Valid
     val smtp: SmtpProperties,
 ) {

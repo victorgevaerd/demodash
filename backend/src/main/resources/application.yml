@@ -6,6 +6,7 @@ app:
   mail:
     enabled: ${APP_MAIL_ENABLED:false}
     from: ${APP_MAIL_FROM:}
+    from-nome: ${APP_MAIL_FROM_NOME:}
     smtp:
       host: ${APP_MAIL_SMTP_HOST:}
       port: ${APP_MAIL_SMTP_PORT:0}

@@ -8,6 +8,7 @@ app:
   mail:
     enabled: true
     from: test@demodash.test
+    from-nome: ""
     smtp:
       auth: false
       starttls: false

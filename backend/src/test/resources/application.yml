@@ -6,6 +6,7 @@ app:
   mail:
     enabled: false
     from: ""
+    from-nome: ""
     smtp:
       host: ""
       port: 0
