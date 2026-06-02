@@ -63,25 +63,25 @@ export default function StatusPage() {
           icon={<DnsIcon fontSize="inherit" />}
           status={ws.status}
         >
-          {ws.provider != null && (
+          {ws.provider !== null && ws.provider !== undefined && (
             <StatusRow
               label="Provedor"
               value={ws.provider}
             />
           )}
-          {ws.environment != null && (
+          {ws.environment !== null && ws.environment !== undefined && (
             <StatusRow
               label="Ambiente"
               value={ws.environment}
             />
           )}
-          {ws.version != null && (
+          {ws.version !== null && ws.version !== undefined && (
             <StatusRow
               label="Versão"
               value={ws.version}
             />
           )}
-          {ws.timezone != null && (
+          {ws.timezone !== null && ws.timezone !== undefined && (
             <StatusRow
               label="Timezone"
               value={ws.timezone}
@@ -94,19 +94,22 @@ export default function StatusPage() {
           icon={<StorageIcon fontSize="inherit" />}
           status={db.status}
         >
-          {db.version != null && (
+          {db.version !== null && db.version !== undefined && (
             <StatusRow
               label="Versão"
               value={db.version}
             />
           )}
-          {db.opened_connections != null && db.max_connections != null && (
-            <StatusRow
-              label="Conexões (Abertas / Max)"
-              value={`${db.opened_connections.toString()} / ${db.max_connections.toString()}`}
-            />
-          )}
-          {db.latency != null && (
+          {db.opened_connections !== null &&
+            db.opened_connections !== undefined &&
+            db.max_connections !== null &&
+            db.max_connections !== undefined && (
+              <StatusRow
+                label="Conexões (Abertas / Max)"
+                value={`${db.opened_connections.toString()} / ${db.max_connections.toString()}`}
+              />
+            )}
+          {db.latency !== null && db.latency !== undefined && (
             <StatusRow
               label="Latência"
               value={`${db.latency.toFixed(2)} ms`}
