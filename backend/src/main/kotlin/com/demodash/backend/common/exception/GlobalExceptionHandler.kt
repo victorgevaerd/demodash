@@ -5,6 +5,7 @@ import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.common.exception.dto.ValidationErrorDetail
 import jakarta.validation.ConstraintViolationException
 import org.slf4j.LoggerFactory
+import org.springframework.mail.MailException
 import org.springframework.core.env.Environment
 import org.springframework.core.env.Profiles
 import org.springframework.http.HttpHeaders
@@ -137,6 +138,25 @@ class GlobalExceptionHandler(
                 userAction = "Você não tem as permissões necessárias para esta operação.",
             )
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse)
+    }
+
+    /**
+     * Captura falhas síncronas de envio SMTP (SmtpEmailSender).
+     * Usada em flows onde o email é parte crítica do fluxo (ex: reenviar ativação, reset de senha).
+     */
+    @ExceptionHandler(MailException::class)
+    fun handleMailException(ex: MailException): ResponseEntity<ApiErrorResponse> {
+        if (log.isErrorEnabled) log.error("Falha no envio de email [${ex.javaClass.simpleName}]: ${ex.message}", ex)
+
+        val status = HttpStatus.SERVICE_UNAVAILABLE
+        val errorResponse =
+            ApiErrorResponse(
+                status = status,
+                errorCode = "EMAIL_ENVIO_FALHOU",
+                message = "Falha ao enviar email: ${ex.message}",
+                userAction = "O serviço de email está temporariamente indisponível. Por favor, tente novamente em alguns minutos.",
+            )
+        return ResponseEntity.status(status).body(errorResponse)
     }
 
     /**
