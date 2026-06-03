@@ -69,14 +69,7 @@ class AtualizarUsuarioService(
                             dataNascimento = command.dataNascimento ?: membroExistente.dataNascimento,
                             idDeMolay = command.idDeMolay ?: membroExistente.idDeMolay,
                             dataIniciacao = command.dataIniciacao ?: membroExistente.dataIniciacao,
-                            dataElevacao =
-                                if (command.dataElevacao !=
-                                    null
-                                ) {
-                                    command.dataElevacao
-                                } else {
-                                    membroExistente.dataElevacao
-                                },
+                            dataElevacao = command.dataElevacao ?: membroExistente.dataElevacao,
                             updatedAt = clock.instant(),
                         ),
                     )

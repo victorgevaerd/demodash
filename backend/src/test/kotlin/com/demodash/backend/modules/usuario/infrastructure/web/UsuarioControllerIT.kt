@@ -356,7 +356,6 @@ class UsuarioControllerIT : BaseIntegrationTest() {
                 assertThat(response.body!!.message).contains("usuarioQueNaoExiste")
             }
 
-
             @Test
             @DisplayName("405: Deve retornar Method Not Allowed para PUT")
             fun `deve retornar Method Not Allowed para PUT`() {

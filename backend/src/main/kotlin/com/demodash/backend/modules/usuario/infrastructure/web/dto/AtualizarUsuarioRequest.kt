@@ -10,7 +10,7 @@ data class AtualizarUsuarioRequest(
     val nome: String? = null,
     @field:Past
     val dataNascimento: LocalDate? = null,
-    @field:Size(max = 20)
+    @field:Size(min = 1, max = 20)
     val idDeMolay: String? = null,
     @field:PastOrPresent
     val dataIniciacao: LocalDate? = null,
