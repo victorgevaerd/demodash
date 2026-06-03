@@ -34,6 +34,13 @@ class EmailConfig {
             put("mail.smtp.auth", mailProperties.smtp.auth.toString())
             put("mail.smtp.starttls.enable", mailProperties.smtp.starttls.toString())
             put("mail.smtp.ssl.enable", mailProperties.smtp.ssl.toString())
+            put("mail.smtp.connectiontimeout", EmailTimeouts.CONNECTION_MS.toString())
+            put("mail.smtp.timeout", EmailTimeouts.READ_MS.toString())
+            put("mail.smtp.writetimeout", EmailTimeouts.WRITE_MS.toString())
+            // JavaMail usa namespace mail.smtps.* quando protocol=smtps (porta 465, ssl=true)
+            put("mail.smtps.connectiontimeout", EmailTimeouts.CONNECTION_MS.toString())
+            put("mail.smtps.timeout", EmailTimeouts.READ_MS.toString())
+            put("mail.smtps.writetimeout", EmailTimeouts.WRITE_MS.toString())
         }
         return sender
     }
