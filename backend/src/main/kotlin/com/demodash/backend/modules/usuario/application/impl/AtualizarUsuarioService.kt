@@ -38,7 +38,8 @@ class AtualizarUsuarioService(
                 val membroExistente = membroRepository.findById(usuario.membroId)
                 if (membroExistente != null) {
                     if (command.idDeMolay != null && command.idDeMolay != membroExistente.idDeMolay) {
-                        membroRepository.findByIdDeMolay(command.idDeMolay)
+                        membroRepository
+                            .findByIdDeMolay(command.idDeMolay)
                             ?.takeIf { it.id != membroExistente.id }
                             ?.let {
                                 throw ConflictException(
@@ -55,7 +56,10 @@ class AtualizarUsuarioService(
                         throw ValidacaoException(
                             message = "Data de elevação não pode ser anterior à data de iniciação.",
                             userAction = "Verifique as datas informadas.",
-                            details = mapOf("dataElevacao" to "A data de elevação não pode ser anterior à data de iniciação."),
+                            details =
+                                mapOf(
+                                    "dataElevacao" to "A data de elevação não pode ser anterior à data de iniciação.",
+                                ),
                         )
                     }
 
@@ -65,7 +69,14 @@ class AtualizarUsuarioService(
                             dataNascimento = command.dataNascimento ?: membroExistente.dataNascimento,
                             idDeMolay = command.idDeMolay ?: membroExistente.idDeMolay,
                             dataIniciacao = command.dataIniciacao ?: membroExistente.dataIniciacao,
-                            dataElevacao = if (command.dataElevacao != null) command.dataElevacao else membroExistente.dataElevacao,
+                            dataElevacao =
+                                if (command.dataElevacao !=
+                                    null
+                                ) {
+                                    command.dataElevacao
+                                } else {
+                                    membroExistente.dataElevacao
+                                },
                             updatedAt = clock.instant(),
                         ),
                     )

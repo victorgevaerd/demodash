@@ -16,7 +16,6 @@ import org.springframework.http.HttpStatus
 import java.time.LocalDate
 
 @Suppress("LongMethod")
-
 @DisplayName("PATCH /v1/usuarios/{username} — SpEL @usuarioAcessoExpressao.isSelf")
 class EditarUsuarioIT : BaseIntegrationTest() {
     companion object {
@@ -37,7 +36,8 @@ class EditarUsuarioIT : BaseIntegrationTest() {
     @BeforeEach
     fun setup() {
         val permEditar = permissionFactory.create { it.nome.set(Permissao.USUARIO_EDITAR.codigo) }
-        val roleComEditar = roleFactory.create { it.permissions.set(setOf(permEditar)) }
+        val permListar = permissionFactory.create { it.nome.set(Permissao.USUARIO_LISTAR.codigo) }
+        val roleComEditar = roleFactory.create { it.permissions.set(setOf(permEditar, permListar)) }
 
         val callerComPerm =
             usuarioFactory.create {
@@ -113,7 +113,6 @@ class EditarUsuarioIT : BaseIntegrationTest() {
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response.body!!.nome).isEqualTo("Self Nome Editado")
     }
-
 
     @Test
     @DisplayName("200: Self-edit altera nome e dataNascimento no Membro associado")
@@ -218,7 +217,7 @@ class EditarUsuarioIT : BaseIntegrationTest() {
     @Test
     @DisplayName("200: Admin com USUARIO:EDITAR edita idDeMolay, dataIniciacao e dataElevacao")
     fun `admin edita campos organizacionais do membro`() {
-        val novoIdDeMolay = "DM-NOVO-${System.nanoTime()}"
+        val novoIdDeMolay = "DM-${System.nanoTime().toString().takeLast(14)}"
         val novaIniciacao = LocalDate.of(2018, 3, 10)
         val novaElevacao = LocalDate.of(2020, 5, 20)
 
