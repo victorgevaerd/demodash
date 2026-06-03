@@ -5,6 +5,11 @@
 app:
   env:
     provider: render
+  mail:
+    enabled: true
+    provider: resend
+    resend:
+      endpoint: https://api.resend.com/emails  # endpoint público do Resend, sem necessidade de env var
   security:
     hashing:
       argon2:
