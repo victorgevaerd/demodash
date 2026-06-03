@@ -10,33 +10,50 @@ import org.springframework.validation.annotation.Validated
 @Validated
 data class MailProperties(
     val enabled: Boolean,
+    val provider: Provider = Provider.SMTP,
     @field:Email
     val from: String,
     // Nome de exibição do remetente (ex: "DeMoDash"). Opcional — string vazia omite o nome.
     val fromNome: String,
     @field:Valid
     val smtp: SmtpProperties,
+    val resend: ResendProperties = ResendProperties(),
 ) {
+    enum class Provider { SMTP, RESEND, LOG }
+
     // @Email acima valida o formato quando 'from' for preenchido.
-    // Este @AssertTrue só verifica a presença dos campos obrigatórios quando enabled=true.
+    // Este @AssertTrue verifica os campos obrigatórios de acordo com o provider configurado.
     @AssertTrue(
         message =
-            "Quando app.mail.enabled=true, os campos app.mail.from, app.mail.smtp.host e " +
-                "app.mail.smtp.port (> 0) são obrigatórios. Além disso, app.mail.smtp.ssl e " +
-                "app.mail.smtp.starttls não podem ser ambos true (modos de TLS incompatíveis).",
+            "Configuração de email inválida. Quando enabled=true: " +
+                "provider=SMTP exige smtp.host, smtp.port > 0, e ssl/starttls não podem ser ambos true; " +
+                "provider=RESEND exige resend.api-key; " +
+                "O campo 'from' é obrigatório em todos os casos.",
     )
     fun isConfigValid(): Boolean {
         if (!enabled) return true
-        if (smtp.ssl && smtp.starttls) return false
-        return from.isNotBlank() && smtp.host.isNotBlank() && smtp.port > 0
+        if (from.isBlank()) return false
+        return when (provider) {
+            Provider.SMTP -> {
+                if (smtp.ssl && smtp.starttls) return false
+                smtp.host.isNotBlank() && smtp.port > 0
+            }
+            Provider.RESEND -> resend.apiKey.isNotBlank()
+            Provider.LOG -> true
+        }
     }
 }
+
+data class ResendProperties(
+    val apiKey: String = "",
+    val endpoint: String = "https://api.resend.com/emails",
+)
 
 data class SmtpProperties(
     val host: String,
     val port: Int,
     // username e password usam string vazia como "ausente" (não são nullable).
-    // EmailConfig.javaMailSender() faz takeIf { it.isNotBlank() } antes de aplicá-los ao
+    // EmailConfig.buildJavaMailSender() faz takeIf { it.isNotBlank() } antes de aplicá-los ao
     // JavaMailSenderImpl, portanto deixar em branco equivale a não autenticar (ex: Mailpit local).
     val username: String,
     val password: String,
