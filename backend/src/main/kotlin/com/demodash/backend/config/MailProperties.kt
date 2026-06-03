@@ -19,15 +19,16 @@ data class MailProperties(
     val smtp: SmtpProperties,
     val resend: ResendProperties = ResendProperties(),
 ) {
-    enum class Provider { SMTP, RESEND, LOG }
+    enum class Provider { SMTP, RESEND, SMTP_WITH_HTTP_FALLBACK, LOG }
 
     // @Email acima valida o formato quando 'from' for preenchido.
     // Este @AssertTrue verifica os campos obrigatórios de acordo com o provider configurado.
     @AssertTrue(
         message =
             "Configuração de email inválida. Quando enabled=true: " +
-                "provider=SMTP exige smtp.host, smtp.port > 0, e ssl/starttls não podem ser ambos true; " +
-                "provider=RESEND exige resend.api-key; " +
+                "provider=SMTP/SMTP_WITH_HTTP_FALLBACK exige smtp.host, smtp.port > 0, " +
+                "e ssl/starttls não podem ser ambos true; " +
+                "provider=RESEND/SMTP_WITH_HTTP_FALLBACK exige resend.api-key; " +
                 "O campo 'from' é obrigatório em todos os casos.",
     )
     fun isConfigValid(): Boolean {
@@ -39,6 +40,10 @@ data class MailProperties(
                 smtp.host.isNotBlank() && smtp.port > 0
             }
             Provider.RESEND -> resend.apiKey.isNotBlank()
+            Provider.SMTP_WITH_HTTP_FALLBACK -> {
+                if (smtp.ssl && smtp.starttls) return false
+                smtp.host.isNotBlank() && smtp.port > 0 && resend.apiKey.isNotBlank()
+            }
             Provider.LOG -> true
         }
     }

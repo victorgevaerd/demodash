@@ -16,6 +16,11 @@ class EmailConfig {
         when (mailProperties.provider) {
             MailProperties.Provider.SMTP -> SmtpEmailSender(buildJavaMailSender(mailProperties), mailProperties)
             MailProperties.Provider.RESEND -> ResendHttpEmailSender(mailProperties)
+            MailProperties.Provider.SMTP_WITH_HTTP_FALLBACK ->
+                SmtpWithFallbackEmailSender(
+                    SmtpEmailSender(buildJavaMailSender(mailProperties), mailProperties),
+                    ResendHttpEmailSender(mailProperties),
+                )
             MailProperties.Provider.LOG -> LogEmailSender()
         }
 
