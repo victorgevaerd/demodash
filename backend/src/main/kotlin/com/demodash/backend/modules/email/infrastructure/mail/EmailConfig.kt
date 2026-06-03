@@ -27,8 +27,8 @@ class EmailConfig {
         val sender = JavaMailSenderImpl()
         sender.host = mailProperties.smtp.host
         sender.port = mailProperties.smtp.port
-        mailProperties.smtp.username.takeIf { it.isNotBlank() }?.let { sender.username = it }
-        mailProperties.smtp.password.takeIf { it.isNotBlank() }?.let { sender.password = it }
+        if (mailProperties.smtp.username.isNotBlank()) sender.username = mailProperties.smtp.username
+        if (mailProperties.smtp.password.isNotBlank()) sender.password = mailProperties.smtp.password
         if (mailProperties.smtp.ssl) sender.protocol = "smtps"
         sender.javaMailProperties.apply {
             put("mail.smtp.auth", mailProperties.smtp.auth.toString())

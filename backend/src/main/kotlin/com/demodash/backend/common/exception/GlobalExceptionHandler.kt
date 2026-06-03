@@ -5,7 +5,6 @@ import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.common.exception.dto.ValidationErrorDetail
 import jakarta.validation.ConstraintViolationException
 import org.slf4j.LoggerFactory
-import org.springframework.mail.MailException
 import org.springframework.core.env.Environment
 import org.springframework.core.env.Profiles
 import org.springframework.http.HttpHeaders
@@ -13,6 +12,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.mail.MailException
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException
 import org.springframework.security.authentication.BadCredentialsException
@@ -154,7 +154,9 @@ class GlobalExceptionHandler(
                 status = status,
                 errorCode = "EMAIL_ENVIO_FALHOU",
                 message = "Falha ao enviar email: ${ex.message}",
-                userAction = "O serviço de email está temporariamente indisponível. Por favor, tente novamente em alguns minutos.",
+                userAction =
+                    "O serviço de email está temporariamente indisponível. " +
+                        "Por favor, tente novamente em alguns minutos.",
             )
         return ResponseEntity.status(status).body(errorResponse)
     }

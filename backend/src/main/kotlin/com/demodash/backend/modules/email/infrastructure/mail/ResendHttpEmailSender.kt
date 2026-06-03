@@ -19,17 +19,21 @@ class ResendHttpEmailSender(
         private val log = LoggerFactory.getLogger(ResendHttpEmailSender::class.java)
     }
 
-    private val restClient: RestClient =
-        RestClient.builder()
-            .requestFactory(
-                SimpleClientHttpRequestFactory().apply {
-                    setConnectTimeout(Duration.ofMillis(EmailTimeouts.CONNECTION_MS.toLong()))
-                    setReadTimeout(Duration.ofMillis(EmailTimeouts.READ_MS.toLong()))
-                },
-            )
+    private val restClient: RestClient = buildRestClient()
+
+    private fun buildRestClient(): RestClient {
+        val factory =
+            SimpleClientHttpRequestFactory().apply {
+                setConnectTimeout(Duration.ofMillis(EmailTimeouts.CONNECTION_MS.toLong()))
+                setReadTimeout(Duration.ofMillis(EmailTimeouts.READ_MS.toLong()))
+            }
+        return RestClient
+            .builder()
+            .requestFactory(factory)
             .baseUrl(mailProperties.resend.endpoint)
             .defaultHeader("Authorization", "Bearer ${mailProperties.resend.apiKey}")
             .build()
+    }
 
     override fun send(message: EmailMensagem) {
         val from =
@@ -48,7 +52,8 @@ class ResendHttpEmailSender(
             )
 
         try {
-            restClient.post()
+            restClient
+                .post()
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body)
                 .retrieve()
