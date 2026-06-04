@@ -29,7 +29,7 @@ export default async function EditarPerfilPage() {
         <div className="rounded-xl border border-white/10 bg-surface p-6">
           <PerfilForm
             currentUsername={usuario.username}
-            currentEmail={usuario.email}
+            currentEmail={usuario.email ?? ''}
             currentNome={usuario.nome ?? ''}
             currentDataNascimento={usuario.data_nascimento ?? ''}
           />
