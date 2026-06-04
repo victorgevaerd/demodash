@@ -15,6 +15,11 @@ export const Permissions = {
   ROLE_EDITAR: 'ROLE:EDITAR',
   ROLE_DELETAR: 'ROLE:DELETAR',
   PERMISSION_LISTAR: 'PERMISSION:LISTAR',
+  FINANCEIRO_REGISTRAR_ENTRADA: 'FINANCEIRO:REGISTRAR_ENTRADA',
+  FINANCEIRO_REGISTRAR_SAIDA: 'FINANCEIRO:REGISTRAR_SAIDA',
+  FINANCEIRO_LER_TUDO: 'FINANCEIRO:LER_TUDO',
+  FINANCEIRO_EDITAR: 'FINANCEIRO:EDITAR',
+  FINANCEIRO_DELETAR: 'FINANCEIRO:DELETAR',
 } as const
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions]
@@ -32,12 +37,18 @@ export const PermissionModules: Record<Permission, string> = {
   'ROLE:EDITAR': 'ROLE',
   'ROLE:DELETAR': 'ROLE',
   'PERMISSION:LISTAR': 'PERMISSION',
+  'FINANCEIRO:REGISTRAR_ENTRADA': 'FINANCEIRO',
+  'FINANCEIRO:REGISTRAR_SAIDA': 'FINANCEIRO',
+  'FINANCEIRO:LER_TUDO': 'FINANCEIRO',
+  'FINANCEIRO:EDITAR': 'FINANCEIRO',
+  'FINANCEIRO:DELETAR': 'FINANCEIRO',
 }
 
 export const PermissionModuleLabels: Record<string, string> = {
   USUARIO: 'Usuários',
   ROLE: 'Perfis',
   PERMISSION: 'Permissões',
+  FINANCEIRO: 'Gestão Financeira',
 }
 
 export const PermissionActionLabels: Record<Permission, string> = {
@@ -53,12 +64,18 @@ export const PermissionActionLabels: Record<Permission, string> = {
   'ROLE:EDITAR': 'Editar perfis',
   'ROLE:DELETAR': 'Excluir perfis',
   'PERMISSION:LISTAR': 'Listar permissões',
+  'FINANCEIRO:REGISTRAR_ENTRADA': 'Registrar entradas',
+  'FINANCEIRO:REGISTRAR_SAIDA': 'Registrar saídas',
+  'FINANCEIRO:LER_TUDO': 'Visualizar transações',
+  'FINANCEIRO:EDITAR': 'Editar transações',
+  'FINANCEIRO:DELETAR': 'Excluir transações',
 }
 
 export const PermissionsByModule: Record<string, readonly Permission[]> = {
   USUARIO: ['USUARIO:CRIAR', 'USUARIO:LISTAR', 'USUARIO:EDITAR', 'USUARIO:DESATIVAR', 'USUARIO:REENVIAR_ATIVACAO', 'USUARIO:RESETAR_SENHA', 'USUARIO:LER_COMPLETO'],
   ROLE: ['ROLE:CRIAR', 'ROLE:LISTAR', 'ROLE:EDITAR', 'ROLE:DELETAR'],
   PERMISSION: ['PERMISSION:LISTAR'],
+  FINANCEIRO: ['FINANCEIRO:REGISTRAR_ENTRADA', 'FINANCEIRO:REGISTRAR_SAIDA', 'FINANCEIRO:LER_TUDO', 'FINANCEIRO:EDITAR', 'FINANCEIRO:DELETAR'],
 }
 
 export const SystemPermissions: ReadonlySet<Permission> = new Set([
@@ -70,4 +87,5 @@ export const SystemPermissions: ReadonlySet<Permission> = new Set([
   'ROLE:CRIAR',
   'ROLE:EDITAR',
   'ROLE:DELETAR',
+  'FINANCEIRO:DELETAR',
 ])
