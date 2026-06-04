@@ -7,11 +7,9 @@ import com.demodash.backend.modules.gestaofinanceira.infrastructure.persistence.
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
-import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Repository("transacaoRepositoryImpl")
-@Transactional
 class TransacaoRepositoryImpl(
     private val jpaRepository: TransacaoJpaRepository,
     private val mapper: TransacaoPersistenceMapper,

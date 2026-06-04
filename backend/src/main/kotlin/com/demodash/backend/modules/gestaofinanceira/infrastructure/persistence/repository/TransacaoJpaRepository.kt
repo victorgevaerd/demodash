@@ -19,7 +19,6 @@ interface TransacaoJpaRepository : JpaRepository<TransacaoEntity, UUID> {
         (:categoria IS NULL OR t.categoria = :categoria) AND
         (:dataInicio IS NULL OR t.data >= :dataInicio) AND
         (:dataFim IS NULL OR t.data <= :dataFim)
-        ORDER BY t.data DESC, t.createdAt DESC
         """,
     )
     fun findAllWithFilters(
