@@ -45,42 +45,38 @@ class TransacaoControllerIT : BaseIntegrationTest() {
 
     @BeforeEach
     fun setup() {
-        fun criarComPermissao(
+        val permEntrada = permissionFactory.create { it.nome.set(Permissao.FINANCEIRO_REGISTRAR_ENTRADA.codigo) }
+        val permSaida = permissionFactory.create { it.nome.set(Permissao.FINANCEIRO_REGISTRAR_SAIDA.codigo) }
+        val permLer = permissionFactory.create { it.nome.set(Permissao.FINANCEIRO_LER_TUDO.codigo) }
+        val permEditar = permissionFactory.create { it.nome.set(Permissao.FINANCEIRO_EDITAR.codigo) }
+        val permDeletar = permissionFactory.create { it.nome.set(Permissao.FINANCEIRO_DELETAR.codigo) }
+
+        fun criarComPerms(
             email: String,
             password: String,
-            vararg permissoes: Permissao,
+            perms: Set<com.demodash.backend.modules.role.domain.model.Permission>,
         ): Pair<UUID, HttpHeaders> {
             val usuario =
                 usuarioFactory.create {
                     it.email.set(email)
                     it.password.set(password)
                 }
-            val perms = permissoes.map { p -> permissionFactory.create { it.nome.set(p.codigo) } }.toSet()
             val role = roleFactory.create { it.permissions.set(perms) }
             usuarioFactory.grantRole(usuario.id, role.id)
             return usuario.id to loginAs(email, password)
         }
 
-        entradaHeaders =
-            criarComPermissao("entrada@test.com", "senhaEntrada123", Permissao.FINANCEIRO_REGISTRAR_ENTRADA).second
-        saidaHeaders = criarComPermissao("saida@test.com", "senhaSaida123", Permissao.FINANCEIRO_REGISTRAR_SAIDA).second
+        entradaHeaders = criarComPerms("entrada@test.com", "senhaEntrada123", setOf(permEntrada)).second
+        saidaHeaders = criarComPerms("saida@test.com", "senhaSaida123", setOf(permSaida)).second
         leitorId =
-            criarComPermissao("leitor@test.com", "senhaLeitor123", Permissao.FINANCEIRO_LER_TUDO)
-                .also {
-                    leitorHeaders =
-                        it.second
-                }.first
+            criarComPerms("leitor@test.com", "senhaLeitor123", setOf(permLer))
+                .also { leitorHeaders = it.second }
+                .first
         editorId =
-            criarComPermissao(
-                "editor@test.com",
-                "senhaEditor123",
-                Permissao.FINANCEIRO_EDITAR,
-                Permissao.FINANCEIRO_LER_TUDO,
-            ).also {
-                editorHeaders =
-                    it.second
-            }.first
-        deletorHeaders = criarComPermissao("deletor@test.com", "senhaDeletor123", Permissao.FINANCEIRO_DELETAR).second
+            criarComPerms("editor@test.com", "senhaEditor123", setOf(permEditar, permLer))
+                .also { editorHeaders = it.second }
+                .first
+        deletorHeaders = criarComPerms("deletor@test.com", "senhaDeletor123", setOf(permDeletar)).second
 
         usuarioFactory.create {
             it.email.set("semperm@test.com")
