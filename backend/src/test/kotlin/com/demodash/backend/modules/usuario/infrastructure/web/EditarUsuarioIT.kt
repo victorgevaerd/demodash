@@ -281,7 +281,7 @@ class EditarUsuarioIT : BaseIntegrationTest() {
             )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
-        assertThat(response.body!!.errorCode).isEqualTo("VALIDATION_ERROR")
+        assertThat(response.body!!.errorCode).isEqualTo("VALIDACAO")
     }
 
     @Test

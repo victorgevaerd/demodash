@@ -76,6 +76,7 @@ class TransacaoControllerIT : BaseIntegrationTest() {
             criarComPerms("editor@test.com", "senhaEditor123", setOf(permEditar, permLer))
                 .also { editorHeaders = it.second }
                 .first
+        resetLoginBuckets()
         deletorHeaders = criarComPerms("deletor@test.com", "senhaDeletor123", setOf(permDeletar)).second
 
         usuarioFactory.create {
