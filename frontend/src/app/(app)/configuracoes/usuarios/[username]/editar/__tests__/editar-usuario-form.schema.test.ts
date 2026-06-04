@@ -1,3 +1,5 @@
+import type { z } from 'zod'
+
 import { editarUsuarioSchema as schema } from '../_components/editar-usuario-form.schema'
 
 const valid = {
