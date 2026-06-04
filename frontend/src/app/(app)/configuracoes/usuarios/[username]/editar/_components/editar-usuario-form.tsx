@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { z } from 'zod'
+import type { z } from 'zod'
 
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
