@@ -27,6 +27,23 @@ enum class Permissao(
     ROLE_EDITAR("ROLE:EDITAR", true, "ROLE", "Perfis", "Editar perfis"),
     ROLE_DELETAR("ROLE:DELETAR", true, "ROLE", "Perfis", "Excluir perfis"),
     PERMISSION_LISTAR("PERMISSION:LISTAR", false, "PERMISSION", "Permissões", "Listar permissões"),
+    FINANCEIRO_REGISTRAR_ENTRADA(
+        "FINANCEIRO:REGISTRAR_ENTRADA",
+        false,
+        "FINANCEIRO",
+        "Gestão Financeira",
+        "Registrar entradas",
+    ),
+    FINANCEIRO_REGISTRAR_SAIDA(
+        "FINANCEIRO:REGISTRAR_SAIDA",
+        false,
+        "FINANCEIRO",
+        "Gestão Financeira",
+        "Registrar saídas",
+    ),
+    FINANCEIRO_LER_TUDO("FINANCEIRO:LER_TUDO", false, "FINANCEIRO", "Gestão Financeira", "Visualizar transações"),
+    FINANCEIRO_EDITAR("FINANCEIRO:EDITAR", false, "FINANCEIRO", "Gestão Financeira", "Editar transações"),
+    FINANCEIRO_DELETAR("FINANCEIRO:DELETAR", true, "FINANCEIRO", "Gestão Financeira", "Excluir transações"),
     ;
 
     companion object {
