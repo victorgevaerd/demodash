@@ -1,6 +1,7 @@
 package com.demodash.backend.modules.usuario.application.impl
 
 import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
+import com.demodash.backend.modules.role.domain.exception.AutoAtribuicaoRoleException
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import com.demodash.backend.modules.usuario.application.port.AtribuirRoleUseCase
@@ -34,7 +35,14 @@ class GerenciarRolesUsuarioService(
         callerId: UUID,
     ) {
         val usuario = usuarioRepository.findOneByUsername(username)
-        validarAtribuicaoRoleService.validar(roleIds, callerSuperuser)
+
+        // Guard de auto-elevação: nenhum caller (nem superuser) altera os próprios perfis.
+        // Separação de deveres — outro admin deve fazê-lo.
+        if (callerId == usuario.id && usuario.roleIds != roleIds) {
+            throw AutoAtribuicaoRoleException()
+        }
+
+        validarAtribuicaoRoleService.validar(usuario.roleIds, roleIds, callerSuperuser)
         if (atribuirRoleService.atribuirRoles(usuario.id, roleIds)) {
             sessionInvalidacaoService.invalidarSessoesDosUsuarios(listOf(usuario.email))
         }
