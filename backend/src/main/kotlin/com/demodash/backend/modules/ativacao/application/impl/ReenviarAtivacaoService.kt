@@ -8,14 +8,16 @@ import com.demodash.backend.modules.ativacao.domain.exception.UsuarioJaAtivoExce
 import com.demodash.backend.modules.email.domain.port.EmailSender
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
+import com.github.benmanes.caffeine.cache.Cache
+import com.github.benmanes.caffeine.cache.Caffeine
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionSynchronization
 import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 
 @Service
 @Transactional
@@ -27,8 +29,17 @@ class ReenviarAtivacaoService(
     private val emailSender: EmailSender,
     private val clock: Clock,
 ) : ReenviarAtivacaoUseCase {
-    // See #52 — mapa sem eviction; UUIDs inativos nunca são purgados. Substituir por Caffeine Cache com expireAfterWrite.
-    private val reenvioHistorico = ConcurrentHashMap<UUID, MutableList<java.time.Instant>>()
+    companion object {
+        private val JANELA_REENVIO = Duration.ofMinutes(10)
+        private const val LIMITE_REENVIO = 3
+    }
+
+    private val reenvioHistorico: Cache<UUID, MutableList<Instant>> by lazy {
+        Caffeine
+            .newBuilder()
+            .expireAfterWrite(JANELA_REENVIO)
+            .build()
+    }
 
     override fun execute(username: String) {
         val usuario = usuarioRepository.findOneByUsername(username)
@@ -61,16 +72,14 @@ class ReenviarAtivacaoService(
     }
 
     private fun verificarRateLimit(usuarioId: UUID) {
-        val janela = Duration.ofMinutes(10)
-        val limite = 3
         val agora = clock.instant()
         val entradas =
-            reenvioHistorico.compute(usuarioId) { _, lista ->
+            reenvioHistorico.asMap().compute(usuarioId) { _, lista ->
                 (lista ?: mutableListOf()).also { l ->
-                    l.removeIf { it.isBefore(agora.minus(janela)) }
+                    l.removeIf { it.isBefore(agora.minus(JANELA_REENVIO)) }
                 }
             }!!
-        if (entradas.size >= limite) throw ReenvioLimitExceededException()
+        if (entradas.size >= LIMITE_REENVIO) throw ReenvioLimitExceededException()
         entradas.add(agora)
     }
 }
