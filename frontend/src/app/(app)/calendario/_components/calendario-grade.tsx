@@ -95,13 +95,22 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                     key={evento.id}
                     className="group flex items-center gap-1"
                   >
-                    <Link
-                      href={`/calendario/${evento.id}/editar`}
-                      className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-xs text-brand-primary hover:bg-brand-primary/10"
-                      title={`${TIPO_EVENTO_LABELS[evento.tipo]} — ${evento.titulo}`}
-                    >
-                      {evento.titulo}
-                    </Link>
+                    {canEdit ? (
+                      <Link
+                        href={`/calendario/${evento.id}/editar`}
+                        className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-xs text-brand-primary hover:bg-brand-primary/10"
+                        title={`${TIPO_EVENTO_LABELS[evento.tipo]} — ${evento.titulo}`}
+                      >
+                        {evento.titulo}
+                      </Link>
+                    ) : (
+                      <span
+                        className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-xs text-text-secondary"
+                        title={`${TIPO_EVENTO_LABELS[evento.tipo]} — ${evento.titulo}`}
+                      >
+                        {evento.titulo}
+                      </span>
+                    )}
                     {canEdit && (
                       <Link
                         href={`/calendario/${evento.id}/editar`}

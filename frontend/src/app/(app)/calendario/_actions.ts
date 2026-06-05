@@ -62,7 +62,7 @@ export async function criarEvento(payload: EventoPayload) {
 
 export async function editarEvento(id: string, payload: EventoPayload) {
   const result = await serverFetch<EventoItem>({
-    method: 'PATCH',
+    method: 'PUT',
     path: `/v1/calendario/eventos/${id}`,
     body: toEventoApiPayload(payload),
   })
