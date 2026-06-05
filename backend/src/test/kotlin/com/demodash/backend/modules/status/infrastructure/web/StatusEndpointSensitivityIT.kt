@@ -24,7 +24,7 @@ class StatusEndpointSensitivityIT : BaseIntegrationTest() {
 
         private val CAMPOS_SENSIVEIS_DB = listOf("version", "max_connections", "opened_connections", "latency")
         private val CAMPOS_SENSIVEIS_WS = listOf("provider", "environment", "timezone", "version")
-        private val CAMPOS_SENSIVEIS_EMAIL = listOf("provider", "smtp")
+        private val CAMPOS_SENSIVEIS_EMAIL = listOf("provider", "smtp", "http")
     }
 
     @Autowired
