@@ -5,6 +5,8 @@ import com.demodash.backend.modules.reset_senha.application.port.SolicitarResetS
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 
 @Service
 @Transactional
@@ -30,6 +32,12 @@ class SolicitarResetSenhaService(
                 tokenClaro = tokenClaro,
             )
 
-        emailSender.send(email)
+        TransactionSynchronizationManager.registerSynchronization(
+            object : TransactionSynchronization {
+                override fun beforeCommit(readOnly: Boolean) {
+                    emailSender.send(email)
+                }
+            },
+        )
     }
 }

@@ -7,6 +7,7 @@ import com.demodash.backend.modules.reset_senha.application.impl.MontarEmailRese
 import com.demodash.backend.modules.reset_senha.application.impl.SolicitarResetSenhaService
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -18,6 +19,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Instant
 import java.util.UUID
 
@@ -53,6 +55,7 @@ class SolicitarResetSenhaServiceTest {
 
     @BeforeEach
     fun setUp() {
+        TransactionSynchronizationManager.initSynchronization()
         service =
             SolicitarResetSenhaService(
                 usuarioRepository,
@@ -60,6 +63,11 @@ class SolicitarResetSenhaServiceTest {
                 montarEmailResetSenhaService,
                 emailSender,
             )
+    }
+
+    @AfterEach
+    fun tearDown() {
+        TransactionSynchronizationManager.clearSynchronization()
     }
 
     @Test
@@ -86,8 +94,8 @@ class SolicitarResetSenhaServiceTest {
     }
 
     @Test
-    @DisplayName("Usuário ativo: gera token e envia email de forma síncrona")
-    fun `usuario ativo gera token e envia email`() {
+    @DisplayName("Usuário ativo: gera token e registra email para beforeCommit")
+    fun `usuario ativo gera token e registra email para beforeCommit`() {
         whenever(usuarioRepository.findByUsername("membro")).thenReturn(usuarioAtivo)
         whenever(gerarTokenResetSenhaService.execute(usuarioId)).thenReturn("tokenClaro")
         whenever(montarEmailResetSenhaService.montar(any(), any(), any())).thenReturn(emailFake)
@@ -96,17 +104,23 @@ class SolicitarResetSenhaServiceTest {
 
         verify(gerarTokenResetSenhaService).execute(usuarioId)
         verify(montarEmailResetSenhaService).montar("membro", "membro@test.com", "tokenClaro")
+        verify(emailSender, never()).send(any())
+
+        TransactionSynchronizationManager.getSynchronizations().forEach { it.beforeCommit(false) }
         verify(emailSender).send(emailFake)
     }
 
     @Test
-    @DisplayName("Falha no emailSender propaga exceção (email é parte crítica do fluxo)")
-    fun `falha no emailSender propaga excecao`() {
+    @DisplayName("Falha no emailSender propaga exceção em beforeCommit")
+    fun `falha no emailSender propaga excecao em beforeCommit`() {
         whenever(usuarioRepository.findByUsername("membro")).thenReturn(usuarioAtivo)
         whenever(gerarTokenResetSenhaService.execute(usuarioId)).thenReturn("tokenClaro")
         whenever(montarEmailResetSenhaService.montar(any(), any(), any())).thenReturn(emailFake)
         whenever(emailSender.send(any())).thenThrow(RuntimeException("Serviço indisponível"))
 
-        assertThrows<RuntimeException> { service.execute("membro") }
+        service.execute("membro")
+        assertThrows<RuntimeException> {
+            TransactionSynchronizationManager.getSynchronizations().forEach { it.beforeCommit(false) }
+        }
     }
 }

@@ -12,6 +12,7 @@ import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -23,6 +24,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -80,6 +82,7 @@ class ReenviarAtivacaoServiceTest {
 
     @BeforeEach
     fun setUp() {
+        TransactionSynchronizationManager.initSynchronization()
         service =
             ReenviarAtivacaoService(
                 usuarioRepository,
@@ -89,6 +92,11 @@ class ReenviarAtivacaoServiceTest {
                 emailSender,
                 fixedClock,
             )
+    }
+
+    @AfterEach
+    fun tearDown() {
+        TransactionSynchronizationManager.clearSynchronization()
     }
 
     @Test
@@ -103,8 +111,8 @@ class ReenviarAtivacaoServiceTest {
     }
 
     @Test
-    @DisplayName("Reenvio com sucesso envia email de forma síncrona")
-    fun `reenvio com sucesso envia email sincronamente`() {
+    @DisplayName("Reenvio com sucesso registra email para beforeCommit")
+    fun `reenvio com sucesso registra email para beforeCommit`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
         whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("tokenAleatorio")
@@ -113,6 +121,9 @@ class ReenviarAtivacaoServiceTest {
         service.execute("membroinativo")
 
         verify(montarEmailAtivacaoService).montar("João da Silva", "inativo@test.com", "tokenAleatorio")
+        verify(emailSender, never()).send(any())
+
+        TransactionSynchronizationManager.getSynchronizations().forEach { it.beforeCommit(false) }
         verify(emailSender).send(emailFake)
     }
 
@@ -144,14 +155,17 @@ class ReenviarAtivacaoServiceTest {
     }
 
     @Test
-    @DisplayName("Falha no emailSender propaga exceção (email é parte crítica do fluxo)")
-    fun `falha no emailSender propaga excecao`() {
+    @DisplayName("Falha no emailSender propaga exceção em beforeCommit")
+    fun `falha no emailSender propaga excecao em beforeCommit`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
         whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("token")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
         whenever(emailSender.send(any())).thenThrow(RuntimeException("Serviço indisponível"))
 
-        assertThrows<RuntimeException> { service.execute("membroinativo") }
+        service.execute("membroinativo")
+        assertThrows<RuntimeException> {
+            TransactionSynchronizationManager.getSynchronizations().forEach { it.beforeCommit(false) }
+        }
     }
 }

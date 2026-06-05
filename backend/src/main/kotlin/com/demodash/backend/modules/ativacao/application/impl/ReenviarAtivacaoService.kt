@@ -9,6 +9,8 @@ import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
 import java.time.Duration
 import java.util.UUID
@@ -45,7 +47,13 @@ class ReenviarAtivacaoService(
                 tokenClaro = tokenClaro,
             )
 
-        emailSender.send(email)
+        TransactionSynchronizationManager.registerSynchronization(
+            object : TransactionSynchronization {
+                override fun beforeCommit(readOnly: Boolean) {
+                    emailSender.send(email)
+                }
+            },
+        )
     }
 
     private fun verificarRateLimit(usuarioId: UUID) {
