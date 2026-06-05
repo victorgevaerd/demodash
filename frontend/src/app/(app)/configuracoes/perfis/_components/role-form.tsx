@@ -24,7 +24,7 @@ const schema = z.object({
       'O nome deve conter apenas letras, números, espaços, hifens ou underscores.'
     ),
   descricao: z.string().max(255, 'A descrição deve ter no máximo 255 caracteres.').nullable(),
-  permissionIds: z.array(z.string()).min(1, 'Selecione ao menos uma permissão.'),
+  permissionIds: z.array(z.string()),
 })
 
 function primeiroErro(error: z.ZodError, campo: string): string | undefined {
@@ -37,6 +37,7 @@ type Props = {
   initialData?: {
     nome: string
     descricao: string | null
+    padrao?: boolean
     permissionIds: string[]
   }
   permissions: PermissionItem[]
@@ -49,6 +50,7 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
   const [nome, setNome] = useState(initialData?.nome ?? '')
   const [descricao, setDescricao] = useState(initialData?.descricao ?? '')
   const [sistema, setSistema] = useState(false)
+  const [padrao, setPadrao] = useState(initialData?.padrao ?? false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     new Set(initialData?.permissionIds ?? [])
   )
@@ -100,6 +102,7 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
       nome: nome.trim(),
       descricao: descricao.trim() || null,
       sistema: mode === 'criar' && isSuperuser ? sistema : undefined,
+      padrao,
       permissionIds: Array.from(selectedIds),
     }
 
@@ -126,11 +129,6 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
       setGlobalError(gErr)
     }
   }
-
-  const permissionsError =
-    !validation.success && Array.from(selectedIds).length === 0
-      ? primeiroErro(validation.error, 'permissionIds')
-      : undefined
 
   return (
     <form
@@ -192,11 +190,27 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
         </label>
       )}
 
+      <label className="flex cursor-pointer items-center gap-3">
+        <input
+          type="checkbox"
+          checked={padrao}
+          onChange={e => {
+            setPadrao(e.target.checked)
+          }}
+          className="h-4 w-4 rounded border-white/20 bg-surface accent-action-primary"
+        />
+        <span className="text-sm text-text-secondary">
+          Perfil padrão{' '}
+          <span className="text-xs text-text-secondary">
+            (pré-selecionado ao criar novos usuários)
+          </span>
+        </span>
+      </label>
+
       <PermissionPicker
         permissions={permissions}
         selectedIds={selectedIds}
         isSuperuser={isSuperuser}
-        error={permissionsError}
         onTogglePermission={togglePermission}
         onToggleModule={toggleModule}
       />
