@@ -10,12 +10,13 @@ import com.demodash.backend.modules.status.domain.port.SystemStatusRepository
 import org.springframework.boot.info.BuildProperties
 import org.springframework.core.env.Environment
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.ZonedDateTime
 
+// Sem @Transactional: getDatabaseStatus() usa JdbcTemplate (não JPA) e adquire/devolve
+// a conexão por query. Manter a anotação segurava a conexão JDBC durante o probe SMTP,
+// causando esgotamento do pool quando o Render disparava health checks em série.
 @Service
-@Transactional(readOnly = true)
 class GetSystemStatusService(
     private val clock: Clock,
     private val systemStatusRepository: SystemStatusRepository,
