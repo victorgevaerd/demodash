@@ -24,7 +24,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -94,7 +94,7 @@ class EventoController(
         @PathVariable id: UUID,
     ): EventoResponse = webMapper.toResponse(consultarEventoUseCase.execute(id))
 
-    @PatchMapping("/{id}")
+    @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('CALENDARIO:EDITAR')")
     fun editar(
         @PathVariable id: UUID,
@@ -110,6 +110,7 @@ class EventoController(
                 dataFim = request.dataFim,
                 diaInteiro = request.diaInteiro,
                 local = request.local,
+                gestaoId = request.gestaoId,
             )
         return webMapper.toResponse(editarEventoUseCase.execute(command))
     }

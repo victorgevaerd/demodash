@@ -10,12 +10,13 @@ fun interface EditarEventoUseCase {
 
     data class EditarEventoCommand(
         val id: UUID,
-        val titulo: String?,
+        val titulo: String,
         val descricao: String?,
-        val tipo: TipoEvento?,
-        val dataInicio: Instant?,
+        val tipo: TipoEvento,
+        val dataInicio: Instant,
         val dataFim: Instant?,
-        val diaInteiro: Boolean?,
+        val diaInteiro: Boolean,
         val local: String?,
+        val gestaoId: UUID?,
     )
 }

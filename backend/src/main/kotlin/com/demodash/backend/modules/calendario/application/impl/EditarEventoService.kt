@@ -21,13 +21,14 @@ class EditarEventoService(
 
         val atualizado =
             evento.copy(
-                titulo = command.titulo ?: evento.titulo,
-                descricao = command.descricao ?: evento.descricao,
-                tipo = command.tipo ?: evento.tipo,
-                dataInicio = command.dataInicio ?: evento.dataInicio,
-                dataFim = command.dataFim ?: evento.dataFim,
-                diaInteiro = command.diaInteiro ?: evento.diaInteiro,
-                local = command.local ?: evento.local,
+                titulo = command.titulo,
+                descricao = command.descricao,
+                tipo = command.tipo,
+                dataInicio = command.dataInicio,
+                dataFim = command.dataFim,
+                diaInteiro = command.diaInteiro,
+                local = command.local,
+                gestaoId = command.gestaoId,
                 updatedAt = clock.instant(),
             )
 

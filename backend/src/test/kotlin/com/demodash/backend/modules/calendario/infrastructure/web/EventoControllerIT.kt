@@ -267,8 +267,18 @@ class EventoControllerIT : BaseIntegrationTest() {
     }
 
     @Nested
-    @DisplayName("PATCH /v1/calendario/eventos/{id}")
+    @DisplayName("PUT /v1/calendario/eventos/{id}")
     inner class Editar {
+        private fun editarRequest(
+            titulo: String = "Sessão Ordinária",
+            descricao: String? = null,
+        ) = EditarEventoRequest(
+            titulo = titulo,
+            descricao = descricao,
+            tipo = TipoEvento.SESSAO,
+            dataInicio = Instant.parse("2026-06-20T19:00:00Z"),
+        )
+
         @Test
         @DisplayName("Deve editar evento com 200")
         fun `deve editar evento com sucesso`() {
@@ -277,13 +287,34 @@ class EventoControllerIT : BaseIntegrationTest() {
             val response =
                 restTemplate.exchange(
                     "$BASE_URL/${evento.id}",
-                    HttpMethod.PATCH,
-                    HttpEntity(EditarEventoRequest(titulo = "Título Atualizado"), editorHeaders),
+                    HttpMethod.PUT,
+                    HttpEntity(editarRequest(titulo = "Título Atualizado"), editorHeaders),
                     EventoResponse::class.java,
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
             assertThat(response.body!!.titulo).isEqualTo("Título Atualizado")
+        }
+
+        @Test
+        @DisplayName("Deve limpar descrição ao enviar null (PUT substitui completamente)")
+        fun `deve limpar descricao ao enviar null`() {
+            val evento =
+                eventoFactory.create {
+                    it.criadoPorId.set(criadorId)
+                    it.descricao.set("Descrição original")
+                }
+
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL/${evento.id}",
+                    HttpMethod.PUT,
+                    HttpEntity(editarRequest(descricao = null), editorHeaders),
+                    EventoResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            assertThat(response.body!!.descricao).isNull()
         }
 
         @Test
@@ -294,8 +325,8 @@ class EventoControllerIT : BaseIntegrationTest() {
             val response =
                 restTemplate.exchange(
                     "$BASE_URL/${evento.id}",
-                    HttpMethod.PATCH,
-                    HttpEntity(EditarEventoRequest(titulo = "Novo"), leitorHeaders),
+                    HttpMethod.PUT,
+                    HttpEntity(editarRequest(), leitorHeaders),
                     ApiErrorResponse::class.java,
                 )
 

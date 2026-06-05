@@ -56,34 +56,65 @@ class EditarEventoServiceTest {
         service = EditarEventoService(eventoRepository, fixedClock)
     }
 
+    private fun baseCommand(
+        titulo: String = eventoExistente.titulo,
+        descricao: String? = eventoExistente.descricao,
+        tipo: TipoEvento = eventoExistente.tipo,
+        dataInicio: Instant = eventoExistente.dataInicio,
+        dataFim: Instant? = eventoExistente.dataFim,
+        diaInteiro: Boolean = eventoExistente.diaInteiro,
+        local: String? = eventoExistente.local,
+        gestaoId: java.util.UUID? = eventoExistente.gestaoId,
+    ) = EditarEventoUseCase.EditarEventoCommand(
+        id = eventoId,
+        titulo = titulo,
+        descricao = descricao,
+        tipo = tipo,
+        dataInicio = dataInicio,
+        dataFim = dataFim,
+        diaInteiro = diaInteiro,
+        local = local,
+        gestaoId = gestaoId,
+    )
+
     @Nested
     @DisplayName("Edição com sucesso")
     inner class Sucesso {
         @Test
-        @DisplayName("Deve editar apenas o título preservando os demais campos")
+        @DisplayName("Deve editar apenas o título, preservando os demais campos")
         fun `deve editar apenas o titulo preservando os demais campos`() {
             whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
             whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
 
-            val command =
-                EditarEventoUseCase.EditarEventoCommand(
-                    id = eventoId,
-                    titulo = "Sessão Ordinária Atualizada",
-                    descricao = null,
-                    tipo = null,
-                    dataInicio = null,
-                    dataFim = null,
-                    diaInteiro = null,
-                    local = null,
-                )
-
-            val result = service.execute(command)
+            val result = service.execute(baseCommand(titulo = "Sessão Ordinária Atualizada"))
 
             assertThat(result.titulo).isEqualTo("Sessão Ordinária Atualizada")
             assertThat(result.descricao).isEqualTo("Descrição original")
             assertThat(result.tipo).isEqualTo(TipoEvento.SESSAO)
             assertThat(result.dataInicio).isEqualTo(dataInicio)
             verify(eventoRepository).atualizar(any())
+        }
+
+        @Test
+        @DisplayName("Deve limpar descrição quando enviada como null (PUT substitui completamente)")
+        fun `deve limpar descricao quando enviada como null`() {
+            whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
+            whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
+
+            val result = service.execute(baseCommand(descricao = null))
+
+            assertThat(result.descricao).isNull()
+        }
+
+        @Test
+        @DisplayName("Deve limpar local quando enviado como null")
+        fun `deve limpar local quando enviado como null`() {
+            whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
+            whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
+
+            val result = service.execute(baseCommand(local = null))
+
+            assertThat(result.local).isNull()
         }
 
         @Test
@@ -95,19 +126,7 @@ class EditarEventoServiceTest {
             val novaDataInicio = Instant.parse("2026-07-10T19:00:00Z")
             val novaDataFim = Instant.parse("2026-07-10T22:00:00Z")
 
-            val command =
-                EditarEventoUseCase.EditarEventoCommand(
-                    id = eventoId,
-                    titulo = null,
-                    descricao = null,
-                    tipo = null,
-                    dataInicio = novaDataInicio,
-                    dataFim = novaDataFim,
-                    diaInteiro = null,
-                    local = null,
-                )
-
-            val result = service.execute(command)
+            val result = service.execute(baseCommand(dataInicio = novaDataInicio, dataFim = novaDataFim))
 
             assertThat(result.dataInicio).isEqualTo(novaDataInicio)
             assertThat(result.dataFim).isEqualTo(novaDataFim)
@@ -123,41 +142,21 @@ class EditarEventoServiceTest {
             val idInexistente = UUID.randomUUID()
             whenever(eventoRepository.buscarPorId(idInexistente)).thenReturn(null)
 
-            val command =
-                EditarEventoUseCase.EditarEventoCommand(
-                    id = idInexistente,
-                    titulo = "Novo título",
-                    descricao = null,
-                    tipo = null,
-                    dataInicio = null,
-                    dataFim = null,
-                    diaInteiro = null,
-                    local = null,
-                )
+            val command = baseCommand().copy(id = idInexistente)
 
             assertThrows<ResourceNotFoundException> { service.execute(command) }
         }
 
         @Test
-        @DisplayName("Deve lançar ValidacaoException quando dataFim resultante é anterior à dataInicio")
-        fun `deve lancar ValidacaoException quando dataFim resultante e anterior a dataInicio`() {
+        @DisplayName("Deve lançar ValidacaoException quando dataFim é anterior à dataInicio")
+        fun `deve lancar ValidacaoException quando dataFim e anterior a dataInicio`() {
             whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
 
-            val dataFimInvalida = dataInicio.minusSeconds(3600) // 1 hora antes do início
+            val dataFimInvalida = dataInicio.minusSeconds(3600)
 
-            val command =
-                EditarEventoUseCase.EditarEventoCommand(
-                    id = eventoId,
-                    titulo = null,
-                    descricao = null,
-                    tipo = null,
-                    dataInicio = null,
-                    dataFim = dataFimInvalida,
-                    diaInteiro = null,
-                    local = null,
-                )
-
-            assertThrows<ValidacaoException> { service.execute(command) }
+            assertThrows<ValidacaoException> {
+                service.execute(baseCommand(dataFim = dataFimInvalida))
+            }
         }
     }
 }
