@@ -31,9 +31,7 @@ export default function StatusPage() {
   const email = dependencies.email
 
   const isSystemOperational =
-    db.status === 'healthy' &&
-    ws.status === 'healthy' &&
-    email.status !== 'unhealthy'
+    db.status === 'healthy' && ws.status === 'healthy' && email.status !== 'unhealthy'
 
   return (
     <div className="mx-auto max-w-4xl">
