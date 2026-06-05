@@ -9,7 +9,7 @@ app:
     enabled: true
     provider: smtp_with_http_fallback
     resend:
-      endpoint: https://api.resend.com/emails  # endpoint público do Resend, sem necessidade de env var
+      endpoint: https://api.resend.com/emails
   security:
     hashing:
       argon2:
