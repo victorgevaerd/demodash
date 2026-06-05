@@ -17,9 +17,6 @@ class UsuarioPrincipal(
     private val grantedAuthorities: Collection<GrantedAuthority>,
 ) : UserDetails,
     AuthorizablePrincipal {
-    // Derivado, igual ao getter em Usuario.
-    val ativo: Boolean get() = !bloqueado && !pendenteAtivacao
-
     override fun getAuthorities(): Collection<GrantedAuthority> = grantedAuthorities
 
     override fun getPassword(): String = passwordHash
@@ -28,15 +25,15 @@ class UsuarioPrincipal(
     // que é o campo usado por UserDetailsServiceImpl.loadUserByUsername.
     override fun getUsername(): String = usuarioEmail
 
-    // isEnabled() retorna ativo, fazendo o DaoAuthenticationProvider lançar DisabledException
-    // automaticamente quando ativo=false, sem precisar de filtro adicional.
-    override fun isEnabled(): Boolean = ativo
+    // pendenteAtivacao=true → conta ainda não configurada → DisabledException no login.
+    override fun isEnabled(): Boolean = !pendenteAtivacao
+
+    // bloqueado=true → ban por admin → LockedException no login.
+    override fun isAccountNonLocked(): Boolean = !bloqueado
 
     override fun isAccountNonExpired(): Boolean = true
 
     override fun isCredentialsNonExpired(): Boolean = true
-
-    override fun isAccountNonLocked(): Boolean = true
 
     // AuthorizablePrincipal — usado pelo @SensitiveField para filtragem de campos sensíveis
     override val principalId: UUID get() = usuarioId
