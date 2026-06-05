@@ -148,12 +148,20 @@ class GlobalExceptionHandler(
     fun handleMailException(ex: MailException): ResponseEntity<ApiErrorResponse> {
         if (log.isErrorEnabled) log.error("Falha no envio de email [${ex.javaClass.simpleName}]: ${ex.message}", ex)
 
+        val isProd = env.acceptsProfiles(Profiles.of("prod"))
+        val message =
+            if (isProd) {
+                "Falha no envio de email."
+            } else {
+                "Falha no envio de email [${ex.javaClass.simpleName}]: ${ex.message}"
+            }
+
         val status = HttpStatus.SERVICE_UNAVAILABLE
         val errorResponse =
             ApiErrorResponse(
                 status = status,
                 errorCode = "EMAIL_ENVIO_FALHOU",
-                message = "Falha ao enviar email: ${ex.message}",
+                message = message,
                 userAction =
                     "O serviço de email está temporariamente indisponível. " +
                         "Por favor, tente novamente em alguns minutos.",
