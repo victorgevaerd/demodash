@@ -1,12 +1,12 @@
 import { resolveSituacao } from '../situacao-badge'
 
 describe('resolveSituacao', () => {
-  it('retorna "Inativo" quando bloqueado=true independente de pendente_ativacao', () => {
+  it('retorna "Inativo" quando bloqueado=true independente de pendenteAtivacao', () => {
     expect(resolveSituacao(true, false).label).toBe('Inativo')
     expect(resolveSituacao(true, true).label).toBe('Inativo')
   })
 
-  it('retorna "Pendente" quando pendente_ativacao=true e bloqueado=false', () => {
+  it('retorna "Pendente" quando pendenteAtivacao=true e bloqueado=false', () => {
     expect(resolveSituacao(false, true).label).toBe('Pendente')
   })
 

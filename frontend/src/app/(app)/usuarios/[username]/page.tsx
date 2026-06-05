@@ -100,7 +100,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
                   <dd className="mt-0.5">
                     <SituacaoBadge
                       bloqueado={usuario.bloqueado}
-                      pendente_ativacao={usuario.pendente_ativacao}
+                      pendenteAtivacao={usuario.pendente_ativacao}
                     />
                   </dd>
                 </div>

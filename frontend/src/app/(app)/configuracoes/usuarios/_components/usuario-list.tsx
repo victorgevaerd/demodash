@@ -35,7 +35,7 @@ function UsuarioRow({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvia
       <td className="px-4 py-3">
         <SituacaoBadge
           bloqueado={usuario.bloqueado}
-          pendente_ativacao={usuario.pendente_ativacao}
+          pendenteAtivacao={usuario.pendente_ativacao}
         />
       </td>
       <td className="px-4 py-3 text-right">
@@ -60,7 +60,7 @@ function UsuarioCard({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvi
         </Link>
         <SituacaoBadge
           bloqueado={usuario.bloqueado}
-          pendente_ativacao={usuario.pendente_ativacao}
+          pendenteAtivacao={usuario.pendente_ativacao}
         />
       </div>
       <div className="mt-2 flex items-center gap-2">
