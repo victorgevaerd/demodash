@@ -70,6 +70,18 @@ export function mapUsuarioError(err: ErrorResponse): FormErrorOutcome {
   return { fieldErrors: {}, globalError: err.message }
 }
 
+const EVENTO_ERROR_MAP: Record<string, Mapping | undefined> = {}
+
+export function mapEventoError(err: ErrorResponse): FormErrorOutcome {
+  const mapping = EVENTO_ERROR_MAP[err.error_code]
+  if (mapping?.scope === 'field')
+    return { fieldErrors: { [mapping.field]: mapping.message }, globalError: null }
+  if (mapping?.scope === 'global') return { fieldErrors: {}, globalError: mapping.message }
+  if (err.field_errors && Object.keys(err.field_errors).length > 0)
+    return { fieldErrors: err.field_errors, globalError: null }
+  return { fieldErrors: {}, globalError: err.message }
+}
+
 export function mapRoleError(err: ErrorResponse): FormErrorOutcome {
   const mapping = ROLE_ERROR_MAP[err.error_code]
   if (mapping?.scope === 'field')
