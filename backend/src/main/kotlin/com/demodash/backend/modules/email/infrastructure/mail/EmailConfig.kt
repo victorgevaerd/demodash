@@ -7,7 +7,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.client.SimpleClientHttpRequestFactory
-import org.springframework.mail.javamail.JavaMailSenderImpl
 import org.springframework.web.client.RestClient
 import java.time.Duration
 
@@ -15,14 +14,32 @@ import java.time.Duration
 class EmailConfig {
     @Bean
     @ConditionalOnProperty(prefix = "app.mail", name = ["enabled"], havingValue = "true")
-    fun emailSender(mailProperties: MailProperties): EmailSender =
+    fun emailSender(
+        mailProperties: MailProperties,
+        javaMailSenderFactory: JavaMailSenderFactory,
+    ): EmailSender =
         when (mailProperties.provider) {
-            MailProperties.Provider.SMTP -> SmtpEmailSender(buildJavaMailSender(mailProperties), mailProperties)
+            MailProperties.Provider.SMTP ->
+                SmtpEmailSender(
+                    javaMailSenderFactory.build(
+                        connectionMs = EmailTimeouts.CONNECTION_MS,
+                        readMs = EmailTimeouts.READ_MS,
+                        writeMs = EmailTimeouts.WRITE_MS,
+                    ),
+                    mailProperties,
+                )
             MailProperties.Provider.RESEND ->
                 ResendHttpEmailSender(mailProperties, buildResendRestClient(mailProperties))
             MailProperties.Provider.SMTP_WITH_HTTP_FALLBACK ->
                 SmtpWithFallbackEmailSender(
-                    SmtpEmailSender(buildJavaMailSender(mailProperties), mailProperties),
+                    SmtpEmailSender(
+                        javaMailSenderFactory.build(
+                            connectionMs = EmailTimeouts.CONNECTION_MS,
+                            readMs = EmailTimeouts.READ_MS,
+                            writeMs = EmailTimeouts.WRITE_MS,
+                        ),
+                        mailProperties,
+                    ),
                     ResendHttpEmailSender(mailProperties, buildResendRestClient(mailProperties)),
                 )
             MailProperties.Provider.LOG -> LogEmailSender()
@@ -44,27 +61,5 @@ class EmailConfig {
             .baseUrl(mailProperties.resend.endpoint)
             .defaultHeader("Authorization", "Bearer ${mailProperties.resend.apiKey}")
             .build()
-    }
-
-    private fun buildJavaMailSender(mailProperties: MailProperties): JavaMailSenderImpl {
-        val sender = JavaMailSenderImpl()
-        sender.host = mailProperties.smtp.host
-        sender.port = mailProperties.smtp.port
-        if (mailProperties.smtp.username.isNotBlank()) sender.username = mailProperties.smtp.username
-        if (mailProperties.smtp.password.isNotBlank()) sender.password = mailProperties.smtp.password
-        if (mailProperties.smtp.ssl) sender.protocol = "smtps"
-        sender.javaMailProperties.apply {
-            put("mail.smtp.auth", mailProperties.smtp.auth.toString())
-            put("mail.smtp.starttls.enable", mailProperties.smtp.starttls.toString())
-            put("mail.smtp.ssl.enable", mailProperties.smtp.ssl.toString())
-            put("mail.smtp.connectiontimeout", EmailTimeouts.CONNECTION_MS.toString())
-            put("mail.smtp.timeout", EmailTimeouts.READ_MS.toString())
-            put("mail.smtp.writetimeout", EmailTimeouts.WRITE_MS.toString())
-            // JavaMail usa namespace mail.smtps.* quando protocol=smtps (porta 465, ssl=true)
-            put("mail.smtps.connectiontimeout", EmailTimeouts.CONNECTION_MS.toString())
-            put("mail.smtps.timeout", EmailTimeouts.READ_MS.toString())
-            put("mail.smtps.writetimeout", EmailTimeouts.WRITE_MS.toString())
-        }
-        return sender
     }
 }
