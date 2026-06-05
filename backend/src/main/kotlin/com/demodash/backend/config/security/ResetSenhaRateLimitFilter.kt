@@ -1,6 +1,8 @@
 package com.demodash.backend.config.security
 
 import com.demodash.backend.config.security.dto.SecurityProperties
+import com.github.benmanes.caffeine.cache.Cache
+import com.github.benmanes.caffeine.cache.Caffeine
 import io.github.bucket4j.Bandwidth
 import io.github.bucket4j.Bucket
 import jakarta.servlet.FilterChain
@@ -10,7 +12,6 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.web.filter.OncePerRequestFilter
 import java.time.Duration
-import java.util.concurrent.ConcurrentHashMap
 
 class ResetSenhaRateLimitFilter(
     private val responder: AuthErrorResponder,
@@ -21,10 +22,14 @@ class ResetSenhaRateLimitFilter(
         private const val RETRY_AFTER_HEADER = "Retry-After"
     }
 
-    // See #52 — mapa sem eviction; substituir por Caffeine Cache com expireAfterAccess.
-    private val buckets = ConcurrentHashMap<String, Bucket>()
+    private val buckets: Cache<String, Bucket> by lazy {
+        Caffeine
+            .newBuilder()
+            .expireAfterAccess(Duration.ofSeconds(2 * properties.rateLimit.resetSenhaRefillPeriodSeconds))
+            .build()
+    }
 
-    fun resetBuckets() = buckets.clear()
+    fun resetBuckets() = buckets.invalidateAll()
 
     override fun shouldNotFilter(request: HttpServletRequest): Boolean =
         !(request.method == HttpMethod.POST.name() && request.servletPath == RESETAR_SENHA_PATH)
@@ -35,7 +40,7 @@ class ResetSenhaRateLimitFilter(
         filterChain: FilterChain,
     ) {
         val ip = resolveClientIp(request)
-        val bucket = buckets.computeIfAbsent(ip) { createBucket() }
+        val bucket = buckets.get(ip) { createBucket() }
 
         val probe = bucket.tryConsumeAndReturnRemaining(1)
         if (probe.isConsumed) {

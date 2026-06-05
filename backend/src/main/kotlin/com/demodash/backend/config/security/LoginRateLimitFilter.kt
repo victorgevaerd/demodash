@@ -1,6 +1,8 @@
 package com.demodash.backend.config.security
 
 import com.demodash.backend.config.security.dto.SecurityProperties
+import com.github.benmanes.caffeine.cache.Cache
+import com.github.benmanes.caffeine.cache.Caffeine
 import io.github.bucket4j.Bandwidth
 import io.github.bucket4j.Bucket
 import jakarta.servlet.FilterChain
@@ -10,7 +12,6 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.web.filter.OncePerRequestFilter
 import java.time.Duration
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Filtro de rate limiting para os endpoints de autenticação custosos (POST /v1/auth/login
@@ -30,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap
  * A chave de rate limiting é o IP do cliente: X-Forwarded-For (primeiro IP válido
  * da cadeia) se presente, senão remoteAddr.
  *
- * Implementação em memória (ConcurrentHashMap). Adequada para um único node (Render).
+ * Implementação em memória (Caffeine Cache com expireAfterAccess). Adequada para um único node (Render).
  * Para múltiplas instâncias, substituir pelo backend distribuído do Bucket4j (Redis/
  * Hazelcast) para compartilhar contadores entre pods.
  */
@@ -44,14 +45,18 @@ class LoginRateLimitFilter(
         private const val RETRY_AFTER_HEADER = "Retry-After"
     }
 
-    // See #52 — mapa sem eviction; substituir por Caffeine Cache com expireAfterAccess.
-    private val buckets = ConcurrentHashMap<String, Bucket>()
+    private val buckets: Cache<String, Bucket> by lazy {
+        Caffeine
+            .newBuilder()
+            .expireAfterAccess(Duration.ofSeconds(2 * properties.rateLimit.loginRefillPeriodSeconds))
+            .build()
+    }
 
     /**
      * Limpa todos os buckets em memória. Usado apenas em testes de integração
      * para garantir isolamento entre casos de teste que compartilham o mesmo contexto Spring.
      */
-    fun resetBuckets() = buckets.clear()
+    fun resetBuckets() = buckets.invalidateAll()
 
     override fun shouldNotFilter(request: HttpServletRequest): Boolean {
         val isLogin = request.method == HttpMethod.POST.name() && request.servletPath == LOGIN_PATH
@@ -65,7 +70,7 @@ class LoginRateLimitFilter(
         filterChain: FilterChain,
     ) {
         val ip = resolveClientIp(request)
-        val bucket = buckets.computeIfAbsent(ip) { createBucket() }
+        val bucket = buckets.get(ip) { createBucket() }
 
         val probe = bucket.tryConsumeAndReturnRemaining(1)
         if (probe.isConsumed) {
