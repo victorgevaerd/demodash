@@ -14,7 +14,6 @@ import { TIPO_EVENTO_LABELS } from '../_types'
 import {
   agruparPorDia,
   CABECALHO_SEMANA,
-  chaveDiaLocal,
   diasNoMes,
   formatarDataLocal,
   offsetPrimeiroDia,
@@ -160,6 +159,3 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
     </>
   )
 }
-
-/** Obtém a chave de dia local de um evento — exposto para teste via chaveDiaLocal */
-export { chaveDiaLocal }

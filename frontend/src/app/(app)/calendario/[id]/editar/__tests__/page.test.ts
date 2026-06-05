@@ -19,7 +19,7 @@ jest.mock('@mui/icons-material/ArrowBackOutlined', () => ({ default: jest.fn() }
 
 jest.mock('@/components/app/breadcrumbs', () => ({ Breadcrumbs: jest.fn() }))
 
-jest.mock('../../_components/evento-form', () => ({
+jest.mock('../../../_components/evento-form', () => ({
   EventoForm: jest.fn(),
 }))
 

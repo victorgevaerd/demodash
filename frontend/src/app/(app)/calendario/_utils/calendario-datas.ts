@@ -38,6 +38,11 @@ export function offsetPrimeiroDia(ano: number, mes: number): number {
  * Chave de dia local extraída de um timestamp ISO ("data_inicio") do evento.
  * Interpreta o ISO como instante UTC e converte para data local do browser.
  * Ex.: "2026-06-15T10:00:00Z" → "2026-06-15" (em UTC-3 = "2026-06-15 07:00")
+ *
+ * Limitação conhecida: eventos agendados entre meia-noite UTC e meia-noite local
+ * (ex.: 00:00–02:59 UTC em UTC-3) aparecem no dia anterior na grade, mas são
+ * retornados pelo backend no mês correto (filtro por DATA_INICIO ≥ meia-noite UTC).
+ * Para o calendário do capítulo isso é aceitável: eventos raramente ocorrem nesse intervalo.
  */
 export function chaveDiaLocal(isoInstant: string): string {
   return formatarDataLocal(new Date(isoInstant))

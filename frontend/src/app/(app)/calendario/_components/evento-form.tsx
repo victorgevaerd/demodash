@@ -29,11 +29,9 @@ type InitialData = {
   local: string | null
 }
 
-type Props = {
-  mode: 'criar' | 'editar'
-  eventoId?: string
-  initialData?: InitialData
-}
+type Props =
+  | { mode: 'criar'; eventoId?: never; initialData?: InitialData }
+  | { mode: 'editar'; eventoId: string; initialData: InitialData }
 
 /** Converte "YYYY-MM-DDTHH:mm" (datetime-local) para ISO 8601 UTC (Instant) */
 function localParaInstant(local: string): string {
@@ -122,7 +120,7 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
     }
 
     const result =
-      mode === 'criar' ? await criarEvento(payload) : await editarEvento(eventoId ?? '', payload)
+      mode === 'criar' ? await criarEvento(payload) : await editarEvento(eventoId, payload)
 
     setPending(false)
 
@@ -230,6 +228,8 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
             id="dataInicio"
             type="datetime-local"
             name="dataInicio"
+            required
+            aria-required="true"
             value={dataInicio}
             onChange={e => {
               setDataInicio(e.target.value)

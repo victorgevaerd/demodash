@@ -25,9 +25,8 @@ type Visao = 'grade' | 'agenda'
 type Props = { me: MeData }
 
 export function CalendarioClient({ me }: Readonly<Props>) {
-  const hoje = new Date()
-  const [ano, setAno] = useState(hoje.getFullYear())
-  const [mes, setMes] = useState(hoje.getMonth())
+  const [ano, setAno] = useState(() => new Date().getFullYear())
+  const [mes, setMes] = useState(() => new Date().getMonth())
   const [visao, setVisao] = useState<Visao>('grade')
 
   const de = primeiroDiaDoMes(ano, mes)

@@ -70,6 +70,9 @@ export function mapUsuarioError(err: ErrorResponse): FormErrorOutcome {
   return { fieldErrors: {}, globalError: err.message }
 }
 
+// Vazio intencionalmente: o fallback (field_errors → err.message) cobre todos os
+// casos de erro do backend atual. Adicionar entradas aqui quando o domínio de
+// Calendário introduzir error_codes específicos (ex.: conflito de horário).
 const EVENTO_ERROR_MAP: Record<string, Mapping | undefined> = {}
 
 export function mapEventoError(err: ErrorResponse): FormErrorOutcome {
