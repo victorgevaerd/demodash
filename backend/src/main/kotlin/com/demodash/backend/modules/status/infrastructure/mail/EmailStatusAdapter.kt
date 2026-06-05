@@ -51,6 +51,8 @@ class EmailStatusAdapter(
             http = null,
         )
 
+    // See #52 — sem cache: cada chamada ao /status abre uma conexão SMTP real.
+    // Adicionar expireAfterWrite ao substituir ConcurrentHashMap por Caffeine nessa issue.
     private fun probeSmtp(): EmailSmtpStatus {
         val host = mailProperties.smtp.host
         val port = mailProperties.smtp.port

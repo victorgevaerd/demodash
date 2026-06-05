@@ -6,33 +6,16 @@ import com.demodash.backend.modules.email.domain.model.EmailMensagem
 import com.demodash.backend.modules.email.domain.port.EmailSender
 import org.slf4j.LoggerFactory
 import org.springframework.http.MediaType
-import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
 import org.springframework.web.client.RestClientResponseException
-import java.time.Duration
 
 class ResendHttpEmailSender(
     private val mailProperties: MailProperties,
+    private val restClient: RestClient,
 ) : EmailSender {
     companion object {
         private val log = LoggerFactory.getLogger(ResendHttpEmailSender::class.java)
-    }
-
-    private val restClient: RestClient = buildRestClient()
-
-    private fun buildRestClient(): RestClient {
-        val factory =
-            SimpleClientHttpRequestFactory().apply {
-                setConnectTimeout(Duration.ofMillis(EmailTimeouts.CONNECTION_MS.toLong()))
-                setReadTimeout(Duration.ofMillis(EmailTimeouts.READ_MS.toLong()))
-            }
-        return RestClient
-            .builder()
-            .requestFactory(factory)
-            .baseUrl(mailProperties.resend.endpoint)
-            .defaultHeader("Authorization", "Bearer ${mailProperties.resend.apiKey}")
-            .build()
     }
 
     override fun send(message: EmailMensagem) {
