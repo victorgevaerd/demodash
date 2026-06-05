@@ -6,8 +6,8 @@ app:
   env:
     provider: render
   mail:
-    enabled: true
-    provider: smtp_with_http_fallback
+    enabled: ${APP_MAIL_ENABLED:true}
+    provider: ${APP_MAIL_PROVIDER:smtp_with_http_fallback}
     resend:
       endpoint: https://api.resend.com/emails
   security:
