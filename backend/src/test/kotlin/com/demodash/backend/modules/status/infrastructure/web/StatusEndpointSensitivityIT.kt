@@ -24,6 +24,7 @@ class StatusEndpointSensitivityIT : BaseIntegrationTest() {
 
         private val CAMPOS_SENSIVEIS_DB = listOf("version", "max_connections", "opened_connections", "latency")
         private val CAMPOS_SENSIVEIS_WS = listOf("provider", "environment", "timezone", "version")
+        private val CAMPOS_SENSIVEIS_EMAIL = listOf("provider", "smtp")
     }
 
     @Autowired
@@ -69,14 +70,15 @@ class StatusEndpointSensitivityIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("200: Campos database.status e webserver.status sempre presentes")
+        @DisplayName("200: Campos status sempre presentes em database, webserver e email")
         fun `campos publicos sempre presentes`() {
             val body = getStatusJson()
 
             @Suppress("UNCHECKED_CAST")
-            val db = body["dependencies"] as Map<*, *>
-            assertThat((db["database"] as Map<*, *>).containsKey("status")).isTrue()
-            assertThat((db["webserver"] as Map<*, *>).containsKey("status")).isTrue()
+            val deps = body["dependencies"] as Map<*, *>
+            assertThat((deps["database"] as Map<*, *>).containsKey("status")).isTrue()
+            assertThat((deps["webserver"] as Map<*, *>).containsKey("status")).isTrue()
+            assertThat((deps["email"] as Map<*, *>).containsKey("status")).isTrue()
         }
 
         @Test
@@ -106,6 +108,20 @@ class StatusEndpointSensitivityIT : BaseIntegrationTest() {
                     .isFalse()
             }
         }
+
+        @Test
+        @DisplayName("200: Campos sensíveis de email ausentes do JSON para anônimo")
+        fun `campos sensiveis email ausentes para anonimo`() {
+            val body = getStatusJson()
+
+            @Suppress("UNCHECKED_CAST")
+            val email = (body["dependencies"] as Map<*, *>)["email"] as Map<*, *>
+            CAMPOS_SENSIVEIS_EMAIL.forEach { campo ->
+                assertThat(email.containsKey(campo))
+                    .`as`("campo '$campo' deveria estar ausente para anônimo")
+                    .isFalse()
+            }
+        }
     }
 
     @Nested
@@ -120,6 +136,7 @@ class StatusEndpointSensitivityIT : BaseIntegrationTest() {
             val deps = body["dependencies"] as Map<*, *>
             val db = deps["database"] as Map<*, *>
             val ws = deps["webserver"] as Map<*, *>
+            val email = deps["email"] as Map<*, *>
 
             CAMPOS_SENSIVEIS_DB.forEach { campo ->
                 assertThat(db.containsKey(campo))
@@ -128,6 +145,11 @@ class StatusEndpointSensitivityIT : BaseIntegrationTest() {
             }
             CAMPOS_SENSIVEIS_WS.forEach { campo ->
                 assertThat(ws.containsKey(campo))
+                    .`as`("campo '$campo' deveria estar ausente para usuário comum")
+                    .isFalse()
+            }
+            CAMPOS_SENSIVEIS_EMAIL.forEach { campo ->
+                assertThat(email.containsKey(campo))
                     .`as`("campo '$campo' deveria estar ausente para usuário comum")
                     .isFalse()
             }
@@ -146,6 +168,7 @@ class StatusEndpointSensitivityIT : BaseIntegrationTest() {
             val deps = body["dependencies"] as Map<*, *>
             val db = deps["database"] as Map<*, *>
             val ws = deps["webserver"] as Map<*, *>
+            val email = deps["email"] as Map<*, *>
 
             CAMPOS_SENSIVEIS_DB.forEach { campo ->
                 assertThat(db.containsKey(campo))
@@ -154,6 +177,11 @@ class StatusEndpointSensitivityIT : BaseIntegrationTest() {
             }
             CAMPOS_SENSIVEIS_WS.forEach { campo ->
                 assertThat(ws.containsKey(campo))
+                    .`as`("campo '$campo' deveria estar presente para superuser")
+                    .isTrue()
+            }
+            CAMPOS_SENSIVEIS_EMAIL.forEach { campo ->
+                assertThat(email.containsKey(campo))
                     .`as`("campo '$campo' deveria estar presente para superuser")
                     .isTrue()
             }

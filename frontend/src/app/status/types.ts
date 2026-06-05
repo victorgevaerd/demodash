@@ -14,9 +14,29 @@ export type WebserverResponse = {
   version?: string | null
 }
 
+export type EmailSmtpStatusResponse = {
+  status?: string | null
+  host?: string | null
+  port?: number | null
+  latencia?: number | null
+}
+
+export type EmailHttpStatusResponse = {
+  status?: string | null
+  endpoint?: string | null
+}
+
+export type EmailResponse = {
+  status: 'healthy' | 'unhealthy' | 'disabled' | 'configured'
+  provider?: string | null
+  smtp?: EmailSmtpStatusResponse | null
+  http?: EmailHttpStatusResponse | null
+}
+
 export type DependenciesResponse = {
   database: DatabaseResponse
   webserver: WebserverResponse
+  email: EmailResponse
 }
 
 export type SystemStatusResponse = {

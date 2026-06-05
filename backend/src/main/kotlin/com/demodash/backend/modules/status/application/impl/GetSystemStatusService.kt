@@ -5,6 +5,7 @@ import com.demodash.backend.modules.status.application.port.GetSystemStatusUseCa
 import com.demodash.backend.modules.status.domain.model.DependenciesStatus
 import com.demodash.backend.modules.status.domain.model.SystemStatus
 import com.demodash.backend.modules.status.domain.model.WebserverStatus
+import com.demodash.backend.modules.status.domain.port.EmailStatusChecker
 import com.demodash.backend.modules.status.domain.port.SystemStatusRepository
 import org.springframework.boot.info.BuildProperties
 import org.springframework.core.env.Environment
@@ -18,6 +19,7 @@ import java.time.ZonedDateTime
 class GetSystemStatusService(
     private val clock: Clock,
     private val systemStatusRepository: SystemStatusRepository,
+    private val emailStatusChecker: EmailStatusChecker,
     env: Environment,
     buildProperties: BuildProperties,
     appEnvProperties: AppEnvProperties,
@@ -29,6 +31,7 @@ class GetSystemStatusService(
 
     override fun execute(): SystemStatus {
         val dbStatus = systemStatusRepository.getDatabaseStatus()
+        val emailStatus = emailStatusChecker.getEmailStatus()
 
         val webserverStatus =
             WebserverStatus(
@@ -45,6 +48,7 @@ class GetSystemStatusService(
                 DependenciesStatus(
                     database = dbStatus,
                     webserver = webserverStatus,
+                    email = emailStatus,
                 ),
         )
     }

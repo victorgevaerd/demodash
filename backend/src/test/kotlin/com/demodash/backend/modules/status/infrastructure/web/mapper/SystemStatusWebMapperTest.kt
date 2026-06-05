@@ -2,6 +2,9 @@ package com.demodash.backend.modules.status.infrastructure.web.mapper
 
 import com.demodash.backend.modules.status.domain.model.DatabaseStatus
 import com.demodash.backend.modules.status.domain.model.DependenciesStatus
+import com.demodash.backend.modules.status.domain.model.EmailHttpStatus
+import com.demodash.backend.modules.status.domain.model.EmailSmtpStatus
+import com.demodash.backend.modules.status.domain.model.EmailStatus
 import com.demodash.backend.modules.status.domain.model.SystemStatus
 import com.demodash.backend.modules.status.domain.model.WebserverStatus
 import org.assertj.core.api.Assertions.assertThat
@@ -29,6 +32,13 @@ class SystemStatusWebMapperTest {
                                 "test-timezone",
                                 "test-version",
                             ),
+                        email =
+                            EmailStatus(
+                                status = "healthy",
+                                provider = "smtp_with_http_fallback",
+                                smtp = EmailSmtpStatus("healthy", "smtp.test.com", 465, 10.5),
+                                http = EmailHttpStatus("configured", "https://api.resend.com/emails"),
+                            ),
                     ),
             )
 
@@ -47,5 +57,21 @@ class SystemStatusWebMapperTest {
         assertThat(responseDto.dependencies.webserver.environment).isEqualTo("test")
         assertThat(responseDto.dependencies.webserver.timezone).isEqualTo("test-timezone")
         assertThat(responseDto.dependencies.webserver.version).isEqualTo("test-version")
+
+        val email = responseDto.dependencies.email
+        assertThat(email.status).isEqualTo("healthy")
+        assertThat(email.provider).isEqualTo("smtp_with_http_fallback")
+
+        val emailSmtp = email.smtp
+        assertThat(emailSmtp).isNotNull()
+        assertThat(emailSmtp!!.status).isEqualTo("healthy")
+        assertThat(emailSmtp.host).isEqualTo("smtp.test.com")
+        assertThat(emailSmtp.port).isEqualTo(465)
+        assertThat(emailSmtp.latencia).isEqualTo(10.5)
+
+        val emailHttp = email.http
+        assertThat(emailHttp).isNotNull()
+        assertThat(emailHttp!!.status).isEqualTo("configured")
+        assertThat(emailHttp.endpoint).isEqualTo("https://api.resend.com/emails")
     }
 }
