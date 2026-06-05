@@ -3,17 +3,18 @@ package com.demodash.backend.modules.status.infrastructure.mail
 import com.demodash.backend.config.MailProperties
 import com.demodash.backend.config.MailProperties.Provider
 import com.demodash.backend.modules.email.infrastructure.mail.EmailTimeouts
+import com.demodash.backend.modules.email.infrastructure.mail.JavaMailSenderFactory
 import com.demodash.backend.modules.status.domain.model.EmailHttpStatus
 import com.demodash.backend.modules.status.domain.model.EmailSmtpStatus
 import com.demodash.backend.modules.status.domain.model.EmailStatus
 import com.demodash.backend.modules.status.domain.port.EmailStatusChecker
-import org.springframework.mail.javamail.JavaMailSenderImpl
 import org.springframework.stereotype.Component
 import kotlin.system.measureNanoTime
 
 @Component
 class EmailStatusAdapter(
     private val mailProperties: MailProperties,
+    private val javaMailSenderFactory: JavaMailSenderFactory,
 ) : EmailStatusChecker {
     override fun getEmailStatus(): EmailStatus {
         if (!mailProperties.enabled) return disabled()
@@ -56,14 +57,16 @@ class EmailStatusAdapter(
     private fun probeSmtp(): EmailSmtpStatus {
         val host = mailProperties.smtp.host
         val port = mailProperties.smtp.port
-        val javaMailSender =
-            JavaMailSenderImpl().also { s ->
-                s.host = host
-                s.port = port
-                s.javaMailProperties["mail.smtp.connectiontimeout"] = EmailTimeouts.CONNECTION_MS.toString()
-            }
+        // Timeouts curtos (fail-fast): ambientes sem saída SMTP (ex.: Render free tier)
+        // não bloqueiam o health check por mais de ~3 s.
+        val sender =
+            javaMailSenderFactory.build(
+                connectionMs = EmailTimeouts.PROBE_CONNECTION_MS,
+                readMs = EmailTimeouts.PROBE_READ_MS,
+                writeMs = EmailTimeouts.PROBE_READ_MS,
+            )
         return try {
-            val nanos = measureNanoTime { javaMailSender.testConnection() }
+            val nanos = measureNanoTime { sender.testConnection() }
             val latencia = nanos / 1_000_000.0
             EmailSmtpStatus("healthy", host, port, latencia)
         } catch (_: Exception) {
