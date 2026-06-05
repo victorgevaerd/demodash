@@ -4,6 +4,7 @@ import com.demodash.backend.modules.ativacao.application.impl.MontarEmailAtivaca
 import com.demodash.backend.modules.ativacao.application.impl.ReenviarAtivacaoService
 import com.demodash.backend.modules.ativacao.application.port.GerarTokenAtivacaoUseCase
 import com.demodash.backend.modules.ativacao.domain.exception.ReenvioLimitExceededException
+import com.demodash.backend.modules.ativacao.domain.exception.UsuarioBloqueadoException
 import com.demodash.backend.modules.ativacao.domain.exception.UsuarioJaAtivoException
 import com.demodash.backend.modules.email.domain.model.EmailMensagem
 import com.demodash.backend.modules.email.domain.port.EmailSender
@@ -63,19 +64,24 @@ class ReenviarAtivacaoServiceTest {
             updatedAt = now,
         )
 
+    // Pendente de ativação: nunca completou o setup inicial.
     private val usuarioInativo =
         Usuario(
             id = usuarioId,
             username = "membroinativo",
             email = "inativo@test.com",
             passwordHash = "DUMMY",
-            ativo = false,
+            pendenteAtivacao = true,
             membroId = membroId,
             createdAt = now,
             updatedAt = now,
         )
 
-    private val usuarioAtivo = usuarioInativo.copy(ativo = true)
+    // Conta plenamente ativa (completou ativação).
+    private val usuarioAtivo = usuarioInativo.copy(pendenteAtivacao = false)
+
+    // Conta bloqueada por admin (independente de pendenteAtivacao).
+    private val usuarioBloqueado = usuarioInativo.copy(bloqueado = true)
 
     private val emailFake =
         EmailMensagem(para = "inativo@test.com", assunto = "Ative sua conta DeMoDash", corpo = "link")
@@ -100,11 +106,22 @@ class ReenviarAtivacaoServiceTest {
     }
 
     @Test
-    @DisplayName("Usuário já ativo lança UsuarioJaAtivoException")
+    @DisplayName("Usuário já ativo (não-pendente) lança UsuarioJaAtivoException")
     fun `usuario ativo lanca excecao`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioAtivo)
 
         assertThrows<UsuarioJaAtivoException> { service.execute("membroinativo") }
+
+        verify(gerarTokenAtivacaoUseCase, never()).execute(any())
+        verify(emailSender, never()).send(any())
+    }
+
+    @Test
+    @DisplayName("Usuário bloqueado lança UsuarioBloqueadoException (mesmo se pendente)")
+    fun `usuario bloqueado lanca excecao`() {
+        whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioBloqueado)
+
+        assertThrows<UsuarioBloqueadoException> { service.execute("membroinativo") }
 
         verify(gerarTokenAtivacaoUseCase, never()).execute(any())
         verify(emailSender, never()).send(any())

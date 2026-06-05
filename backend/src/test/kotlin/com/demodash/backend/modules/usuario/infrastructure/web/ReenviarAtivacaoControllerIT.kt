@@ -158,7 +158,7 @@ class ReenviarAtivacaoControllerIT : BaseIntegrationTest() {
         val superusuarioInativo =
             usuarioFactory.create {
                 it.superuser.set(true)
-                it.ativo.set(false)
+                it.pendenteAtivacao.set(true)
             }
 
         val response =

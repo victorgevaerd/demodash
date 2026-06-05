@@ -3,6 +3,7 @@ package com.demodash.backend.modules.ativacao.application.impl
 import com.demodash.backend.modules.ativacao.application.port.GerarTokenAtivacaoUseCase
 import com.demodash.backend.modules.ativacao.application.port.ReenviarAtivacaoUseCase
 import com.demodash.backend.modules.ativacao.domain.exception.ReenvioLimitExceededException
+import com.demodash.backend.modules.ativacao.domain.exception.UsuarioBloqueadoException
 import com.demodash.backend.modules.ativacao.domain.exception.UsuarioJaAtivoException
 import com.demodash.backend.modules.email.domain.port.EmailSender
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
@@ -32,7 +33,10 @@ class ReenviarAtivacaoService(
     override fun execute(username: String) {
         val usuario = usuarioRepository.findOneByUsername(username)
 
-        if (usuario.ativo) throw UsuarioJaAtivoException()
+        // Contas bloqueadas por admin não podem receber reenvio — impede bypass de permissão.
+        if (usuario.bloqueado) throw UsuarioBloqueadoException()
+        // Apenas contas que ainda não completaram o setup inicial podem receber reenvio.
+        if (!usuario.pendenteAtivacao) throw UsuarioJaAtivoException()
 
         verificarRateLimit(usuario.id)
 

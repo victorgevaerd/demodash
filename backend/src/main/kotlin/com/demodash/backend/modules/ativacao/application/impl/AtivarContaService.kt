@@ -31,12 +31,14 @@ class AtivarContaService(
         }
 
         val usuario = usuarioRepository.findOneById(token.usuarioId)
-        if (usuario.ativo) throw TokenInvalidoException()
+        // Token de ativação só pode ser consumido por contas pendentes (nunca completaram o setup).
+        // Completar a ativação não levanta um bloqueio imposto por admin — banido+pendente permanece bloqueado.
+        if (!usuario.pendenteAtivacao) throw TokenInvalidoException()
 
         usuarioRepository.update(
             usuario.copy(
                 passwordHash = passwordEncoderPort.encode(command.senha),
-                ativo = true,
+                pendenteAtivacao = false,
                 deveAlterarSenha = false,
                 updatedAt = now,
             ),

@@ -44,7 +44,8 @@ class SolicitarResetSenhaServiceTest {
             username = "membro",
             email = "membro@test.com",
             passwordHash = "HASH",
-            ativo = true,
+            bloqueado = false,
+            pendenteAtivacao = false,
             deveAlterarSenha = false,
             createdAt = now,
             updatedAt = now,
@@ -84,7 +85,7 @@ class SolicitarResetSenhaServiceTest {
     @Test
     @DisplayName("Usuário inativo retorna silenciosamente (anti-enumeração)")
     fun `usuario inativo retorna silenciosamente`() {
-        val usuarioInativo = usuarioAtivo.copy(ativo = false)
+        val usuarioInativo = usuarioAtivo.copy(bloqueado = true)
         whenever(usuarioRepository.findByUsername("membro")).thenReturn(usuarioInativo)
 
         service.execute("membro")

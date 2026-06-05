@@ -42,14 +42,16 @@ class AlterarStatusUsuarioServiceTest {
         id: UUID = TARGET_ID,
         username: String = "alvo",
         email: String = "alvo@test.com",
-        ativo: Boolean = true,
+        bloqueado: Boolean = false,
+        pendenteAtivacao: Boolean = false,
         superuser: Boolean = false,
     ) = Usuario(
         id = id,
         username = username,
         email = email,
         passwordHash = "hash",
-        ativo = ativo,
+        bloqueado = bloqueado,
+        pendenteAtivacao = pendenteAtivacao,
         superuser = superuser,
         createdAt = FAKE_INSTANT.minusSeconds(1000),
         updatedAt = FAKE_INSTANT.minusSeconds(1000),
@@ -64,14 +66,15 @@ class AlterarStatusUsuarioServiceTest {
     @DisplayName("desativar")
     inner class Desativar {
         @Test
-        @DisplayName("200: Desativa usuário normal com sucesso")
+        @DisplayName("200: Desativa usuário normal com sucesso — seta bloqueado=true")
         fun `desativa usuario normal com sucesso`() {
-            val alvo = makeUsuario(ativo = true)
+            val alvo = makeUsuario()
             whenever(usuarioRepository.findOneByUsername("alvo")).thenReturn(alvo)
             whenever(usuarioRepository.update(any())).thenAnswer { it.arguments[0] as Usuario }
 
             val result = service.desativar("alvo", CALLER_ID)
 
+            assertThat(result.bloqueado).isTrue()
             assertThat(result.ativo).isFalse()
             assertThat(result.updatedAt).isEqualTo(FAKE_INSTANT)
             verify(usuarioRepository).update(any())
@@ -112,13 +115,14 @@ class AlterarStatusUsuarioServiceTest {
 
             val result = service.desativar("alvo", CALLER_ID)
 
+            assertThat(result.bloqueado).isTrue()
             assertThat(result.ativo).isFalse()
         }
 
         @Test
-        @DisplayName("200: Superuser já inativo não dispara ULTIMO_SUPERUSER mesmo sendo o único")
-        fun `superuser ja inativo nao dispara ULTIMO_SUPERUSER`() {
-            val alvo = makeUsuario(id = TARGET_ID, superuser = true, ativo = false)
+        @DisplayName("200: Superuser já bloqueado não dispara ULTIMO_SUPERUSER mesmo sendo o único")
+        fun `superuser ja bloqueado nao dispara ULTIMO_SUPERUSER`() {
+            val alvo = makeUsuario(id = TARGET_ID, superuser = true, bloqueado = true)
             whenever(usuarioRepository.findOneByUsername("alvo")).thenReturn(alvo)
             whenever(usuarioRepository.update(any())).thenAnswer { it.arguments[0] as Usuario }
 
@@ -127,20 +131,36 @@ class AlterarStatusUsuarioServiceTest {
             assertThat(result.ativo).isFalse()
             verify(usuarioRepository, never()).countSuperusersAtivos()
         }
+
+        @Test
+        @DisplayName("200: Desativar usuário pendente seta bloqueado=true mantendo pendenteAtivacao=true")
+        fun `desativar usuario pendente preserva pendenteAtivacao`() {
+            val alvo = makeUsuario(pendenteAtivacao = true)
+            whenever(usuarioRepository.findOneByUsername("alvo")).thenReturn(alvo)
+            whenever(usuarioRepository.update(any())).thenAnswer { it.arguments[0] as Usuario }
+
+            val result = service.desativar("alvo", CALLER_ID)
+
+            assertThat(result.bloqueado).isTrue()
+            assertThat(result.pendenteAtivacao).isTrue()
+            assertThat(result.ativo).isFalse()
+        }
     }
 
     @Nested
     @DisplayName("reativar")
     inner class Reativar {
         @Test
-        @DisplayName("200: Reativa usuário inativo com sucesso")
-        fun `reativa usuario inativo com sucesso`() {
-            val alvo = makeUsuario(ativo = false)
+        @DisplayName("200: Reativa usuário bloqueado com sucesso — limpa bloqueado, preserva pendenteAtivacao")
+        fun `reativa usuario bloqueado com sucesso`() {
+            val alvo = makeUsuario(bloqueado = true, pendenteAtivacao = false)
             whenever(usuarioRepository.findOneByUsername("alvo")).thenReturn(alvo)
             whenever(usuarioRepository.update(any())).thenAnswer { it.arguments[0] as Usuario }
 
             val result = service.reativar("alvo")
 
+            assertThat(result.bloqueado).isFalse()
+            assertThat(result.pendenteAtivacao).isFalse()
             assertThat(result.ativo).isTrue()
             assertThat(result.updatedAt).isEqualTo(FAKE_INSTANT)
             verify(usuarioRepository).update(any())
@@ -149,13 +169,42 @@ class AlterarStatusUsuarioServiceTest {
         @Test
         @DisplayName("200: Reativar usuário já ativo é no-op (não chama update)")
         fun `reativar usuario ja ativo e no-op`() {
-            val alvo = makeUsuario(ativo = true)
+            val alvo = makeUsuario()
             whenever(usuarioRepository.findOneByUsername("alvo")).thenReturn(alvo)
 
             val result = service.reativar("alvo")
 
             assertThat(result.ativo).isTrue()
             verify(usuarioRepository, never()).update(any())
+        }
+
+        @Test
+        @DisplayName("200: Reativar usuário pendente (não-bloqueado) é no-op — reativar não afeta pendenteAtivacao")
+        fun `reativar usuario pendente nao-bloqueado e no-op`() {
+            val alvo = makeUsuario(pendenteAtivacao = true, bloqueado = false)
+            whenever(usuarioRepository.findOneByUsername("alvo")).thenReturn(alvo)
+
+            val result = service.reativar("alvo")
+
+            assertThat(result.bloqueado).isFalse()
+            assertThat(result.pendenteAtivacao).isTrue()
+            assertThat(result.ativo).isFalse()
+            verify(usuarioRepository, never()).update(any())
+        }
+
+        @Test
+        @DisplayName("200: Reativar pendente+bloqueado levanta ban mantendo pendenteAtivacao=true")
+        fun `reativar pendente bloqueado levanta ban mantendo pendente`() {
+            val alvo = makeUsuario(bloqueado = true, pendenteAtivacao = true)
+            whenever(usuarioRepository.findOneByUsername("alvo")).thenReturn(alvo)
+            whenever(usuarioRepository.update(any())).thenAnswer { it.arguments[0] as Usuario }
+
+            val result = service.reativar("alvo")
+
+            assertThat(result.bloqueado).isFalse()
+            assertThat(result.pendenteAtivacao).isTrue()
+            assertThat(result.ativo).isFalse()
+            verify(usuarioRepository).update(any())
         }
     }
 }

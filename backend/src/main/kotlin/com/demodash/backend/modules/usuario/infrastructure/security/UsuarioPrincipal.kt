@@ -10,12 +10,16 @@ class UsuarioPrincipal(
     val usuarioUsername: String,
     val usuarioEmail: String,
     val superuser: Boolean,
-    val ativo: Boolean,
+    val bloqueado: Boolean,
+    val pendenteAtivacao: Boolean,
     val deveAlterarSenha: Boolean,
     private val passwordHash: String,
     private val grantedAuthorities: Collection<GrantedAuthority>,
 ) : UserDetails,
     AuthorizablePrincipal {
+    // Derivado, igual ao getter em Usuario.
+    val ativo: Boolean get() = !bloqueado && !pendenteAtivacao
+
     override fun getAuthorities(): Collection<GrantedAuthority> = grantedAuthorities
 
     override fun getPassword(): String = passwordHash

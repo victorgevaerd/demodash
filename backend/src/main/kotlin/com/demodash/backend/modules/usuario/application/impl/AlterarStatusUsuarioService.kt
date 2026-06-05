@@ -36,12 +36,13 @@ class AlterarStatusUsuarioService(
             )
         }
 
-        return usuarioRepository.update(usuario.copy(ativo = false, updatedAt = clock.instant()))
+        return usuarioRepository.update(usuario.copy(bloqueado = true, updatedAt = clock.instant()))
     }
 
     override fun reativar(username: String): Usuario {
         val usuario = usuarioRepository.findOneByUsername(username)
-        if (usuario.ativo) return usuario
-        return usuarioRepository.update(usuario.copy(ativo = true, updatedAt = clock.instant()))
+        // Levanta apenas o bloqueio; preserva pendenteAtivacao (um pendente+banido volta a pendente).
+        if (!usuario.bloqueado) return usuario
+        return usuarioRepository.update(usuario.copy(bloqueado = false, updatedAt = clock.instant()))
     }
 }

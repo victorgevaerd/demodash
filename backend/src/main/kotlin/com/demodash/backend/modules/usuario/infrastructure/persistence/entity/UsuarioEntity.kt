@@ -27,8 +27,13 @@ data class UsuarioEntity(
     val passwordHash: String,
     @Column(name = "SUPERUSER", nullable = false)
     val superuser: Boolean,
+    // ativo é derivado: !bloqueado && !pendenteAtivacao. Persistido para compatibilidade com filtros existentes.
     @Column(name = "ST_ATIVO", nullable = false)
     val ativo: Boolean,
+    @Column(name = "ST_BLOQUEADO", nullable = false)
+    val bloqueado: Boolean,
+    @Column(name = "ST_PENDENTE_ATIVACAO", nullable = false)
+    val pendenteAtivacao: Boolean,
     @Column(name = "ST_DEVE_ALTERAR_SENHA", nullable = false)
     val deveAlterarSenha: Boolean,
     @Column(name = "MEMBRO_ID")
