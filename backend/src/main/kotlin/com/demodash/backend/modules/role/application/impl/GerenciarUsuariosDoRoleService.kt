@@ -31,6 +31,7 @@ class GerenciarUsuariosDoRoleService(
         roleId: UUID,
         usuarioIds: Set<UUID>,
         callerSuperuser: Boolean,
+        callerId: UUID,
     ) {
         validarAtribuicaoRoleService.validar(setOf(roleId), callerSuperuser)
         val afetados = atribuirRoleService.definirUsuariosDoRole(roleId, usuarioIds)

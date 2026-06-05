@@ -56,7 +56,7 @@ class GerenciarUsuariosDoRoleServiceTest {
         whenever(atribuirRoleService.definirUsuariosDoRole(roleId, setOf(usuarioId1))).thenReturn(afetados)
         whenever(usuarioRepository.findEmailsByIds(afetados)).thenReturn(emails)
 
-        service.atualizarUsuarios(roleId, setOf(usuarioId1), callerSuperuser = false)
+        service.atualizarUsuarios(roleId, setOf(usuarioId1), callerSuperuser = false, callerId = UUID.randomUUID())
 
         verify(sessionInvalidacaoService).invalidarSessoesDosUsuarios(emails)
     }
@@ -66,7 +66,7 @@ class GerenciarUsuariosDoRoleServiceTest {
     fun `nao deve invalidar sessoes quando nenhum usuario foi alterado`() {
         whenever(atribuirRoleService.definirUsuariosDoRole(roleId, setOf(usuarioId1))).thenReturn(emptySet())
 
-        service.atualizarUsuarios(roleId, setOf(usuarioId1), callerSuperuser = false)
+        service.atualizarUsuarios(roleId, setOf(usuarioId1), callerSuperuser = false, callerId = UUID.randomUUID())
 
         verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuarios(org.mockito.kotlin.any())
         verify(usuarioRepository, never()).findEmailsByIds(org.mockito.kotlin.any())

@@ -31,6 +31,7 @@ class GerenciarRolesUsuarioService(
         username: String,
         roleIds: Set<UUID>,
         callerSuperuser: Boolean,
+        callerId: UUID,
     ) {
         val usuario = usuarioRepository.findOneByUsername(username)
         validarAtribuicaoRoleService.validar(roleIds, callerSuperuser)

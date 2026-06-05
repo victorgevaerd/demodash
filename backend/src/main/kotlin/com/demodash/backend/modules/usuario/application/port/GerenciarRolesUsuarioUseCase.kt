@@ -10,5 +10,6 @@ interface GerenciarRolesUsuarioUseCase {
         username: String,
         roleIds: Set<UUID>,
         callerSuperuser: Boolean,
+        callerId: UUID,
     )
 }

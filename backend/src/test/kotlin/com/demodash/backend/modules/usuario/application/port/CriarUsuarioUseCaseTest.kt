@@ -122,6 +122,7 @@ class CriarUsuarioUseCaseTest {
         dataElevacao = dataElevacao,
         roleIds = roleIds,
         callerSuperuser = callerSuperuser,
+        callerPodeAtribuirRole = true,
     )
 
     @Test

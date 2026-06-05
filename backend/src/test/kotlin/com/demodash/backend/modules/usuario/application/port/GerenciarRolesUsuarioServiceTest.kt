@@ -71,7 +71,7 @@ class GerenciarRolesUsuarioServiceTest {
         whenever(usuarioRepository.findOneByUsername(usuarioUsername)).thenReturn(usuario)
         whenever(atribuirRoleService.atribuirRoles(usuario.id, setOf(roleId))).thenReturn(true)
 
-        service.atualizarRoles(usuarioUsername, setOf(roleId), callerSuperuser = false)
+        service.atualizarRoles(usuarioUsername, setOf(roleId), callerSuperuser = false, callerId = UUID.randomUUID())
 
         verify(sessionInvalidacaoService).invalidarSessoesDosUsuarios(listOf(usuarioEmail))
     }
@@ -82,7 +82,7 @@ class GerenciarRolesUsuarioServiceTest {
         whenever(usuarioRepository.findOneByUsername(usuarioUsername)).thenReturn(usuario)
         whenever(atribuirRoleService.atribuirRoles(usuario.id, setOf(roleId))).thenReturn(false)
 
-        service.atualizarRoles(usuarioUsername, setOf(roleId), callerSuperuser = false)
+        service.atualizarRoles(usuarioUsername, setOf(roleId), callerSuperuser = false, callerId = UUID.randomUUID())
 
         verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuarios(org.mockito.kotlin.any())
     }
