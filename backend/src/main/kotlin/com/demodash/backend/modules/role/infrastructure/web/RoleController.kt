@@ -117,7 +117,12 @@ class RoleController(
         @Valid @RequestBody request: AtualizarUsuariosDoRoleRequest,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
     ): ResponseEntity<Unit> {
-        gerenciarUsuariosDoRoleUseCase.atualizarUsuarios(id, request.usuarioIds, principal.superuser, principal.usuarioId)
+        gerenciarUsuariosDoRoleUseCase.atualizarUsuarios(
+            id,
+            request.usuarioIds,
+            principal.superuser,
+            principal.usuarioId,
+        )
         return ResponseEntity.noContent().build()
     }
 }

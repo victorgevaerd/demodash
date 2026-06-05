@@ -69,7 +69,9 @@ class ValidarAtribuicaoRoleServiceTest {
     }
 
     @Test
-    @DisplayName("Non-superuser: lança PermissaoSistemaRequerAdminException ao REMOVER role com permission-sistema (gap de remoção)")
+    @DisplayName(
+        "Non-superuser: lança PermissaoSistemaRequerAdminException ao REMOVER role com permission-sistema (gap de remoção)",
+    )
     fun `nao-superuser nao pode remover role com permissao sistema`() {
         val roleComSistema = role(permSistema)
         // Usuário atualmente possui roleComSistema; novo conjunto está vazio (remoção)

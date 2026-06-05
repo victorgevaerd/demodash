@@ -57,12 +57,16 @@ class BootstrapRolesRunner(
         val sementes: List<RoleSeed> =
             when {
                 totalRoles == 0L -> {
-                    log.info("BootstrapRolesRunner: sistema sem roles — criando lista completa (${rolesIniciais.size} role(s)).")
+                    log.info(
+                        "BootstrapRolesRunner: sistema sem roles — criando lista completa (${rolesIniciais.size} role(s)).",
+                    )
                     rolesIniciais
                 }
                 totalPadrao == 0L -> {
                     val padroes = rolesIniciais.filter { it.padrao }
-                    log.info("BootstrapRolesRunner: roles existem mas nenhum é padrão — criando ${padroes.size} role(s) padrão.")
+                    log.info(
+                        "BootstrapRolesRunner: roles existem mas nenhum é padrão — criando ${padroes.size} role(s) padrão.",
+                    )
                     padroes
                 }
                 else -> {

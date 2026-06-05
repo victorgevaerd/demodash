@@ -6,7 +6,9 @@ package com.demodash.backend.common.security.permissao
  *
  * Para adicionar um módulo: basta incluir a entrada aqui e referenciar em [Permissao].
  */
-enum class Modulo(val label: String) {
+enum class Modulo(
+    val label: String,
+) {
     USUARIO("Usuários"),
     ROLE("Perfis"),
     PERMISSION("Permissões"),

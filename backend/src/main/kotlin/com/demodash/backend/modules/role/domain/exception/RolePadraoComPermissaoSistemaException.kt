@@ -8,5 +8,7 @@ class RolePadraoComPermissaoSistemaException :
         message = "Um perfil padrão não pode conter permissões do sistema.",
         httpStatus = HttpStatus.UNPROCESSABLE_ENTITY,
         errorCode = "ROLE_PADRAO_COM_PERMISSAO_SISTEMA",
-        userAction = "Remova as permissões do sistema antes de marcar o perfil como padrão, ou crie um perfil padrão sem essas permissões.",
+        userAction =
+            "Remova as permissões do sistema antes de marcar o perfil como padrão, " +
+                "ou crie um perfil padrão sem essas permissões.",
     )
