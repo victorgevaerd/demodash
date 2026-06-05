@@ -10,6 +10,26 @@ data class SystemStatus(
 data class DependenciesStatus(
     val database: DatabaseStatus,
     val webserver: WebserverStatus,
+    val email: EmailStatus,
+)
+
+data class EmailStatus(
+    val status: String,
+    val provider: String,
+    val smtp: EmailSmtpStatus?,
+    val http: EmailHttpStatus?,
+)
+
+data class EmailSmtpStatus(
+    val status: String,
+    val host: String,
+    val port: Int,
+    val latencia: Double?,
+)
+
+data class EmailHttpStatus(
+    val status: String,
+    val endpoint: String,
 )
 
 data class DatabaseStatus(

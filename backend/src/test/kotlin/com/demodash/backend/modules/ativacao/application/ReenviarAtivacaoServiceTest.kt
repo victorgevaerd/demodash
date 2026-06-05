@@ -111,8 +111,8 @@ class ReenviarAtivacaoServiceTest {
     }
 
     @Test
-    @DisplayName("Reenvio com sucesso registra email para afterCommit")
-    fun `reenvio com sucesso usa nome do membro`() {
+    @DisplayName("Reenvio com sucesso registra email para beforeCommit")
+    fun `reenvio com sucesso registra email para beforeCommit`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
         whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("tokenAleatorio")
@@ -123,7 +123,7 @@ class ReenviarAtivacaoServiceTest {
         verify(montarEmailAtivacaoService).montar("João da Silva", "inativo@test.com", "tokenAleatorio")
         verify(emailSender, never()).send(any())
 
-        TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
+        TransactionSynchronizationManager.getSynchronizations().forEach { it.beforeCommit(false) }
         verify(emailSender).send(emailFake)
     }
 
@@ -155,15 +155,17 @@ class ReenviarAtivacaoServiceTest {
     }
 
     @Test
-    @DisplayName("Falha no emailSender não propaga exceção após commit")
-    fun `falha no emailSender nao propaga excecao`() {
+    @DisplayName("Falha no emailSender propaga exceção em beforeCommit")
+    fun `falha no emailSender propaga excecao em beforeCommit`() {
         whenever(usuarioRepository.findOneByUsername("membroinativo")).thenReturn(usuarioInativo)
         whenever(membroRepository.findById(membroId)).thenReturn(fakeMembro)
         whenever(gerarTokenAtivacaoUseCase.execute(usuarioId)).thenReturn("token")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(emailFake)
-        whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP indisponível"))
+        whenever(emailSender.send(any())).thenThrow(RuntimeException("Serviço indisponível"))
 
         service.execute("membroinativo")
-        TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
+        assertThrows<RuntimeException> {
+            TransactionSynchronizationManager.getSynchronizations().forEach { it.beforeCommit(false) }
+        }
     }
 }

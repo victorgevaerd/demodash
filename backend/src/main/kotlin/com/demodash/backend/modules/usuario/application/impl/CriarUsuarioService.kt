@@ -4,7 +4,7 @@ import com.demodash.backend.common.application.port.PasswordEncoderPort
 import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.modules.ativacao.application.impl.MontarEmailAtivacaoService
 import com.demodash.backend.modules.ativacao.application.port.GerarTokenAtivacaoUseCase
-import com.demodash.backend.modules.email.domain.port.EmailSender
+import com.demodash.backend.modules.email.application.EmailDispatcher
 import com.demodash.backend.modules.membro.domain.model.Membro
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.application.port.AtribuirRoleUseCase
@@ -12,7 +12,6 @@ import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.ValidarAtribuicaoRoleUseCase
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
-import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -30,12 +29,10 @@ class CriarUsuarioService(
     private val atribuirRoleService: AtribuirRoleUseCase,
     private val gerarTokenAtivacaoUseCase: GerarTokenAtivacaoUseCase,
     private val montarEmailAtivacaoService: MontarEmailAtivacaoService,
-    private val emailSender: EmailSender,
+    private val emailDispatcher: EmailDispatcher,
     private val passwordEncoderPort: PasswordEncoderPort,
     private val clock: Clock,
 ) : CriarUsuarioUseCase {
-    private val log = LoggerFactory.getLogger(CriarUsuarioService::class.java)
-
     override fun execute(command: CriarUsuarioUseCase.CriarUsuarioCommand): Usuario {
         validarAtribuicaoRoleService.validar(command.roleIds, command.callerSuperuser)
 
@@ -114,11 +111,7 @@ class CriarUsuarioService(
         TransactionSynchronizationManager.registerSynchronization(
             object : TransactionSynchronization {
                 override fun afterCommit() {
-                    try {
-                        emailSender.send(email)
-                    } catch (e: Exception) {
-                        log.warn("Falha ao enviar email de ativação para ${novoUsuario.email}: ${e.message}", e)
-                    }
+                    emailDispatcher.dispatch(email)
                 }
             },
         )

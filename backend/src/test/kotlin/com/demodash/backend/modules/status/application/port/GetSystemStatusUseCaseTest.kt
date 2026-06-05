@@ -3,6 +3,8 @@ package com.demodash.backend.modules.status.application.port
 import com.demodash.backend.config.AppEnvProperties
 import com.demodash.backend.modules.status.application.impl.GetSystemStatusService
 import com.demodash.backend.modules.status.domain.model.DatabaseStatus
+import com.demodash.backend.modules.status.domain.model.EmailStatus
+import com.demodash.backend.modules.status.domain.port.EmailStatusChecker
 import com.demodash.backend.modules.status.domain.port.SystemStatusRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -22,6 +24,9 @@ import java.time.ZonedDateTime
 class GetSystemStatusUseCaseTest {
     @Mock
     private lateinit var systemStatusRepository: SystemStatusRepository
+
+    @Mock
+    private lateinit var emailStatusChecker: EmailStatusChecker
 
     @Mock
     private lateinit var environment: Environment
@@ -51,6 +56,7 @@ class GetSystemStatusUseCaseTest {
             GetSystemStatusService(
                 clock = fixedClock,
                 systemStatusRepository = systemStatusRepository,
+                emailStatusChecker = emailStatusChecker,
                 env = environment,
                 buildProperties = buildProperties,
                 appEnvProperties = appEnvProperties,
@@ -60,7 +66,9 @@ class GetSystemStatusUseCaseTest {
     @Test
     fun `deve montar o SystemStatus completo com dados do repositorio e do ambiente`() {
         val dbStatusMock = DatabaseStatus("healthy", 200, 10, 25.0, "15.1")
+        val emailStatusMock = EmailStatus("healthy", "smtp", null, null)
         whenever(systemStatusRepository.getDatabaseStatus()).thenReturn(dbStatusMock)
+        whenever(emailStatusChecker.getEmailStatus()).thenReturn(emailStatusMock)
 
         val systemStatus = getStatusUseCase.execute()
 
@@ -74,6 +82,7 @@ class GetSystemStatusUseCaseTest {
                 assertThat(webserver.timezone).isEqualTo("UTC")
                 assertThat(webserver.version).isEqualTo("test-version")
             })
+            assertThat(dependencies.email).isEqualTo(emailStatusMock)
         })
     }
 }

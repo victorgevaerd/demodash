@@ -5,12 +5,11 @@ import com.demodash.backend.modules.email.domain.model.EmailMensagem
 /**
  * Port de saída para envio de emails.
  *
- * O envio é assíncrono e fire-and-forget: o chamador não recebe confirmação
- * de entrega nem exceção em caso de falha. Falhas são logadas via
- * [AsyncUncaughtExceptionHandler][com.demodash.backend.config.AsyncConfig].
- *
- * Para cenários que exigem garantia de entrega (at-least-once), usar o padrão
- * outbox (gravar na mesma transação + pump em background) em vez desta interface.
+ * Implementações lançam exceção em caso de falha de entrega. O chamador decide
+ * a estratégia de tratamento:
+ * - Síncrono: chamar [send] diretamente — falha propaga como erro HTTP.
+ * - Fire-and-forget: delegar via [EmailDispatcher][com.demodash.backend.modules.email.application.EmailDispatcher]
+ *   — falha é logada em background sem interromper o fluxo principal.
  */
 fun interface EmailSender {
     fun send(message: EmailMensagem)

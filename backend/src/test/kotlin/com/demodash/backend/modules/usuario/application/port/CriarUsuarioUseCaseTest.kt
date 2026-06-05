@@ -5,8 +5,8 @@ import com.demodash.backend.common.exception.domain.ConflictException
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.ativacao.application.impl.MontarEmailAtivacaoService
 import com.demodash.backend.modules.ativacao.application.port.GerarTokenAtivacaoUseCase
+import com.demodash.backend.modules.email.application.EmailDispatcher
 import com.demodash.backend.modules.email.domain.model.EmailMensagem
-import com.demodash.backend.modules.email.domain.port.EmailSender
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.usuario.application.impl.CriarUsuarioService
@@ -57,7 +57,7 @@ class CriarUsuarioUseCaseTest {
     private lateinit var montarEmailAtivacaoService: MontarEmailAtivacaoService
 
     @Mock
-    private lateinit var emailSender: EmailSender
+    private lateinit var emailDispatcher: EmailDispatcher
 
     @Mock
     private lateinit var passwordEncoderPort: PasswordEncoderPort
@@ -91,7 +91,7 @@ class CriarUsuarioUseCaseTest {
                 atribuirRoleService,
                 gerarTokenAtivacaoUseCase,
                 montarEmailAtivacaoService,
-                emailSender,
+                emailDispatcher,
                 passwordEncoderPort,
                 fixedClock,
             )
@@ -147,15 +147,15 @@ class CriarUsuarioUseCaseTest {
         assertThat(resultado.membroId).isNotNull()
         verify(atribuirRoleService).atribuirRoles(any(), any())
         verify(gerarTokenAtivacaoUseCase).execute(any())
-        verify(emailSender, never()).send(any())
+        verify(emailDispatcher, never()).dispatch(any())
 
         TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
-        verify(emailSender).send(fakeEmail)
+        verify(emailDispatcher).dispatch(fakeEmail)
     }
 
     @Test
-    @DisplayName("Falha no envio de email não deve propagar exceção após commit")
-    fun `falha de email nao propaga excecao apos commit`() {
+    @DisplayName("dispatch é chamado em afterCommit (fire-and-forget — falha tratada no EmailDispatcher)")
+    fun `dispatch e chamado em afterCommit`() {
         val command = buildCommand()
         whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
         whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
@@ -166,7 +166,6 @@ class CriarUsuarioUseCaseTest {
         whenever(usuarioRepository.save(any())).thenAnswer { it.getArgument(0) }
         whenever(gerarTokenAtivacaoUseCase.execute(any())).thenReturn("token-claro")
         whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(fakeEmail)
-        whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP down"))
 
         val resultado = service.execute(command)
         assertThat(resultado).isNotNull()
@@ -174,6 +173,7 @@ class CriarUsuarioUseCaseTest {
         TransactionSynchronizationManager.getSynchronizations().forEach { sync ->
             assertDoesNotThrow { sync.afterCommit() }
         }
+        verify(emailDispatcher).dispatch(fakeEmail)
     }
 
     @Test
@@ -197,7 +197,7 @@ class CriarUsuarioUseCaseTest {
 
         verify(membroRepository, never()).save(any())
         verify(usuarioRepository, never()).save(any())
-        verify(emailSender, never()).send(any())
+        verify(emailDispatcher, never()).dispatch(any())
     }
 
     @Test
@@ -212,7 +212,7 @@ class CriarUsuarioUseCaseTest {
         assertThat(ex.message).contains("novo@test.com")
 
         verify(usuarioRepository, never()).save(any())
-        verify(emailSender, never()).send(any())
+        verify(emailDispatcher, never()).dispatch(any())
     }
 
     @Test
@@ -242,7 +242,7 @@ class CriarUsuarioUseCaseTest {
         assertThat(ex.message).contains("1234567890")
 
         verify(usuarioRepository, never()).save(any())
-        verify(emailSender, never()).send(any())
+        verify(emailDispatcher, never()).dispatch(any())
     }
 
     @Test
@@ -258,7 +258,7 @@ class CriarUsuarioUseCaseTest {
         assertThrows<ConflictException> { service.execute(command) }
 
         verify(usuarioRepository, never()).save(any())
-        verify(emailSender, never()).send(any())
+        verify(emailDispatcher, never()).dispatch(any())
     }
 
     @Test
@@ -275,6 +275,6 @@ class CriarUsuarioUseCaseTest {
 
         assertThrows<ConflictException> { service.execute(command) }
 
-        verify(emailSender, never()).send(any())
+        verify(emailDispatcher, never()).dispatch(any())
     }
 }

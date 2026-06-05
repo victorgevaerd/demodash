@@ -10,8 +10,10 @@ const parsedEnv = envSchema.safeParse(process.env)
 
 if (!parsedEnv.success) {
   console.error(
-    '❌ Erro nas variáveis de ambiente. Verifique seu .env[.development | .production]\n',
-    z.formatError(parsedEnv.error) // Formata os erros de forma legível
+    '❌ Erro nas variáveis de ambiente:',
+    `\n  SERVER_API_URL recebido: "${process.env.SERVER_API_URL ?? '<undefined>'}"`,
+    '\n',
+    z.formatError(parsedEnv.error)
   )
   process.exit(1)
 }

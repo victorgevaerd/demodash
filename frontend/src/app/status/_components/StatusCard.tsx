@@ -9,7 +9,7 @@ type StatusCardProps = {
 
 export function StatusCard(props: Readonly<StatusCardProps>) {
   const { title, icon, status, children } = props
-  const isUp = status === 'healthy'
+  const isUp = status === 'healthy' || status === 'configured'
 
   return (
     <div className="overflow-hidden rounded-lg bg-surface shadow-lg">
