@@ -7,6 +7,7 @@ import com.demodash.backend.modules.ativacao.application.port.GerarTokenAtivacao
 import com.demodash.backend.modules.email.application.EmailDispatcher
 import com.demodash.backend.modules.membro.domain.model.Membro
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
+import com.demodash.backend.modules.role.domain.port.RoleRepository
 import com.demodash.backend.modules.usuario.application.port.AtribuirRoleUseCase
 import com.demodash.backend.modules.usuario.application.port.CriarUsuarioUseCase
 import com.demodash.backend.modules.usuario.application.port.ValidarAtribuicaoRoleUseCase
@@ -25,6 +26,7 @@ import java.util.UUID
 class CriarUsuarioService(
     private val usuarioRepository: UsuarioRepository,
     private val membroRepository: MembroRepository,
+    private val roleRepository: RoleRepository,
     private val validarAtribuicaoRoleService: ValidarAtribuicaoRoleUseCase,
     private val atribuirRoleService: AtribuirRoleUseCase,
     private val gerarTokenAtivacaoUseCase: GerarTokenAtivacaoUseCase,
@@ -34,7 +36,15 @@ class CriarUsuarioService(
     private val clock: Clock,
 ) : CriarUsuarioUseCase {
     override fun execute(command: CriarUsuarioUseCase.CriarUsuarioCommand): Usuario {
-        validarAtribuicaoRoleService.validar(command.roleIds, command.callerSuperuser)
+        // Caller sem ATRIBUIR_ROLE recebe apenas as roles padrão do sistema (payload ignorado).
+        val rolesEfetivas: Set<UUID> =
+            if (command.callerPodeAtribuirRole) {
+                command.roleIds
+            } else {
+                roleRepository.findPadraoIds()
+            }
+
+        validarAtribuicaoRoleService.validar(rolesEfetivas, command.callerSuperuser)
 
         if (usuarioRepository.findByUsername(command.username) != null) {
             throw ConflictException(
@@ -98,7 +108,7 @@ class CriarUsuarioService(
                 )
             }
 
-        atribuirRoleService.atribuirRoles(novoUsuario.id, command.roleIds)
+        atribuirRoleService.atribuirRoles(novoUsuario.id, rolesEfetivas)
 
         val tokenClaro = gerarTokenAtivacaoUseCase.execute(novoUsuario.id)
         val email =

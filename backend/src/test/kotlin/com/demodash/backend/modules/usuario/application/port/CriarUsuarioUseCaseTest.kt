@@ -9,6 +9,7 @@ import com.demodash.backend.modules.email.application.EmailDispatcher
 import com.demodash.backend.modules.email.domain.model.EmailMensagem
 import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.role.domain.model.Role
+import com.demodash.backend.modules.role.domain.port.RoleRepository
 import com.demodash.backend.modules.usuario.application.impl.CriarUsuarioService
 import com.demodash.backend.modules.usuario.application.port.AtribuirRoleUseCase
 import com.demodash.backend.modules.usuario.application.port.ValidarAtribuicaoRoleUseCase
@@ -43,6 +44,9 @@ class CriarUsuarioUseCaseTest {
 
     @Mock
     private lateinit var membroRepository: MembroRepository
+
+    @Mock
+    private lateinit var roleRepository: RoleRepository
 
     @Mock
     private lateinit var validarAtribuicaoRoleService: ValidarAtribuicaoRoleUseCase
@@ -88,6 +92,7 @@ class CriarUsuarioUseCaseTest {
             CriarUsuarioService(
                 usuarioRepository,
                 membroRepository,
+                roleRepository,
                 validarAtribuicaoRoleService,
                 atribuirRoleService,
                 gerarTokenAtivacaoUseCase,
@@ -113,6 +118,7 @@ class CriarUsuarioUseCaseTest {
         dataElevacao: LocalDate? = null,
         roleIds: Set<UUID> = setOf(roleId),
         callerSuperuser: Boolean = true,
+        callerPodeAtribuirRole: Boolean = true,
     ) = CriarUsuarioUseCase.CriarUsuarioCommand(
         username = username,
         email = email,
@@ -123,7 +129,7 @@ class CriarUsuarioUseCaseTest {
         dataElevacao = dataElevacao,
         roleIds = roleIds,
         callerSuperuser = callerSuperuser,
-        callerPodeAtribuirRole = true,
+        callerPodeAtribuirRole = callerPodeAtribuirRole,
     )
 
     @Test
@@ -278,5 +284,49 @@ class CriarUsuarioUseCaseTest {
         assertThrows<ConflictException> { service.execute(command) }
 
         verify(emailDispatcher, never()).dispatch(any())
+    }
+
+    @Test
+    @DisplayName("Caller com ATRIBUIR_ROLE usa roleIds do payload")
+    fun `caller com atribuir role usa roleIds do payload`() {
+        val command = buildCommand(callerPodeAtribuirRole = true)
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
+        whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
+        whenever(membroRepository.existsByEmail(any())).thenReturn(false)
+        whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)
+        whenever(membroRepository.save(any())).thenAnswer { it.getArgument(0) }
+        whenever(passwordEncoderPort.encode(any())).thenReturn("HASH-DUMMY")
+        whenever(usuarioRepository.save(any())).thenAnswer { it.getArgument(0) }
+        whenever(gerarTokenAtivacaoUseCase.execute(any())).thenReturn("token-claro")
+        whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(fakeEmail)
+
+        service.execute(command)
+
+        verify(atribuirRoleService).atribuirRoles(any(), org.mockito.kotlin.eq(setOf(roleId)))
+        verify(roleRepository, never()).findPadraoIds()
+    }
+
+    @Test
+    @DisplayName("Caller sem ATRIBUIR_ROLE ignora payload e recebe apenas roles padrão")
+    fun `caller sem atribuir role ignora payload e recebe apenas roles padrao`() {
+        val padraoId = UUID.randomUUID()
+        val command = buildCommand(roleIds = setOf(UUID.randomUUID()), callerPodeAtribuirRole = false)
+        whenever(roleRepository.findPadraoIds()).thenReturn(setOf(padraoId))
+        whenever(validarAtribuicaoRoleService.validar(any(), any())).thenReturn(listOf(fakeRole))
+        whenever(usuarioRepository.findByUsername(any())).thenReturn(null)
+        whenever(membroRepository.existsByEmail(any())).thenReturn(false)
+        whenever(membroRepository.existsByIdDeMolay(any())).thenReturn(false)
+        whenever(membroRepository.save(any())).thenAnswer { it.getArgument(0) }
+        whenever(passwordEncoderPort.encode(any())).thenReturn("HASH-DUMMY")
+        whenever(usuarioRepository.save(any())).thenAnswer { it.getArgument(0) }
+        whenever(gerarTokenAtivacaoUseCase.execute(any())).thenReturn("token-claro")
+        whenever(montarEmailAtivacaoService.montar(any(), any(), any())).thenReturn(fakeEmail)
+
+        service.execute(command)
+
+        // Deve usar somente as roles padrão, ignorando o payload
+        verify(roleRepository).findPadraoIds()
+        verify(atribuirRoleService).atribuirRoles(any(), org.mockito.kotlin.eq(setOf(padraoId)))
+        verify(validarAtribuicaoRoleService).validar(org.mockito.kotlin.eq(setOf(padraoId)), any())
     }
 }
