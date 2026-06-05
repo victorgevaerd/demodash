@@ -16,3 +16,15 @@ app:
         memory: 65536  # Memória em KiB (65536 KiB = 64 MiB)
         iterations: 3
         parallelism: 1
+
+spring:
+  datasource:
+    hikari:
+      # Supabase Supavisor em session mode limita a pool_size=15 conexões simultâneas.
+      # Com 2 instâncias em overlap no deploy zero-downtime: 2 × 5 = 10 < cap 15.
+      # Spring Session JDBC compartilha o mesmo pool, então 5 é suficiente por instância.
+      maximum-pool-size: 5
+      minimum-idle: 1
+      # Loga WARN quando uma conexão fica aberta por mais de 20 s sem ser devolvida.
+      # Útil para diagnosticar connection hogging sem desligar a aplicação.
+      leak-detection-threshold: 20000
