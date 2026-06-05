@@ -71,6 +71,7 @@ class CriarUsuarioUseCaseTest {
             nome = "Tesoureiro",
             descricao = null,
             sistema = false,
+            padrao = false,
             permissions = emptySet(),
             createdAt = fakeInstant,
             updatedAt = fakeInstant,

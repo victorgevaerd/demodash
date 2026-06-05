@@ -188,7 +188,7 @@ class UsuarioController(
         @PathVariable username: String,
     ): ResponseEntity<List<RoleResumoResponse>> {
         val roles = gerenciarRolesUsuarioUseCase.listarRoles(username)
-        return ResponseEntity.ok(roles.map { RoleResumoResponse(it.id, it.nome, it.sistema) })
+        return ResponseEntity.ok(roles.map { RoleResumoResponse(it.id, it.nome, it.sistema, it.padrao) })
     }
 
     @PutMapping("/usuarios/{username}/roles")

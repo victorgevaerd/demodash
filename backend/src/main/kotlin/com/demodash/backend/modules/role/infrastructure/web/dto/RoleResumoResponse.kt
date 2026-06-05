@@ -6,4 +6,5 @@ data class RoleResumoResponse(
     val id: UUID,
     val nome: String,
     val sistema: Boolean,
+    val padrao: Boolean,
 )

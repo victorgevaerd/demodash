@@ -31,7 +31,8 @@ class ValidarAtribuicaoRoleServiceTest {
     private fun role(
         vararg perms: Permission,
         sistema: Boolean = false,
-    ) = Role(UUID.randomUUID(), "Perfil", null, sistema, perms.toSet(), Instant.now(), Instant.now())
+        padrao: Boolean = false,
+    ) = Role(UUID.randomUUID(), "Perfil", null, sistema, padrao, perms.toSet(), Instant.now(), Instant.now())
 
     @BeforeEach
     fun setup() {

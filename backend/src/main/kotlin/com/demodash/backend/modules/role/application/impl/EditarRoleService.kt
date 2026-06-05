@@ -4,7 +4,9 @@ import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.port.EditarRoleUseCase
 import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
 import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoException
+import com.demodash.backend.modules.role.domain.exception.RolePadraoComPermissaoSistemaException
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
+import com.demodash.backend.modules.role.domain.exception.UltimaRolePadraoException
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import org.springframework.stereotype.Service
@@ -47,10 +49,21 @@ class EditarRoleService(
                 .toSet()
         val permissions = permissionResolver.resolveParaEdicao(command.permissionIds, superuser, sistemaAtuaisIds)
 
+        // Perfil padrão não pode conter permissões sistema
+        if (command.padrao && permissions.any { it.sistema }) {
+            throw RolePadraoComPermissaoSistemaException()
+        }
+
+        // Impede desmarcar a última role padrão
+        if (role.padrao && !command.padrao && roleRepository.countPadrao() <= 1) {
+            throw UltimaRolePadraoException()
+        }
+
         val updatedRole =
             role.copy(
                 nome = nomeNormalizado,
                 descricao = command.descricao,
+                padrao = command.padrao,
                 permissions = permissions.toSet(),
                 updatedAt = Instant.now(clock),
             )
