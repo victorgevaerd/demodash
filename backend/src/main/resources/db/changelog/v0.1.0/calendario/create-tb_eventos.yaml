@@ -1,0 +1,81 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tb_eventos
+      author: Desenvolvimento
+      changes:
+        - createTable:
+            tableName: TB_EVENTOS
+            remarks: Tabela de eventos do calendário do Capítulo.
+            columns:
+              - column:
+                  name: ID
+                  type: uuid
+                  remarks: Identificador único do evento. Chave primária.
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: PK_EVENTOS
+                    nullable: false
+              - column:
+                  name: TITULO
+                  type: varchar(150)
+                  remarks: Título do evento.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DESCRICAO
+                  type: varchar(500)
+                  remarks: Descrição ou observações do evento. Nullable.
+              - column:
+                  name: TIPO
+                  type: varchar(20)  # SESSAO | REUNIAO | SOCIAL | EXTERNO | OUTRO
+                  remarks: Tipo do evento.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DATA_INICIO
+                  type: timestamptz
+                  remarks: Data e hora de início do evento (UTC).
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DATA_FIM
+                  type: timestamptz
+                  remarks: Data e hora de término do evento (UTC). Nullable — deve ser >= DATA_INICIO quando presente.
+              - column:
+                  name: DIA_INTEIRO
+                  type: boolean
+                  remarks: Indica se o evento ocupa o dia inteiro (sem hora específica).
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: LOCAL
+                  type: varchar(255)
+                  remarks: Local de realização do evento. Nullable.
+              - column:
+                  name: GESTAO_ID
+                  type: uuid
+                  remarks: Referência à Gestão (mandato) vigente. Nullable sem FK — módulo Gestão ainda não existe; FK adicionada quando ele chegar.
+              - column:
+                  name: CRIADO_POR
+                  type: uuid
+                  remarks: ID do usuário que criou o evento. FK para TB_USUARIOS.
+                  constraints:
+                    nullable: false
+                    foreignKeyName: FK_EVENTO_USUARIO
+                    references: TB_USUARIOS(ID)
+                    deleteCascade: false
+              - column:
+                  name: CREATED_AT
+                  type: timestamptz
+                  remarks: Instante que o registro foi criado.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
+              - column:
+                  name: UPDATED_AT
+                  type: timestamptz
+                  remarks: Instante que o registro foi atualizado pela última vez.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
