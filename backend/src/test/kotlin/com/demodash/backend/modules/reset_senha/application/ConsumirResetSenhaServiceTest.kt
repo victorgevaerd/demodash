@@ -68,7 +68,8 @@ class ConsumirResetSenhaServiceTest {
             username = "membro",
             email = "membro@test.com",
             passwordHash = "HASH_ANTIGA",
-            ativo = true,
+            bloqueado = false,
+            pendenteAtivacao = false,
             deveAlterarSenha = false,
             createdAt = now.minusSeconds(3600),
             updatedAt = now.minusSeconds(3600),
@@ -173,7 +174,7 @@ class ConsumirResetSenhaServiceTest {
     @Test
     @DisplayName("Usuário inativo lança TokenResetSenhaInvalidoException (anti-enumeração)")
     fun `usuario inativo lanca TokenResetSenhaInvalidoException`() {
-        val usuarioInativo = usuarioAtivo.copy(ativo = false)
+        val usuarioInativo = usuarioAtivo.copy(bloqueado = true)
         whenever(tokenResetSenhaRepository.findByTokenHash(tokenHash)).thenReturn(tokenValido)
         whenever(usuarioRepository.findOneById(usuarioId)).thenReturn(usuarioInativo)
 

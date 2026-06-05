@@ -18,6 +18,8 @@ interface UsuarioWebMapper {
     @Mapping(target = "username", source = "usuario.username")
     @Mapping(target = "email", source = "usuario.email")
     @Mapping(target = "ativo", source = "usuario.ativo")
+    @Mapping(target = "bloqueado", source = "usuario.bloqueado")
+    @Mapping(target = "pendenteAtivacao", source = "usuario.pendenteAtivacao")
     @Mapping(target = "superuser", source = "usuario.superuser")
     @Mapping(target = "createdAt", source = "usuario.createdAt")
     @Mapping(target = "updatedAt", source = "usuario.updatedAt")
@@ -33,6 +35,8 @@ interface UsuarioWebMapper {
 
     @Mapping(target = "id", source = "usuario.id")
     @Mapping(target = "email", source = "usuario.email")
+    @Mapping(target = "bloqueado", source = "usuario.bloqueado")
+    @Mapping(target = "pendenteAtivacao", source = "usuario.pendenteAtivacao")
     @Mapping(target = "authorities", source = "authorities")
     @Mapping(target = "createdAt", source = "usuario.createdAt")
     @Mapping(target = "updatedAt", source = "usuario.updatedAt")

@@ -86,7 +86,7 @@ class CriarUsuarioService(
                         passwordHash = passwordEncoderPort.encode(UUID.randomUUID().toString()),
                         clock = clock,
                         superuser = false,
-                        ativo = false,
+                        pendenteAtivacao = true,
                         deveAlterarSenha = false,
                         membroId = membro.id,
                     ),

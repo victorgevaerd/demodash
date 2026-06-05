@@ -14,6 +14,8 @@ export type UsuarioItem = {
   email?: string | null
   nome?: string | null
   ativo: boolean
+  bloqueado: boolean
+  pendente_ativacao: boolean
   superuser: boolean
   status_membro: 'ATIVO' | 'SENIOR' | 'INCOMPLETO' | null
   created_at: string

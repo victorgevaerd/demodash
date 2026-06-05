@@ -14,6 +14,8 @@ data class MeResponse(
     val email: String,
     val superuser: Boolean,
     val ativo: Boolean,
+    val bloqueado: Boolean,
+    val pendenteAtivacao: Boolean,
     val deveAlterarSenha: Boolean,
     val authorities: List<String>,
     val createdAt: Instant,

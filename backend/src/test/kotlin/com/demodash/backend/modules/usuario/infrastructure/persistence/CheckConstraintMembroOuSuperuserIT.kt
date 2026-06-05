@@ -22,9 +22,9 @@ class CheckConstraintMembroOuSuperuserIT : BaseIntegrationTest() {
             jdbcTemplate.update(
                 """
                 INSERT INTO demodash.TB_USUARIOS
-                  (ID, USERNAME, EMAIL, PASSWORD_HASH, SUPERUSER, ST_ATIVO, ST_DEVE_ALTERAR_SENHA,
-                   MEMBRO_ID, CREATED_AT, UPDATED_AT)
-                VALUES (?, ?, ?, ?, FALSE, FALSE, FALSE, NULL, now(), now())
+                  (ID, USERNAME, EMAIL, PASSWORD_HASH, SUPERUSER, ST_ATIVO, ST_BLOQUEADO,
+                   ST_PENDENTE_ATIVACAO, ST_DEVE_ALTERAR_SENHA, MEMBRO_ID, CREATED_AT, UPDATED_AT)
+                VALUES (?, ?, ?, ?, FALSE, TRUE, FALSE, FALSE, FALSE, NULL, now(), now())
                 """.trimIndent(),
                 id,
                 "check-test-user",
@@ -41,9 +41,9 @@ class CheckConstraintMembroOuSuperuserIT : BaseIntegrationTest() {
         jdbcTemplate.update(
             """
             INSERT INTO demodash.TB_USUARIOS
-              (ID, USERNAME, EMAIL, PASSWORD_HASH, SUPERUSER, ST_ATIVO, ST_DEVE_ALTERAR_SENHA,
-               MEMBRO_ID, CREATED_AT, UPDATED_AT)
-            VALUES (?, ?, ?, ?, TRUE, FALSE, FALSE, NULL, now(), now())
+              (ID, USERNAME, EMAIL, PASSWORD_HASH, SUPERUSER, ST_ATIVO, ST_BLOQUEADO,
+               ST_PENDENTE_ATIVACAO, ST_DEVE_ALTERAR_SENHA, MEMBRO_ID, CREATED_AT, UPDATED_AT)
+            VALUES (?, ?, ?, ?, TRUE, TRUE, FALSE, FALSE, FALSE, NULL, now(), now())
             """.trimIndent(),
             id,
             "superuser-test",

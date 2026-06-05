@@ -73,8 +73,8 @@ class UsuarioControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("200: Deve retornar página de usuários ativos por padrão")
         fun `deve retornar pagina de usuarios ativos por padrao`() {
-            usuarioFactory.create({ it.ativo.set(true) }, 3)
-            val inativo = usuarioFactory.create { it.ativo.set(false) }
+            usuarioFactory.create(quantity = 3)
+            val inativo = usuarioFactory.create { it.bloqueado.set(true) }
 
             val response = restTemplate.exchange(BASE_URL, HttpMethod.GET, HttpEntity<Void>(authHeaders), typeRef)
 
@@ -88,8 +88,8 @@ class UsuarioControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("200: incluirInativos=true retorna usuários ativos e inativos")
         fun `incluirInativos retorna ativos e inativos`() {
-            usuarioFactory.create { it.ativo.set(true) }
-            val inativo = usuarioFactory.create { it.ativo.set(false) }
+            usuarioFactory.create()
+            val inativo = usuarioFactory.create { it.bloqueado.set(true) }
 
             val response =
                 restTemplate.exchange(

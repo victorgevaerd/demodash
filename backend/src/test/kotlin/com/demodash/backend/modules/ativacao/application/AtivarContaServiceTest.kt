@@ -64,7 +64,7 @@ class AtivarContaServiceTest {
             username = "novomembro",
             email = "novomembro@test.com",
             passwordHash = "HASH_DUMMY",
-            ativo = false,
+            pendenteAtivacao = true,
             deveAlterarSenha = false,
             createdAt = now.minusSeconds(3600),
             updatedAt = now.minusSeconds(3600),
@@ -76,7 +76,7 @@ class AtivarContaServiceTest {
     }
 
     @Test
-    @DisplayName("Sucesso: marca ativo=true, deveAlterarSenha=false e registra usadoEm")
+    @DisplayName("Sucesso: marca pendenteAtivacao=false, deveAlterarSenha=false e registra usadoEm")
     fun `sucesso marca usuario ativo e token usado`() {
         whenever(tokenAtivacaoRepository.findByTokenHash(tokenHash)).thenReturn(tokenValido)
         whenever(usuarioRepository.findOneById(usuarioId)).thenReturn(usuarioInativo)
@@ -86,7 +86,14 @@ class AtivarContaServiceTest {
 
         service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
 
-        verify(usuarioRepository).update(argThat { ativo && !deveAlterarSenha && passwordHash == "HASH_NOVA" })
+        verify(usuarioRepository).update(
+            argThat {
+                !pendenteAtivacao &&
+                    ativo &&
+                    !deveAlterarSenha &&
+                    passwordHash == "HASH_NOVA"
+            },
+        )
         verify(tokenAtivacaoRepository).update(argThat { usadoEm != null })
     }
 
@@ -147,17 +154,33 @@ class AtivarContaServiceTest {
     }
 
     @Test
-    @DisplayName("Usuário já ativo lança TokenInvalidoException (anti-enumeração)")
+    @DisplayName("Usuário não-pendente (já ativou) lança TokenInvalidoException (anti-enumeração)")
     fun `usuario ja ativo lanca TokenInvalidoException`() {
-        val usuarioAtivo = usuarioInativo.copy(ativo = true)
+        val usuarioJaAtivado = usuarioInativo.copy(pendenteAtivacao = false)
         whenever(tokenAtivacaoRepository.findByTokenHash(tokenHash)).thenReturn(tokenValido)
-        whenever(usuarioRepository.findOneById(usuarioId)).thenReturn(usuarioAtivo)
+        whenever(usuarioRepository.findOneById(usuarioId)).thenReturn(usuarioJaAtivado)
 
         assertThrows<TokenInvalidoException> {
             service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
         }
 
         verify(usuarioRepository, never()).update(any())
+    }
+
+    @Test
+    @DisplayName("Usuário bloqueado+pendente: ativação zera pendenteAtivacao mas preserva bloqueado")
+    fun `usuario bloqueado pendente completa ativacao mas permanece bloqueado`() {
+        val usuarioBloqueadoPendente = usuarioInativo.copy(bloqueado = true, pendenteAtivacao = true)
+        whenever(tokenAtivacaoRepository.findByTokenHash(tokenHash)).thenReturn(tokenValido)
+        whenever(usuarioRepository.findOneById(usuarioId)).thenReturn(usuarioBloqueadoPendente)
+        whenever(passwordEncoderPort.encode("senhaValida123")).thenReturn("HASH_NOVA")
+        whenever(usuarioRepository.update(any())).thenAnswer { it.getArgument(0) as Usuario }
+        whenever(tokenAtivacaoRepository.update(any())).thenAnswer { it.getArgument(0) as TokenAtivacao }
+
+        service.execute(AtivarContaUseCase.AtivarContaCommand(token = tokenClaro, senha = "senhaValida123"))
+
+        // pendenteAtivacao zerado, bloqueado permanece — ativo ainda é false
+        verify(usuarioRepository).update(argThat { !pendenteAtivacao && bloqueado && !ativo })
     }
 
     @Test
