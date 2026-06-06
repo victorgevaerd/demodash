@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.membro.domain.model
 
+import com.demodash.backend.common.exception.domain.ValidacaoException
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -33,6 +34,25 @@ data class Membro(
             dataElevacao: LocalDate?,
             clock: Clock,
         ): Membro {
+            val hoje = LocalDate.now(clock)
+            val erros = mutableMapOf<String, String>()
+
+            if (!dataNascimento.isBefore(hoje)) {
+                erros["dataNascimento"] = "A data de nascimento deve ser anterior à data atual."
+            }
+            if (!dataIniciacao.isAfter(dataNascimento)) {
+                erros["dataIniciacao"] = "A data de iniciação deve ser posterior à data de nascimento."
+            }
+            if (dataElevacao != null && !dataElevacao.isAfter(dataIniciacao)) {
+                erros["dataElevacao"] = "A data de elevação deve ser posterior à data de iniciação."
+            }
+            if (erros.isNotEmpty()) {
+                throw ValidacaoException(
+                    message = "Datas do membro inválidas.",
+                    details = erros,
+                )
+            }
+
             val now = clock.instant()
             return Membro(
                 id = UUID.randomUUID(),

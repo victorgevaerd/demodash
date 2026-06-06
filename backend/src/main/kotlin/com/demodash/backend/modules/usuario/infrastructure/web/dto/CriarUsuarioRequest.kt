@@ -32,6 +32,7 @@ data class CriarUsuarioRequest(
     @field:NotNull
     @field:PastOrPresent
     val dataIniciacao: LocalDate,
+    @field:PastOrPresent
     val dataElevacao: LocalDate?,
     @field:NotNull
     @field:Size(min = 1)
