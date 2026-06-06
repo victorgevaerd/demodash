@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 
+import { SistemaBadge } from '@/components/ui/badge'
 import type { Permission } from '@/lib/auth/permissions.generated'
 import {
   PermissionActionLabels,
@@ -104,11 +105,7 @@ export function PermissionPicker({
                       <span className="text-sm">
                         {PermissionActionLabels[p.nome as Permission]}
                       </span>
-                      {p.sistema && (
-                        <span className="ml-auto rounded bg-yellow-500/20 px-1 text-xs text-yellow-400">
-                          Sistema
-                        </span>
-                      )}
+                      {p.sistema && <SistemaBadge className="ml-auto" />}
                     </label>
                   )
                 })}

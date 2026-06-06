@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { Badge } from '@/components/ui/badge'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
@@ -60,13 +61,10 @@ export function TransacoesTable({ transacoes, me }: Readonly<Props>) {
             >
               <td className="py-3 pr-4 text-text-secondary">{formatarData(t.data)}</td>
               <td className="py-3 pr-4">
-                <span
-                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                    t.tipo === 'ENTRADA' ? 'bg-success/10 text-success' : 'bg-error/10 text-error'
-                  }`}
-                >
-                  {t.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'}
-                </span>
+                <Badge
+                  label={t.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'}
+                  className={`rounded-full ${t.tipo === 'ENTRADA' ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`}
+                />
               </td>
               <td className="py-3 pr-4 text-text-secondary">
                 {CATEGORIA_LABELS[t.categoria] ?? t.categoria}

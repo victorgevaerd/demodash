@@ -5,6 +5,7 @@ import EditOutlined from '@mui/icons-material/EditOutlined'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { SistemaBadge } from '@/components/ui/badge'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
@@ -66,14 +67,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
                   >
                     {role.nome}
                   </Link>
-                  {role.sistema && (
-                    <span
-                      className="ml-2 rounded bg-yellow-500/20 px-1.5 py-0.5 text-xs text-yellow-400"
-                      aria-label="Perfil de sistema"
-                    >
-                      Sistema
-                    </span>
-                  )}
+                  {role.sistema && <SistemaBadge className="ml-2" />}
                 </td>
                 <td className="py-3 pr-4 text-text-secondary">{role.descricao ?? '—'}</td>
                 <td className="py-3 pr-4 text-text-secondary">{role.permissions?.length ?? '—'}</td>
@@ -123,11 +117,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
               >
                 {role.nome}
               </Link>
-              {role.sistema && (
-                <span className="rounded bg-yellow-500/20 px-1.5 py-0.5 text-xs text-yellow-400">
-                  Sistema
-                </span>
-              )}
+              {role.sistema && <SistemaBadge />}
             </div>
             {role.descricao && <p className="mb-2 text-sm text-text-secondary">{role.descricao}</p>}
             <p className="text-xs text-text-secondary">
