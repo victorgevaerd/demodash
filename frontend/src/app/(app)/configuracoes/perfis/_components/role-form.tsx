@@ -9,6 +9,7 @@ import { FormInput } from '@/components/ui/form-input'
 import { FormTextarea } from '@/components/ui/form-textarea'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapRoleError } from '@/lib/api/error-mapper'
+import { applyActionResult } from '@/lib/api/form-result'
 
 import { criarRole, editarRole } from '../_actions'
 import type { PermissionItem, RolePayload } from '../_types'
@@ -131,13 +132,14 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
 
     setPending(false)
 
-    if (result.success) {
-      router.push('/configuracoes/perfis')
-    } else {
-      const { fieldErrors, globalError: gErr } = mapRoleError(result.error)
-      setServerErrors(fieldErrors)
-      setGlobalError(gErr)
-    }
+    applyActionResult(result, {
+      mapper: mapRoleError,
+      onSuccess: () => {
+        router.push('/configuracoes/perfis')
+      },
+      setServerErrors,
+      setGlobalError,
+    })
   }
 
   return (

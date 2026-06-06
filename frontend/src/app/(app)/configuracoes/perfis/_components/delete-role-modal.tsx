@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapRoleError } from '@/lib/api/error-mapper'
+import { applyActionResult } from '@/lib/api/form-result'
 
 import { deletarRole } from '../_actions'
 
@@ -27,12 +28,13 @@ export function DeleteRoleModal({ roleId, roleName, onClose, onSuccess }: Readon
     const result = await deletarRole(roleId)
     setPending(false)
 
-    if (result.success) {
-      onSuccess()
-    } else {
-      const { globalError } = mapRoleError(result.error)
-      setError(globalError)
-    }
+    applyActionResult(result, {
+      mapper: mapRoleError,
+      onSuccess: () => {
+        onSuccess()
+      },
+      setGlobalError: setError,
+    })
   }
 
   return (

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { mapUsuarioError } from '@/lib/api/error-mapper'
+import { applyActionResult } from '@/lib/api/form-result'
 
 import { reenviarAtivacao } from '../_actions'
 
@@ -17,12 +18,15 @@ export function ReenviarAtivacaoButton({ username }: Readonly<Props>) {
     setMsg(null)
     const result = await reenviarAtivacao(username)
     setLoading(false)
-    if (result.success) {
-      setMsg('Email de ativação reenviado.')
-    } else {
-      const { globalError } = mapUsuarioError(result.error)
-      setMsg(globalError ?? 'Erro ao reenviar ativação.')
-    }
+    applyActionResult(result, {
+      mapper: mapUsuarioError,
+      onSuccess: () => {
+        setMsg('Email de ativação reenviado.')
+      },
+      setGlobalError: err => {
+        setMsg(err ?? 'Erro ao reenviar ativação.')
+      },
+    })
   }
 
   return (

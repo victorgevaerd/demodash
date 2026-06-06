@@ -8,6 +8,7 @@ import type { z } from 'zod'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
+import { applyActionResult } from '@/lib/api/form-result'
 
 import { editarUsuario } from '../_actions'
 import { editarUsuarioSchema } from './editar-usuario-form.schema'
@@ -94,13 +95,14 @@ export function EditarUsuarioForm({
 
     setPending(false)
 
-    if (result.success) {
-      router.push('/configuracoes/usuarios')
-    } else {
-      const { fieldErrors, globalError: gErr } = mapUsuarioError(result.error)
-      setServerErrors(fieldErrors)
-      setGlobalError(gErr)
-    }
+    applyActionResult(result, {
+      mapper: mapUsuarioError,
+      onSuccess: () => {
+        router.push('/configuracoes/usuarios')
+      },
+      setServerErrors,
+      setGlobalError,
+    })
   }
 
   return (

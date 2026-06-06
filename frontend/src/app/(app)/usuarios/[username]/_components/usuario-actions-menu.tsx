@@ -14,6 +14,7 @@ import {
 } from '@/app/(app)/configuracoes/usuarios/_actions'
 import { Menu, MenuItem } from '@/components/ui/menu'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
+import { applyActionResult } from '@/lib/api/form-result'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
@@ -62,12 +63,15 @@ export function UsuarioActionsMenu({ usuario, me }: Readonly<Props>) {
     setStatusMsg(null)
     const result = await reenviarAtivacao(usuario.username)
     setReenviarLoading(false)
-    if (result.success) {
-      setStatusMsg('Email de ativação reenviado.')
-    } else {
-      const { globalError } = mapUsuarioError(result.error)
-      setStatusMsg(globalError ?? 'Erro ao reenviar ativação.')
-    }
+    applyActionResult(result, {
+      mapper: mapUsuarioError,
+      onSuccess: () => {
+        setStatusMsg('Email de ativação reenviado.')
+      },
+      setGlobalError: err => {
+        setStatusMsg(err ?? 'Erro ao reenviar ativação.')
+      },
+    })
   }
 
   async function handleResetar() {
