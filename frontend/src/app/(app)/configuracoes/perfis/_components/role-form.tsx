@@ -24,7 +24,7 @@ const schema = z.object({
       'O nome deve conter apenas letras, números, espaços, hifens ou underscores.'
     ),
   descricao: z.string().max(255, 'A descrição deve ter no máximo 255 caracteres.').nullable(),
-  permissionIds: z.array(z.string()),
+  permissionIds: z.array(z.string()).min(1, 'Selecione ao menos uma permissão.'),
 })
 
 function primeiroErro(error: z.ZodError, campo: string): string | undefined {
@@ -55,6 +55,7 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
     new Set(initialData?.permissionIds ?? [])
   )
   const [touched, setTouched] = useState<Partial<Record<'nome' | 'descricao', boolean>>>({})
+  const [submitAttempted, setSubmitAttempted] = useState(false)
   const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({})
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -69,6 +70,14 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
   function clientErrorFor(field: 'nome' | 'descricao'): string | undefined {
     return touched[field] && clientError ? primeiroErro(clientError, field) : undefined
   }
+
+  // Invariante: perfil padrão não pode conter permissões do sistema.
+  const padraoComSistema = padrao && permissions.some(p => selectedIds.has(p.id) && p.sistema)
+
+  // Erro de permissões: servidor tem prioridade; depois cai para validação cliente pós-submit.
+  const permissionsError =
+    serverErrors.permissionIds ??
+    (submitAttempted && selectedIds.size === 0 ? 'Selecione ao menos uma permissão.' : undefined)
 
   const togglePermission = (id: string) => {
     setSelectedIds(prev => {
@@ -107,8 +116,9 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
     }
 
     const parsed = schema.safeParse(payload)
-    if (!parsed.success) {
+    if (!parsed.success || padraoComSistema) {
       setTouched({ nome: true, descricao: true })
+      setSubmitAttempted(true)
       return
     }
 
@@ -190,27 +200,38 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
         </label>
       )}
 
-      <label className="flex cursor-pointer items-center gap-3">
-        <input
-          type="checkbox"
-          checked={padrao}
-          onChange={e => {
-            setPadrao(e.target.checked)
-          }}
-          className="h-4 w-4 rounded border-white/20 bg-surface accent-action-primary"
-        />
-        <span className="text-sm text-text-secondary">
-          Perfil padrão{' '}
-          <span className="text-xs text-text-secondary">
-            (pré-selecionado ao criar novos usuários)
+      <div className="space-y-1">
+        <label className="flex cursor-pointer items-center gap-3">
+          <input
+            type="checkbox"
+            checked={padrao}
+            onChange={e => {
+              setPadrao(e.target.checked)
+            }}
+            className="h-4 w-4 rounded border-white/20 bg-surface accent-action-primary"
+          />
+          <span className="text-sm text-text-secondary">
+            Perfil padrão{' '}
+            <span className="text-xs text-text-secondary">
+              (pré-selecionado ao criar novos usuários)
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+        {padraoComSistema && (
+          <p
+            role="alert"
+            className="pl-7 text-xs text-error"
+          >
+            Um perfil padrão não pode conter permissões do sistema.
+          </p>
+        )}
+      </div>
 
       <PermissionPicker
         permissions={permissions}
         selectedIds={selectedIds}
         isSuperuser={isSuperuser}
+        error={permissionsError}
         onTogglePermission={togglePermission}
         onToggleModule={toggleModule}
       />
