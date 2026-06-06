@@ -74,8 +74,8 @@ class SecurityConfig(
         userDetailsService: UserDetailsService,
         passwordEncoder: PasswordEncoder,
     ): DaoAuthenticationProvider =
-        DaoAuthenticationProvider(passwordEncoder).apply {
-            setUserDetailsService(userDetailsService)
+        DaoAuthenticationProvider(userDetailsService).apply {
+            setPasswordEncoder(passwordEncoder)
             setHideUserNotFoundExceptions(true)
         }
 

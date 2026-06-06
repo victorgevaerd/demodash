@@ -78,8 +78,7 @@ class MembroCreateTest {
                 dataNascimento = nascimentoValido,
                 dataIniciacao = nascimentoValido,
             )
-        }
-            .isInstanceOf(ValidacaoException::class.java)
+        }.isInstanceOf(ValidacaoException::class.java)
             .extracting("details")
             .satisfies({ details ->
                 @Suppress("UNCHECKED_CAST")
@@ -96,8 +95,7 @@ class MembroCreateTest {
                 dataNascimento = nascimentoValido,
                 dataIniciacao = nascimentoValido.minusDays(1),
             )
-        }
-            .isInstanceOf(ValidacaoException::class.java)
+        }.isInstanceOf(ValidacaoException::class.java)
     }
 
     @Test
@@ -105,8 +103,7 @@ class MembroCreateTest {
     fun `deve rejeitar dataElevacao igual a dataIniciacao`() {
         assertThatThrownBy {
             criar(dataElevacao = iniciacaoValida)
-        }
-            .isInstanceOf(ValidacaoException::class.java)
+        }.isInstanceOf(ValidacaoException::class.java)
             .extracting("details")
             .satisfies({ details ->
                 @Suppress("UNCHECKED_CAST")
@@ -120,8 +117,7 @@ class MembroCreateTest {
     fun `deve rejeitar dataElevacao anterior a dataIniciacao`() {
         assertThatThrownBy {
             criar(dataElevacao = iniciacaoValida.minusDays(1))
-        }
-            .isInstanceOf(ValidacaoException::class.java)
+        }.isInstanceOf(ValidacaoException::class.java)
     }
 
     @Test
@@ -133,8 +129,7 @@ class MembroCreateTest {
                 dataNascimento = hoje,
                 dataIniciacao = hoje.minusDays(1),
             )
-        }
-            .isInstanceOf(ValidacaoException::class.java)
+        }.isInstanceOf(ValidacaoException::class.java)
             .extracting("details")
             .satisfies({ details ->
                 @Suppress("UNCHECKED_CAST")

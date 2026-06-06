@@ -23,6 +23,7 @@ class SpecValue<T> {
             this.value = this.defaultValueSupplier.get()
             this.set = true
         }
+        @Suppress("UNCHECKED_CAST")
         return this.value as T
     }
 
