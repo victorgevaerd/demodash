@@ -30,6 +30,11 @@ enum class Permissao(
     ROLE_EDITAR(Modulo.ROLE, "EDITAR", true, "Editar perfis"),
     ROLE_DELETAR(Modulo.ROLE, "DELETAR", true, "Excluir perfis"),
     PERMISSION_LISTAR(Modulo.PERMISSION, "LISTAR", false, "Listar permissões"),
+    FINANCEIRO_REGISTRAR_ENTRADA(Modulo.FINANCEIRO, "REGISTRAR_ENTRADA", false, "Registrar entradas"),
+    FINANCEIRO_REGISTRAR_SAIDA(Modulo.FINANCEIRO, "REGISTRAR_SAIDA", false, "Registrar saídas"),
+    FINANCEIRO_LER_TUDO(Modulo.FINANCEIRO, "LER_TUDO", false, "Visualizar transações"),
+    FINANCEIRO_EDITAR(Modulo.FINANCEIRO, "EDITAR", false, "Editar transações"),
+    FINANCEIRO_DELETAR(Modulo.FINANCEIRO, "DELETAR", true, "Excluir transações"),
     ;
 
     /** Código da permissão (ex.: `"USUARIO:CRIAR"`). Deriva do [modulo] e da [acao]. */

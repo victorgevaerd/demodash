@@ -1,0 +1,78 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tb_transacoes_financeiras
+      author: Desenvolvimento
+      changes:
+        - createTable:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            remarks: Tabela de transações financeiras do Capítulo (livro-caixa).
+            columns:
+              - column:
+                  name: ID
+                  type: uuid
+                  remarks: Identificador único da transação. Chave primária.
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: PK_TRANSACOES_FINANCEIRAS
+                    nullable: false
+              - column:
+                  name: TIPO
+                  type: varchar(20)  # ENTRADA | SAIDA
+                  remarks: Tipo da transação — ENTRADA ou SAIDA.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: CATEGORIA
+                  type: varchar(30)  # MENSALIDADE | DOACAO | EVENTO | MATERIAL | TAXA | OUTROS
+                  remarks: Categoria da transação financeira.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: VALOR
+                  type: numeric(12, 2)
+                  remarks: Valor monetário da transação. Deve ser maior que zero.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DESCRICAO
+                  type: varchar(255)
+                  remarks: Descrição da transação financeira.
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DATA
+                  type: date
+                  remarks: Data de competência do lançamento (pode diferir de CREATED_AT).
+                  constraints:
+                    nullable: false
+              - column:
+                  name: COMPROVANTE_URL
+                  type: varchar(500)
+                  remarks: URL ou referência do comprovante. Nullable — upload gerenciado fora deste módulo.
+              - column:
+                  name: GESTAO_ID
+                  type: uuid
+                  remarks: Referência à Gestão (mandato) vigente. Nullable sem FK — módulo Gestão ainda não existe; FK adicionada quando ele chegar.
+              - column:
+                  name: REGISTRADO_POR
+                  type: uuid
+                  remarks: ID do usuário que registrou a transação. FK para TB_USUARIOS.
+                  constraints:
+                    nullable: false
+                    foreignKeyName: FK_TRANSACAO_USUARIO
+                    references: TB_USUARIOS(ID)
+                    deleteCascade: false
+              - column:
+                  name: CREATED_AT
+                  type: timestamptz
+                  remarks: Instante que o registro foi criado.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false
+              - column:
+                  name: UPDATED_AT
+                  type: timestamptz
+                  remarks: Instante que o registro foi atualizado pela última vez.
+                  defaultValueComputed: timezone('utc', now())
+                  constraints:
+                    nullable: false

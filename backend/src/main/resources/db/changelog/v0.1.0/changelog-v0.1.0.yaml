@@ -15,3 +15,5 @@ databaseChangeLog:
       file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-bloqueado-pendente-backfill.yaml
   - include:
       file: db/changelog/v0.1.0/reset_senha/changelog-v0.1.0-reset-senha.yaml
+  - include:
+      file: db/changelog/v0.1.0/gestaofinanceira/changelog-v0.1.0-gestaofinanceira.yaml

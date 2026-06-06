@@ -12,4 +12,5 @@ enum class Modulo(
     USUARIO("Usuários"),
     ROLE("Perfis"),
     PERMISSION("Permissões"),
+    FINANCEIRO("Gestão Financeira"),
 }

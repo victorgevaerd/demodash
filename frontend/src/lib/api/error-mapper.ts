@@ -80,6 +80,23 @@ export function mapUsuarioError(err: ErrorResponse): FormErrorOutcome {
   return { fieldErrors: {}, globalError: err.message }
 }
 
+const FINANCEIRO_ERROR_MAP: Record<string, Mapping | undefined> = {
+  TIPO_TRANSACAO_NAO_AUTORIZADO: {
+    scope: 'global',
+    message: 'Você não tem permissão para registrar esse tipo de transação.',
+  },
+}
+
+export function mapFinanceiroError(err: ErrorResponse): FormErrorOutcome {
+  const mapping = FINANCEIRO_ERROR_MAP[err.error_code]
+  if (mapping?.scope === 'field')
+    return { fieldErrors: { [mapping.field]: mapping.message }, globalError: null }
+  if (mapping?.scope === 'global') return { fieldErrors: {}, globalError: mapping.message }
+  if (err.field_errors && Object.keys(err.field_errors).length > 0)
+    return { fieldErrors: err.field_errors, globalError: null }
+  return { fieldErrors: {}, globalError: err.message }
+}
+
 export function mapRoleError(err: ErrorResponse): FormErrorOutcome {
   const mapping = ROLE_ERROR_MAP[err.error_code]
   if (mapping?.scope === 'field')
