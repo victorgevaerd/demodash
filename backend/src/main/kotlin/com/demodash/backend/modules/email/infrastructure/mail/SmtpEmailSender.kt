@@ -6,7 +6,6 @@ import com.demodash.backend.modules.email.domain.port.EmailSender
 import org.slf4j.LoggerFactory
 import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.mail.javamail.MimeMessageHelper
-import org.springframework.scheduling.annotation.Async
 
 class SmtpEmailSender(
     private val mailSender: JavaMailSender,
@@ -16,7 +15,6 @@ class SmtpEmailSender(
         private val log = LoggerFactory.getLogger(SmtpEmailSender::class.java)
     }
 
-    @Async("mailExecutor")
     override fun send(message: EmailMensagem) {
         val mimeMessage = mailSender.createMimeMessage()
         val helper = MimeMessageHelper(mimeMessage, "UTF-8")
@@ -28,12 +26,7 @@ class SmtpEmailSender(
         helper.setTo(message.para)
         helper.setSubject(message.assunto)
         helper.setText(message.corpo)
-        try {
-            mailSender.send(mimeMessage)
-        } catch (e: Exception) {
-            log.error("Falha ao enviar email: para={} assunto={}", message.para, message.assunto, e)
-            return
-        }
+        mailSender.send(mimeMessage)
         log.debug("Email enviado: para={} assunto={}", message.para, message.assunto)
     }
 }

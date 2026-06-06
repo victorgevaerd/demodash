@@ -8,4 +8,6 @@ databaseChangeLog:
   - include:
       file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-ativo.yaml
   - include:
+      file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-bloqueado-pendente.yaml
+  - include:
       file: db/changelog/v0.1.0/usuario/alter-tb_usuarios-deve-alterar-senha.yaml

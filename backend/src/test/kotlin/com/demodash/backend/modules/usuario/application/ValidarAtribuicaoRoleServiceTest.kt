@@ -31,7 +31,8 @@ class ValidarAtribuicaoRoleServiceTest {
     private fun role(
         vararg perms: Permission,
         sistema: Boolean = false,
-    ) = Role(UUID.randomUUID(), "Perfil", null, sistema, perms.toSet(), Instant.now(), Instant.now())
+        padrao: Boolean = false,
+    ) = Role(UUID.randomUUID(), "Perfil", null, sistema, padrao, perms.toSet(), Instant.now(), Instant.now())
 
     @BeforeEach
     fun setup() {
@@ -57,13 +58,31 @@ class ValidarAtribuicaoRoleServiceTest {
     }
 
     @Test
-    @DisplayName("Non-superuser: lança PermissaoSistemaRequerAdminException ao atribuir role com permission-sistema")
-    fun `nao-superuser nao pode atribuir role com permissao sistema`() {
+    @DisplayName("Non-superuser: lança PermissaoSistemaRequerAdminException ao adicionar role com permission-sistema")
+    fun `nao-superuser nao pode adicionar role com permissao sistema`() {
         val roleComSistema = role(permSistema)
         whenever(roleRepository.findAllByIdIn(setOf(roleComSistema.id))).thenReturn(listOf(roleComSistema))
 
         assertThrows<PermissaoSistemaRequerAdminException> {
-            service.validar(setOf(roleComSistema.id), superuser = false)
+            service.validar(emptySet(), setOf(roleComSistema.id), superuser = false)
+        }
+    }
+
+    @Test
+    @DisplayName(
+        "Non-superuser: lança PermissaoSistemaRequerAdminException ao REMOVER role com permission-sistema (gap de remoção)",
+    )
+    fun `nao-superuser nao pode remover role com permissao sistema`() {
+        val roleComSistema = role(permSistema)
+        // Usuário atualmente possui roleComSistema; novo conjunto está vazio (remoção)
+        whenever(roleRepository.findAllByIdIn(setOf(roleComSistema.id))).thenReturn(listOf(roleComSistema))
+
+        assertThrows<PermissaoSistemaRequerAdminException> {
+            service.validar(
+                rolesAtuais = setOf(roleComSistema.id),
+                rolesNovas = emptySet(),
+                superuser = false,
+            )
         }
     }
 
@@ -89,12 +108,59 @@ class ValidarAtribuicaoRoleServiceTest {
     }
 
     @Test
-    @DisplayName("Superuser: pode atribuir qualquer role, incluindo com permission-sistema")
-    fun `superuser pode atribuir role com permissao sistema`() {
+    @DisplayName("Non-superuser: pode trocar roles normais (delta apenas com roles não-sistema)")
+    fun `nao-superuser pode trocar roles normais`() {
+        val roleA = role(permNormal)
+        val roleB = role(permNormal)
+        // Usuário tem roleA; trocar para roleB — delta = {roleA removido, roleB adicionado}
+        whenever(roleRepository.findAllByIdIn(setOf(roleA.id, roleB.id))).thenReturn(listOf(roleA, roleB))
+
+        val resultado =
+            service.validar(
+                rolesAtuais = setOf(roleA.id),
+                rolesNovas = setOf(roleB.id),
+                superuser = false,
+            )
+        assertThat(resultado).hasSize(1).contains(roleB)
+    }
+
+    @Test
+    @DisplayName("Non-superuser: delta vazio (sem mudança) sempre é permitido")
+    fun `delta vazio e permitido para nao-superuser`() {
+        val roleNormal = role(permNormal)
+        whenever(roleRepository.findAllByIdIn(setOf(roleNormal.id))).thenReturn(listOf(roleNormal))
+
+        val resultado =
+            service.validar(
+                rolesAtuais = setOf(roleNormal.id),
+                rolesNovas = setOf(roleNormal.id),
+                superuser = false,
+            )
+        assertThat(resultado).hasSize(1)
+    }
+
+    @Test
+    @DisplayName("Superuser: pode adicionar role com permission-sistema")
+    fun `superuser pode adicionar role com permissao sistema`() {
         val roleComSistema = role(permSistema)
         whenever(roleRepository.findAllByIdIn(setOf(roleComSistema.id))).thenReturn(listOf(roleComSistema))
 
         val resultado = service.validar(setOf(roleComSistema.id), superuser = true)
         assertThat(resultado).hasSize(1)
+    }
+
+    @Test
+    @DisplayName("Superuser: pode remover role com permission-sistema")
+    fun `superuser pode remover role com permissao sistema`() {
+        val roleComSistema = role(permSistema)
+        whenever(roleRepository.findAllByIdIn(setOf(roleComSistema.id))).thenReturn(listOf(roleComSistema))
+
+        val resultado =
+            service.validar(
+                rolesAtuais = setOf(roleComSistema.id),
+                rolesNovas = emptySet(),
+                superuser = true,
+            )
+        assertThat(resultado).isEmpty()
     }
 }

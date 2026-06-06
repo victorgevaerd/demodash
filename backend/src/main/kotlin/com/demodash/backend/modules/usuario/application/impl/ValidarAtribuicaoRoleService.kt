@@ -14,19 +14,40 @@ import java.util.UUID
 class ValidarAtribuicaoRoleService(
     private val roleRepository: RoleRepository,
 ) : ValidarAtribuicaoRoleUseCase {
+    /**
+     * Valida a transição de roles inspecionando o **delta** (adicionadas ∪ removidas).
+     *
+     * Um não-superuser não pode conceder *nem remover* uma role que contenha permissão `sistema=true`.
+     * Isso fecha o vetor de escalada (adicionar role sistema) e o de sabotagem (remover role sistema
+     * de outro usuário) de forma simétrica nos dois eixos de atribuição.
+     */
     override fun validar(
-        roleIds: Set<UUID>,
+        rolesAtuais: Set<UUID>,
+        rolesNovas: Set<UUID>,
         superuser: Boolean,
     ): List<Role> {
-        if (roleIds.isEmpty()) return emptyList()
-        val encontradas = roleRepository.findAllByIdIn(roleIds)
-        val naoEncontradas = roleIds - encontradas.map { it.id }.toSet()
+        if (rolesNovas.isEmpty() && rolesAtuais.isEmpty()) return emptyList()
+
+        // Carrega todas as roles necessárias para validação (novas + removidas)
+        val todosIds = rolesNovas + rolesAtuais
+        val encontradas: Map<UUID, Role> = roleRepository.findAllByIdIn(todosIds).associateBy { it.id }
+
+        // Not-found: somente sobre as roles que serão atribuídas (novas)
+        val naoEncontradas = rolesNovas - encontradas.keys
         if (naoEncontradas.isNotEmpty()) {
             throw ResourceNotFoundException("Perfil", naoEncontradas.first().toString())
         }
-        if (!superuser && encontradas.any { role -> role.permissions.any { it.sistema } }) {
-            throw PermissaoSistemaRequerAdminException()
+
+        if (!superuser) {
+            val adicionadas = rolesNovas - rolesAtuais
+            val removidas = rolesAtuais - rolesNovas
+            val delta = (adicionadas + removidas).mapNotNull { encontradas[it] }
+
+            if (delta.any { role -> role.permissions.any { it.sistema } }) {
+                throw PermissaoSistemaRequerAdminException()
+            }
         }
-        return encontradas
+
+        return rolesNovas.mapNotNull { encontradas[it] }
     }
 }

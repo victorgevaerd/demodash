@@ -15,6 +15,8 @@ data class UsuarioResponse(
     val email: String?,
     val nome: String?,
     val ativo: Boolean,
+    val bloqueado: Boolean,
+    val pendenteAtivacao: Boolean,
     val superuser: Boolean,
     val statusMembro: String?,
     val createdAt: Instant,

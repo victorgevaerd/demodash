@@ -10,6 +10,7 @@ export const Permissions = {
   USUARIO_REENVIAR_ATIVACAO: 'USUARIO:REENVIAR_ATIVACAO',
   USUARIO_RESETAR_SENHA: 'USUARIO:RESETAR_SENHA',
   USUARIO_LER_COMPLETO: 'USUARIO:LER_COMPLETO',
+  USUARIO_ATRIBUIR_ROLE: 'USUARIO:ATRIBUIR_ROLE',
   ROLE_CRIAR: 'ROLE:CRIAR',
   ROLE_LISTAR: 'ROLE:LISTAR',
   ROLE_EDITAR: 'ROLE:EDITAR',
@@ -27,6 +28,7 @@ export const PermissionModules: Record<Permission, string> = {
   'USUARIO:REENVIAR_ATIVACAO': 'USUARIO',
   'USUARIO:RESETAR_SENHA': 'USUARIO',
   'USUARIO:LER_COMPLETO': 'USUARIO',
+  'USUARIO:ATRIBUIR_ROLE': 'USUARIO',
   'ROLE:CRIAR': 'ROLE',
   'ROLE:LISTAR': 'ROLE',
   'ROLE:EDITAR': 'ROLE',
@@ -48,6 +50,7 @@ export const PermissionActionLabels: Record<Permission, string> = {
   'USUARIO:REENVIAR_ATIVACAO': 'Reenviar e-mail de ativação',
   'USUARIO:RESETAR_SENHA': 'Resetar senha de usuário',
   'USUARIO:LER_COMPLETO': 'Ver dados completos de usuários',
+  'USUARIO:ATRIBUIR_ROLE': 'Atribuir perfis a usuários',
   'ROLE:CRIAR': 'Criar perfis',
   'ROLE:LISTAR': 'Listar perfis',
   'ROLE:EDITAR': 'Editar perfis',
@@ -56,7 +59,7 @@ export const PermissionActionLabels: Record<Permission, string> = {
 }
 
 export const PermissionsByModule: Record<string, readonly Permission[]> = {
-  USUARIO: ['USUARIO:CRIAR', 'USUARIO:LISTAR', 'USUARIO:EDITAR', 'USUARIO:DESATIVAR', 'USUARIO:REENVIAR_ATIVACAO', 'USUARIO:RESETAR_SENHA', 'USUARIO:LER_COMPLETO'],
+  USUARIO: ['USUARIO:CRIAR', 'USUARIO:LISTAR', 'USUARIO:EDITAR', 'USUARIO:DESATIVAR', 'USUARIO:REENVIAR_ATIVACAO', 'USUARIO:RESETAR_SENHA', 'USUARIO:LER_COMPLETO', 'USUARIO:ATRIBUIR_ROLE'],
   ROLE: ['ROLE:CRIAR', 'ROLE:LISTAR', 'ROLE:EDITAR', 'ROLE:DELETAR'],
   PERMISSION: ['PERMISSION:LISTAR'],
 }
@@ -67,6 +70,7 @@ export const SystemPermissions: ReadonlySet<Permission> = new Set([
   'USUARIO:DESATIVAR',
   'USUARIO:REENVIAR_ATIVACAO',
   'USUARIO:RESETAR_SENHA',
+  'USUARIO:ATRIBUIR_ROLE',
   'ROLE:CRIAR',
   'ROLE:EDITAR',
   'ROLE:DELETAR',

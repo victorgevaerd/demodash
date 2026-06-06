@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-tb_usuarios-bloqueado-pendente-backfill
+      author: Desenvolvimento
+      comment: >-
+        Backfill de ST_BLOQUEADO e ST_PENDENTE_ATIVACAO a partir do histórico de tokens de ativação.
+        Deve rodar após a criação de TB_TOKENS_ATIVACAO (módulo ativacao).
+      changes:
+        # Usuários com ST_ATIVO=false que NUNCA consumiram um token → pendentes de ativação.
+        - update:
+            schemaName: demodash
+            tableName: TB_USUARIOS
+            columns:
+              - column:
+                  name: ST_PENDENTE_ATIVACAO
+                  valueBoolean: true
+            where: >-
+              ST_ATIVO = false
+              AND ID NOT IN (
+                SELECT USUARIO_ID FROM demodash.TB_TOKENS_ATIVACAO WHERE USADO_EM IS NOT NULL
+              )
+        # Usuários com ST_ATIVO=false que JÁ consumiram um token → banidos por admin.
+        - update:
+            schemaName: demodash
+            tableName: TB_USUARIOS
+            columns:
+              - column:
+                  name: ST_BLOQUEADO
+                  valueBoolean: true
+            where: >-
+              ST_ATIVO = false
+              AND ID IN (
+                SELECT USUARIO_ID FROM demodash.TB_TOKENS_ATIVACAO WHERE USADO_EM IS NOT NULL
+              )
+        # CHECK constraint: ST_ATIVO deve ser derivado de !ST_BLOQUEADO e !ST_PENDENTE_ATIVACAO.
+        # Aplicado após o backfill para garantir consistência dos dados existentes.
+        - sql:
+            sql: >-
+              ALTER TABLE demodash.TB_USUARIOS
+              ADD CONSTRAINT ck_usuario_ativo_derivado
+              CHECK (ST_ATIVO = (NOT ST_BLOQUEADO AND NOT ST_PENDENTE_ATIVACAO));
+            rollback: >-
+              ALTER TABLE demodash.TB_USUARIOS
+              DROP CONSTRAINT IF EXISTS ck_usuario_ativo_derivado;

@@ -10,6 +10,7 @@ data class RoleResponse(
     val nome: String,
     val descricao: String?,
     val sistema: Boolean,
+    val padrao: Boolean,
     @get:SensitiveField(authority = [Permissao.PERMISSION_LISTAR, Permissao.ROLE_EDITAR])
     val permissions: List<PermissionResponse>?,
     val createdAt: Instant,

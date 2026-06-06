@@ -35,14 +35,24 @@ export function UsuarioActionsMenu({ usuario, me }: Readonly<Props>) {
   const isSelf = me.id === usuario.id
   const podeMutar = me.superuser || !usuario.superuser
   const canEdit = podeMutar && (isSelf || hasAuthority(me, Permissions.USUARIO_EDITAR))
+  // Reenvio apenas para pendentes não-bloqueados: evita bypass de USUARIO:DESATIVAR.
   const canReenviar =
-    podeMutar && !usuario.ativo && hasAuthority(me, Permissions.USUARIO_REENVIAR_ATIVACAO)
+    podeMutar &&
+    usuario.pendente_ativacao &&
+    !usuario.bloqueado &&
+    hasAuthority(me, Permissions.USUARIO_REENVIAR_ATIVACAO)
+  // Reset de senha só faz sentido para contas plenamente ativas.
   const canResetar =
-    podeMutar && usuario.ativo && hasAuthority(me, Permissions.USUARIO_RESETAR_SENHA)
+    podeMutar &&
+    !usuario.bloqueado &&
+    !usuario.pendente_ativacao &&
+    hasAuthority(me, Permissions.USUARIO_RESETAR_SENHA)
+  // Desativar = bloquear: qualquer conta não-bloqueada (inclusive pendentes).
   const canDesativar =
-    podeMutar && hasAuthority(me, Permissions.USUARIO_DESATIVAR) && !isSelf && usuario.ativo
+    podeMutar && hasAuthority(me, Permissions.USUARIO_DESATIVAR) && !isSelf && !usuario.bloqueado
+  // Reativar = desbloquear: apenas contas já bloqueadas.
   const canReativar =
-    podeMutar && hasAuthority(me, Permissions.USUARIO_DESATIVAR) && !isSelf && !usuario.ativo
+    podeMutar && hasAuthority(me, Permissions.USUARIO_DESATIVAR) && !isSelf && usuario.bloqueado
   const hasMenuItems = canReenviar || canResetar || canDesativar || canReativar
 
   if (!canEdit && !hasMenuItems) return null

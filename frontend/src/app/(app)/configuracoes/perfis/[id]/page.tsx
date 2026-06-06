@@ -36,7 +36,7 @@ export default async function PerfilDetailPage({
     role.permissions?.some(p => SystemPermissions.has(p.nome as never)) ?? true
   const canListUsers = me.superuser || hasAuthority(me, Permissions.USUARIO_LISTAR)
   const canEditUsers =
-    (me.superuser || hasAuthority(me, Permissions.USUARIO_EDITAR)) &&
+    (me.superuser || hasAuthority(me, Permissions.USUARIO_ATRIBUIR_ROLE)) &&
     (me.superuser || !roleHasSystemPermissions)
 
   const usuariosDoRole: UsuarioResumo[] = usuariosDoRoleResult.success
@@ -73,6 +73,11 @@ export default async function PerfilDetailPage({
               {role.sistema && (
                 <span className="rounded bg-yellow-500/20 px-1.5 py-0.5 text-xs text-yellow-400">
                   Sistema
+                </span>
+              )}
+              {role.padrao && (
+                <span className="rounded bg-brand-primary/20 px-1.5 py-0.5 text-xs text-brand-primary">
+                  Padrão
                 </span>
               )}
             </div>
