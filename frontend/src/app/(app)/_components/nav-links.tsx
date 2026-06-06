@@ -40,6 +40,7 @@ export const NAV_LINKS_RECORD: Record<
     Icon: CalendarMonthOutlined,
     showSideNav: true,
     showBottomNav: true,
+    requiredAnyOf: [Permissions.CALENDARIO_LER],
   },
   financeiro: {
     name: 'Financeiro',
