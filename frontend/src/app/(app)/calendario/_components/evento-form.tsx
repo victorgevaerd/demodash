@@ -1,6 +1,10 @@
 'use client'
 
 import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
+import { createTheme, ThemeProvider } from '@mui/material/styles'
+import { DatePicker, DateTimePicker, LocalizationProvider } from '@mui/x-date-pickers'
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
+import { ptBR } from 'date-fns/locale'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -19,6 +23,21 @@ function primeiroErro(error: z.ZodError, campo: string): string | undefined {
   return error.issues.find(issue => issue.path[0] === campo)?.message
 }
 
+/** Converte Date para "YYYY-MM-DDTHH:mm" usado pelo schema Zod */
+function dateParaLocal(date: Date): string {
+  const yyyy = String(date.getFullYear())
+  const mm = String(date.getMonth() + 1).padStart(2, '0')
+  const dd = String(date.getDate()).padStart(2, '0')
+  const hh = String(date.getHours()).padStart(2, '0')
+  const mi = String(date.getMinutes()).padStart(2, '0')
+  return `${yyyy}-${mm}-${dd}T${hh}:${mi}`
+}
+
+/** Normaliza Date para início do dia (00:00) — usado em eventos de dia inteiro */
+function inicioDodia(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0)
+}
+
 type InitialData = {
   titulo: string
   descricao: string | null
@@ -33,20 +52,63 @@ type Props =
   | { mode: 'criar'; eventoId?: never; initialData?: InitialData }
   | { mode: 'editar'; eventoId: string; initialData: InitialData }
 
-/** Converte "YYYY-MM-DDTHH:mm" (datetime-local) para ISO 8601 UTC (Instant) */
-function localParaInstant(local: string): string {
-  return new Date(local).toISOString()
+/**
+ * Tema escuro local do MUI — aplicado apenas nos campos de data/hora
+ * do formulário. Deixa o popup do calendário/relógio coerente com o
+ * app escuro e a paleta da marca.
+ */
+const calendarioTheme = createTheme({
+  palette: {
+    mode: 'dark',
+    primary: { main: '#A63F65' },
+    background: { paper: '#2E3D4D', default: '#263240' },
+    text: { primary: '#F2F2F2', secondary: '#B0B8C0' },
+  },
+})
+
+/** Estilos dos pickers para igualar ao FormInput:
+ *  fundo escuro preenchido, sem borda, cantos rounded-md,
+ *  anel de foco rosa no inset (= focus:ring-2 focus:ring-inset focus:ring-primary).
+ */
+const pickerTextFieldSx = {
+  width: '100%',
+  '& .MuiOutlinedInput-root': {
+    backgroundColor: 'rgba(38,50,64,0.7)',
+    borderRadius: '0.375rem',
+    fontSize: '0.875rem',
+    color: '#F2F2F2',
+  },
+  '& .MuiOutlinedInput-notchedOutline': {
+    border: 'none',
+  },
+  '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': {
+    border: 'none',
+  },
+  '& .MuiOutlinedInput-root.Mui-focused': {
+    boxShadow: 'inset 0 0 0 2px #A63F65',
+  },
+  '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+    border: 'none',
+  },
+  '& .MuiInputBase-input': {
+    padding: '0.625rem 0.75rem',
+    color: '#F2F2F2',
+  },
+  '& .MuiIconButton-root': {
+    color: '#B0B8C0',
+  },
 }
 
-/** Converte ISO 8601 UTC (Instant) para "YYYY-MM-DDTHH:mm" (input datetime-local) */
-function instantParaLocal(iso: string): string {
-  const d = new Date(iso)
-  const yyyy = String(d.getFullYear())
-  const mm = String(d.getMonth() + 1).padStart(2, '0')
-  const dd = String(d.getDate()).padStart(2, '0')
-  const hh = String(d.getHours()).padStart(2, '0')
-  const mi = String(d.getMinutes()).padStart(2, '0')
-  return `${yyyy}-${mm}-${dd}T${hh}:${mi}`
+/** Variante com anel vermelho de erro — mesclado ao base quando há erro no campo */
+const pickerTextFieldSxError = {
+  ...pickerTextFieldSx,
+  '& .MuiOutlinedInput-root': {
+    ...(pickerTextFieldSx['& .MuiOutlinedInput-root'] as object),
+    boxShadow: 'inset 0 0 0 2px #BF3F3F',
+  },
+  '& .MuiOutlinedInput-root.Mui-focused': {
+    boxShadow: 'inset 0 0 0 2px #BF3F3F',
+  },
 }
 
 export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
@@ -55,11 +117,11 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
   const [titulo, setTitulo] = useState(initialData?.titulo ?? '')
   const [descricao, setDescricao] = useState(initialData?.descricao ?? '')
   const [tipo, setTipo] = useState(initialData?.tipo ?? 'SESSAO')
-  const [dataInicio, setDataInicio] = useState(
-    initialData?.dataInicio ? instantParaLocal(initialData.dataInicio) : ''
+  const [dataInicio, setDataInicio] = useState<Date | null>(
+    initialData?.dataInicio ? new Date(initialData.dataInicio) : null
   )
-  const [dataFim, setDataFim] = useState(
-    initialData?.dataFim ? instantParaLocal(initialData.dataFim) : ''
+  const [dataFim, setDataFim] = useState<Date | null>(
+    initialData?.dataFim ? new Date(initialData.dataFim) : null
   )
   const [diaInteiro, setDiaInteiro] = useState(initialData?.diaInteiro ?? false)
   const [local, setLocal] = useState(initialData?.local ?? '')
@@ -71,12 +133,15 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
+  const dataInicioStr = dataInicio ? dateParaLocal(dataInicio) : ''
+  const dataFimStr = dataFim ? dateParaLocal(dataFim) : ''
+
   const parsed = eventoSchema.safeParse({
     titulo: titulo.trim(),
     descricao: descricao.trim() || null,
     tipo,
-    dataInicio,
-    dataFim: diaInteiro ? null : dataFim || null,
+    dataInicio: dataInicioStr,
+    dataFim: diaInteiro ? null : dataFimStr || null,
     diaInteiro,
     local: local.trim() || null,
   })
@@ -91,12 +156,15 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
+    const inicioFinal = diaInteiro && dataInicio ? inicioDodia(dataInicio) : dataInicio
+    const fimFinal = diaInteiro ? null : dataFim
+
     const values = {
       titulo: titulo.trim(),
       descricao: descricao.trim() || null,
       tipo,
-      dataInicio,
-      dataFim: diaInteiro ? null : dataFim || null,
+      dataInicio: inicioFinal ? dateParaLocal(inicioFinal) : '',
+      dataFim: fimFinal ? dateParaLocal(fimFinal) : null,
       diaInteiro,
       local: local.trim() || null,
     }
@@ -114,8 +182,8 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
     const payload = {
       ...values,
       tipo: values.tipo as (typeof TIPO_EVENTO_OPCOES)[number]['value'],
-      dataInicio: localParaInstant(values.dataInicio),
-      dataFim: values.dataFim ? localParaInstant(values.dataFim) : null,
+      dataInicio: inicioFinal ? inicioFinal.toISOString() : '',
+      dataFim: fimFinal ? fimFinal.toISOString() : null,
       gestaoId: null,
     }
 
@@ -132,6 +200,9 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
       setGlobalError(gErr)
     }
   }
+
+  const erroInicio = serverErrors.dataInicio ?? clientErrorFor('dataInicio')
+  const erroFim = serverErrors.dataFim ?? clientErrorFor('dataFim')
 
   return (
     <form
@@ -216,61 +287,70 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
         Evento de dia inteiro
       </label>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="dataInicio"
-            className="text-sm font-medium text-text-primary"
-          >
-            Data e hora de início <span className="text-error">*</span>
-          </label>
-          <input
-            id="dataInicio"
-            type="datetime-local"
-            name="dataInicio"
-            required
-            aria-required="true"
-            value={dataInicio}
-            onChange={e => {
-              setDataInicio(e.target.value)
-              setTouched(prev => ({ ...prev, dataInicio: true }))
-            }}
-            className="rounded-lg border border-white/10 bg-background px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
-          />
-          {(serverErrors.dataInicio ?? clientErrorFor('dataInicio')) && (
-            <p className="text-xs text-error">
-              {serverErrors.dataInicio ?? clientErrorFor('dataInicio')}
-            </p>
-          )}
-        </div>
+      {/* Campos de data/hora — tema escuro MUI isolado a este bloco */}
+      <ThemeProvider theme={calendarioTheme}>
+        <LocalizationProvider
+          dateAdapter={AdapterDateFns}
+          adapterLocale={ptBR}
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label className="block text-sm font-medium text-text-secondary">
+                {diaInteiro ? 'Data' : 'Data e hora de início'}{' '}
+                <span className="text-error">*</span>
+              </label>
+              {diaInteiro ? (
+                <DatePicker
+                  value={dataInicio}
+                  onChange={val => {
+                    setDataInicio(val)
+                    setTouched(prev => ({ ...prev, dataInicio: true }))
+                  }}
+                  format="dd/MM/yyyy"
+                  slotProps={{
+                    textField: { sx: erroInicio ? pickerTextFieldSxError : pickerTextFieldSx },
+                  }}
+                />
+              ) : (
+                <DateTimePicker
+                  value={dataInicio}
+                  onChange={val => {
+                    setDataInicio(val)
+                    setTouched(prev => ({ ...prev, dataInicio: true }))
+                  }}
+                  ampm={false}
+                  format="dd/MM/yyyy HH:mm"
+                  slotProps={{
+                    textField: { sx: erroInicio ? pickerTextFieldSxError : pickerTextFieldSx },
+                  }}
+                />
+              )}
+              {erroInicio && <p className="text-xs text-error">{erroInicio}</p>}
+            </div>
 
-        {!diaInteiro && (
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="dataFim"
-              className="text-sm font-medium text-text-primary"
-            >
-              Data e hora de término (opcional)
-            </label>
-            <input
-              id="dataFim"
-              type="datetime-local"
-              name="dataFim"
-              value={dataFim}
-              onChange={e => {
-                setDataFim(e.target.value)
-                setTouched(prev => ({ ...prev, dataFim: true }))
-              }}
-              className="rounded-lg border border-white/10 bg-background px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
-            />
-            {(serverErrors.dataFim ?? clientErrorFor('dataFim')) && (
-              <p className="text-xs text-error">
-                {serverErrors.dataFim ?? clientErrorFor('dataFim')}
-              </p>
+            {!diaInteiro && (
+              <div className="flex flex-col gap-1.5">
+                <label className="block text-sm font-medium text-text-secondary">
+                  Data e hora de término (opcional)
+                </label>
+                <DateTimePicker
+                  value={dataFim}
+                  onChange={val => {
+                    setDataFim(val)
+                    setTouched(prev => ({ ...prev, dataFim: true }))
+                  }}
+                  ampm={false}
+                  format="dd/MM/yyyy HH:mm"
+                  slotProps={{
+                    textField: { sx: erroFim ? pickerTextFieldSxError : pickerTextFieldSx },
+                  }}
+                />
+                {erroFim && <p className="text-xs text-error">{erroFim}</p>}
+              </div>
             )}
           </div>
-        )}
-      </div>
+        </LocalizationProvider>
+      </ThemeProvider>
 
       <FormInput
         label="Local (opcional)"
