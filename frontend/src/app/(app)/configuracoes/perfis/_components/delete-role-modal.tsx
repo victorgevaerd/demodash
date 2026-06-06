@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { FormAlert } from '@/components/ui/alert'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapRoleError } from '@/lib/api/error-mapper'
 import { applyActionResult } from '@/lib/api/form-result'
@@ -56,14 +57,7 @@ export function DeleteRoleModal({ roleId, roleName, onClose, onSuccess }: Readon
           <strong className="text-text-primary">&quot;{roleName}&quot;</strong>?
         </p>
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-4 rounded-lg bg-error/10 p-3 text-sm text-error"
-          >
-            {error}
-          </div>
-        )}
+        {error && <FormAlert className="mb-4">{error}</FormAlert>}
 
         <label className="mb-4 flex cursor-pointer items-center gap-3 text-sm text-text-secondary">
           <input

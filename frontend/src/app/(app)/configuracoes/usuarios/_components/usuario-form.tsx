@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { z } from 'zod'
 
+import { FormAlert } from '@/components/ui/alert'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
@@ -166,14 +167,7 @@ export function UsuarioForm({ roles, isSuperuser, callerPodeAtribuirRole }: Read
       }}
       className="space-y-5"
     >
-      {globalError && (
-        <div
-          role="alert"
-          className="rounded-lg bg-error/10 p-3 text-sm text-error"
-        >
-          {globalError}
-        </div>
-      )}
+      {globalError && <FormAlert>{globalError}</FormAlert>}
 
       <div className="grid gap-5 md:grid-cols-2">
         <FormInput

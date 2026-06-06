@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { z } from 'zod'
 
+import { FormAlert } from '@/components/ui/alert'
 import { FormInput } from '@/components/ui/form-input'
 import { FormTextarea } from '@/components/ui/form-textarea'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -149,14 +150,7 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
       }}
       className="space-y-6"
     >
-      {globalError && (
-        <div
-          role="alert"
-          className="rounded-lg bg-error/10 p-3 text-sm text-error"
-        >
-          {globalError}
-        </div>
-      )}
+      {globalError && <FormAlert>{globalError}</FormAlert>}
 
       <FormInput
         label="Nome"

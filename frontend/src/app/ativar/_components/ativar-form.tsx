@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { z } from 'zod'
 
+import { FormAlert } from '@/components/ui/alert'
 import { FormInput } from '@/components/ui/form-input'
 import { PasswordStrengthIndicator } from '@/components/ui/password-strength-indicator'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -112,15 +113,7 @@ export function AtivarForm({ token }: Readonly<Props>) {
       className="space-y-4"
       noValidate
     >
-      {globalError && (
-        <div
-          role="alert"
-          aria-live="assertive"
-          className="rounded-lg bg-error/10 p-3 text-sm text-error"
-        >
-          {globalError}
-        </div>
-      )}
+      {globalError && <FormAlert>{globalError}</FormAlert>}
 
       <div>
         <FormInput
