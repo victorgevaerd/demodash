@@ -26,7 +26,7 @@ export function ResetarSenhaButton({ username }: Readonly<Props>) {
           void handleClick()
         }}
         disabled={loading}
-        className="text-xs text-brand-primary hover:underline disabled:opacity-50"
+        className="text-xs text-action-primary hover:underline disabled:opacity-50"
       >
         {loading ? 'Enviando...' : 'Resetar senha'}
       </button>

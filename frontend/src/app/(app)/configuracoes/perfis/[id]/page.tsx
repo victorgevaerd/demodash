@@ -76,7 +76,7 @@ export default async function PerfilDetailPage({
                 </span>
               )}
               {role.padrao && (
-                <span className="rounded bg-brand-primary/20 px-1.5 py-0.5 text-xs text-brand-primary">
+                <span className="rounded bg-action-primary/20 px-1.5 py-0.5 text-xs text-action-primary">
                   Padrão
                 </span>
               )}

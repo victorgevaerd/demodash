@@ -44,7 +44,7 @@ export default async function ResetarSenhaPage({ searchParams }: Props) {
             </p>
             <Link
               href="/login"
-              className="mt-4 inline-block text-sm text-brand-primary hover:underline"
+              className="mt-4 inline-block text-sm text-action-primary hover:underline"
             >
               Voltar ao login
             </Link>

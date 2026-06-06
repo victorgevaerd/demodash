@@ -200,7 +200,7 @@ export function ResetarSenhaForm({ token }: Readonly<Props>) {
         Não esperava este email?{' '}
         <Link
           href="/login"
-          className="text-brand-primary hover:underline"
+          className="text-action-primary hover:underline"
         >
           Voltar ao login
         </Link>

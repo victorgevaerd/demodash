@@ -21,7 +21,7 @@ const config: Config = {
         'text-primary': '#F2F2F2',
         'text-secondary': '#B0B8C0',
 
-        primary: '#A63F65',
+        primary: '#3FA697',
         secondary: '#6B72A6',
         error: '#BF3F3F',
         'action-primary': '#3FA697',

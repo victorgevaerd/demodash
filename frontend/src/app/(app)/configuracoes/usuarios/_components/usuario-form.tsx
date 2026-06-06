@@ -265,7 +265,7 @@ export function UsuarioForm({ roles, isSuperuser, callerPodeAtribuirRole }: Read
             Nenhum perfil disponível.{' '}
             <Link
               href="/configuracoes/perfis/novo"
-              className="text-brand-primary hover:underline"
+              className="text-action-primary hover:underline"
             >
               Criar perfil
             </Link>

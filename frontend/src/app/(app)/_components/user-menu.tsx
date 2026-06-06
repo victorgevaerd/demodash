@@ -32,7 +32,7 @@ export function UserMenu({ me }: Readonly<Props>) {
       className="relative"
     >
       <summary
-        className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full bg-surface text-text-secondary transition-all duration-200 hover:bg-brand-primary/20 hover:text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary focus:ring-offset-2 focus:ring-offset-background"
+        className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full bg-surface text-text-secondary transition-all duration-200 hover:bg-action-primary/20 hover:text-text-primary focus:outline-none focus:ring-2 focus:ring-action-primary focus:ring-offset-2 focus:ring-offset-background"
         aria-label="Abrir menu do usuário"
       >
         <span className="font-semibold">N</span>

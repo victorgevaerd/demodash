@@ -70,7 +70,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
         </div>
 
         {isSelf && (
-          <div className="mb-4 flex items-center gap-2 rounded-lg border border-brand-primary/30 bg-brand-primary/10 px-4 py-3 text-sm text-brand-primary">
+          <div className="mb-4 flex items-center gap-2 rounded-lg border border-action-primary/30 bg-action-primary/10 px-4 py-3 text-sm text-action-primary">
             <PersonOutlineOutlined fontSize="small" />
             Este é o seu perfil
           </div>
