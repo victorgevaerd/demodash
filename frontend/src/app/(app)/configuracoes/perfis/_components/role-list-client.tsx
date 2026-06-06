@@ -1,5 +1,8 @@
 'use client'
 
+import { useState } from 'react'
+
+import { Pagination } from '@/components/ui/pagination'
 import { SkeletonList } from '@/components/ui/skeleton'
 import type { MeData } from '@/utils/auth'
 
@@ -9,7 +12,8 @@ import { RoleList } from './role-list'
 type Props = { me: MeData }
 
 export function RoleListClient({ me }: Readonly<Props>) {
-  const { roles, isLoading, error, mutate } = useRoles()
+  const [page, setPage] = useState(0)
+  const { roles, totalPages, isLoading, error, mutate } = useRoles(page)
 
   if (isLoading) {
     return <SkeletonList />
@@ -35,12 +39,24 @@ export function RoleListClient({ me }: Readonly<Props>) {
   }
 
   return (
-    <RoleList
-      roles={roles}
-      me={me}
-      onMutate={() => {
-        void mutate()
-      }}
-    />
+    <div className="space-y-4">
+      <RoleList
+        roles={roles}
+        me={me}
+        onMutate={() => {
+          void mutate()
+        }}
+      />
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPrev={() => {
+          setPage(p => p - 1)
+        }}
+        onNext={() => {
+          setPage(p => p + 1)
+        }}
+      />
+    </div>
   )
 }

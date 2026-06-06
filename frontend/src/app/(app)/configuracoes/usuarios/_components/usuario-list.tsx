@@ -4,6 +4,7 @@ import PersonAddOutlined from '@mui/icons-material/PersonAddOutlined'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { Pagination } from '@/components/ui/pagination'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
@@ -146,33 +147,16 @@ export function UsuarioListClient({ me }: Readonly<Props>) {
         </>
       )}
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <button
-            type="button"
-            onClick={() => {
-              setPage(p => p - 1)
-            }}
-            disabled={page === 0}
-            className="rounded px-3 py-1 text-sm text-text-secondary hover:text-text-primary disabled:opacity-40"
-          >
-            Anterior
-          </button>
-          <span className="text-sm text-text-secondary">
-            {page + 1} / {totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setPage(p => p + 1)
-            }}
-            disabled={page + 1 >= totalPages}
-            className="rounded px-3 py-1 text-sm text-text-secondary hover:text-text-primary disabled:opacity-40"
-          >
-            Próxima
-          </button>
-        </div>
-      )}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPrev={() => {
+          setPage(p => p - 1)
+        }}
+        onNext={() => {
+          setPage(p => p + 1)
+        }}
+      />
     </div>
   )
 }
