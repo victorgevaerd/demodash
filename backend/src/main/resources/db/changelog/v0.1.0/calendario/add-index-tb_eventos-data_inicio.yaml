@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-index-tb_eventos-data_inicio
+      author: Desenvolvimento
+      changes:
+        - createIndex:
+            indexName: IDX_EVENTOS_DATA_INICIO
+            tableName: TB_EVENTOS
+            columns:
+              - column:
+                  name: DATA_INICIO

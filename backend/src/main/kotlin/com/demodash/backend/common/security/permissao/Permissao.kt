@@ -27,6 +27,10 @@ enum class Permissao(
     ROLE_EDITAR("ROLE:EDITAR", true, "ROLE", "Perfis", "Editar perfis"),
     ROLE_DELETAR("ROLE:DELETAR", true, "ROLE", "Perfis", "Excluir perfis"),
     PERMISSION_LISTAR("PERMISSION:LISTAR", false, "PERMISSION", "Permissões", "Listar permissões"),
+    CALENDARIO_LER("CALENDARIO:LER", false, "CALENDARIO", "Calendário", "Visualizar eventos"),
+    CALENDARIO_CRIAR("CALENDARIO:CRIAR", false, "CALENDARIO", "Calendário", "Criar eventos"),
+    CALENDARIO_EDITAR("CALENDARIO:EDITAR", false, "CALENDARIO", "Calendário", "Editar eventos"),
+    CALENDARIO_DELETAR("CALENDARIO:DELETAR", true, "CALENDARIO", "Calendário", "Excluir eventos"),
     ;
 
     companion object {

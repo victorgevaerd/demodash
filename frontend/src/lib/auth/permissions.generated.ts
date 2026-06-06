@@ -15,6 +15,10 @@ export const Permissions = {
   ROLE_EDITAR: 'ROLE:EDITAR',
   ROLE_DELETAR: 'ROLE:DELETAR',
   PERMISSION_LISTAR: 'PERMISSION:LISTAR',
+  CALENDARIO_LER: 'CALENDARIO:LER',
+  CALENDARIO_CRIAR: 'CALENDARIO:CRIAR',
+  CALENDARIO_EDITAR: 'CALENDARIO:EDITAR',
+  CALENDARIO_DELETAR: 'CALENDARIO:DELETAR',
 } as const
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions]
@@ -32,12 +36,17 @@ export const PermissionModules: Record<Permission, string> = {
   'ROLE:EDITAR': 'ROLE',
   'ROLE:DELETAR': 'ROLE',
   'PERMISSION:LISTAR': 'PERMISSION',
+  'CALENDARIO:LER': 'CALENDARIO',
+  'CALENDARIO:CRIAR': 'CALENDARIO',
+  'CALENDARIO:EDITAR': 'CALENDARIO',
+  'CALENDARIO:DELETAR': 'CALENDARIO',
 }
 
 export const PermissionModuleLabels: Record<string, string> = {
   USUARIO: 'Usuários',
   ROLE: 'Perfis',
   PERMISSION: 'Permissões',
+  CALENDARIO: 'Calendário',
 }
 
 export const PermissionActionLabels: Record<Permission, string> = {
@@ -53,12 +62,17 @@ export const PermissionActionLabels: Record<Permission, string> = {
   'ROLE:EDITAR': 'Editar perfis',
   'ROLE:DELETAR': 'Excluir perfis',
   'PERMISSION:LISTAR': 'Listar permissões',
+  'CALENDARIO:LER': 'Visualizar eventos',
+  'CALENDARIO:CRIAR': 'Criar eventos',
+  'CALENDARIO:EDITAR': 'Editar eventos',
+  'CALENDARIO:DELETAR': 'Excluir eventos',
 }
 
 export const PermissionsByModule: Record<string, readonly Permission[]> = {
   USUARIO: ['USUARIO:CRIAR', 'USUARIO:LISTAR', 'USUARIO:EDITAR', 'USUARIO:DESATIVAR', 'USUARIO:REENVIAR_ATIVACAO', 'USUARIO:RESETAR_SENHA', 'USUARIO:LER_COMPLETO'],
   ROLE: ['ROLE:CRIAR', 'ROLE:LISTAR', 'ROLE:EDITAR', 'ROLE:DELETAR'],
   PERMISSION: ['PERMISSION:LISTAR'],
+  CALENDARIO: ['CALENDARIO:LER', 'CALENDARIO:CRIAR', 'CALENDARIO:EDITAR', 'CALENDARIO:DELETAR'],
 }
 
 export const SystemPermissions: ReadonlySet<Permission> = new Set([
@@ -70,4 +84,5 @@ export const SystemPermissions: ReadonlySet<Permission> = new Set([
   'ROLE:CRIAR',
   'ROLE:EDITAR',
   'ROLE:DELETAR',
+  'CALENDARIO:DELETAR',
 ])
