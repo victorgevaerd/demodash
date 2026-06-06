@@ -13,6 +13,23 @@ import { cn } from '@/lib/utils'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
 
+/**
+ * Determina se uma rota está ativa para fins de destaque no nav.
+ *
+ * Regras:
+ * - href='/' → match exato (evita que '/' case todos os caminhos via startsWith).
+ * - demais hrefs → exact match OU pathname começa com href + '/' (sub-rotas).
+ *
+ * Exemplos:
+ *   isRouteActive('/configuracoes/perfis', '/configuracoes') === true
+ *   isRouteActive('/configuracoes', '/')                     === false
+ *   isRouteActive('/', '/')                                  === true
+ */
+export function isRouteActive(pathname: string, href: string): boolean {
+  if (href === '/') return pathname === '/'
+  return pathname === href || pathname.startsWith(href + '/')
+}
+
 export type NavLinkItem = {
   href: string
   name: string
@@ -77,7 +94,7 @@ type NavLinkItemProps = {
 
 export function NavLinkItem({ href, name, icon: Icon, onLinkClick }: Readonly<NavLinkItemProps>) {
   const pathname = usePathname()
-  const isActive = pathname === href
+  const isActive = isRouteActive(pathname, href)
 
   return (
     <Link
