@@ -43,4 +43,9 @@ interface RoleJpaRepository : JpaRepository<RoleEntity, UUID> {
     fun findAllByIdIn(
         @Param("ids") ids: Set<UUID>,
     ): List<RoleEntity>
+
+    @Query("SELECT r.id FROM RoleEntity r WHERE r.padrao = true")
+    fun findIdsByPadraoTrue(): Set<UUID>
+
+    fun countByPadraoTrue(): Long
 }

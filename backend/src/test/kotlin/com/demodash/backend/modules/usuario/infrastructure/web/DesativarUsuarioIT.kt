@@ -240,7 +240,7 @@ class DesativarUsuarioIT : BaseIntegrationTest() {
                 usuarioFactory.create {
                     it.email.set(ALVO_EMAIL)
                     it.password.set(ALVO_PASSWORD)
-                    it.ativo.set(false)
+                    it.bloqueado.set(true)
                 }
 
             val response =
@@ -269,7 +269,7 @@ class DesativarUsuarioIT : BaseIntegrationTest() {
                 usuarioFactory.create {
                     it.email.set(ALVO_EMAIL)
                     it.password.set(ALVO_PASSWORD)
-                    it.ativo.set(false)
+                    it.bloqueado.set(true)
                 }
 
             val response =
@@ -291,7 +291,7 @@ class DesativarUsuarioIT : BaseIntegrationTest() {
                     it.superuser.set(true)
                     it.email.set(ALVO_EMAIL)
                     it.password.set(ALVO_PASSWORD)
-                    it.ativo.set(false)
+                    it.bloqueado.set(true)
                 }
 
             val response =

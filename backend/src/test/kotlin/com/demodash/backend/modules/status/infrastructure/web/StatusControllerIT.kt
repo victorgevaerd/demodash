@@ -82,6 +82,12 @@ class StatusControllerIT : BaseIntegrationTest() {
                             assertThat(webserver.timezone).isNull()
                             assertThat(webserver.version).isNull()
                         })
+                        assertThat(body.dependencies.email).isNotNull().satisfies({ email ->
+                            assertThat(email.status).isIn("healthy", "unhealthy")
+                            assertThat(email.provider).isNull()
+                            assertThat(email.smtp).isNull()
+                            assertThat(email.http).isNull()
+                        })
                     })
             }
         }
@@ -150,6 +156,14 @@ class StatusControllerIT : BaseIntegrationTest() {
                             assertThat(webserver.environment?.split(", ")).contains("integration-test")
                             assertThat(webserver.timezone).isEqualTo("UTC")
                             assertThat(webserver.version).isEqualTo("test-version")
+                        })
+                        assertThat(body.dependencies.email).isNotNull().satisfies({ email ->
+                            assertThat(email.status).isIn("healthy", "unhealthy")
+                            assertThat(email.provider).isEqualTo("smtp")
+                            assertThat(email.smtp).isNotNull()
+                            assertThat(email.smtp?.host).isNotBlank()
+                            assertThat(email.smtp?.port).isGreaterThan(0)
+                            assertThat(email.http).isNull()
                         })
                     })
             }

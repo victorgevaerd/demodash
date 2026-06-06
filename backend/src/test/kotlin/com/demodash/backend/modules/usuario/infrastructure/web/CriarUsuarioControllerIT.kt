@@ -26,12 +26,15 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
         private const val ADMIN_PASSWORD = "adminSenha123"
         private const val CALLER_EMAIL = "caller@test.com"
         private const val CALLER_PASSWORD = "callerSenha123"
+        private const val CALLER_COM_ATRIBUIR_EMAIL = "callercomattr@test.com"
+        private const val CALLER_COM_ATRIBUIR_PASSWORD = "callerComAttr123"
         private const val SEM_PERM_EMAIL = "semperm@test.com"
         private const val SEM_PERM_PASSWORD = "semPermSenha123"
     }
 
     private lateinit var adminHeaders: HttpHeaders
     private lateinit var callerHeaders: HttpHeaders
+    private lateinit var callerComAtribuirRoleHeaders: HttpHeaders
     private lateinit var semPermissaoHeaders: HttpHeaders
     private lateinit var roleTesoureiro: Role
 
@@ -44,6 +47,7 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
         }
         adminHeaders = loginAs(ADMIN_EMAIL, ADMIN_PASSWORD)
 
+        // Caller com apenas USUARIO:CRIAR (sem ATRIBUIR_ROLE)
         val permCriar = permissionFactory.create { it.nome.set(Permissao.USUARIO_CRIAR.codigo) }
         val roleComPermissao = roleFactory.create { it.permissions.set(setOf(permCriar)) }
         val callerUsuario =
@@ -53,6 +57,17 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
             }
         usuarioFactory.grantRole(callerUsuario.id, roleComPermissao.id)
         callerHeaders = loginAs(CALLER_EMAIL, CALLER_PASSWORD)
+
+        // Caller com USUARIO:CRIAR + USUARIO:ATRIBUIR_ROLE (mas não superuser)
+        val permAtribuir = permissionFactory.create { it.nome.set(Permissao.USUARIO_ATRIBUIR_ROLE.codigo) }
+        val roleComAtribuir = roleFactory.create { it.permissions.set(setOf(permCriar, permAtribuir)) }
+        val callerComAtribuirUsuario =
+            usuarioFactory.create {
+                it.email.set(CALLER_COM_ATRIBUIR_EMAIL)
+                it.password.set(CALLER_COM_ATRIBUIR_PASSWORD)
+            }
+        usuarioFactory.grantRole(callerComAtribuirUsuario.id, roleComAtribuir.id)
+        callerComAtribuirRoleHeaders = loginAs(CALLER_COM_ATRIBUIR_EMAIL, CALLER_COM_ATRIBUIR_PASSWORD)
 
         usuarioFactory.create {
             it.email.set(SEM_PERM_EMAIL)
@@ -245,8 +260,8 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("201: Não-superuser pode atribuir role de sistema")
-        fun `nao superuser pode atribuir role sistema`() {
+        @DisplayName("201: Caller com ATRIBUIR_ROLE pode atribuir role de sistema")
+        fun `caller com atribuir role pode atribuir role sistema`() {
             val roleSistema = roleFactory.create { it.sistema.set(true) }
 
             val response =
@@ -260,7 +275,7 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
                             idDeMolay = "DM0003",
                             roleIds = setOf(roleSistema.id),
                         ),
-                        callerHeaders,
+                        callerComAtribuirRoleHeaders,
                     ),
                     UsuarioResponse::class.java,
                 )
@@ -270,7 +285,7 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("403: Não-superuser não pode atribuir role com permission-sistema")
+        @DisplayName("403: Caller com ATRIBUIR_ROLE não pode atribuir role com permission-sistema")
         fun `nao superuser nao pode atribuir role com permission sistema`() {
             val permSistema = permissionFactory.create { it.sistema.set(true) }
             val roleComPermSistema = roleFactory.create { it.permissions.set(setOf(permSistema)) }
@@ -286,13 +301,41 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
                             idDeMolay = "DM0004",
                             roleIds = setOf(roleComPermSistema.id),
                         ),
-                        callerHeaders,
+                        callerComAtribuirRoleHeaders,
                     ),
                     ApiErrorResponse::class.java,
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
             assertThat(response.body!!.errorCode).isEqualTo("PERMISSAO_SISTEMA_REQUER_ADMIN")
+        }
+
+        @Test
+        @DisplayName("201: Caller sem ATRIBUIR_ROLE recebe roles padrão (payload ignorado)")
+        fun `caller sem atribuir role recebe roles padrao`() {
+            val permSistema = permissionFactory.create { it.sistema.set(true) }
+            val roleComPermSistema = roleFactory.create { it.permissions.set(setOf(permSistema)) }
+
+            // Caller tem apenas USUARIO:CRIAR; payload com role-sistema é ignorado pelo backend
+            val response =
+                restTemplate.exchange(
+                    BASE_URL,
+                    HttpMethod.POST,
+                    HttpEntity(
+                        criarRequest(
+                            username = "membropadsem",
+                            email = "membropadsem@test.com",
+                            idDeMolay = "DM0099",
+                            roleIds = setOf(roleComPermSistema.id),
+                        ),
+                        callerHeaders,
+                    ),
+                    UsuarioResponse::class.java,
+                )
+
+            // Backend usa roles default em vez do payload → criação bem-sucedida
+            assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
+            assertThat(response.body!!.ativo).isFalse()
         }
 
         @Test

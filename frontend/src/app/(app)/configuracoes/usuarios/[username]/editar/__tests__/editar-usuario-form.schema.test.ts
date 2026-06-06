@@ -1,4 +1,4 @@
-import type { ZodError } from 'zod'
+import type { z } from 'zod'
 
 import { editarUsuarioSchema as schema } from '../_components/editar-usuario-form.schema'
 
@@ -10,7 +10,7 @@ const valid = {
   dataElevacao: null,
 }
 
-function firstIssue(error: ZodError, campo: string) {
+function firstIssue(error: z.ZodError, campo: string) {
   return error.issues.find(i => i.path[0] === campo)?.message
 }
 

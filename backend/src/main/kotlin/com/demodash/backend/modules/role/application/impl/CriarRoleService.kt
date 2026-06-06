@@ -2,6 +2,7 @@ package com.demodash.backend.modules.role.application.impl
 
 import com.demodash.backend.modules.role.application.port.CriarRoleUseCase
 import com.demodash.backend.modules.role.domain.exception.RoleNomeDuplicadoException
+import com.demodash.backend.modules.role.domain.exception.RolePadraoComPermissaoSistemaException
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
 import com.demodash.backend.modules.role.domain.model.Role
 import com.demodash.backend.modules.role.domain.port.RoleRepository
@@ -32,6 +33,12 @@ class CriarRoleService(
         }
 
         val permissions = permissionResolver.resolve(command.permissionIds, superuser)
+
+        // Perfil padrão não pode conter permissões sistema
+        if (command.padrao && permissions.any { it.sistema }) {
+            throw RolePadraoComPermissaoSistemaException()
+        }
+
         val now = Instant.now(clock)
 
         val role =
@@ -39,6 +46,7 @@ class CriarRoleService(
                 nome = nomeNormalizado,
                 descricao = command.descricao,
                 sistema = command.sistema,
+                padrao = command.padrao,
                 permissions = permissions.toSet(),
                 createdAt = now,
                 updatedAt = now,

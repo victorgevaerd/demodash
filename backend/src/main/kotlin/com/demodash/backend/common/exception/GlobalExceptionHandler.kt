@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.mail.MailException
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException
 import org.springframework.security.authentication.BadCredentialsException
@@ -137,6 +138,35 @@ class GlobalExceptionHandler(
                 userAction = "Você não tem as permissões necessárias para esta operação.",
             )
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse)
+    }
+
+    /**
+     * Captura falhas síncronas de envio SMTP (SmtpEmailSender).
+     * Usada em flows onde o email é parte crítica do fluxo (ex: reenviar ativação, reset de senha).
+     */
+    @ExceptionHandler(MailException::class)
+    fun handleMailException(ex: MailException): ResponseEntity<ApiErrorResponse> {
+        if (log.isErrorEnabled) log.error("Falha no envio de email [${ex.javaClass.simpleName}]: ${ex.message}", ex)
+
+        val isProd = env.acceptsProfiles(Profiles.of("prod"))
+        val message =
+            if (isProd) {
+                "Falha no envio de email."
+            } else {
+                "Falha no envio de email [${ex.javaClass.simpleName}]: ${ex.message}"
+            }
+
+        val status = HttpStatus.SERVICE_UNAVAILABLE
+        val errorResponse =
+            ApiErrorResponse(
+                status = status,
+                errorCode = "EMAIL_ENVIO_FALHOU",
+                message = message,
+                userAction =
+                    "O serviço de email está temporariamente indisponível. " +
+                        "Por favor, tente novamente em alguns minutos.",
+            )
+        return ResponseEntity.status(status).body(errorResponse)
     }
 
     /**

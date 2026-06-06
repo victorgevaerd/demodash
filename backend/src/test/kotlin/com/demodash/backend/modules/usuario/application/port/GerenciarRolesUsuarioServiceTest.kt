@@ -1,6 +1,7 @@
 package com.demodash.backend.modules.usuario.application.port
 
 import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
+import com.demodash.backend.modules.role.domain.exception.AutoAtribuicaoRoleException
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import com.demodash.backend.modules.usuario.application.impl.GerenciarRolesUsuarioService
 import com.demodash.backend.modules.usuario.application.port.AtribuirRoleUseCase
@@ -10,6 +11,7 @@ import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
@@ -45,7 +47,8 @@ class GerenciarRolesUsuarioServiceTest {
             email = usuarioEmail,
             passwordHash = "hash",
             superuser = false,
-            ativo = true,
+            bloqueado = false,
+            pendenteAtivacao = false,
             deveAlterarSenha = false,
             roleIds = emptySet(),
             createdAt = Instant.now(),
@@ -70,7 +73,7 @@ class GerenciarRolesUsuarioServiceTest {
         whenever(usuarioRepository.findOneByUsername(usuarioUsername)).thenReturn(usuario)
         whenever(atribuirRoleService.atribuirRoles(usuario.id, setOf(roleId))).thenReturn(true)
 
-        service.atualizarRoles(usuarioUsername, setOf(roleId), callerSuperuser = false)
+        service.atualizarRoles(usuarioUsername, setOf(roleId), callerSuperuser = false, callerId = UUID.randomUUID())
 
         verify(sessionInvalidacaoService).invalidarSessoesDosUsuarios(listOf(usuarioEmail))
     }
@@ -81,8 +84,32 @@ class GerenciarRolesUsuarioServiceTest {
         whenever(usuarioRepository.findOneByUsername(usuarioUsername)).thenReturn(usuario)
         whenever(atribuirRoleService.atribuirRoles(usuario.id, setOf(roleId))).thenReturn(false)
 
-        service.atualizarRoles(usuarioUsername, setOf(roleId), callerSuperuser = false)
+        service.atualizarRoles(usuarioUsername, setOf(roleId), callerSuperuser = false, callerId = UUID.randomUUID())
 
         verify(sessionInvalidacaoService, never()).invalidarSessoesDosUsuarios(org.mockito.kotlin.any())
+    }
+
+    @Test
+    @DisplayName("Lança AutoAtribuicaoRoleException quando caller tenta alterar os próprios perfis")
+    fun `lanca excecao quando caller altera os proprios perfis`() {
+        val callerId = usuario.id
+        val novoRoleId = UUID.randomUUID()
+        // usuario.roleIds = emptySet(), novoRoleId != emptySet → há mudança → bloqueia
+        whenever(usuarioRepository.findOneByUsername(usuarioUsername)).thenReturn(usuario)
+
+        assertThrows<AutoAtribuicaoRoleException> {
+            service.atualizarRoles(usuarioUsername, setOf(novoRoleId), callerSuperuser = false, callerId = callerId)
+        }
+    }
+
+    @Test
+    @DisplayName("Não lança exceção quando caller é o alvo mas o conjunto de roles não muda")
+    fun `nao lanca excecao quando caller e o alvo e os roles nao mudam`() {
+        val callerId = usuario.id
+        // usuario.roleIds = emptySet(), novoConjunto = emptySet → sem mudança → permitido
+        whenever(usuarioRepository.findOneByUsername(usuarioUsername)).thenReturn(usuario)
+        whenever(atribuirRoleService.atribuirRoles(usuario.id, emptySet())).thenReturn(false)
+
+        service.atualizarRoles(usuarioUsername, emptySet(), callerSuperuser = false, callerId = callerId)
     }
 }

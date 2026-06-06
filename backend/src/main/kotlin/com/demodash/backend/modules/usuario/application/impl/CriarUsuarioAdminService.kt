@@ -24,7 +24,8 @@ class CriarUsuarioAdminService(
                 passwordHash = passwordHash,
                 clock = clock,
                 superuser = true,
-                ativo = true,
+                bloqueado = false,
+                pendenteAtivacao = false,
                 deveAlterarSenha = true,
             )
         return usuarioRepository.save(admin)

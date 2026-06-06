@@ -38,7 +38,8 @@ class UsuarioAcessoExpressaoTest {
             usuarioEmail = "test@test.com",
             passwordHash = "hash",
             superuser = false,
-            ativo = true,
+            bloqueado = false,
+            pendenteAtivacao = false,
             deveAlterarSenha = false,
             grantedAuthorities = emptyList(),
         )

@@ -147,6 +147,8 @@ class SecurityConfig(
                     .permitAll()
                     .requestMatchers("/v1/health/**")
                     .permitAll()
+                    .requestMatchers("/healthz")
+                    .permitAll()
                     .requestMatchers("/v1/public/**")
                     .permitAll()
                     .anyRequest()

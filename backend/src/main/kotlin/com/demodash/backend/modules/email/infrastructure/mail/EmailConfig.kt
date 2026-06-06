@@ -6,40 +6,60 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.mail.javamail.JavaMailSender
-import org.springframework.mail.javamail.JavaMailSenderImpl
+import org.springframework.http.client.SimpleClientHttpRequestFactory
+import org.springframework.web.client.RestClient
+import java.time.Duration
 
 @Configuration
 class EmailConfig {
     @Bean
     @ConditionalOnProperty(prefix = "app.mail", name = ["enabled"], havingValue = "true")
-    fun javaMailSender(mailProperties: MailProperties): JavaMailSender {
-        val sender = JavaMailSenderImpl()
-        sender.host = mailProperties.smtp.host
-        sender.port = mailProperties.smtp.port
-        mailProperties.smtp.username
-            .takeIf { it.isNotBlank() }
-            ?.let { sender.username = it }
-        mailProperties.smtp.password
-            .takeIf { it.isNotBlank() }
-            ?.let { sender.password = it }
-        if (mailProperties.smtp.ssl) sender.protocol = "smtps"
-        sender.javaMailProperties.apply {
-            put("mail.smtp.auth", mailProperties.smtp.auth.toString())
-            put("mail.smtp.starttls.enable", mailProperties.smtp.starttls.toString())
-            put("mail.smtp.ssl.enable", mailProperties.smtp.ssl.toString())
-        }
-        return sender
-    }
-
-    @Bean
-    @ConditionalOnProperty(prefix = "app.mail", name = ["enabled"], havingValue = "true")
-    fun smtpEmailSender(
-        javaMailSender: JavaMailSender,
+    fun emailSender(
         mailProperties: MailProperties,
-    ): EmailSender = SmtpEmailSender(javaMailSender, mailProperties)
+        javaMailSenderFactory: JavaMailSenderFactory,
+    ): EmailSender =
+        when (mailProperties.provider) {
+            MailProperties.Provider.SMTP ->
+                SmtpEmailSender(
+                    javaMailSenderFactory.build(
+                        connectionMs = EmailTimeouts.CONNECTION_MS,
+                        readMs = EmailTimeouts.READ_MS,
+                        writeMs = EmailTimeouts.WRITE_MS,
+                    ),
+                    mailProperties,
+                )
+            MailProperties.Provider.RESEND ->
+                ResendHttpEmailSender(mailProperties, buildResendRestClient(mailProperties))
+            MailProperties.Provider.SMTP_WITH_HTTP_FALLBACK ->
+                SmtpWithFallbackEmailSender(
+                    SmtpEmailSender(
+                        javaMailSenderFactory.build(
+                            connectionMs = EmailTimeouts.CONNECTION_MS,
+                            readMs = EmailTimeouts.READ_MS,
+                            writeMs = EmailTimeouts.WRITE_MS,
+                        ),
+                        mailProperties,
+                    ),
+                    ResendHttpEmailSender(mailProperties, buildResendRestClient(mailProperties)),
+                )
+            MailProperties.Provider.LOG -> LogEmailSender()
+        }
 
     @Bean
     @ConditionalOnMissingBean(EmailSender::class)
     fun logEmailSender(): EmailSender = LogEmailSender()
+
+    private fun buildResendRestClient(mailProperties: MailProperties): RestClient {
+        val factory =
+            SimpleClientHttpRequestFactory().apply {
+                setConnectTimeout(Duration.ofMillis(EmailTimeouts.CONNECTION_MS.toLong()))
+                setReadTimeout(Duration.ofMillis(EmailTimeouts.READ_MS.toLong()))
+            }
+        return RestClient
+            .builder()
+            .requestFactory(factory)
+            .baseUrl(mailProperties.resend.endpoint)
+            .defaultHeader("Authorization", "Bearer ${mailProperties.resend.apiKey}")
+            .build()
+    }
 }

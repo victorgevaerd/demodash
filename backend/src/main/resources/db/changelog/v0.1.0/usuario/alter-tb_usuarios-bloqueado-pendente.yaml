@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-tb_usuarios-add-bloqueado-pendente
+      author: Desenvolvimento
+      changes:
+        - addColumn:
+            schemaName: demodash
+            tableName: TB_USUARIOS
+            columns:
+              - column:
+                  name: ST_BLOQUEADO
+                  type: boolean
+                  remarks: Indica que a conta foi suspensa por um administrador (PATCH /desativar).
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ST_PENDENTE_ATIVACAO
+                  type: boolean
+                  remarks: Indica que a conta foi criada pelo admin mas o usuário ainda não completou o setup inicial.
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+      # Backfill e CHECK constraint ficam em arquivo separado (alter-tb_usuarios-bloqueado-pendente-backfill.yaml),
+      # incluído após changelog-v0.1.0-ativacao.yaml pois depende de TB_TOKENS_ATIVACAO já existir.

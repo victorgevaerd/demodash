@@ -14,5 +14,6 @@ interface EditarRoleUseCase {
         val nome: String,
         val descricao: String?,
         val permissionIds: Set<UUID>,
+        val padrao: Boolean = false,
     )
 }

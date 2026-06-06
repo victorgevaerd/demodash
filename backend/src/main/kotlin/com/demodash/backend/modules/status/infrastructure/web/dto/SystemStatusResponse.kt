@@ -11,6 +11,29 @@ data class SystemStatusResponse(
 data class DependenciesResponse(
     val database: DatabaseResponse,
     val webserver: WebserverResponse,
+    val email: EmailResponse,
+)
+
+data class EmailResponse(
+    val status: String,
+    @get:SensitiveField(superuserOnly = true)
+    val provider: String?,
+    @get:SensitiveField(superuserOnly = true)
+    val smtp: EmailSmtpStatusResponse?,
+    @get:SensitiveField(superuserOnly = true)
+    val http: EmailHttpStatusResponse?,
+)
+
+data class EmailSmtpStatusResponse(
+    val status: String?,
+    val host: String?,
+    val port: Int?,
+    val latencia: Double?,
+)
+
+data class EmailHttpStatusResponse(
+    val status: String?,
+    val endpoint: String?,
 )
 
 data class DatabaseResponse(

@@ -3,7 +3,6 @@ package com.demodash.backend.modules.reset_senha.application.impl
 import com.demodash.backend.modules.email.domain.port.EmailSender
 import com.demodash.backend.modules.reset_senha.application.port.SolicitarResetSenhaUseCase
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
-import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionSynchronization
@@ -17,8 +16,6 @@ class SolicitarResetSenhaService(
     private val montarEmailResetSenhaService: MontarEmailResetSenhaService,
     private val emailSender: EmailSender,
 ) : SolicitarResetSenhaUseCase {
-    private val log = LoggerFactory.getLogger(SolicitarResetSenhaService::class.java)
-
     // Resposta sempre 204: não expõe ao admin se o usuário existe ou está ativo.
     override fun execute(username: String) {
         // findByUsername retorna null (em vez de lançar) para evitar que a exceção da camada
@@ -37,12 +34,8 @@ class SolicitarResetSenhaService(
 
         TransactionSynchronizationManager.registerSynchronization(
             object : TransactionSynchronization {
-                override fun afterCommit() {
-                    try {
-                        emailSender.send(email)
-                    } catch (e: Exception) {
-                        log.warn("Falha ao enviar email de reset de senha para usuário $username: ${e.message}", e)
-                    }
+                override fun beforeCommit(readOnly: Boolean) {
+                    emailSender.send(email)
                 }
             },
         )
