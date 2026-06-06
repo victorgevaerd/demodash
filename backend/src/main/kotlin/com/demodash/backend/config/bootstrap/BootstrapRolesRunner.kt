@@ -77,6 +77,10 @@ class BootstrapRolesRunner(
 
         val now = Instant.now(clock)
         sementes.forEach { seed ->
+            if (roleRepository.existsByNomeIgnoreCase(seed.nome)) {
+                log.warn("BootstrapRolesRunner: role '${seed.nome}' já existe — semente ignorada.")
+                return@forEach
+            }
             val role =
                 Role.create(
                     nome = seed.nome,
