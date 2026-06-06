@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-tb_roles-add-padrao
+      author: Desenvolvimento
+      changes:
+        - addColumn:
+            tableName: TB_ROLES
+            columns:
+              - column:
+                  name: PADRAO
+                  type: boolean
+                  remarks: >
+                    Indica se este perfil é atribuído automaticamente a novos usuários.
+                    Deve haver sempre ao menos um perfil com PADRAO=true no sistema.
+                    Perfis padrão não podem conter permissões sistema=true.
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

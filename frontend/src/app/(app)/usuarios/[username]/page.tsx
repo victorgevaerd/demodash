@@ -39,7 +39,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
   const canSeeSensitive =
     me.superuser || hasAuthority(me, Permissions.USUARIO_LER_COMPLETO) || isSelf
   const canEditRoles =
-    (me.superuser || hasAuthority(me, Permissions.USUARIO_EDITAR)) &&
+    (me.superuser || hasAuthority(me, Permissions.USUARIO_ATRIBUIR_ROLE)) &&
     (me.superuser || !usuario.superuser)
 
   return (

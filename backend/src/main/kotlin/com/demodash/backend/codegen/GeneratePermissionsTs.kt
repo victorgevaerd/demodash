@@ -48,11 +48,11 @@ private fun buildContent(): String =
         appendLine("export type Permission = (typeof Permissions)[keyof typeof Permissions]")
         appendLine()
         appendLine("export const PermissionModules: Record<Permission, string> = {")
-        Permissao.entries.forEach { appendLine("  '${it.codigo}': '${it.modulo}',") }
+        Permissao.entries.forEach { appendLine("  '${it.codigo}': '${it.modulo.name}',") }
         appendLine("}")
         appendLine()
         appendLine("export const PermissionModuleLabels: Record<string, string> = {")
-        Permissao.entries.distinctBy { it.modulo }.forEach { appendLine("  ${it.modulo}: '${it.moduloLabel}',") }
+        Permissao.entries.distinctBy { it.modulo }.forEach { appendLine("  ${it.modulo.name}: '${it.modulo.label}',") }
         appendLine("}")
         appendLine()
         appendLine("export const PermissionActionLabels: Record<Permission, string> = {")
@@ -62,7 +62,7 @@ private fun buildContent(): String =
         appendLine("export const PermissionsByModule: Record<string, readonly Permission[]> = {")
         Permissao.entries.groupBy { it.modulo }.forEach { (modulo, permissoes) ->
             val entries = permissoes.joinToString(", ") { "'${it.codigo}'" }
-            appendLine("  $modulo: [$entries],")
+            appendLine("  ${modulo.name}: [$entries],")
         }
         appendLine("}")
         appendLine()

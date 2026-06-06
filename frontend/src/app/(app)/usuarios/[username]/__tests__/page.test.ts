@@ -246,14 +246,17 @@ describe('UsuarioDetailPage', () => {
     expect(StatusMembroBadge).not.toHaveBeenCalled()
   })
 
-  it('não renderiza UsuarioRolesEditor quando caller não-superuser (com USUARIO:EDITAR) visualiza superusuário', async () => {
+  it('não renderiza UsuarioRolesEditor quando caller não-superuser visualiza superusuário (mesmo com USUARIO:ATRIBUIR_ROLE)', async () => {
     jest
       .spyOn(global, 'fetch')
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
         json: () =>
-          Promise.resolve({ ...ME_BASE, authorities: ['USUARIO:LISTAR', 'USUARIO:EDITAR'] }),
+          Promise.resolve({
+            ...ME_BASE,
+            authorities: ['USUARIO:LISTAR', 'USUARIO:ATRIBUIR_ROLE'],
+          }),
       } as never)
       .mockResolvedValueOnce({
         ok: true,
@@ -265,5 +268,29 @@ describe('UsuarioDetailPage', () => {
 
     expect(redirect).not.toHaveBeenCalled()
     expect(UsuarioRolesEditor).not.toHaveBeenCalled()
+  })
+
+  it('não redireciona quando caller tem USUARIO:ATRIBUIR_ROLE e alvo não é superuser', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () =>
+          Promise.resolve({
+            ...ME_BASE,
+            authorities: ['USUARIO:LISTAR', 'USUARIO:ATRIBUIR_ROLE'],
+          }),
+      } as never)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ ...USUARIO_BASE, superuser: false }),
+      } as never)
+
+    await renderPage('alvo')
+
+    expect(redirect).not.toHaveBeenCalled()
+    expect(notFound).not.toHaveBeenCalled()
   })
 })

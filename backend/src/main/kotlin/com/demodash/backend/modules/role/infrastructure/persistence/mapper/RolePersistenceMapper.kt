@@ -22,6 +22,7 @@ interface RolePersistenceMapper {
             nome = domain.nome,
             descricao = domain.descricao,
             sistema = domain.sistema,
+            padrao = domain.padrao,
             permissions = permissions,
             createdAt = domain.createdAt,
             updatedAt = domain.updatedAt,

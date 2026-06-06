@@ -6,6 +6,7 @@ export type RoleResumo = {
   id: string
   nome: string
   sistema: boolean
+  padrao: boolean
 }
 
 export type UsuarioItem = {

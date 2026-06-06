@@ -8,6 +8,7 @@ export type RolePayload = {
   nome: string
   descricao: string | null
   sistema?: boolean
+  padrao?: boolean
   permissionIds: string[]
 }
 
@@ -16,6 +17,7 @@ export type RoleItem = {
   nome: string
   descricao: string | null
   sistema: boolean
+  padrao: boolean
   permissions: PermissionItem[] | null
   created_at: string
   updated_at: string
