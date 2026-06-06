@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { ListError } from '@/components/ui/list-error'
 import { Pagination } from '@/components/ui/pagination'
 import { SkeletonList } from '@/components/ui/skeleton'
 import type { MeData } from '@/utils/auth'
@@ -21,20 +22,10 @@ export function RoleListClient({ me }: Readonly<Props>) {
 
   if (error) {
     return (
-      <div
-        role="alert"
-        className="py-8 text-center text-sm text-error"
-      >
-        Não foi possível carregar os perfis.{' '}
-        <button
-          onClick={() => {
-            void mutate()
-          }}
-          className="underline"
-        >
-          Tentar novamente
-        </button>
-      </div>
+      <ListError
+        message="Não foi possível carregar os perfis."
+        onRetry={() => void mutate()}
+      />
     )
   }
 
