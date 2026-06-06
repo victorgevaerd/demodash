@@ -16,6 +16,7 @@ function roleTemPermissaoSistema(role: RoleItem): boolean {
 }
 
 type Props = {
+  titulo: string
   username: string
   rolesAtuais: RoleResumo[]
   rolesDisponiveis: RoleItem[]
@@ -23,6 +24,7 @@ type Props = {
 }
 
 export function UsuarioRolesEditor({
+  titulo,
   username,
   rolesAtuais,
   rolesDisponiveis,
@@ -76,7 +78,20 @@ export function UsuarioRolesEditor({
 
   if (!editing) {
     return (
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-text-secondary">
+            {titulo}
+          </h2>
+          <button
+            type="button"
+            onClick={startEditing}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary"
+          >
+            <EditOutlined fontSize="small" />
+            Editar
+          </button>
+        </div>
         <div className="flex flex-wrap gap-2">
           {rolesAtuais.length > 0 ? (
             rolesAtuais.map(role => (
@@ -91,14 +106,6 @@ export function UsuarioRolesEditor({
             <p className="text-sm text-text-secondary">Nenhum perfil atribuído.</p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={startEditing}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary"
-        >
-          <EditOutlined fontSize="small" />
-          Editar
-        </button>
       </div>
     )
   }

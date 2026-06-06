@@ -154,31 +154,34 @@ export default async function UsuarioDetailPage({ params }: Props) {
           )}
 
           <div className="rounded-xl border border-white/10 bg-surface p-6">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-text-secondary">
-              Perfis
-            </h2>
             {canEditRoles ? (
               <UsuarioRolesEditor
+                titulo="Perfis"
                 username={usuario.username}
                 rolesAtuais={rolesAtribuidas.success ? rolesAtribuidas.data : []}
                 rolesDisponiveis={rolesDisponiveis.success ? rolesDisponiveis.data.content : []}
                 isSuperuser={me.superuser}
               />
             ) : (
-              <div className="flex flex-wrap gap-2">
-                {rolesAtribuidas.success && rolesAtribuidas.data.length > 0 ? (
-                  rolesAtribuidas.data.map(role => (
-                    <span
-                      key={role.id}
-                      className="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-medium text-brand-primary"
-                    >
-                      {role.nome}
-                    </span>
-                  ))
-                ) : (
-                  <p className="text-sm text-text-secondary">Nenhum perfil atribuído.</p>
-                )}
-              </div>
+              <>
+                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-text-secondary">
+                  Perfis
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {rolesAtribuidas.success && rolesAtribuidas.data.length > 0 ? (
+                    rolesAtribuidas.data.map(role => (
+                      <span
+                        key={role.id}
+                        className="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-medium text-brand-primary"
+                      >
+                        {role.nome}
+                      </span>
+                    ))
+                  ) : (
+                    <p className="text-sm text-text-secondary">Nenhum perfil atribuído.</p>
+                  )}
+                </div>
+              </>
             )}
           </div>
         </div>

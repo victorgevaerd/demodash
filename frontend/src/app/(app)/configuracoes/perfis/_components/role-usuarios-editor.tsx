@@ -10,12 +10,14 @@ import { atualizarUsuariosDoRole } from '../_actions'
 import type { UsuarioResumo } from '../_types'
 
 type Props = {
+  titulo: string
   roleId: string
   usuariosAtuais: UsuarioResumo[]
   usuariosDisponiveis: UsuarioResumo[]
 }
 
 export function RoleUsuariosEditor({
+  titulo,
   roleId,
   usuariosAtuais,
   usuariosDisponiveis,
@@ -70,7 +72,20 @@ export function RoleUsuariosEditor({
 
   if (!editing) {
     return (
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-text-secondary">
+            {titulo}
+          </h2>
+          <button
+            type="button"
+            onClick={startEditing}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary"
+          >
+            <EditOutlined fontSize="small" />
+            Editar
+          </button>
+        </div>
         <div className="flex flex-wrap gap-2">
           {usuariosAtuais.length > 0 ? (
             usuariosAtuais.map(usuario => (
@@ -85,14 +100,6 @@ export function RoleUsuariosEditor({
             <p className="text-sm text-text-secondary">Nenhum usuário atribuído.</p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={startEditing}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary"
-        >
-          <EditOutlined fontSize="small" />
-          Editar
-        </button>
       </div>
     )
   }

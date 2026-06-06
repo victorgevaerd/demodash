@@ -135,17 +135,18 @@ export default async function PerfilDetailPage({
 
           {canListUsers && (
             <div className="rounded-xl border border-white/10 bg-surface p-6">
-              <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-text-secondary">
-                Usuários
-              </h2>
               {canEditUsers ? (
                 <RoleUsuariosEditor
+                  titulo="Usuários"
                   roleId={role.id}
                   usuariosAtuais={usuariosDoRole}
                   usuariosDisponiveis={todosUsuarios}
                 />
               ) : (
                 <>
+                  <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-text-secondary">
+                    Usuários
+                  </h2>
                   {roleHasSystemPermissions && !me.superuser && (
                     <p className="mb-3 text-xs text-text-secondary">
                       Apenas superusuários podem alterar usuários deste perfil.
