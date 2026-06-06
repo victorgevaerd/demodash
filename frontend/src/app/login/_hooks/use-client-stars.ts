@@ -19,7 +19,7 @@ function generateStars(timestamp: number): Star[] {
       top: `${random.nextRange(0, 100).toFixed(8)}%`,
       animationDelay: `${random.nextRange(0, 2).toFixed(8)}s`,
       animationDuration: `${random.nextRange(1.5, 3).toFixed(8)}s`,
-    } as React.CSSProperties,
+    },
     size: random.next() > 0.7 ? 'w-1 h-1' : 'w-0.5 h-0.5',
   }))
 }

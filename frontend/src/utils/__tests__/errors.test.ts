@@ -45,7 +45,7 @@ describe('rehydrateError', () => {
         message: 'Sem conexão.',
       }
 
-      const result = rehydrateError(response) as ClientError
+      const result = rehydrateError(response)
 
       expect(result).toBeInstanceOf(ClientError)
       expect(result.errorCode).toBe('NETWORK_ERROR')
@@ -58,7 +58,7 @@ describe('rehydrateError', () => {
         message: 'Resposta inesperada.',
       }
 
-      const result = rehydrateError(response) as ClientError
+      const result = rehydrateError(response)
 
       expect(result.errorCode).toBe('PARSING_ERROR')
     })
@@ -70,7 +70,7 @@ describe('rehydrateError', () => {
         message: 'Sessão não encontrada.',
       }
 
-      const result = rehydrateError(response) as ClientError
+      const result = rehydrateError(response)
 
       expect(result).toBeInstanceOf(ClientError)
       expect(result.errorCode).toBe('SESSION_MISSING')
@@ -83,7 +83,7 @@ describe('rehydrateError', () => {
         message: 'Erro inesperado.',
       }
 
-      const result = rehydrateError(response) as ClientError
+      const result = rehydrateError(response)
 
       expect(result.errorCode).toBe('UNKNOWN_CLIENT_ERROR')
     })
@@ -97,7 +97,7 @@ describe('rehydrateError', () => {
         message: 'Mensagem qualquer.',
       }
 
-      const result = rehydrateError(response) as ClientError
+      const result = rehydrateError(response)
 
       expect(result).toBeInstanceOf(ClientError)
       expect(result.errorCode).toBe('UNKNOWN_CLIENT_ERROR')
