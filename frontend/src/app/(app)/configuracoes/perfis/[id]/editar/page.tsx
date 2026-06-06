@@ -1,8 +1,6 @@
-import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
-import { Breadcrumbs } from '@/components/app/breadcrumbs'
+import { PageHeader } from '@/components/app/page-header'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
@@ -27,22 +25,15 @@ export default async function EditarPerfilPage({
   return (
     <main className="p-4 md:p-8">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-6">
-          <Breadcrumbs
-            items={[
-              { label: 'Configurações', href: '/configuracoes' },
-              { label: 'Perfis', href: '/configuracoes/perfis' },
-              { label: 'Editar perfil' },
-            ]}
-          />
-          <Link
-            href="/configuracoes/perfis"
-            className="mb-4 inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
-          >
-            <ArrowBackOutlined fontSize="small" /> Voltar
-          </Link>
-          <h1 className="text-2xl font-bold text-text-primary">Editar Perfil</h1>
-        </div>
+        <PageHeader
+          breadcrumbs={[
+            { label: 'Configurações', href: '/configuracoes' },
+            { label: 'Perfis', href: '/configuracoes/perfis' },
+            { label: 'Editar perfil' },
+          ]}
+          backHref="/configuracoes/perfis"
+          title="Editar Perfil"
+        />
         <div className="rounded-xl border border-white/10 bg-surface p-6">
           {role.sistema && !me.superuser ? (
             <div

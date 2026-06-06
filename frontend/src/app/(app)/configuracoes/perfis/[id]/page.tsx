@@ -1,10 +1,11 @@
-import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
 import EditOutlined from '@mui/icons-material/EditOutlined'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
 import { listarUsuarios } from '@/app/(app)/configuracoes/usuarios/_actions'
+import { BackLink } from '@/components/app/back-link'
 import { Breadcrumbs } from '@/components/app/breadcrumbs'
+import { SistemaBadge } from '@/components/ui/badge'
 import { Permissions, SystemPermissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
@@ -61,20 +62,11 @@ export default async function PerfilDetailPage({
               { label: role.nome },
             ]}
           />
-          <Link
-            href="/configuracoes/perfis"
-            className="mb-4 inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
-          >
-            <ArrowBackOutlined fontSize="small" /> Voltar
-          </Link>
+          <BackLink href="/configuracoes/perfis" />
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold text-text-primary">{role.nome}</h1>
-              {role.sistema && (
-                <span className="rounded bg-yellow-500/20 px-1.5 py-0.5 text-xs text-yellow-400">
-                  Sistema
-                </span>
-              )}
+              {role.sistema && <SistemaBadge />}
               {role.padrao && (
                 <span className="rounded bg-action-primary/20 px-1.5 py-0.5 text-xs text-action-primary">
                   Padrão

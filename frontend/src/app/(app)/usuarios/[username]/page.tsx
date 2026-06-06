@@ -1,8 +1,6 @@
-import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
 import BlockOutlined from '@mui/icons-material/BlockOutlined'
 import InfoOutlined from '@mui/icons-material/InfoOutlined'
 import PersonOutlineOutlined from '@mui/icons-material/PersonOutlineOutlined'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
 import { listarRoles } from '@/app/(app)/configuracoes/perfis/_actions'
@@ -10,6 +8,7 @@ import { buscarUsuario, listarRolesDoUsuario } from '@/app/(app)/configuracoes/u
 import { SituacaoBadge } from '@/app/(app)/configuracoes/usuarios/_components/situacao-badge'
 import { StatusMembroBadge } from '@/app/(app)/configuracoes/usuarios/_components/status-membro-badge'
 import { UsuarioRolesEditor } from '@/app/(app)/configuracoes/usuarios/_components/usuario-roles-editor'
+import { BackLink } from '@/components/app/back-link'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
@@ -46,12 +45,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
     <main className="p-4 md:p-8">
       <div className="mx-auto max-w-2xl">
         <div className="mb-6">
-          <Link
-            href="/configuracoes/usuarios"
-            className="mb-4 inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
-          >
-            <ArrowBackOutlined fontSize="small" /> Voltar
-          </Link>
+          <BackLink href="/configuracoes/usuarios" />
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold text-text-primary">{usuario.username}</h1>

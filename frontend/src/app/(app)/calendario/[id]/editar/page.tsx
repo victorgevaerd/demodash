@@ -1,8 +1,6 @@
-import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
-import { Breadcrumbs } from '@/components/app/breadcrumbs'
+import { PageHeader } from '@/components/app/page-header'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
@@ -25,18 +23,11 @@ export default async function EditarEventoPage({
   return (
     <main className="p-4 md:p-8">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-6">
-          <Breadcrumbs
-            items={[{ label: 'Calendário', href: '/calendario' }, { label: 'Editar evento' }]}
-          />
-          <Link
-            href="/calendario"
-            className="mb-4 inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
-          >
-            <ArrowBackOutlined fontSize="small" /> Voltar
-          </Link>
-          <h1 className="text-2xl font-bold text-text-primary">Editar Evento</h1>
-        </div>
+        <PageHeader
+          breadcrumbs={[{ label: 'Calendário', href: '/calendario' }, { label: 'Editar evento' }]}
+          backHref="/calendario"
+          title="Editar Evento"
+        />
         <div className="rounded-xl border border-white/10 bg-surface p-6">
           <EventoForm
             mode="editar"
