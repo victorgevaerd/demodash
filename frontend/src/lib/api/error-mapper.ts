@@ -9,6 +9,29 @@ type Mapping =
   | { scope: 'field'; field: string; message: string }
   | { scope: 'global'; message: string }
 
+/**
+ * Cria um mapeador de erros de formulário a partir de um mapa estático
+ * de error_code → Mapping.
+ *
+ * Prioridade de resolução:
+ * 1. Se o error_code constar no mapa → aplica o Mapping (field ou global).
+ * 2. Se o backend retornou field_errors populados → usa como fieldErrors.
+ * 3. Fallback → message como globalError.
+ */
+export function createErrorMapper(
+  map: Record<string, Mapping | undefined>
+): (err: ErrorResponse) => FormErrorOutcome {
+  return (err: ErrorResponse): FormErrorOutcome => {
+    const mapping = map[err.error_code]
+    if (mapping?.scope === 'field')
+      return { fieldErrors: { [mapping.field]: mapping.message }, globalError: null }
+    if (mapping?.scope === 'global') return { fieldErrors: {}, globalError: mapping.message }
+    if (err.field_errors && Object.keys(err.field_errors).length > 0)
+      return { fieldErrors: err.field_errors, globalError: null }
+    return { fieldErrors: {}, globalError: err.message }
+  }
+}
+
 const ROLE_ERROR_MAP: Record<string, Mapping | undefined> = {
   ROLE_NOME_DUPLICADO: {
     scope: 'field',
@@ -70,16 +93,6 @@ const USUARIO_ERROR_MAP: Record<string, Mapping | undefined> = {
   },
 }
 
-export function mapUsuarioError(err: ErrorResponse): FormErrorOutcome {
-  const mapping = USUARIO_ERROR_MAP[err.error_code]
-  if (mapping?.scope === 'field')
-    return { fieldErrors: { [mapping.field]: mapping.message }, globalError: null }
-  if (mapping?.scope === 'global') return { fieldErrors: {}, globalError: mapping.message }
-  if (err.field_errors && Object.keys(err.field_errors).length > 0)
-    return { fieldErrors: err.field_errors, globalError: null }
-  return { fieldErrors: {}, globalError: err.message }
-}
-
 const FINANCEIRO_ERROR_MAP: Record<string, Mapping | undefined> = {
   TIPO_TRANSACAO_NAO_AUTORIZADO: {
     scope: 'global',
@@ -87,37 +100,12 @@ const FINANCEIRO_ERROR_MAP: Record<string, Mapping | undefined> = {
   },
 }
 
-export function mapFinanceiroError(err: ErrorResponse): FormErrorOutcome {
-  const mapping = FINANCEIRO_ERROR_MAP[err.error_code]
-  if (mapping?.scope === 'field')
-    return { fieldErrors: { [mapping.field]: mapping.message }, globalError: null }
-  if (mapping?.scope === 'global') return { fieldErrors: {}, globalError: mapping.message }
-  if (err.field_errors && Object.keys(err.field_errors).length > 0)
-    return { fieldErrors: err.field_errors, globalError: null }
-  return { fieldErrors: {}, globalError: err.message }
-}
-
 // Vazio intencionalmente: o fallback (field_errors → err.message) cobre todos os
 // casos de erro do backend atual. Adicionar entradas aqui quando o domínio de
 // Calendário introduzir error_codes específicos (ex.: conflito de horário).
 const EVENTO_ERROR_MAP: Record<string, Mapping | undefined> = {}
 
-export function mapEventoError(err: ErrorResponse): FormErrorOutcome {
-  const mapping = EVENTO_ERROR_MAP[err.error_code]
-  if (mapping?.scope === 'field')
-    return { fieldErrors: { [mapping.field]: mapping.message }, globalError: null }
-  if (mapping?.scope === 'global') return { fieldErrors: {}, globalError: mapping.message }
-  if (err.field_errors && Object.keys(err.field_errors).length > 0)
-    return { fieldErrors: err.field_errors, globalError: null }
-  return { fieldErrors: {}, globalError: err.message }
-}
-
-export function mapRoleError(err: ErrorResponse): FormErrorOutcome {
-  const mapping = ROLE_ERROR_MAP[err.error_code]
-  if (mapping?.scope === 'field')
-    return { fieldErrors: { [mapping.field]: mapping.message }, globalError: null }
-  if (mapping?.scope === 'global') return { fieldErrors: {}, globalError: mapping.message }
-  if (err.field_errors && Object.keys(err.field_errors).length > 0)
-    return { fieldErrors: err.field_errors, globalError: null }
-  return { fieldErrors: {}, globalError: err.message }
-}
+export const mapRoleError = createErrorMapper(ROLE_ERROR_MAP)
+export const mapUsuarioError = createErrorMapper(USUARIO_ERROR_MAP)
+export const mapFinanceiroError = createErrorMapper(FINANCEIRO_ERROR_MAP)
+export const mapEventoError = createErrorMapper(EVENTO_ERROR_MAP)
