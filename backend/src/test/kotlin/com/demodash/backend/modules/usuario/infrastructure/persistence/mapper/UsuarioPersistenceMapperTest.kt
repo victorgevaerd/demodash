@@ -17,7 +17,7 @@ class UsuarioPersistenceMapperTest {
     }
 
     @Test
-    fun `deve mapear de Entity para Domain`() {
+    fun `deve mapear de Entity para Domain — ativo derivado de bloqueado e pendenteAtivacao`() {
         val entity =
             UsuarioEntity(
                 id = FAKE_UUID,
@@ -26,6 +26,8 @@ class UsuarioPersistenceMapperTest {
                 passwordHash = "senha123",
                 superuser = false,
                 ativo = true,
+                bloqueado = false,
+                pendenteAtivacao = false,
                 deveAlterarSenha = false,
                 membroId = null,
                 createdAt = FAKE_INSTANT,
@@ -40,6 +42,8 @@ class UsuarioPersistenceMapperTest {
         assertThat(domain.email).isEqualTo("teste@email.com")
         assertThat(domain.passwordHash).isEqualTo("senha123")
         assertThat(domain.superuser).isFalse()
+        assertThat(domain.bloqueado).isFalse()
+        assertThat(domain.pendenteAtivacao).isFalse()
         assertThat(domain.ativo).isTrue()
         assertThat(domain.deveAlterarSenha).isFalse()
         assertThat(domain.membroId).isNull()
@@ -49,7 +53,7 @@ class UsuarioPersistenceMapperTest {
     }
 
     @Test
-    fun `deve mapear de Domain para Entity`() {
+    fun `deve mapear de Domain para Entity — ativo derivado coerente`() {
         val domain =
             Usuario(
                 id = FAKE_UUID,
@@ -57,7 +61,8 @@ class UsuarioPersistenceMapperTest {
                 email = "teste@email.com",
                 passwordHash = "senha123",
                 superuser = true,
-                ativo = true,
+                bloqueado = false,
+                pendenteAtivacao = false,
                 deveAlterarSenha = true,
                 createdAt = FAKE_INSTANT,
                 updatedAt = FAKE_INSTANT,
@@ -71,9 +76,36 @@ class UsuarioPersistenceMapperTest {
         assertThat(entity.email).isEqualTo("teste@email.com")
         assertThat(entity.passwordHash).isEqualTo("senha123")
         assertThat(entity.superuser).isTrue()
+        assertThat(entity.bloqueado).isFalse()
+        assertThat(entity.pendenteAtivacao).isFalse()
         assertThat(entity.ativo).isTrue()
         assertThat(entity.deveAlterarSenha).isTrue()
         assertThat(entity.createdAt).isEqualTo(FAKE_INSTANT)
         assertThat(entity.updatedAt).isEqualTo(FAKE_INSTANT)
+    }
+
+    @Test
+    fun `deve mapear Entity bloqueado para Domain — ativo=false derivado`() {
+        val entity =
+            UsuarioEntity(
+                id = FAKE_UUID,
+                username = "bloqueado",
+                email = "bloqueado@email.com",
+                passwordHash = "hash",
+                superuser = false,
+                ativo = false,
+                bloqueado = true,
+                pendenteAtivacao = false,
+                deveAlterarSenha = false,
+                membroId = null,
+                createdAt = FAKE_INSTANT,
+                updatedAt = FAKE_INSTANT,
+            )
+
+        val domain = mapper.toDomain(entity)
+
+        assertThat(domain.bloqueado).isTrue()
+        assertThat(domain.pendenteAtivacao).isFalse()
+        assertThat(domain.ativo).isFalse()
     }
 }

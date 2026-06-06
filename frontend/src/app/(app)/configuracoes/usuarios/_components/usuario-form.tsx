@@ -50,13 +50,14 @@ function primeiroErro(error: z.ZodError, campo: string): string | undefined {
 type Props = {
   roles: RoleItem[]
   isSuperuser: boolean
+  callerPodeAtribuirRole: boolean
 }
 
 function roleTemPermissaoSistema(role: RoleItem): boolean {
   return role.permissions?.some(p => SystemPermissions.has(p.nome as never)) ?? true
 }
 
-export function UsuarioForm({ roles, isSuperuser }: Readonly<Props>) {
+export function UsuarioForm({ roles, isSuperuser, callerPodeAtribuirRole }: Readonly<Props>) {
   const router = useRouter()
 
   const [values, setValues] = useState({
@@ -68,7 +69,10 @@ export function UsuarioForm({ roles, isSuperuser }: Readonly<Props>) {
     dataIniciacao: '',
     dataElevacao: '',
   })
-  const [selectedRoleIds, setSelectedRoleIds] = useState<Set<string>>(new Set())
+  const [selectedRoleIds, setSelectedRoleIds] = useState<Set<string>>(
+    // Pré-seleciona os perfis padrão
+    new Set(roles.filter(r => r.padrao).map(r => r.id))
+  )
   const [touched, setTouched] = useState<Partial<Record<string, boolean>>>({})
   const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({})
   const [globalError, setGlobalError] = useState<string | null>(null)
@@ -150,6 +154,8 @@ export function UsuarioForm({ roles, isSuperuser }: Readonly<Props>) {
     touched.roleIds && clientError && selectedRoleIds.size === 0
       ? primeiroErro(clientError, 'roleIds')
       : undefined
+
+  const defaultRoleIds = new Set(roles.filter(r => r.padrao).map(r => r.id))
 
   return (
     <form
@@ -249,6 +255,11 @@ export function UsuarioForm({ roles, isSuperuser }: Readonly<Props>) {
         <legend className="mb-2 text-sm font-medium text-text-primary">
           Perfis <span className="text-error">*</span>
         </legend>
+        {!callerPodeAtribuirRole && (
+          <p className="mb-2 text-xs text-text-secondary">
+            Os perfis padrão do sistema serão atribuídos automaticamente.
+          </p>
+        )}
         {roles.length === 0 ? (
           <p className="text-sm text-text-secondary">
             Nenhum perfil disponível.{' '}
@@ -262,11 +273,21 @@ export function UsuarioForm({ roles, isSuperuser }: Readonly<Props>) {
         ) : (
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
             {roles.map(role => {
-              const restricted = !isSuperuser && roleTemPermissaoSistema(role)
+              const isDefault = defaultRoleIds.has(role.id)
+              // Sem ATRIBUIR_ROLE: somente exibe as roles padrão, travadas
+              if (!callerPodeAtribuirRole && !isDefault) return null
+              const restricted =
+                !callerPodeAtribuirRole || (!isSuperuser && roleTemPermissaoSistema(role))
               return (
                 <label
                   key={role.id}
-                  title={restricted ? 'Requer superusuário para atribuir este perfil' : undefined}
+                  title={
+                    !callerPodeAtribuirRole
+                      ? 'Atribuído automaticamente como perfil padrão'
+                      : restricted
+                        ? 'Requer superusuário para atribuir este perfil'
+                        : undefined
+                  }
                   className={`flex items-center gap-2 rounded-lg border p-3 text-sm transition-colors ${
                     restricted
                       ? 'cursor-not-allowed border-white/5 opacity-40'

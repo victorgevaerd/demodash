@@ -39,7 +39,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
   const canSeeSensitive =
     me.superuser || hasAuthority(me, Permissions.USUARIO_LER_COMPLETO) || isSelf
   const canEditRoles =
-    (me.superuser || hasAuthority(me, Permissions.USUARIO_EDITAR)) &&
+    (me.superuser || hasAuthority(me, Permissions.USUARIO_ATRIBUIR_ROLE)) &&
     (me.superuser || !usuario.superuser)
 
   return (
@@ -55,7 +55,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold text-text-primary">{usuario.username}</h1>
-              {!usuario.ativo && (
+              {usuario.bloqueado && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-inactive-bg px-2 py-0.5 text-xs font-medium text-inactive">
                   <BlockOutlined sx={{ fontSize: 12 }} />
                   Inativo
@@ -98,7 +98,10 @@ export default async function UsuarioDetailPage({ params }: Props) {
                 <div>
                   <dt className="text-xs text-text-secondary">Situação</dt>
                   <dd className="mt-0.5">
-                    <SituacaoBadge ativo={usuario.ativo} />
+                    <SituacaoBadge
+                      bloqueado={usuario.bloqueado}
+                      pendenteAtivacao={usuario.pendente_ativacao}
+                    />
                   </dd>
                 </div>
                 {usuario.status_membro && (

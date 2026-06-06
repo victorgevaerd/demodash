@@ -52,11 +52,16 @@ const USUARIO_ALVO = {
   id: 'target-uuid',
   username: 'alvo',
   email: 'alvo@test.com',
+  nome: 'Alvo da Silva',
   ativo: true,
   superuser: false,
   status_membro: null,
   created_at: '2024-01-01T00:00:00Z',
   updated_at: '2024-01-01T00:00:00Z',
+  id_de_molay: 'DM0001',
+  data_nascimento: '2000-06-15',
+  data_iniciacao: '2018-03-10',
+  data_elevacao: null,
 }
 
 function makeParams(username: string) {

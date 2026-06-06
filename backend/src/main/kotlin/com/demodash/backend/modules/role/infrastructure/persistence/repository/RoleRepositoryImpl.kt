@@ -49,4 +49,10 @@ class RoleRepositoryImpl(
 
     override fun findAllByIdIn(ids: Set<UUID>): List<Role> =
         jpaRepository.findAllByIdIn(ids).map { mapper.toDomain(it) }
+
+    override fun findPadraoIds(): Set<UUID> = jpaRepository.findIdsByPadraoTrue()
+
+    override fun countPadrao(): Long = jpaRepository.countByPadraoTrue()
+
+    override fun count(): Long = jpaRepository.count()
 }

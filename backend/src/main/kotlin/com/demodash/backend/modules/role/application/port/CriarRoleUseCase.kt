@@ -13,6 +13,7 @@ interface CriarRoleUseCase {
         val nome: String,
         val descricao: String?,
         val sistema: Boolean = false,
+        val padrao: Boolean = false,
         val permissionIds: Set<UUID>,
     )
 }

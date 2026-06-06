@@ -111,13 +111,18 @@ class RoleController(
     }
 
     @PutMapping("/{id}/usuarios")
-    @PreAuthorize("hasAuthority('USUARIO:EDITAR')")
+    @PreAuthorize("hasAuthority('USUARIO:ATRIBUIR_ROLE')")
     fun atualizarUsuariosDoRole(
         @PathVariable id: UUID,
         @Valid @RequestBody request: AtualizarUsuariosDoRoleRequest,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
     ): ResponseEntity<Unit> {
-        gerenciarUsuariosDoRoleUseCase.atualizarUsuarios(id, request.usuarioIds, principal.superuser)
+        gerenciarUsuariosDoRoleUseCase.atualizarUsuarios(
+            id,
+            request.usuarioIds,
+            principal.superuser,
+            principal.usuarioId,
+        )
         return ResponseEntity.noContent().build()
     }
 }

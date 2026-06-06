@@ -67,7 +67,8 @@ class UsuarioFactory(
             passwordHash = passwordHash,
             clock = clock,
             superuser = spec.superuser.get(),
-            ativo = spec.ativo.get(),
+            bloqueado = spec.bloqueado.get(),
+            pendenteAtivacao = spec.pendenteAtivacao.get(),
             deveAlterarSenha = spec.deveAlterarSenha.get(),
             membroId = resolvedMembroId,
             roleIds = spec.roleIds.get(),
@@ -80,7 +81,8 @@ class UsuarioFactory(
         spec.email.setDefault { faker.internet().emailAddress("test.$spec.username") }
         spec.password.setDefault { faker.internet().password(8, 72, true, true) }
         spec.superuser.setDefault { false }
-        spec.ativo.setDefault { true }
+        spec.bloqueado.setDefault { false }
+        spec.pendenteAtivacao.setDefault { false }
         spec.deveAlterarSenha.setDefault { false }
         spec.membroId.setDefault { null }
         spec.roleIds.setDefault { emptySet() }
@@ -106,7 +108,8 @@ class UsuarioFactory(
         val email = SpecValue<String>()
         val password = SpecValue<String>()
         val superuser = SpecValue<Boolean>()
-        val ativo = SpecValue<Boolean>()
+        val bloqueado = SpecValue<Boolean>()
+        val pendenteAtivacao = SpecValue<Boolean>()
         val deveAlterarSenha = SpecValue<Boolean>()
         val membroId = SpecValue<UUID?>()
         val roleIds = SpecValue<Set<UUID>>()

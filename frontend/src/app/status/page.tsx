@@ -2,6 +2,7 @@
 
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import DnsIcon from '@mui/icons-material/Dns'
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import StorageIcon from '@mui/icons-material/Storage'
 
@@ -25,11 +26,12 @@ export default function StatusPage() {
   }
 
   const { dependencies, updated_at } = statusData
-  const isSystemOperational =
-    dependencies.database.status === 'healthy' && dependencies.webserver.status === 'healthy'
-
   const db = dependencies.database
   const ws = dependencies.webserver
+  const email = dependencies.email
+
+  const isSystemOperational =
+    db.status === 'healthy' && ws.status === 'healthy' && email.status !== 'unhealthy'
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -57,7 +59,7 @@ export default function StatusPage() {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         <StatusCard
           title="API Backend (Webserver)"
           icon={<DnsIcon fontSize="inherit" />}
@@ -114,6 +116,69 @@ export default function StatusPage() {
               label="Latência"
               value={`${db.latency.toFixed(2)} ms`}
             />
+          )}
+        </StatusCard>
+
+        <StatusCard
+          title="Serviço de Email"
+          icon={<EmailOutlinedIcon fontSize="inherit" />}
+          status={email.status}
+        >
+          {email.provider != null && (
+            <StatusRow
+              label="Provider"
+              value={email.provider}
+            />
+          )}
+          {email.smtp != null && (
+            <>
+              <p className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                SMTP
+              </p>
+              {email.smtp.status != null && (
+                <StatusRow
+                  label="Status"
+                  value={email.smtp.status}
+                />
+              )}
+              {email.smtp.host != null && (
+                <StatusRow
+                  label="Host"
+                  value={email.smtp.host}
+                />
+              )}
+              {email.smtp.port != null && (
+                <StatusRow
+                  label="Porta"
+                  value={email.smtp.port.toString()}
+                />
+              )}
+              {email.smtp.latencia != null && (
+                <StatusRow
+                  label="Latência"
+                  value={`${email.smtp.latencia.toFixed(2)} ms`}
+                />
+              )}
+            </>
+          )}
+          {email.http != null && (
+            <>
+              <p className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                HTTP (Fallback)
+              </p>
+              {email.http.status != null && (
+                <StatusRow
+                  label="Status"
+                  value={email.http.status}
+                />
+              )}
+              {email.http.endpoint != null && (
+                <StatusRow
+                  label="Endpoint"
+                  value={email.http.endpoint}
+                />
+              )}
+            </>
           )}
         </StatusCard>
       </div>

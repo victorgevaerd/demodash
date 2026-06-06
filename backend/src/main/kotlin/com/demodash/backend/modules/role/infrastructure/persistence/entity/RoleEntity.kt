@@ -23,6 +23,8 @@ class RoleEntity(
     val descricao: String?,
     @Column(name = "SISTEMA", nullable = false)
     val sistema: Boolean,
+    @Column(name = "PADRAO", nullable = false)
+    val padrao: Boolean,
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "RL_ROLE_PERMISSIONS",

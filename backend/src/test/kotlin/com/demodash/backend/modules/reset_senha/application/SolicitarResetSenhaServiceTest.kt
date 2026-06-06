@@ -11,6 +11,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
@@ -43,7 +44,8 @@ class SolicitarResetSenhaServiceTest {
             username = "membro",
             email = "membro@test.com",
             passwordHash = "HASH",
-            ativo = true,
+            bloqueado = false,
+            pendenteAtivacao = false,
             deveAlterarSenha = false,
             createdAt = now,
             updatedAt = now,
@@ -83,7 +85,7 @@ class SolicitarResetSenhaServiceTest {
     @Test
     @DisplayName("Usuário inativo retorna silenciosamente (anti-enumeração)")
     fun `usuario inativo retorna silenciosamente`() {
-        val usuarioInativo = usuarioAtivo.copy(ativo = false)
+        val usuarioInativo = usuarioAtivo.copy(bloqueado = true)
         whenever(usuarioRepository.findByUsername("membro")).thenReturn(usuarioInativo)
 
         service.execute("membro")
@@ -93,8 +95,8 @@ class SolicitarResetSenhaServiceTest {
     }
 
     @Test
-    @DisplayName("Usuário ativo: gera token e registra email para afterCommit")
-    fun `usuario ativo gera token e envia email`() {
+    @DisplayName("Usuário ativo: gera token e registra email para beforeCommit")
+    fun `usuario ativo gera token e registra email para beforeCommit`() {
         whenever(usuarioRepository.findByUsername("membro")).thenReturn(usuarioAtivo)
         whenever(gerarTokenResetSenhaService.execute(usuarioId)).thenReturn("tokenClaro")
         whenever(montarEmailResetSenhaService.montar(any(), any(), any())).thenReturn(emailFake)
@@ -105,19 +107,21 @@ class SolicitarResetSenhaServiceTest {
         verify(montarEmailResetSenhaService).montar("membro", "membro@test.com", "tokenClaro")
         verify(emailSender, never()).send(any())
 
-        TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
+        TransactionSynchronizationManager.getSynchronizations().forEach { it.beforeCommit(false) }
         verify(emailSender).send(emailFake)
     }
 
     @Test
-    @DisplayName("Falha no emailSender não propaga exceção após commit")
-    fun `falha no emailSender nao propaga excecao`() {
+    @DisplayName("Falha no emailSender propaga exceção em beforeCommit")
+    fun `falha no emailSender propaga excecao em beforeCommit`() {
         whenever(usuarioRepository.findByUsername("membro")).thenReturn(usuarioAtivo)
         whenever(gerarTokenResetSenhaService.execute(usuarioId)).thenReturn("tokenClaro")
         whenever(montarEmailResetSenhaService.montar(any(), any(), any())).thenReturn(emailFake)
-        whenever(emailSender.send(any())).thenThrow(RuntimeException("SMTP indisponível"))
+        whenever(emailSender.send(any())).thenThrow(RuntimeException("Serviço indisponível"))
 
         service.execute("membro")
-        TransactionSynchronizationManager.getSynchronizations().forEach { it.afterCommit() }
+        assertThrows<RuntimeException> {
+            TransactionSynchronizationManager.getSynchronizations().forEach { it.beforeCommit(false) }
+        }
     }
 }

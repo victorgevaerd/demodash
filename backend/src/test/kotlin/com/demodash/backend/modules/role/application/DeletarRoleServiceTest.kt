@@ -42,6 +42,7 @@ class DeletarRoleServiceTest {
             nome = "Secretário",
             descricao = null,
             sistema = false,
+            padrao = false,
             permissions = setOf(permissao),
             createdAt = Instant.parse("2025-01-01T00:00:00Z"),
             updatedAt = Instant.parse("2025-01-01T00:00:00Z"),

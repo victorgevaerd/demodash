@@ -33,10 +33,15 @@ function UsuarioRow({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvia
         <StatusMembroBadge status={usuario.status_membro} />
       </td>
       <td className="px-4 py-3">
-        <SituacaoBadge ativo={usuario.ativo} />
+        <SituacaoBadge
+          bloqueado={usuario.bloqueado}
+          pendenteAtivacao={usuario.pendente_ativacao}
+        />
       </td>
       <td className="px-4 py-3 text-right">
-        {!usuario.ativo && canReenviar && <ReenviarAtivacaoButton username={usuario.username} />}
+        {usuario.pendente_ativacao && !usuario.bloqueado && canReenviar && (
+          <ReenviarAtivacaoButton username={usuario.username} />
+        )}
       </td>
     </tr>
   )
@@ -53,12 +58,15 @@ function UsuarioCard({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvi
           <p className="font-medium text-text-primary group-hover:underline">{usuario.username}</p>
           {usuario.email && <p className="text-xs text-text-secondary">{usuario.email}</p>}
         </Link>
-        <SituacaoBadge ativo={usuario.ativo} />
+        <SituacaoBadge
+          bloqueado={usuario.bloqueado}
+          pendenteAtivacao={usuario.pendente_ativacao}
+        />
       </div>
       <div className="mt-2 flex items-center gap-2">
         <StatusMembroBadge status={usuario.status_membro} />
       </div>
-      {!usuario.ativo && canReenviar && (
+      {usuario.pendente_ativacao && !usuario.bloqueado && canReenviar && (
         <div className="mt-3">
           <ReenviarAtivacaoButton username={usuario.username} />
         </div>

@@ -21,7 +21,7 @@ class LoginComAtivoFalseIT : BaseIntegrationTest() {
         usuarioFactory.create {
             it.email.set(USER_EMAIL)
             it.password.set(USER_PASSWORD)
-            it.ativo.set(false)
+            it.bloqueado.set(true)
         }
     }
 

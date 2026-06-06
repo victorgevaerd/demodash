@@ -17,6 +17,8 @@ export default async function NovoUsuarioPage() {
   const rolesResult = await listarRoles(0, 500)
   const roles = rolesResult.success ? rolesResult.data.content : []
 
+  const callerPodeAtribuirRole = me.superuser || hasAuthority(me, Permissions.USUARIO_ATRIBUIR_ROLE)
+
   return (
     <main className="p-4 md:p-8">
       <div className="mx-auto max-w-2xl">
@@ -43,6 +45,7 @@ export default async function NovoUsuarioPage() {
           <UsuarioForm
             roles={roles}
             isSuperuser={me.superuser}
+            callerPodeAtribuirRole={callerPodeAtribuirRole}
           />
         </div>
       </div>

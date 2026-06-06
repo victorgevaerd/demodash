@@ -24,12 +24,15 @@ class GerenciarRolesUsuarioControllerIT : BaseIntegrationTest() {
         private const val ADMIN_PASSWORD = "adminSenha123"
         private const val EDITOR_EMAIL = "editor@test.com"
         private const val EDITOR_PASSWORD = "editorSenha123"
+        private const val ATRIBUIDOR_EMAIL = "atribuidor@test.com"
+        private const val ATRIBUIDOR_PASSWORD = "atribuidorSenha123"
         private const val SEM_PERM_EMAIL = "semperm@test.com"
         private const val SEM_PERM_PASSWORD = "semPermSenha123"
     }
 
     private lateinit var adminHeaders: HttpHeaders
     private lateinit var editorHeaders: HttpHeaders
+    private lateinit var atribuidorHeaders: HttpHeaders
     private lateinit var semPermHeaders: HttpHeaders
     private lateinit var targetUsername: String
     private lateinit var roleId1: UUID
@@ -54,6 +57,17 @@ class GerenciarRolesUsuarioControllerIT : BaseIntegrationTest() {
             }
         usuarioFactory.grantRole(editorUsuario.id, roleEditor.id)
         editorHeaders = loginAs(EDITOR_EMAIL, EDITOR_PASSWORD)
+
+        // Caller com USUARIO:LISTAR + USUARIO:ATRIBUIR_ROLE (mas não superuser)
+        val permAtribuir = permissionFactory.create { it.nome.set(Permissao.USUARIO_ATRIBUIR_ROLE.codigo) }
+        val roleAtribuidor = roleFactory.create { it.permissions.set(setOf(permListar, permAtribuir)) }
+        val atribuidorUsuario =
+            usuarioFactory.create {
+                it.email.set(ATRIBUIDOR_EMAIL)
+                it.password.set(ATRIBUIDOR_PASSWORD)
+            }
+        usuarioFactory.grantRole(atribuidorUsuario.id, roleAtribuidor.id)
+        atribuidorHeaders = loginAs(ATRIBUIDOR_EMAIL, ATRIBUIDOR_PASSWORD)
 
         usuarioFactory.create {
             it.email.set(SEM_PERM_EMAIL)
@@ -144,7 +158,7 @@ class GerenciarRolesUsuarioControllerIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("403: Rejeita usuário sem USUARIO:EDITAR")
+        @DisplayName("403: Rejeita usuário sem USUARIO:ATRIBUIR_ROLE")
         fun `rejeita sem permissao`() {
             val response =
                 restTemplate.exchange(
@@ -188,7 +202,7 @@ class GerenciarRolesUsuarioControllerIT : BaseIntegrationTest() {
                 restTemplate.exchange(
                     "/v1/usuarios/$targetUsername/roles",
                     HttpMethod.PUT,
-                    HttpEntity(AtualizarRolesRequest(setOf(roleComPermSistema.id)), editorHeaders),
+                    HttpEntity(AtualizarRolesRequest(setOf(roleComPermSistema.id)), atribuidorHeaders),
                     ApiErrorResponse::class.java,
                 )
             assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
@@ -225,7 +239,7 @@ class GerenciarRolesUsuarioControllerIT : BaseIntegrationTest() {
         }
 
         @Test
-        @DisplayName("403: Não-superuser com USUARIO:EDITAR não pode atualizar roles de superusuário")
+        @DisplayName("403: Não-superuser com USUARIO:ATRIBUIR_ROLE não pode atualizar roles de superusuário")
         fun `nao-superuser nao pode atualizar roles de superusuario`() {
             val superusuarioAlvo =
                 usuarioFactory.create {
@@ -236,7 +250,7 @@ class GerenciarRolesUsuarioControllerIT : BaseIntegrationTest() {
                 restTemplate.exchange(
                     "/v1/usuarios/${superusuarioAlvo.username}/roles",
                     HttpMethod.PUT,
-                    HttpEntity(AtualizarRolesRequest(setOf(roleId1)), editorHeaders),
+                    HttpEntity(AtualizarRolesRequest(setOf(roleId1)), atribuidorHeaders),
                     ApiErrorResponse::class.java,
                 )
             assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)

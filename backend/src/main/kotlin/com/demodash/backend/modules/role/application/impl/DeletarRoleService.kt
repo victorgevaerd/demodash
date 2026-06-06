@@ -5,6 +5,7 @@ import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.role.application.port.DeletarRoleUseCase
 import com.demodash.backend.modules.role.application.port.SessionInvalidacaoUseCase
 import com.demodash.backend.modules.role.domain.exception.RoleSistemaRequerAdminException
+import com.demodash.backend.modules.role.domain.exception.UltimaRolePadraoException
 import com.demodash.backend.modules.role.domain.port.RoleRepository
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
@@ -27,6 +28,11 @@ class DeletarRoleService(
 
         if (role.sistema && !callerSuperuser) {
             throw RoleSistemaRequerAdminException()
+        }
+
+        // Impede excluir a última role padrão
+        if (role.padrao && roleRepository.countPadrao() <= 1) {
+            throw UltimaRolePadraoException()
         }
 
         if (roleRepository.existsUsuariosWithRole(id)) {

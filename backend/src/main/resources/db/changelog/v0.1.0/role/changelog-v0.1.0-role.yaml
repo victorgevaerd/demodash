@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/v0.1.0/role/add-indexes.yaml
   - include:
       file: db/changelog/v0.1.0/role/alter-rl_usuario_roles-temporal.yaml
+  - include:
+      file: db/changelog/v0.1.0/role/alter-tb_roles-add-padrao.yaml

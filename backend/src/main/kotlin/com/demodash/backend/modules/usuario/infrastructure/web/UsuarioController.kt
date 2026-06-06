@@ -99,6 +99,9 @@ class UsuarioController(
                 dataElevacao = request.dataElevacao,
                 roleIds = request.roleIds,
                 callerSuperuser = principal.superuser,
+                callerPodeAtribuirRole =
+                    principal.superuser ||
+                        principal.authorityNames.contains("USUARIO:ATRIBUIR_ROLE"),
             )
         val usuarioDomain = criarUsuarioUseCase.execute(command)
         return ResponseEntity.status(HttpStatus.CREATED).body(webMapper.toResponse(usuarioDomain, null))
@@ -150,10 +153,9 @@ class UsuarioController(
     ): ResponseEntity<UsuarioResponse> {
         val temPermissaoEditar = principal.superuser || principal.authorityNames.contains("USUARIO:EDITAR")
         if (!temPermissaoEditar &&
-            request.username != null &&
-            !request.username.equals(username, ignoreCase = true)
+            (request.idDeMolay != null || request.dataIniciacao != null || request.dataElevacao != null)
         ) {
-            throw AccessDeniedException("Usuário não tem permissão para alterar o próprio username.")
+            throw AccessDeniedException("Usuário não tem permissão para alterar campos organizacionais.")
         }
         val command = webMapper.toCommand(request)
         val result = atualizarUsuarioUseCase.execute(username, command)
@@ -194,19 +196,19 @@ class UsuarioController(
         @PathVariable username: String,
     ): ResponseEntity<List<RoleResumoResponse>> {
         val roles = gerenciarRolesUsuarioUseCase.listarRoles(username)
-        return ResponseEntity.ok(roles.map { RoleResumoResponse(it.id, it.nome, it.sistema) })
+        return ResponseEntity.ok(roles.map { RoleResumoResponse(it.id, it.nome, it.sistema, it.padrao) })
     }
 
     @PutMapping("/usuarios/{username}/roles")
     @PreAuthorize(
-        "hasAuthority('USUARIO:EDITAR') and @usuarioAcessoExpressao.podeAlterarUsuario(#username)",
+        "hasAuthority('USUARIO:ATRIBUIR_ROLE') and @usuarioAcessoExpressao.podeAlterarUsuario(#username)",
     )
     fun atualizarRolesDoUsuario(
         @PathVariable username: String,
         @Valid @RequestBody request: AtualizarRolesRequest,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
     ): ResponseEntity<Unit> {
-        gerenciarRolesUsuarioUseCase.atualizarRoles(username, request.roleIds, principal.superuser)
+        gerenciarRolesUsuarioUseCase.atualizarRoles(username, request.roleIds, principal.superuser, principal.usuarioId)
         return ResponseEntity.noContent().build()
     }
 }

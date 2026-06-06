@@ -10,5 +10,6 @@ interface GerenciarUsuariosDoRoleUseCase {
         roleId: UUID,
         usuarioIds: Set<UUID>,
         callerSuperuser: Boolean,
+        callerId: UUID,
     )
 }
