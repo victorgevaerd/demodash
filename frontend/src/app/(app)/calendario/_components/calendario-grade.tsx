@@ -14,11 +14,16 @@ import { TIPO_EVENTO_LABELS } from '../_types'
 import {
   agruparPorDia,
   CABECALHO_SEMANA,
+  calcularBarrasSemana,
   diasNoMes,
+  ehMultiDia,
   formatarDataLocal,
   offsetPrimeiroDia,
 } from '../_utils/calendario-datas'
 import { ExcluirEventoDialog } from './excluir-evento-dialog'
+
+/** Altura reservada por lane de barra multi-dia (px). Usado como padding-top nas células. */
+const ALTURA_LANE_PX = 20
 
 type Props = {
   ano: number
@@ -36,15 +41,23 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
 
   const offset = offsetPrimeiroDia(ano, mes)
   const totalDias = diasNoMes(ano, mes)
-  const eventosPorDia = agruparPorDia(eventos)
 
-  // Células da grade: offset vazios + dias do mês
-  const celulas = Array.from({ length: offset + totalDias }, (_, i) => {
-    if (i < offset) return null
-    return i - offset + 1
-  })
+  // Separa eventos multi-dia dos de um único dia
+  const eventosMultiDia = eventos.filter(ehMultiDia)
+  const eventosPorDia = agruparPorDia(eventos.filter(e => !ehMultiDia(e)))
 
   const hoje = formatarDataLocal(new Date())
+
+  // Monta as células: offset de vazios + dias 1..totalDias
+  const todasCelulas: (number | null)[] = Array.from({ length: offset + totalDias }, (_, i) =>
+    i < offset ? null : i - offset + 1
+  )
+
+  // Divide em semanas (chunks de 7)
+  const semanas: (number | null)[][] = []
+  for (let i = 0; i < todasCelulas.length; i += 7) {
+    semanas.push(todasCelulas.slice(i, i + 7))
+  }
 
   return (
     <>
@@ -60,84 +73,171 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
         ))}
       </div>
 
-      {/* Grade de dias */}
-      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-white/5">
-        {celulas.map((dia, idx) => {
-          if (dia === null) {
-            return (
-              <div
-                key={`vazio-${String(idx)}`}
-                className="min-h-[80px] bg-background/40 p-1 md:min-h-[100px]"
-              />
-            )
-          }
+      {/* Grade dividida em linhas de semana */}
+      <div className="overflow-hidden rounded-lg border border-white/5">
+        {semanas.map((semana, semanaIdx) => {
+          // Datas locais "YYYY-MM-DD" para cada célula da semana
+          const diasDaSemana = semana.map(dia =>
+            dia !== null ? formatarDataLocal(new Date(ano, mes, dia)) : ''
+          )
+          const diasDaSemanaValidos = diasDaSemana.filter(Boolean)
 
-          const chave = formatarDataLocal(new Date(ano, mes, dia))
-          const eventosNoDia = eventosPorDia.get(chave) ?? []
-          const eHoje = chave === hoje
+          // Barras multi-dia para esta semana
+          const barras = calcularBarrasSemana(diasDaSemanaValidos, eventosMultiDia)
+          // Número de lanes ocupadas nesta semana
+          const numLanes =
+            barras.size > 0 ? Math.max(...Array.from(barras.values()).map(b => b.lane)) + 1 : 0
+          const paddingTopCelulas = numLanes * ALTURA_LANE_PX
 
           return (
             <div
-              key={chave}
-              className={`min-h-[80px] bg-surface p-1 md:min-h-[100px] ${eHoje ? 'ring-1 ring-inset ring-brand-primary/50' : ''}`}
+              key={`semana-${String(semanaIdx)}`}
+              className="relative grid grid-cols-7 gap-px"
             >
-              <span
-                className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${
-                  eHoje ? 'bg-brand-primary text-white' : 'text-text-secondary'
-                }`}
-              >
-                {dia}
-              </span>
-              <div className="space-y-0.5">
-                {eventosNoDia.slice(0, 3).map(evento => (
+              {/* Barras multi-dia (overlay absoluto) */}
+              {Array.from(barras.entries()).map(([eventoId, barra]) => {
+                const evento = eventosMultiDia.find(e => e.id === eventoId)
+                if (!evento) return null
+
+                const leftPct = (barra.colInicio / 7) * 100
+                const widthPct = ((barra.colFim - barra.colInicio + 1) / 7) * 100
+                const topPx = barra.lane * ALTURA_LANE_PX
+
+                const roundedL = barra.comecaNaSemana ? 'rounded-l' : ''
+                const roundedR = barra.terminaNaSemana ? 'rounded-r' : ''
+
+                return (
                   <div
-                    key={evento.id}
-                    className="group flex items-center gap-1"
+                    key={eventoId}
+                    className={`absolute z-10 flex h-5 items-center overflow-hidden text-xs text-white ${roundedL} ${roundedR} bg-brand-primary/80`}
+                    style={{
+                      left: `${String(leftPct)}%`,
+                      width: `${String(widthPct)}%`,
+                      top: topPx,
+                    }}
+                    title={`${TIPO_EVENTO_LABELS[evento.tipo]} — ${evento.titulo}${evento.descricao ? ' · ' + evento.descricao : ''}`}
                   >
-                    {canEdit ? (
-                      <Link
-                        href={`/calendario/${evento.id}/editar`}
-                        className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-xs text-brand-primary hover:bg-brand-primary/10"
-                        title={`${TIPO_EVENTO_LABELS[evento.tipo]} — ${evento.titulo}`}
-                      >
-                        {evento.titulo}
-                      </Link>
-                    ) : (
-                      <span
-                        className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-xs text-text-secondary"
-                        title={`${TIPO_EVENTO_LABELS[evento.tipo]} — ${evento.titulo}`}
-                      >
-                        {evento.titulo}
-                      </span>
-                    )}
+                    <span className="truncate px-1.5">
+                      {barra.comecaNaSemana ? evento.titulo : `↳ ${evento.titulo}`}
+                    </span>
                     {canEdit && (
                       <Link
                         href={`/calendario/${evento.id}/editar`}
-                        className="hidden shrink-0 rounded p-0.5 text-text-secondary opacity-0 transition-opacity hover:text-text-primary group-hover:opacity-100 md:block"
+                        className="ml-auto shrink-0 p-0.5 opacity-70 hover:opacity-100"
                         title="Editar"
+                        onClick={e => {
+                          e.stopPropagation()
+                        }}
                       >
                         <EditOutlined sx={{ fontSize: 12 }} />
                       </Link>
                     )}
                     {canDelete && (
                       <button
-                        onClick={() => {
+                        onClick={e => {
+                          e.stopPropagation()
                           setExcluindo(evento)
                         }}
-                        className="hidden shrink-0 rounded p-0.5 text-error opacity-0 transition-opacity hover:bg-error/10 group-hover:opacity-100 md:block"
+                        className="shrink-0 p-0.5 opacity-70 hover:opacity-100"
                         title="Excluir"
                       >
                         <DeleteOutlined sx={{ fontSize: 12 }} />
                       </button>
                     )}
                   </div>
-                ))}
-                {eventosNoDia.length > 3 && (
-                  <p className="px-1 text-xs text-text-secondary">
-                    +{eventosNoDia.length - 3} mais
-                  </p>
-                )}
-              </div>
+                )
+              })}
+
+              {/* Células de dia */}
+              {semana.map((dia, celIdx) => {
+                if (dia === null) {
+                  return (
+                    <div
+                      key={`vazio-${String(semanaIdx)}-${String(celIdx)}`}
+                      className="min-h-[80px] bg-background/40 p-1 md:min-h-[100px]"
+                      style={{ paddingTop: paddingTopCelulas + 4 }}
+                    />
+                  )
+                }
+
+                const chave = formatarDataLocal(new Date(ano, mes, dia))
+                const eventosNoDia = eventosPorDia.get(chave) ?? []
+                const eHoje = chave === hoje
+
+                return (
+                  <div
+                    key={chave}
+                    className={`min-h-[80px] bg-surface p-1 md:min-h-[100px] ${eHoje ? 'ring-1 ring-inset ring-brand-primary/50' : ''}`}
+                    style={{ paddingTop: paddingTopCelulas + 4 }}
+                  >
+                    <span
+                      className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${
+                        eHoje ? 'bg-brand-primary text-white' : 'text-text-secondary'
+                      }`}
+                    >
+                      {dia}
+                    </span>
+                    <div className="space-y-0.5">
+                      {eventosNoDia.slice(0, 3).map(evento => (
+                        <div
+                          key={evento.id}
+                          className="group flex items-center gap-1"
+                        >
+                          {canEdit ? (
+                            <Link
+                              href={`/calendario/${evento.id}/editar`}
+                              className={`min-w-0 flex-1 truncate rounded px-1 py-0.5 text-xs hover:opacity-80 ${
+                                evento.dia_inteiro
+                                  ? 'bg-action-primary/30 font-medium text-action-primary'
+                                  : 'text-brand-primary hover:bg-brand-primary/10'
+                              }`}
+                              title={`${TIPO_EVENTO_LABELS[evento.tipo]} — ${evento.titulo}${evento.descricao ? ' · ' + evento.descricao : ''}`}
+                            >
+                              {evento.titulo}
+                            </Link>
+                          ) : (
+                            <span
+                              className={`min-w-0 flex-1 truncate rounded px-1 py-0.5 text-xs ${
+                                evento.dia_inteiro
+                                  ? 'bg-action-primary/30 font-medium text-action-primary'
+                                  : 'text-text-secondary'
+                              }`}
+                              title={`${TIPO_EVENTO_LABELS[evento.tipo]} — ${evento.titulo}${evento.descricao ? ' · ' + evento.descricao : ''}`}
+                            >
+                              {evento.titulo}
+                            </span>
+                          )}
+                          {canEdit && (
+                            <Link
+                              href={`/calendario/${evento.id}/editar`}
+                              className="shrink-0 rounded p-1 text-text-secondary opacity-60 transition-opacity hover:text-text-primary hover:opacity-100"
+                              title="Editar"
+                            >
+                              <EditOutlined sx={{ fontSize: 14 }} />
+                            </Link>
+                          )}
+                          {canDelete && (
+                            <button
+                              onClick={() => {
+                                setExcluindo(evento)
+                              }}
+                              className="shrink-0 rounded p-1 text-error opacity-60 transition-opacity hover:bg-error/10 hover:opacity-100"
+                              title="Excluir"
+                            >
+                              <DeleteOutlined sx={{ fontSize: 14 }} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                      {eventosNoDia.length > 3 && (
+                        <p className="px-1 text-xs text-text-secondary">
+                          +{eventosNoDia.length - 3} mais
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           )
         })}

@@ -67,6 +67,11 @@ export function EventosAgenda({ eventos, me, onMutate }: Readonly<Props>) {
                         <span className="rounded bg-brand-primary/20 px-1.5 py-0.5 text-xs text-brand-primary">
                           {TIPO_EVENTO_LABELS[evento.tipo]}
                         </span>
+                        {evento.dia_inteiro && (
+                          <span className="rounded bg-action-primary/20 px-1.5 py-0.5 text-xs text-action-primary">
+                            Dia todo
+                          </span>
+                        )}
                         <p className="truncate text-sm font-medium text-text-primary">
                           {evento.titulo}
                         </p>
@@ -79,6 +84,11 @@ export function EventosAgenda({ eventos, me, onMutate }: Readonly<Props>) {
                       </p>
                       {evento.local && (
                         <p className="mt-0.5 text-xs text-text-secondary">{evento.local}</p>
+                      )}
+                      {evento.descricao && (
+                        <p className="mt-0.5 line-clamp-2 text-xs text-text-secondary">
+                          {evento.descricao}
+                        </p>
                       )}
                     </div>
                     <div className="flex shrink-0 gap-1">

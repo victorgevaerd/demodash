@@ -71,6 +71,84 @@ export function nomeMes(ano: number, mes: number): string {
 /** Rótulos dos dias da semana (dom–sáb) em pt-BR, iniciais maiúsculas */
 export const CABECALHO_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
+// ─── Helpers para eventos multi-dia ──────────────────────────────────────────
+
+export type EventoMultiDia<T extends { data_inicio: string; data_fim: string | null }> = T & {
+  data_fim: string
+}
+
+/** Retorna true se o evento abrange mais de um dia de calendário (ignora hora). */
+export function ehMultiDia<T extends { data_inicio: string; data_fim: string | null }>(
+  evento: T
+): evento is EventoMultiDia<T> {
+  if (!evento.data_fim) return false
+  return chaveDiaLocal(evento.data_fim) !== chaveDiaLocal(evento.data_inicio)
+}
+
+/** YYYY-MM-DD do dia de término local de um evento multi-dia. */
+export function chaveDiaFim(dataFim: string): string {
+  return chaveDiaLocal(dataFim)
+}
+
+export type BarraSemana = {
+  /** Índice de coluna de início dentro da semana (0 = Dom, 6 = Sáb) */
+  colInicio: number
+  /** Índice de coluna de término dentro da semana (0-6) */
+  colFim: number
+  /** O evento começa nesta semana (não vem de semana anterior) */
+  comecaNaSemana: boolean
+  /** O evento termina nesta semana (não continua na próxima) */
+  terminaNaSemana: boolean
+  /** Número da lane (linha) dentro da semana para evitar sobreposição */
+  lane: number
+}
+
+/**
+ * Calcula o layout das barras multi-dia para uma semana.
+ *
+ * @param diasDaSemana Array de 7 datas locais "YYYY-MM-DD" representando a semana
+ * @param eventosMultiDia Eventos multi-dia a renderizar (quaisquer que sobreponham a semana)
+ * @returns Map de evento.id → BarraSemana (apenas eventos que aparecem nesta semana)
+ */
+export function calcularBarrasSemana<
+  T extends { id: string; data_inicio: string; data_fim: string | null },
+>(diasDaSemana: string[], eventosMultiDia: EventoMultiDia<T>[]): Map<string, BarraSemana> {
+  const inicioDaSemana = diasDaSemana[0]
+  const fimDaSemana = diasDaSemana[diasDaSemana.length - 1]
+
+  const resultado = new Map<string, BarraSemana>()
+  // lanesMap[i] = última colFim ocupada na lane i (para cálculo de sobreposição)
+  const lanesMap = new Map<number, number>()
+
+  for (const evento of eventosMultiDia) {
+    const inicioEvento = chaveDiaLocal(evento.data_inicio)
+    const fimEvento = chaveDiaFim(evento.data_fim)
+
+    // Verifica se o evento sobrepõe esta semana
+    if (inicioEvento > fimDaSemana || fimEvento < inicioDaSemana) continue
+
+    const comecaNaSemana = inicioEvento >= inicioDaSemana
+    const terminaNaSemana = fimEvento <= fimDaSemana
+
+    const colInicio = comecaNaSemana ? diasDaSemana.indexOf(inicioEvento) : 0
+    const colFimReal = terminaNaSemana ? diasDaSemana.indexOf(fimEvento) : 6
+    const colFim = colFimReal === -1 ? 6 : colFimReal
+
+    // Escolhe a primeira lane disponível que não colida
+    let lane = 0
+    while (lanesMap.has(lane) && (lanesMap.get(lane) ?? -1) >= colInicio) {
+      lane++
+    }
+    lanesMap.set(lane, colFim)
+
+    resultado.set(evento.id, { colInicio, colFim, comecaNaSemana, terminaNaSemana, lane })
+  }
+
+  return resultado
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 /** Avança um mês (retorna novo {ano, mes}) */
 export function proximoMes(ano: number, mes: number): { ano: number; mes: number } {
   if (mes === 11) return { ano: ano + 1, mes: 0 }

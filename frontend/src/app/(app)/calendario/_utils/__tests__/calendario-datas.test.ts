@@ -1,8 +1,11 @@
+import type { BarraSemana } from '../calendario-datas'
 import {
   agruparPorDia,
   CABECALHO_SEMANA,
+  calcularBarrasSemana,
   chaveDiaLocal,
   diasNoMes,
+  ehMultiDia,
   formatarDataLocal,
   mesAnterior,
   nomeMes,
@@ -11,6 +14,13 @@ import {
   proximoMes,
   ultimoDiaDoMes,
 } from '../calendario-datas'
+
+/** Extrai barra do mapa e lança se ausente — evita non-null assertion. */
+function getBarra(barras: Map<string, BarraSemana>, id: string): BarraSemana {
+  const barra = barras.get(id)
+  if (!barra) throw new Error(`barra '${id}' não encontrada no mapa`)
+  return barra
+}
 
 describe('diasNoMes', () => {
   it('retorna 31 para janeiro', () => {
@@ -115,5 +125,97 @@ describe('agruparPorDia', () => {
 
   it('retorna mapa vazio para lista vazia', () => {
     expect(agruparPorDia([])).toEqual(new Map())
+  })
+})
+
+describe('ehMultiDia', () => {
+  it('retorna false quando data_fim é null', () => {
+    expect(ehMultiDia({ data_inicio: '2026-06-15T10:00:00Z', data_fim: null })).toBe(false)
+  })
+
+  it('retorna false quando data_fim cai no mesmo dia que data_inicio', () => {
+    expect(
+      ehMultiDia({ data_inicio: '2026-06-15T10:00:00Z', data_fim: '2026-06-15T22:00:00Z' })
+    ).toBe(false)
+  })
+
+  it('retorna true quando data_fim cai em dia diferente de data_inicio', () => {
+    expect(
+      ehMultiDia({ data_inicio: '2026-06-15T10:00:00Z', data_fim: '2026-06-17T10:00:00Z' })
+    ).toBe(true)
+  })
+})
+
+describe('calcularBarrasSemana', () => {
+  // Semana: Dom 14 a Sáb 20 de junho de 2026
+  const semana = [
+    '2026-06-14',
+    '2026-06-15',
+    '2026-06-16',
+    '2026-06-17',
+    '2026-06-18',
+    '2026-06-19',
+    '2026-06-20',
+  ]
+
+  it('posiciona evento que começa e termina na semana', () => {
+    const evento = {
+      id: 'e1',
+      data_inicio: '2026-06-15T10:00:00Z',
+      data_fim: '2026-06-17T18:00:00Z',
+    }
+    const chaveInicio = chaveDiaLocal(evento.data_inicio) // ex.: '2026-06-15'
+    const chaveFim = chaveDiaLocal(evento.data_fim) // ex.: '2026-06-17'
+    const barras = calcularBarrasSemana(semana, [{ ...evento, data_fim: evento.data_fim }])
+    const barra = getBarra(barras, 'e1')
+    expect(barra.comecaNaSemana).toBe(true)
+    expect(barra.terminaNaSemana).toBe(true)
+    expect(barra.colInicio).toBe(semana.indexOf(chaveInicio))
+    expect(barra.colFim).toBe(semana.indexOf(chaveFim))
+    expect(barra.lane).toBe(0)
+  })
+
+  it('evento que começa antes da semana tem comecaNaSemana=false e colInicio=0', () => {
+    const evento = {
+      id: 'e2',
+      data_inicio: '2026-06-10T10:00:00Z',
+      data_fim: '2026-06-16T10:00:00Z',
+    }
+    const barras = calcularBarrasSemana(semana, [{ ...evento, data_fim: evento.data_fim }])
+    const barra = getBarra(barras, 'e2')
+    expect(barra.comecaNaSemana).toBe(false)
+    expect(barra.colInicio).toBe(0)
+  })
+
+  it('evento que termina depois da semana tem terminaNaSemana=false e colFim=6', () => {
+    const evento = {
+      id: 'e3',
+      data_inicio: '2026-06-18T10:00:00Z',
+      data_fim: '2026-06-25T10:00:00Z',
+    }
+    const barras = calcularBarrasSemana(semana, [{ ...evento, data_fim: evento.data_fim }])
+    const barra = getBarra(barras, 'e3')
+    expect(barra.terminaNaSemana).toBe(false)
+    expect(barra.colFim).toBe(6)
+  })
+
+  it('dois eventos sobrepostos vão para lanes distintas', () => {
+    const e1 = { id: 'e1', data_inicio: '2026-06-14T10:00:00Z', data_fim: '2026-06-16T10:00:00Z' }
+    const e2 = { id: 'e2', data_inicio: '2026-06-15T10:00:00Z', data_fim: '2026-06-17T10:00:00Z' }
+    const barras = calcularBarrasSemana(semana, [
+      { ...e1, data_fim: e1.data_fim },
+      { ...e2, data_fim: e2.data_fim },
+    ])
+    expect(getBarra(barras, 'e1').lane).not.toBe(getBarra(barras, 'e2').lane)
+  })
+
+  it('retorna mapa vazio quando nenhum evento sobrepõe a semana', () => {
+    const evento = {
+      id: 'e4',
+      data_inicio: '2026-06-01T10:00:00Z',
+      data_fim: '2026-06-03T10:00:00Z',
+    }
+    const barras = calcularBarrasSemana(semana, [{ ...evento, data_fim: evento.data_fim }])
+    expect(barras.size).toBe(0)
   })
 })

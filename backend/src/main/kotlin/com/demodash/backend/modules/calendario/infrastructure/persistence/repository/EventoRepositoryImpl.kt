@@ -46,9 +46,16 @@ class EventoRepositoryImpl(
 
         return Specification
             .where<EventoEntity>(
+                // Semântica de sobreposição (overlap): o evento sobrepõe o intervalo se
+                // coalesce(dataFim, dataInicio) >= inicioRange  (o evento termina depois do início do intervalo)
+                // E dataInicio < fimRange                       (o evento começa antes do fim do intervalo)
+                // Isso captura também eventos que começam antes do mês visível e terminam dentro dele.
                 inicioRange?.let { inicio ->
                     Specification { root, _, cb ->
-                        cb.greaterThanOrEqualTo(root.get("dataInicio"), inicio)
+                        val dataFim = root.get<Instant>("dataFim")
+                        val dataInicio = root.get<Instant>("dataInicio")
+                        val efetivamenteAteFim = cb.coalesce(dataFim, dataInicio)
+                        cb.greaterThanOrEqualTo(efetivamenteAteFim, inicio)
                     }
                 },
             ).and(
