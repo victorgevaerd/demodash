@@ -22,7 +22,7 @@ import org.springframework.http.HttpStatus
 import java.time.Instant
 import java.util.UUID
 
-@DisplayName("GET|POST|PATCH|DELETE /v1/calendario/eventos")
+@DisplayName("GET|POST|PUT|DELETE /v1/calendario/eventos")
 class EventoControllerIT : BaseIntegrationTest() {
     @Autowired
     private lateinit var eventoFactory: EventoFactory
@@ -189,6 +189,31 @@ class EventoControllerIT : BaseIntegrationTest() {
         }
 
         @Test
+        @DisplayName("Deve filtrar eventos pelo tipo")
+        fun `deve filtrar eventos por tipo`() {
+            eventoFactory.create {
+                it.criadoPorId.set(criadorId)
+                it.tipo.set(TipoEvento.SESSAO)
+            }
+            eventoFactory.create {
+                it.criadoPorId.set(criadorId)
+                it.tipo.set(TipoEvento.REUNIAO)
+            }
+
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL?tipo=SESSAO",
+                    HttpMethod.GET,
+                    HttpEntity<Void>(leitorHeaders),
+                    object : ParameterizedTypeReference<Map<String, Any>>() {},
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            @Suppress("UNCHECKED_CAST")
+            assertThat(response.body!!["content"] as List<*>).hasSize(1)
+        }
+
+        @Test
         @DisplayName("Deve filtrar eventos pelo intervalo de datas")
         fun `deve filtrar eventos por intervalo de datas`() {
             // Evento dentro do intervalo (junho/2026)
@@ -315,6 +340,20 @@ class EventoControllerIT : BaseIntegrationTest() {
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
             assertThat(response.body!!.descricao).isNull()
+        }
+
+        @Test
+        @DisplayName("Deve retornar 404 ao editar evento inexistente")
+        fun `deve retornar 404 ao editar evento inexistente`() {
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL/${UUID.randomUUID()}",
+                    HttpMethod.PUT,
+                    HttpEntity(editarRequest(), editorHeaders),
+                    ApiErrorResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
         }
 
         @Test

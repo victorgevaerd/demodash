@@ -35,6 +35,10 @@ class EventoRepositoryImpl(
 
     override fun deletar(id: UUID) = jpaRepository.deleteById(id)
 
+    // Filtra por DATA_INICIO (não por sobreposição com DATA_FIM): retorna eventos cujo início
+    // cai no intervalo. Suficiente para o calendário mensal do capítulo, cujos eventos são
+    // pontuais ou de curta duração. Se eventos multi-dia forem introduzidos futuramente,
+    // substituir por: DATA_INICIO < ate+1 AND (DATA_FIM IS NULL OR DATA_FIM >= de).
     private fun buildSpec(filtros: EventoFiltros): Specification<EventoEntity> {
         val inicioRange: Instant? = filtros.de?.atStartOfDay(ZoneOffset.UTC)?.toInstant()
         val fimRange: Instant? =
