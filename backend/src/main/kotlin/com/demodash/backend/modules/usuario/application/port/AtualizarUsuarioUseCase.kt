@@ -11,8 +11,11 @@ interface AtualizarUsuarioUseCase {
     ): Result
 
     data class AtualizarUsuarioCommand(
-        val username: String?,
-        val email: String?,
+        val nome: String? = null,
+        val dataNascimento: java.time.LocalDate? = null,
+        val idDeMolay: String? = null,
+        val dataIniciacao: java.time.LocalDate? = null,
+        val dataElevacao: java.time.LocalDate? = null,
     )
 
     data class Result(

@@ -50,7 +50,7 @@ export const NAV_LINKS_RECORD: Record<
   },
   perfil: {
     name: 'Perfil',
-    href: '/profile',
+    href: '/perfil',
     Icon: PersonOutlineOutlined,
     showSideNav: false,
     showBottomNav: false,

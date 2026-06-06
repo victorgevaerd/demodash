@@ -77,7 +77,7 @@ class UsuarioFactory(
 
     override fun defaultSpec(): Spec {
         val spec = Spec()
-        spec.username.setDefault { faker.name().username().replace("/[_.-]/g".toRegex(), "") }
+        spec.username.setDefault { "usr${UUID.randomUUID().toString().replace("-", "").take(12)}" }
         spec.email.setDefault { faker.internet().emailAddress("test.$spec.username") }
         spec.password.setDefault { faker.internet().password(8, 72, true, true) }
         spec.superuser.setDefault { false }

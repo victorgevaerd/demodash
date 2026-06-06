@@ -24,6 +24,7 @@ import org.springframework.data.domain.Sort
 import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -147,8 +148,15 @@ class UsuarioController(
     @ResponseStatus(HttpStatus.OK)
     fun atualizarUsuario(
         @PathVariable username: String,
-        @RequestBody request: AtualizarUsuarioRequest,
+        @RequestBody @Valid request: AtualizarUsuarioRequest,
+        @AuthenticationPrincipal principal: UsuarioPrincipal,
     ): ResponseEntity<UsuarioResponse> {
+        val temPermissaoEditar = principal.superuser || principal.authorityNames.contains("USUARIO:EDITAR")
+        if (!temPermissaoEditar &&
+            (request.idDeMolay != null || request.dataIniciacao != null || request.dataElevacao != null)
+        ) {
+            throw AccessDeniedException("Usuário não tem permissão para alterar campos organizacionais.")
+        }
         val command = webMapper.toCommand(request)
         val result = atualizarUsuarioUseCase.execute(username, command)
         val body = webMapper.toResponse(result.usuario, result.membro).copy(statusMembro = result.statusMembro?.name)

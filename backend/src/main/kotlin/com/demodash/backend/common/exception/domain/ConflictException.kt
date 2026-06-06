@@ -9,9 +9,10 @@ import org.springframework.http.HttpStatus
 class ConflictException(
     message: String,
     userAction: String = "Não foi possível concluir a operação pois o recurso já existe.",
+    errorCode: String = "RESOURCE_CONFLICT",
 ) : ApiException(
         message = message,
         httpStatus = HttpStatus.CONFLICT, // 409
-        errorCode = "RESOURCE_CONFLICT",
+        errorCode = errorCode,
         userAction = userAction,
     )

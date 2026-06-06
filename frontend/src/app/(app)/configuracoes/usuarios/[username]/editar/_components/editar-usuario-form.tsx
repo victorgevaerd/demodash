@@ -3,45 +3,62 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { z } from 'zod'
+import type { z } from 'zod'
 
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
 
 import { editarUsuario } from '../_actions'
+import { editarUsuarioSchema } from './editar-usuario-form.schema'
 
-const usernameSchema = z
-  .string()
-  .min(3, 'Mínimo 3 caracteres.')
-  .max(30, 'Máximo 30 caracteres.')
-  .regex(/^[a-z0-9_.-]+$/, 'Apenas letras minúsculas, números, ponto, hífen e underscore.')
+const schema = editarUsuarioSchema
 
-const schemaComEmail = z.object({ username: usernameSchema, email: z.email('Email inválido.') })
-const schemaSemEmail = z.object({ username: usernameSchema })
+function primeiroErro(error: z.ZodError, campo: string): string | undefined {
+  return error.issues.find(issue => issue.path[0] === campo)?.message
+}
 
 type Props = {
   currentUsername: string
   currentEmail?: string | null
+  currentNome?: string | null
+  currentIdDeMolay?: string | null
+  currentDataNascimento?: string | null
+  currentDataIniciacao?: string | null
+  currentDataElevacao?: string | null
 }
 
-export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Props>) {
+export function EditarUsuarioForm({
+  currentUsername,
+  currentEmail,
+  currentNome,
+  currentIdDeMolay,
+  currentDataNascimento,
+  currentDataIniciacao,
+  currentDataElevacao,
+}: Readonly<Props>) {
   const router = useRouter()
-  const hasEmail = currentEmail != null
 
-  const [values, setValues] = useState({ username: currentUsername, email: currentEmail ?? '' })
-  const [touched, setTouched] = useState<Record<string, boolean>>({})
+  const [values, setValues] = useState({
+    nome: currentNome ?? '',
+    idDeMolay: currentIdDeMolay ?? '',
+    dataNascimento: currentDataNascimento ?? '',
+    dataIniciacao: currentDataIniciacao ?? '',
+    dataElevacao: currentDataElevacao ?? '',
+  })
+  const [touched, setTouched] = useState<Partial<Record<string, boolean>>>({})
   const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({})
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
-  const schema = hasEmail ? schemaComEmail : schemaSemEmail
-  const validation = schema.safeParse(values)
+  const validation = schema.safeParse({
+    ...values,
+    dataElevacao: values.dataElevacao || null,
+  })
   const clientError = !validation.success ? validation.error : null
 
-  function clientErrorFor(field: string) {
-    if (!touched[field] || !clientError) return undefined
-    return clientError.issues.find(i => i.path[0] === field)?.message
+  function clientErrorFor(field: string): string | undefined {
+    return touched[field] && clientError ? primeiroErro(clientError, field) : undefined
   }
 
   function handleField(field: string) {
@@ -54,9 +71,18 @@ export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Pr
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    const parsed = schema.safeParse(values)
+    const payload = {
+      nome: values.nome.trim(),
+      idDeMolay: values.idDeMolay.trim(),
+      dataNascimento: values.dataNascimento,
+      dataIniciacao: values.dataIniciacao,
+      dataElevacao: values.dataElevacao || null,
+    }
+
+    const parsed = schema.safeParse(payload)
     if (!parsed.success) {
-      setTouched(hasEmail ? { username: true, email: true } : { username: true })
+      const allFields = Object.fromEntries(Object.keys(values).map(k => [k, true]))
+      setTouched(allFields)
       return
     }
 
@@ -64,15 +90,12 @@ export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Pr
     setGlobalError(null)
     setPending(true)
 
-    const result = await editarUsuario(currentUsername, {
-      username: values.username.trim(),
-      ...(hasEmail ? { email: values.email.trim() } : {}),
-    })
+    const result = await editarUsuario(currentUsername, payload)
 
     setPending(false)
 
     if (result.success) {
-      router.push(`/usuarios/${encodeURIComponent(result.data.username)}`)
+      router.push('/configuracoes/usuarios')
     } else {
       const { fieldErrors, globalError: gErr } = mapUsuarioError(result.error)
       setServerErrors(fieldErrors)
@@ -96,35 +119,81 @@ export function EditarUsuarioForm({ currentUsername, currentEmail }: Readonly<Pr
         </div>
       )}
 
-      <FormInput
-        label="Username"
-        name="username"
-        isRequired
-        placeholder="ex.: joao.silva"
-        value={values.username}
-        onChange={handleField('username')}
-        errorMessage={serverErrors.username ?? clientErrorFor('username')}
-        aria-invalid={!!(serverErrors.username ?? clientErrorFor('username'))}
-      />
-      {hasEmail ? (
+      <div className="grid gap-5 md:grid-cols-2">
+        <FormInput
+          label="Username"
+          name="username"
+          value={currentUsername}
+          disabled
+          aria-disabled
+        />
         <FormInput
           label="Email"
           name="email"
           type="email"
-          isRequired
-          placeholder="email@exemplo.com"
-          value={values.email}
-          onChange={handleField('email')}
-          errorMessage={serverErrors.email ?? clientErrorFor('email')}
-          aria-invalid={!!(serverErrors.email ?? clientErrorFor('email'))}
+          value={currentEmail ?? ''}
+          disabled
+          aria-disabled
         />
-      ) : (
-        <p className="text-sm text-text-secondary">Email não disponível.</p>
-      )}
+      </div>
+
+      <FormInput
+        label="Nome completo"
+        name="nome"
+        isRequired
+        placeholder="Nome como aparece nos registros"
+        value={values.nome}
+        onChange={handleField('nome')}
+        errorMessage={serverErrors.nome ?? clientErrorFor('nome')}
+        aria-invalid={!!(serverErrors.nome ?? clientErrorFor('nome'))}
+      />
+
+      <FormInput
+        label="ID DeMolay"
+        name="idDeMolay"
+        isRequired
+        placeholder="Ex.: DM0001"
+        value={values.idDeMolay}
+        onChange={handleField('idDeMolay')}
+        errorMessage={serverErrors.idDeMolay ?? clientErrorFor('idDeMolay')}
+        aria-invalid={!!(serverErrors.idDeMolay ?? clientErrorFor('idDeMolay'))}
+      />
+
+      <div className="grid gap-5 md:grid-cols-3">
+        <FormInput
+          label="Data de nascimento"
+          name="dataNascimento"
+          type="date"
+          isRequired
+          value={values.dataNascimento}
+          onChange={handleField('dataNascimento')}
+          errorMessage={serverErrors.dataNascimento ?? clientErrorFor('dataNascimento')}
+          aria-invalid={!!(serverErrors.dataNascimento ?? clientErrorFor('dataNascimento'))}
+        />
+        <FormInput
+          label="Data de iniciação"
+          name="dataIniciacao"
+          type="date"
+          isRequired
+          value={values.dataIniciacao}
+          onChange={handleField('dataIniciacao')}
+          errorMessage={serverErrors.dataIniciacao ?? clientErrorFor('dataIniciacao')}
+          aria-invalid={!!(serverErrors.dataIniciacao ?? clientErrorFor('dataIniciacao'))}
+        />
+        <FormInput
+          label="Data de elevação (opcional)"
+          name="dataElevacao"
+          type="date"
+          value={values.dataElevacao}
+          onChange={handleField('dataElevacao')}
+          errorMessage={serverErrors.dataElevacao ?? clientErrorFor('dataElevacao')}
+          aria-invalid={!!(serverErrors.dataElevacao ?? clientErrorFor('dataElevacao'))}
+        />
+      </div>
 
       <div className="flex gap-3 pt-2">
         <Link
-          href={`/usuarios/${encodeURIComponent(currentUsername)}`}
+          href="/configuracoes/usuarios"
           className="rounded-lg border border-white/10 px-4 py-2 text-sm text-text-secondary transition-colors hover:bg-surface"
         >
           Cancelar

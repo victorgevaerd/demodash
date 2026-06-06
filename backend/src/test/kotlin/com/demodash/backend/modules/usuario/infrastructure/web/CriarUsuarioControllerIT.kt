@@ -200,7 +200,7 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
-            assertThat(response.body!!.errorCode).isEqualTo("RESOURCE_CONFLICT")
+            assertThat(response.body!!.errorCode).isEqualTo("USERNAME_DUPLICADO")
             assertThat(response.body!!.userAction).contains("nome de usuário")
         }
 
@@ -218,7 +218,7 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
-            assertThat(response.body!!.errorCode).isEqualTo("RESOURCE_CONFLICT")
+            assertThat(response.body!!.errorCode).isEqualTo("EMAIL_DUPLICADO")
             assertThat(response.body!!.userAction).contains("e-mail")
         }
 
@@ -236,7 +236,7 @@ class CriarUsuarioControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
-            assertThat(response.body!!.errorCode).isEqualTo("RESOURCE_CONFLICT")
+            assertThat(response.body!!.errorCode).isEqualTo("ID_DEMOLAY_DUPLICADO")
             assertThat(response.body!!.userAction).contains("ID DeMolay")
         }
     }

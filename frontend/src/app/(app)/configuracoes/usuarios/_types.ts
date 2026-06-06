@@ -37,3 +37,11 @@ export type UsuarioPayload = {
   dataElevacao: string | null
   roleIds: string[]
 }
+
+export type EditarUsuarioPayload = {
+  nome: string
+  idDeMolay: string
+  dataNascimento: string
+  dataIniciacao: string
+  dataElevacao: string | null
+}
