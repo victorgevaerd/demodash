@@ -3,7 +3,9 @@ import type { ErrorResponse } from '@/lib/api/types'
 
 // Helper para verificar se o código é um ClientErrorCode
 function isClientErrorCode(code: string): code is ClientErrorCode {
-  return ['NETWORK_ERROR', 'PARSING_ERROR', 'UNKNOWN_CLIENT_ERROR'].includes(code)
+  return ['NETWORK_ERROR', 'PARSING_ERROR', 'UNKNOWN_CLIENT_ERROR', 'SESSION_MISSING'].includes(
+    code
+  )
 }
 
 /**
