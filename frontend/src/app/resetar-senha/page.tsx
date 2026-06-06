@@ -7,7 +7,7 @@ import { ResetarSenhaForm } from './_components/resetar-senha-form'
 
 type Props = { searchParams: Promise<{ token?: string }> }
 
-export default async function ResetarSenhaPage({ searchParams }: Props) {
+export default async function ResetarSenhaPage({ searchParams }: Readonly<Props>) {
   const { token } = await searchParams
   const tokenValido = typeof token === 'string' && token.length > 0
 

@@ -10,7 +10,7 @@ import { EditarUsuarioForm } from './_components/editar-usuario-form'
 
 type Props = { params: Promise<{ username: string }> }
 
-export default async function EditarUsuarioPage({ params }: Props) {
+export default async function EditarUsuarioPage({ params }: Readonly<Props>) {
   const me = await requireMe()
 
   const { username } = await params

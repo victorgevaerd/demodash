@@ -19,7 +19,10 @@ import { StatusMembroBadge } from './status-membro-badge'
 
 type Props = { me: MeData }
 
-function UsuarioRow({ usuario, canReenviar }: { usuario: UsuarioItem; canReenviar: boolean }) {
+type UsuarioRowProps = { usuario: UsuarioItem; canReenviar: boolean }
+type UsuarioCardProps = { usuario: UsuarioItem; canReenviar: boolean }
+
+function UsuarioRow({ usuario, canReenviar }: Readonly<UsuarioRowProps>) {
   return (
     <tr className="border-b border-white/5 transition-colors hover:bg-white/[0.02]">
       <td className="px-4 py-3">
@@ -49,7 +52,7 @@ function UsuarioRow({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvia
   )
 }
 
-function UsuarioCard({ usuario, canReenviar }: { usuario: UsuarioItem; canReenviar: boolean }) {
+function UsuarioCard({ usuario, canReenviar }: Readonly<UsuarioCardProps>) {
   return (
     <div className="rounded-xl border border-white/10 bg-surface p-4">
       <div className="flex items-start justify-between">

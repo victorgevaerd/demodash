@@ -18,7 +18,7 @@ import { UsuarioActionsMenu } from './_components/usuario-actions-menu'
 
 type Props = { params: Promise<{ username: string }> }
 
-export default async function UsuarioDetailPage({ params }: Props) {
+export default async function UsuarioDetailPage({ params }: Readonly<Props>) {
   const me = await requireMe()
 
   const { username } = await params

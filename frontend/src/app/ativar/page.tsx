@@ -7,7 +7,7 @@ import { AtivarForm } from './_components/ativar-form'
 
 type Props = { searchParams: Promise<{ token?: string }> }
 
-export default async function AtivarContaPage({ searchParams }: Props) {
+export default async function AtivarContaPage({ searchParams }: Readonly<Props>) {
   const { token } = await searchParams
   const tokenValido = typeof token === 'string' && token.length > 0
 
