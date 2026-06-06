@@ -56,10 +56,13 @@ export async function serverFetch<T>(opts: FetchOptions): Promise<ServerActionRe
 
   if (!response.ok) {
     if (isApiErrorResponse(body)) {
-      const fieldErrors = body.details?.reduce((acc, { field, message }) => {
-        acc[field] = message
-        return acc
-      }, {})
+      const fieldErrors = body.details?.reduce<Record<string, string>>(
+        (acc, { field, message }) => {
+          acc[field] = message
+          return acc
+        },
+        {}
+      )
       return {
         success: false,
         error: new ApiError(
