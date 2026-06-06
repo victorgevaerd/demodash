@@ -24,7 +24,7 @@ import java.time.Instant
  * via [BootstrapRolesProperties] quando houver necessidade de configuração externa.
  */
 @Component
-@Order(3) // PermissionsBootstrapRunner (implícito order=2), admin runner primeiro
+@Order(3) // 1=admin, 2=permissions, 3=roles — ordem explícita; roles dependem das permissions no banco
 class BootstrapRolesRunner(
     private val roleRepository: RoleRepository,
     private val clock: Clock,

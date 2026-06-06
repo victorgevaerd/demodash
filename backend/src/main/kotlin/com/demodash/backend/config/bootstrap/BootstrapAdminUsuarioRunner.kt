@@ -6,9 +6,11 @@ import jakarta.validation.Validator
 import org.slf4j.LoggerFactory
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
+import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
 
 @Component
+@Order(1) // 1=admin, 2=permissions, 3=roles — ordem explícita para garantir dependências
 class BootstrapAdminUsuarioRunner(
     private val criarUsuarioAdminUseCase: CriarUsuarioAdminUseCase,
     private val usuarioRepository: UsuarioRepository,
