@@ -62,8 +62,8 @@ class ResumoFinanceiroRepositoryImpl(
             jpaRepository.serieMensal(
                 tipo = filtros.tipo?.name,
                 categoria = filtros.categoria?.name,
-                dataInicio = filtros.dataInicio,
-                dataFim = filtros.dataFim,
+                dataInicio = filtros.dataInicio?.toString(),
+                dataFim = filtros.dataFim?.toString(),
             )
 
         // Agrupa as linhas (mes, tipo, total) em TotalMensal(mes, entradas, saidas)

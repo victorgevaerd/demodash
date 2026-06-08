@@ -84,7 +84,7 @@ interface ResumoJpaRepository : JpaRepository<TransacaoEntity, UUID> {
     fun serieMensal(
         @Param("tipo") tipo: String?,
         @Param("categoria") categoria: String?,
-        @Param("dataInicio") dataInicio: LocalDate?,
-        @Param("dataFim") dataFim: LocalDate?,
+        @Param("dataInicio") dataInicio: String?,
+        @Param("dataFim") dataFim: String?,
     ): List<Array<Any>>
 }
