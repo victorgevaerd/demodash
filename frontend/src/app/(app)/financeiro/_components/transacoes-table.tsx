@@ -45,7 +45,7 @@ export function TransacoesTable({ transacoes, me }: Readonly<Props>) {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-white/10 text-left text-text-secondary">
-            <th className="pb-3 pr-4 font-medium">Data</th>
+            <th className="px-4 pb-3 font-medium">Data</th>
             <th className="pb-3 pr-4 font-medium">Tipo</th>
             <th className="pb-3 pr-4 font-medium">Categoria</th>
             <th className="pb-3 pr-4 font-medium">Valor</th>
@@ -59,7 +59,7 @@ export function TransacoesTable({ transacoes, me }: Readonly<Props>) {
               key={t.id}
               className="border-b border-white/5 last:border-0"
             >
-              <td className="py-3 pr-4 text-text-secondary">{formatarData(t.data)}</td>
+              <td className="px-4 py-3 text-text-secondary">{formatarData(t.data)}</td>
               <td className="py-3 pr-4">
                 <Badge
                   label={t.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'}

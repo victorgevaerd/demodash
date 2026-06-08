@@ -48,7 +48,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 text-left text-text-secondary">
-              <th className="pb-3 pr-4 font-medium">Nome</th>
+              <th className="px-4 pb-3 font-medium">Nome</th>
               <th className="pb-3 pr-4 font-medium">Descrição</th>
               <th className="pb-3 pr-4 font-medium">Permissões</th>
               {(canEdit || canDelete) && <th className="pb-3 font-medium">Ações</th>}
@@ -60,7 +60,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
                 key={role.id}
                 className="border-b border-white/5 hover:bg-white/5"
               >
-                <td className="py-3 pr-4 font-medium text-text-primary">
+                <td className="px-4 py-3 font-medium text-text-primary">
                   <Link
                     href={`/configuracoes/perfis/${role.id}`}
                     className="hover:underline"
