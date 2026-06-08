@@ -16,13 +16,7 @@ class ResumoFinanceiroRepositoryImpl(
     private val jpaRepository: ResumoJpaRepository,
 ) : ResumoFinanceiroRepository {
     override fun consultar(filtros: ResumoFinanceiroFiltros): ResumoFinanceiro {
-        val transacoes =
-            jpaRepository.findAllFiltered(
-                tipo = filtros.tipo,
-                categoria = filtros.categoria,
-                dataInicio = filtros.dataInicio,
-                dataFim = filtros.dataFim,
-            )
+        val transacoes = jpaRepository.findAll().applyFiltros(filtros)
 
         val totalEntradas = transacoes.somarPorTipo(TipoTransacao.ENTRADA)
         val totalSaidas = transacoes.somarPorTipo(TipoTransacao.SAIDA)
@@ -32,14 +26,12 @@ class ResumoFinanceiroRepositoryImpl(
                 .groupBy { it.categoria }
                 .map { (categoria, items) ->
                     TotalPorCategoria(categoria = categoria, total = items.somarValores())
-                }
-                .sortedBy { it.categoria.name }
+                }.sortedBy { it.categoria.name }
 
         val serieMensal =
             transacoes
                 .groupBy { YearMonth.from(it.data) }
-                .entries
-                .sortedBy { it.key }
+                .toSortedMap()
                 .map { (mes, items) ->
                     TotalMensal(
                         mes = mes,
@@ -57,9 +49,18 @@ class ResumoFinanceiroRepositoryImpl(
         )
     }
 
-    private fun List<TransacaoEntity>.somarPorTipo(tipo: TipoTransacao): BigDecimal =
-        filter { it.tipo == tipo }.somarValores()
+    private fun List<TransacaoEntity>.applyFiltros(filtros: ResumoFinanceiroFiltros) =
+        filter {
+            (filtros.tipo == null || it.tipo == filtros.tipo) &&
+                (filtros.categoria == null || it.categoria == filtros.categoria) &&
+                (filtros.dataInicio == null || !it.data.isBefore(filtros.dataInicio)) &&
+                (filtros.dataFim == null || !it.data.isAfter(filtros.dataFim))
+        }
 
-    private fun List<TransacaoEntity>.somarValores(): BigDecimal =
-        fold(BigDecimal.ZERO) { acc, t -> acc.add(t.valor) }
+    private fun List<TransacaoEntity>.somarPorTipo(tipo: TipoTransacao): BigDecimal =
+        filter {
+            it.tipo == tipo
+        }.somarValores()
+
+    private fun List<TransacaoEntity>.somarValores(): BigDecimal = fold(BigDecimal.ZERO) { acc, t -> acc.add(t.valor) }
 }
