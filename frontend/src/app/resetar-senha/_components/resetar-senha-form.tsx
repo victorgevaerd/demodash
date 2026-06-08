@@ -59,7 +59,7 @@ export function ResetarSenhaForm({ token }: Readonly<Props>) {
     }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const parsed = schema.safeParse(values)

@@ -106,7 +106,7 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
     })
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const payload: RolePayload = {

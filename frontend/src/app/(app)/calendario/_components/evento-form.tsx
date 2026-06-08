@@ -155,7 +155,7 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
     return touched[field] && clientError ? primeiroErro(clientError, field) : undefined
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const inicioFinal = diaInteiro && dataInicio ? inicioDodia(dataInicio) : dataInicio
