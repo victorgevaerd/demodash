@@ -38,11 +38,15 @@ const schema = z
     roleIds: z.array(z.string()).min(1, 'Selecione ao menos um perfil.'),
   })
   .refine(
+    data => new Date(data.dataIniciacao) > new Date(data.dataNascimento),
+    { message: 'A data de iniciação deve ser posterior à data de nascimento.', path: ['dataIniciacao'] }
+  )
+  .refine(
     data => {
       if (!data.dataElevacao) return true
-      return new Date(data.dataElevacao) >= new Date(data.dataIniciacao)
+      return new Date(data.dataElevacao) > new Date(data.dataIniciacao)
     },
-    { message: 'A data de elevação não pode ser anterior à iniciação.', path: ['dataElevacao'] }
+    { message: 'A data de elevação deve ser posterior à iniciação.', path: ['dataElevacao'] }
   )
 
 function primeiroErro(error: z.ZodError, campo: string): string | undefined {
