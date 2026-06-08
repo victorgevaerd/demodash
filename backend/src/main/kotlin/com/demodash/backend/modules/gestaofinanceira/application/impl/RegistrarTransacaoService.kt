@@ -24,7 +24,7 @@ class RegistrarTransacaoService(
                 TipoTransacao.SAIDA -> Permissao.FINANCEIRO_REGISTRAR_SAIDA.codigo
             }
 
-        if (permissaoNecessaria !in command.callerAuthorities) {
+        if (!command.callerSuperuser && permissaoNecessaria !in command.callerAuthorities) {
             throw TipoTransacaoNaoAutorizadoException(command.tipo)
         }
 

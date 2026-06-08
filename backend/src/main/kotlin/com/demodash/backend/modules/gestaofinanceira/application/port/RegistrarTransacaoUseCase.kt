@@ -20,5 +20,6 @@ fun interface RegistrarTransacaoUseCase {
         val gestaoId: UUID?,
         val registradoPorId: UUID,
         val callerAuthorities: Collection<String>,
+        val callerSuperuser: Boolean,
     )
 }
