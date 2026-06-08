@@ -24,6 +24,7 @@ import org.springframework.data.domain.Sort
 import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -98,6 +99,9 @@ class UsuarioController(
                 dataElevacao = request.dataElevacao,
                 roleIds = request.roleIds,
                 callerSuperuser = principal.superuser,
+                callerPodeAtribuirRole =
+                    principal.superuser ||
+                        principal.authorityNames.contains("USUARIO:ATRIBUIR_ROLE"),
             )
         val usuarioDomain = criarUsuarioUseCase.execute(command)
         return ResponseEntity.status(HttpStatus.CREATED).body(webMapper.toResponse(usuarioDomain, null))
@@ -144,8 +148,15 @@ class UsuarioController(
     @ResponseStatus(HttpStatus.OK)
     fun atualizarUsuario(
         @PathVariable username: String,
-        @RequestBody request: AtualizarUsuarioRequest,
+        @RequestBody @Valid request: AtualizarUsuarioRequest,
+        @AuthenticationPrincipal principal: UsuarioPrincipal,
     ): ResponseEntity<UsuarioResponse> {
+        val temPermissaoEditar = principal.superuser || principal.authorityNames.contains("USUARIO:EDITAR")
+        if (!temPermissaoEditar &&
+            (request.idDeMolay != null || request.dataIniciacao != null || request.dataElevacao != null)
+        ) {
+            throw AccessDeniedException("Usuário não tem permissão para alterar campos organizacionais.")
+        }
         val command = webMapper.toCommand(request)
         val result = atualizarUsuarioUseCase.execute(username, command)
         val body = webMapper.toResponse(result.usuario, result.membro).copy(statusMembro = result.statusMembro?.name)
@@ -185,19 +196,19 @@ class UsuarioController(
         @PathVariable username: String,
     ): ResponseEntity<List<RoleResumoResponse>> {
         val roles = gerenciarRolesUsuarioUseCase.listarRoles(username)
-        return ResponseEntity.ok(roles.map { RoleResumoResponse(it.id, it.nome, it.sistema) })
+        return ResponseEntity.ok(roles.map { RoleResumoResponse(it.id, it.nome, it.sistema, it.padrao) })
     }
 
     @PutMapping("/usuarios/{username}/roles")
     @PreAuthorize(
-        "hasAuthority('USUARIO:EDITAR') and @usuarioAcessoExpressao.podeAlterarUsuario(#username)",
+        "hasAuthority('USUARIO:ATRIBUIR_ROLE') and @usuarioAcessoExpressao.podeAlterarUsuario(#username)",
     )
     fun atualizarRolesDoUsuario(
         @PathVariable username: String,
         @Valid @RequestBody request: AtualizarRolesRequest,
         @AuthenticationPrincipal principal: UsuarioPrincipal,
     ): ResponseEntity<Unit> {
-        gerenciarRolesUsuarioUseCase.atualizarRoles(username, request.roleIds, principal.superuser)
+        gerenciarRolesUsuarioUseCase.atualizarRoles(username, request.roleIds, principal.superuser, principal.usuarioId)
         return ResponseEntity.noContent().build()
     }
 }

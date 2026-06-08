@@ -26,6 +26,7 @@ class RoleFactory(
             nome = spec.nome.get(),
             descricao = spec.descricao.get(),
             sistema = spec.sistema.get(),
+            padrao = false,
             permissions = spec.permissions.get(),
             createdAt = now,
             updatedAt = now,

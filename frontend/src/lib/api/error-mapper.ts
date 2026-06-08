@@ -28,6 +28,16 @@ const ROLE_ERROR_MAP: Record<string, Mapping | undefined> = {
     message:
       'Este perfil está atribuído a usuários e não pode ser excluído. Remova a atribuição antes de excluí-lo.',
   },
+  ROLE_PADRAO_COM_PERMISSAO_SISTEMA: {
+    scope: 'global',
+    message:
+      'Um perfil padrão não pode conter permissões do sistema. Remova as permissões do sistema ou desmarque a opção de perfil padrão.',
+  },
+  ULTIMA_ROLE_PADRAO: {
+    scope: 'global',
+    message:
+      'O sistema deve ter pelo menos um perfil padrão. Crie ou marque outro perfil como padrão antes de realizar esta operação.',
+  },
 }
 
 const USUARIO_ERROR_MAP: Record<string, Mapping | undefined> = {
@@ -62,6 +72,23 @@ const USUARIO_ERROR_MAP: Record<string, Mapping | undefined> = {
 
 export function mapUsuarioError(err: ErrorResponse): FormErrorOutcome {
   const mapping = USUARIO_ERROR_MAP[err.error_code]
+  if (mapping?.scope === 'field')
+    return { fieldErrors: { [mapping.field]: mapping.message }, globalError: null }
+  if (mapping?.scope === 'global') return { fieldErrors: {}, globalError: mapping.message }
+  if (err.field_errors && Object.keys(err.field_errors).length > 0)
+    return { fieldErrors: err.field_errors, globalError: null }
+  return { fieldErrors: {}, globalError: err.message }
+}
+
+const FINANCEIRO_ERROR_MAP: Record<string, Mapping | undefined> = {
+  TIPO_TRANSACAO_NAO_AUTORIZADO: {
+    scope: 'global',
+    message: 'Você não tem permissão para registrar esse tipo de transação.',
+  },
+}
+
+export function mapFinanceiroError(err: ErrorResponse): FormErrorOutcome {
+  const mapping = FINANCEIRO_ERROR_MAP[err.error_code]
   if (mapping?.scope === 'field')
     return { fieldErrors: { [mapping.field]: mapping.message }, globalError: null }
   if (mapping?.scope === 'global') return { fieldErrors: {}, globalError: mapping.message }

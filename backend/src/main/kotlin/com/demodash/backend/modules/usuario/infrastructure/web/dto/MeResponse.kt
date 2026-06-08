@@ -12,6 +12,7 @@ data class MeResponse(
     val id: UUID,
     val username: String,
     val email: String,
+    val nome: String?,
     val superuser: Boolean,
     val ativo: Boolean,
     val bloqueado: Boolean,

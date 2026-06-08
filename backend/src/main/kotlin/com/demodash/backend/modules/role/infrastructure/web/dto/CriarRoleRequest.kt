@@ -20,4 +20,5 @@ data class CriarRoleRequest(
     @field:Size(min = 1, message = "Selecione ao menos uma permissão.")
     val permissionIds: Set<UUID>,
     val sistema: Boolean = false,
+    val padrao: Boolean = false,
 )

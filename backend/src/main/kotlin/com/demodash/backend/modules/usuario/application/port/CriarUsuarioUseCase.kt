@@ -17,5 +17,8 @@ fun interface CriarUsuarioUseCase {
         val dataElevacao: LocalDate?,
         val roleIds: Set<UUID>,
         val callerSuperuser: Boolean,
+        /** Indica se o caller possui USUARIO:ATRIBUIR_ROLE (ou é superuser). Quando false, o backend
+         *  ignora [roleIds] e atribui apenas as roles padrão do sistema. */
+        val callerPodeAtribuirRole: Boolean,
     )
 }

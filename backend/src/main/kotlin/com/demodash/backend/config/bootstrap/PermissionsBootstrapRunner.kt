@@ -6,6 +6,7 @@ import com.demodash.backend.modules.role.infrastructure.persistence.repository.P
 import org.slf4j.LoggerFactory
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
+import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -26,6 +27,7 @@ import java.util.UUID
  *    `SessionInvalidacaoService` e comunicar os administradores afetados.
  */
 @Component
+@Order(2) // 1=admin, 2=permissions, 3=roles — ordem explícita para garantir dependências
 class PermissionsBootstrapRunner(
     private val permissionJpaRepository: PermissionJpaRepository,
 ) : ApplicationRunner {

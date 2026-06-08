@@ -21,13 +21,13 @@ data class UsuarioResponse(
     val statusMembro: String?,
     val createdAt: Instant,
     val updatedAt: Instant,
-    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO], allowOwner = true)
+    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO, Permissao.USUARIO_EDITAR], allowOwner = true)
     val idDeMolay: String?,
-    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO], allowOwner = true)
+    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO, Permissao.USUARIO_EDITAR], allowOwner = true)
     val dataNascimento: LocalDate?,
-    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO], allowOwner = true)
+    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO, Permissao.USUARIO_EDITAR], allowOwner = true)
     val dataIniciacao: LocalDate?,
-    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO], allowOwner = true)
+    @get:SensitiveField(authority = [Permissao.USUARIO_LER_COMPLETO, Permissao.USUARIO_EDITAR], allowOwner = true)
     val dataElevacao: LocalDate?,
 ) : OwnedResource {
     @get:JsonIgnore

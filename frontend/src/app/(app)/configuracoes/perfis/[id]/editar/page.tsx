@@ -58,6 +58,7 @@ export default async function EditarPerfilPage({
               initialData={{
                 nome: role.nome,
                 descricao: role.descricao,
+                padrao: role.padrao,
                 permissionIds: role.permissions?.map(p => p.id) ?? [],
               }}
               permissions={permissions}

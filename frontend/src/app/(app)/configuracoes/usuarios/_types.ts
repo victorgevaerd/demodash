@@ -6,6 +6,7 @@ export type RoleResumo = {
   id: string
   nome: string
   sistema: boolean
+  padrao: boolean
 }
 
 export type UsuarioItem = {
@@ -35,4 +36,12 @@ export type UsuarioPayload = {
   dataIniciacao: string
   dataElevacao: string | null
   roleIds: string[]
+}
+
+export type EditarUsuarioPayload = {
+  nome: string
+  idDeMolay: string
+  dataNascimento: string
+  dataIniciacao: string
+  dataElevacao: string | null
 }

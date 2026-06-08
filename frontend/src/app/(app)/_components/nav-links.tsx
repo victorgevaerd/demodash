@@ -48,10 +48,11 @@ export const NAV_LINKS_RECORD: Record<
     Icon: AccountBalanceOutlined,
     showSideNav: true,
     showBottomNav: true,
+    requiredAnyOf: [Permissions.FINANCEIRO_LER_TUDO] as const,
   },
   perfil: {
     name: 'Perfil',
-    href: '/profile',
+    href: '/perfil',
     Icon: PersonOutlineOutlined,
     showSideNav: false,
     showBottomNav: false,

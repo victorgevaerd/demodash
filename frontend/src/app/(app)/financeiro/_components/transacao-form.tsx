@@ -1,0 +1,265 @@
+'use client'
+
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { z } from 'zod'
+
+import { FormInput } from '@/components/ui/form-input'
+import { SubmitButton } from '@/components/ui/submit-button'
+import { mapFinanceiroError } from '@/lib/api/error-mapper'
+
+import { editarTransacao, registrarTransacao } from '../_actions'
+import type { CategoriaTransacao, TipoTransacao, TransacaoItem } from '../_types'
+
+const TIPOS: { value: TipoTransacao; label: string }[] = [
+  { value: 'ENTRADA', label: 'Entrada' },
+  { value: 'SAIDA', label: 'Saída' },
+]
+
+const CATEGORIAS: { value: CategoriaTransacao; label: string }[] = [
+  { value: 'MENSALIDADE', label: 'Mensalidade' },
+  { value: 'DOACAO', label: 'Doação' },
+  { value: 'EVENTO', label: 'Evento' },
+  { value: 'MATERIAL', label: 'Material' },
+  { value: 'TAXA', label: 'Taxa' },
+  { value: 'OUTROS', label: 'Outros' },
+]
+
+const schema = z.object({
+  tipo: z.enum(['ENTRADA', 'SAIDA']),
+  categoria: z.enum(['MENSALIDADE', 'DOACAO', 'EVENTO', 'MATERIAL', 'TAXA', 'OUTROS']),
+  valor: z
+    .string()
+    .min(1, 'Obrigatório.')
+    .refine(v => !isNaN(parseFloat(v)) && parseFloat(v) > 0, 'O valor deve ser maior que zero.'),
+  descricao: z.string().min(1, 'Obrigatório.').max(255, 'Máximo 255 caracteres.'),
+  data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida.'),
+  comprovante_url: z.url('URL inválida.').or(z.literal('')).optional(),
+})
+
+type Props = {
+  transacao?: TransacaoItem
+  canRegisterEntrada: boolean
+  canRegisterSaida: boolean
+}
+
+export function TransacaoForm({
+  transacao,
+  canRegisterEntrada,
+  canRegisterSaida,
+}: Readonly<Props>) {
+  const router = useRouter()
+
+  const defaultTipo: TipoTransacao = transacao?.tipo ?? (canRegisterEntrada ? 'ENTRADA' : 'SAIDA')
+
+  const [values, setValues] = useState({
+    tipo: defaultTipo,
+    categoria: transacao?.categoria ?? 'MENSALIDADE',
+    valor: transacao ? String(transacao.valor) : '',
+    descricao: transacao?.descricao ?? '',
+    data: transacao?.data ?? new Date().toISOString().split('T')[0],
+    comprovante_url: transacao?.comprovante_url ?? '',
+  })
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
+  const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({})
+  const [globalError, setGlobalError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
+
+  const validation = schema.safeParse(values)
+  const clientError = !validation.success ? validation.error : null
+
+  function clientErrorFor(field: string) {
+    if (!touched[field] || !clientError) return undefined
+    return clientError.issues.find(i => i.path[0] === field)?.message
+  }
+
+  function handleField(field: string) {
+    return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      setValues(prev => ({ ...prev, [field]: e.target.value }))
+      setTouched(prev => ({ ...prev, [field]: true }))
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    const parsed = schema.safeParse(values)
+    if (!parsed.success) {
+      const allFields = Object.fromEntries(Object.keys(values).map(k => [k, true]))
+      setTouched(allFields)
+      return
+    }
+
+    setServerErrors({})
+    setGlobalError(null)
+    setPending(true)
+
+    const result = transacao
+      ? await editarTransacao(transacao.id, {
+          categoria: parsed.data.categoria,
+          valor: parsed.data.valor,
+          descricao: parsed.data.descricao,
+          data: parsed.data.data,
+          comprovante_url: parsed.data.comprovante_url ?? '',
+        })
+      : await registrarTransacao({
+          tipo: parsed.data.tipo,
+          categoria: parsed.data.categoria,
+          valor: parsed.data.valor,
+          descricao: parsed.data.descricao,
+          data: parsed.data.data,
+          comprovante_url: parsed.data.comprovante_url,
+        })
+
+    setPending(false)
+
+    if (!result.success) {
+      const { fieldErrors, globalError: gErr } = mapFinanceiroError(result.error)
+      setServerErrors(fieldErrors)
+      setGlobalError(gErr)
+      return
+    }
+
+    router.push('/financeiro')
+  }
+
+  const tiposPermitidos = TIPOS.filter(
+    t => (t.value === 'ENTRADA' && canRegisterEntrada) || (t.value === 'SAIDA' && canRegisterSaida)
+  )
+
+  return (
+    <form
+      onSubmit={e => {
+        void handleSubmit(e)
+      }}
+      className="space-y-5"
+    >
+      {globalError && (
+        <div
+          role="alert"
+          className="rounded-lg bg-error/10 p-3 text-sm text-error"
+        >
+          {globalError}
+        </div>
+      )}
+
+      <div className="w-full">
+        <label
+          htmlFor="tipo"
+          className="block text-sm font-medium text-text-secondary"
+        >
+          Tipo <span className="text-error">*</span>
+        </label>
+        <select
+          id="tipo"
+          name="tipo"
+          value={values.tipo}
+          onChange={handleField('tipo')}
+          disabled={!!transacao}
+          className="mt-2 block w-full rounded-md border-0 bg-background/70 py-2.5 pl-3 pr-3 text-text-primary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm"
+        >
+          {tiposPermitidos.map(t => (
+            <option
+              key={t.value}
+              value={t.value}
+            >
+              {t.label}
+            </option>
+          ))}
+        </select>
+        {clientErrorFor('tipo') && (
+          <p className="mt-1 text-xs text-error">{clientErrorFor('tipo')}</p>
+        )}
+      </div>
+
+      <div className="w-full">
+        <label
+          htmlFor="categoria"
+          className="block text-sm font-medium text-text-secondary"
+        >
+          Categoria <span className="text-error">*</span>
+        </label>
+        <select
+          id="categoria"
+          name="categoria"
+          value={values.categoria}
+          onChange={handleField('categoria')}
+          className="mt-2 block w-full rounded-md border-0 bg-background/70 py-2.5 pl-3 pr-3 text-text-primary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm"
+        >
+          {CATEGORIAS.map(c => (
+            <option
+              key={c.value}
+              value={c.value}
+            >
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <FormInput
+        label="Valor (R$)"
+        name="valor"
+        type="number"
+        step="0.01"
+        min="0.01"
+        isRequired
+        placeholder="0,00"
+        value={values.valor}
+        onChange={handleField('valor')}
+        errorMessage={serverErrors.valor ?? clientErrorFor('valor')}
+        aria-invalid={!!(serverErrors.valor ?? clientErrorFor('valor'))}
+      />
+
+      <FormInput
+        label="Descrição"
+        name="descricao"
+        isRequired
+        placeholder="Ex.: Mensalidade de junho"
+        value={values.descricao}
+        onChange={handleField('descricao')}
+        errorMessage={serverErrors.descricao ?? clientErrorFor('descricao')}
+        aria-invalid={!!(serverErrors.descricao ?? clientErrorFor('descricao'))}
+      />
+
+      <FormInput
+        label="Data de competência"
+        name="data"
+        type="date"
+        isRequired
+        value={values.data}
+        onChange={handleField('data')}
+        errorMessage={serverErrors.data ?? clientErrorFor('data')}
+        aria-invalid={!!(serverErrors.data ?? clientErrorFor('data'))}
+      />
+
+      <FormInput
+        label="URL do comprovante"
+        name="comprovante_url"
+        type="url"
+        placeholder="https://..."
+        value={values.comprovante_url}
+        onChange={handleField('comprovante_url')}
+        errorMessage={serverErrors.comprovante_url ?? clientErrorFor('comprovante_url')}
+        aria-invalid={!!(serverErrors.comprovante_url ?? clientErrorFor('comprovante_url'))}
+      />
+
+      <div className="flex gap-3 pt-2">
+        <Link
+          href="/financeiro"
+          className="rounded-lg border border-white/10 px-4 py-2 text-sm text-text-secondary transition-colors hover:bg-surface"
+        >
+          Cancelar
+        </Link>
+        <SubmitButton
+          isPending={pending}
+          pendingText="Salvando..."
+          className="flex-1 rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-action-primary/90 disabled:opacity-50"
+        >
+          {transacao ? 'Salvar alterações' : 'Registrar transação'}
+        </SubmitButton>
+      </div>
+    </form>
+  )
+}

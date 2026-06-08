@@ -52,6 +52,11 @@ export default async function EditarUsuarioPage({ params }: Props) {
           <EditarUsuarioForm
             currentUsername={usuario.username}
             currentEmail={usuario.email ?? undefined}
+            currentNome={usuario.nome ?? undefined}
+            currentIdDeMolay={usuario.id_de_molay ?? undefined}
+            currentDataNascimento={usuario.data_nascimento ?? undefined}
+            currentDataIniciacao={usuario.data_iniciacao ?? undefined}
+            currentDataElevacao={usuario.data_elevacao ?? undefined}
           />
         </div>
       </div>

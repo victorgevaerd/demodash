@@ -1,6 +1,18 @@
 package com.demodash.backend.modules.usuario.infrastructure.web.dto
 
+import jakarta.validation.constraints.Past
+import jakarta.validation.constraints.PastOrPresent
+import jakarta.validation.constraints.Size
+import java.time.LocalDate
+
 data class AtualizarUsuarioRequest(
-    val username: String?,
-    val email: String?,
+    @field:Size(min = 2, max = 120)
+    val nome: String? = null,
+    @field:Past
+    val dataNascimento: LocalDate? = null,
+    @field:Size(min = 1, max = 20)
+    val idDeMolay: String? = null,
+    @field:PastOrPresent
+    val dataIniciacao: LocalDate? = null,
+    val dataElevacao: LocalDate? = null,
 )

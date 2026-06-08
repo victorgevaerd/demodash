@@ -28,4 +28,13 @@ interface RoleRepository {
     fun existsUsuariosWithRole(roleId: UUID): Boolean
 
     fun findAllByIdIn(ids: Set<UUID>): List<Role>
+
+    /** Retorna os IDs de todos os roles com [Role.padrao] = true. */
+    fun findPadraoIds(): Set<UUID>
+
+    /** Conta quantos roles têm [Role.padrao] = true. */
+    fun countPadrao(): Long
+
+    /** Conta o total de roles no sistema. */
+    fun count(): Long
 }

@@ -106,6 +106,8 @@ abstract class BaseIntegrationTest {
         mailpitTestClient.limparCaixaDeEntrada()
     }
 
+    protected fun resetLoginBuckets() = loginRateLimitFilter.resetBuckets()
+
     /**
      * Realiza login com as credenciais fornecidas e retorna um [HttpHeaders] com o cookie
      * SESSION pronto para ser usado nas requisições subsequentes.

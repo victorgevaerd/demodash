@@ -1,5 +1,6 @@
 'use client'
 
+import EditOutlined from '@mui/icons-material/EditOutlined'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
@@ -20,12 +21,24 @@ export function RoleUsuariosEditor({
   usuariosDisponiveis,
 }: Readonly<Props>) {
   const router = useRouter()
+  const [editing, setEditing] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     new Set(usuariosAtuais.map(u => u.id))
   )
   const [pending, setPending] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
+
+  function startEditing() {
+    setSelectedIds(new Set(usuariosAtuais.map(u => u.id)))
+    setServerError(null)
+    setEditing(true)
+  }
+
+  function cancelEditing() {
+    setSelectedIds(new Set(usuariosAtuais.map(u => u.id)))
+    setServerError(null)
+    setEditing(false)
+  }
 
   function toggleUsuario(id: string) {
     setSelectedIds(prev => {
@@ -37,12 +50,10 @@ export function RoleUsuariosEditor({
       }
       return next
     })
-    setSaved(false)
   }
 
   async function handleSave() {
     setServerError(null)
-    setSaved(false)
     setPending(true)
 
     const result = await atualizarUsuariosDoRole(roleId, Array.from(selectedIds))
@@ -50,11 +61,40 @@ export function RoleUsuariosEditor({
     setPending(false)
 
     if (result.success) {
-      setSaved(true)
+      setEditing(false)
       router.refresh()
     } else {
       setServerError(result.error.message)
     }
+  }
+
+  if (!editing) {
+    return (
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {usuariosAtuais.length > 0 ? (
+            usuariosAtuais.map(usuario => (
+              <span
+                key={usuario.id}
+                className="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-medium text-brand-primary"
+              >
+                {usuario.username}
+              </span>
+            ))
+          ) : (
+            <p className="text-sm text-text-secondary">Nenhum usuário atribuído.</p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={startEditing}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary"
+        >
+          <EditOutlined fontSize="small" />
+          Editar
+        </button>
+      </div>
+    )
   }
 
   return (
@@ -91,19 +131,27 @@ export function RoleUsuariosEditor({
         </p>
       )}
 
-      {saved && <p className="text-xs text-brand-primary">Usuários atualizados com sucesso.</p>}
-
-      <SubmitButton
-        isPending={pending}
-        pendingText="Salvando..."
-        type="button"
-        onClick={() => {
-          void handleSave()
-        }}
-        className="rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-action-primary/90 disabled:opacity-50"
-      >
-        Salvar usuários
-      </SubmitButton>
+      <div className="flex gap-2">
+        <SubmitButton
+          isPending={pending}
+          pendingText="Salvando..."
+          type="button"
+          onClick={() => {
+            void handleSave()
+          }}
+          className="rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-action-primary/90 disabled:opacity-50"
+        >
+          Salvar usuários
+        </SubmitButton>
+        <button
+          type="button"
+          onClick={cancelEditing}
+          disabled={pending}
+          className="rounded-lg border border-white/10 px-4 py-2 text-sm text-text-secondary transition-colors hover:bg-surface disabled:opacity-50"
+        >
+          Cancelar
+        </button>
+      </div>
     </div>
   )
 }
