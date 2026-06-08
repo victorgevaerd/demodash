@@ -6,19 +6,18 @@ import com.demodash.backend.modules.gestaofinanceira.infrastructure.persistence.
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 
 interface ResumoJpaRepository : JpaRepository<TransacaoEntity, UUID> {
-
     /**
      * Totaliza o valor por tipo (ENTRADA/SAIDA) com filtros opcionais.
      * Retorna lista de [Array<Any>] com [tipo, total].
+     * Sem COALESCE: GROUP BY garante que SUM nunca é null para linhas retornadas.
      */
     @Query(
         """
-        SELECT t.tipo, COALESCE(SUM(t.valor), 0)
+        SELECT t.tipo, SUM(t.valor)
         FROM TransacaoEntity t WHERE
         (:tipo IS NULL OR t.tipo = :tipo) AND
         (:categoria IS NULL OR t.categoria = :categoria) AND
@@ -37,10 +36,11 @@ interface ResumoJpaRepository : JpaRepository<TransacaoEntity, UUID> {
     /**
      * Totaliza o valor por categoria com filtros opcionais.
      * Retorna lista de [Array<Any>] com [categoria, total].
+     * Sem COALESCE: GROUP BY garante que SUM nunca é null para linhas retornadas.
      */
     @Query(
         """
-        SELECT t.categoria, COALESCE(SUM(t.valor), 0)
+        SELECT t.categoria, SUM(t.valor)
         FROM TransacaoEntity t WHERE
         (:tipo IS NULL OR t.tipo = :tipo) AND
         (:categoria IS NULL OR t.categoria = :categoria) AND
@@ -62,7 +62,7 @@ interface ResumoJpaRepository : JpaRepository<TransacaoEntity, UUID> {
      * Usa query nativa porque date_trunc não existe em JPQL.
      * Tabela qualificada com schema 'demodash' porque queries nativas ignoram o
      * default_schema do Hibernate.
-     * Retorna linhas [mes (LocalDate = primeiro dia do mês), tipo (String), total (BigDecimal)].
+     * Retorna linhas [mes (java.sql.Date = primeiro dia do mês), tipo (String), total (BigDecimal)].
      */
     @Query(
         nativeQuery = true,
@@ -70,7 +70,7 @@ interface ResumoJpaRepository : JpaRepository<TransacaoEntity, UUID> {
         SELECT
             date_trunc('month', t.DATA)::date AS mes,
             t.TIPO AS tipo,
-            COALESCE(SUM(t.VALOR), 0) AS total
+            SUM(t.VALOR) AS total
         FROM demodash.TB_TRANSACOES_FINANCEIRAS t
         WHERE
             (:tipo IS NULL OR t.TIPO = CAST(:tipo AS VARCHAR)) AND
