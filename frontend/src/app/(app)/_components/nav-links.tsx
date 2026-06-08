@@ -1,6 +1,7 @@
 'use client'
 
 import { AccountBalanceOutlined } from '@mui/icons-material'
+import BarChartOutlined from '@mui/icons-material/BarChartOutlined'
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined'
 import HomeOutlined from '@mui/icons-material/HomeOutlined'
 import PersonOutlineOutlined from '@mui/icons-material/PersonOutlineOutlined'
@@ -24,7 +25,7 @@ export type NavLinkItem = {
 }
 
 export const NAV_LINKS_RECORD: Record<
-  'home' | 'calendario' | 'financeiro' | 'perfil' | 'config',
+  'home' | 'calendario' | 'financeiro' | 'transparencia' | 'perfil' | 'config',
   NavLinkItem
 > = {
   home: {
@@ -49,6 +50,14 @@ export const NAV_LINKS_RECORD: Record<
     showSideNav: true,
     showBottomNav: true,
     requiredAnyOf: [Permissions.FINANCEIRO_LER_TUDO] as const,
+  },
+  transparencia: {
+    name: 'Transparência',
+    href: '/transparencia',
+    Icon: BarChartOutlined,
+    showSideNav: true,
+    showBottomNav: true,
+    requiredAnyOf: [Permissions.TRANSPARENCIA_LER] as const,
   },
   perfil: {
     name: 'Perfil',

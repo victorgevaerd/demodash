@@ -25,6 +25,7 @@ export const Permissions = {
   CALENDARIO_CRIAR: 'CALENDARIO:CRIAR',
   CALENDARIO_EDITAR: 'CALENDARIO:EDITAR',
   CALENDARIO_DELETAR: 'CALENDARIO:DELETAR',
+  TRANSPARENCIA_LER: 'TRANSPARENCIA:LER',
 } as const
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions]
@@ -52,6 +53,7 @@ export const PermissionModules: Record<Permission, string> = {
   'CALENDARIO:CRIAR': 'CALENDARIO',
   'CALENDARIO:EDITAR': 'CALENDARIO',
   'CALENDARIO:DELETAR': 'CALENDARIO',
+  'TRANSPARENCIA:LER': 'TRANSPARENCIA',
 }
 
 export const PermissionModuleLabels: Record<string, string> = {
@@ -60,6 +62,7 @@ export const PermissionModuleLabels: Record<string, string> = {
   PERMISSION: 'Permissões',
   FINANCEIRO: 'Gestão Financeira',
   CALENDARIO: 'Calendário',
+  TRANSPARENCIA: 'Transparência',
 }
 
 export const PermissionActionLabels: Record<Permission, string> = {
@@ -85,6 +88,7 @@ export const PermissionActionLabels: Record<Permission, string> = {
   'CALENDARIO:CRIAR': 'Criar eventos',
   'CALENDARIO:EDITAR': 'Editar eventos',
   'CALENDARIO:DELETAR': 'Excluir eventos',
+  'TRANSPARENCIA:LER': 'Visualizar transparência',
 }
 
 export const PermissionsByModule: Record<string, readonly Permission[]> = {
@@ -93,6 +97,7 @@ export const PermissionsByModule: Record<string, readonly Permission[]> = {
   PERMISSION: ['PERMISSION:LISTAR'],
   FINANCEIRO: ['FINANCEIRO:REGISTRAR_ENTRADA', 'FINANCEIRO:REGISTRAR_SAIDA', 'FINANCEIRO:LER_TUDO', 'FINANCEIRO:EDITAR', 'FINANCEIRO:DELETAR'],
   CALENDARIO: ['CALENDARIO:LER', 'CALENDARIO:CRIAR', 'CALENDARIO:EDITAR', 'CALENDARIO:DELETAR'],
+  TRANSPARENCIA: ['TRANSPARENCIA:LER'],
 }
 
 export const SystemPermissions: ReadonlySet<Permission> = new Set([
