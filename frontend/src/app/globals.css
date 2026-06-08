@@ -17,4 +17,13 @@
   input::placeholder {
     @apply text-text-secondary opacity-70;
   }
+
+  /* Harmoniza o foco do indicador nativo de calendário (input[type=date]) com o
+   * teal `primary` usado no focus:ring dos demais campos — sem isso, o navegador
+   * exibe um outline preto que destoa do restante do formulário. */
+  input[type='date']::-webkit-calendar-picker-indicator:focus-visible {
+    outline: 2px solid theme('colors.primary');
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
