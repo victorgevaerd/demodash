@@ -21,6 +21,10 @@ export const Permissions = {
   FINANCEIRO_LER_TUDO: 'FINANCEIRO:LER_TUDO',
   FINANCEIRO_EDITAR: 'FINANCEIRO:EDITAR',
   FINANCEIRO_DELETAR: 'FINANCEIRO:DELETAR',
+  CALENDARIO_LER: 'CALENDARIO:LER',
+  CALENDARIO_CRIAR: 'CALENDARIO:CRIAR',
+  CALENDARIO_EDITAR: 'CALENDARIO:EDITAR',
+  CALENDARIO_DELETAR: 'CALENDARIO:DELETAR',
 } as const
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions]
@@ -44,6 +48,10 @@ export const PermissionModules: Record<Permission, string> = {
   'FINANCEIRO:LER_TUDO': 'FINANCEIRO',
   'FINANCEIRO:EDITAR': 'FINANCEIRO',
   'FINANCEIRO:DELETAR': 'FINANCEIRO',
+  'CALENDARIO:LER': 'CALENDARIO',
+  'CALENDARIO:CRIAR': 'CALENDARIO',
+  'CALENDARIO:EDITAR': 'CALENDARIO',
+  'CALENDARIO:DELETAR': 'CALENDARIO',
 }
 
 export const PermissionModuleLabels: Record<string, string> = {
@@ -51,6 +59,7 @@ export const PermissionModuleLabels: Record<string, string> = {
   ROLE: 'Perfis',
   PERMISSION: 'Permissões',
   FINANCEIRO: 'Gestão Financeira',
+  CALENDARIO: 'Calendário',
 }
 
 export const PermissionActionLabels: Record<Permission, string> = {
@@ -72,6 +81,10 @@ export const PermissionActionLabels: Record<Permission, string> = {
   'FINANCEIRO:LER_TUDO': 'Visualizar transações',
   'FINANCEIRO:EDITAR': 'Editar transações',
   'FINANCEIRO:DELETAR': 'Excluir transações',
+  'CALENDARIO:LER': 'Visualizar eventos',
+  'CALENDARIO:CRIAR': 'Criar eventos',
+  'CALENDARIO:EDITAR': 'Editar eventos',
+  'CALENDARIO:DELETAR': 'Excluir eventos',
 }
 
 export const PermissionsByModule: Record<string, readonly Permission[]> = {
@@ -79,6 +92,7 @@ export const PermissionsByModule: Record<string, readonly Permission[]> = {
   ROLE: ['ROLE:CRIAR', 'ROLE:LISTAR', 'ROLE:EDITAR', 'ROLE:DELETAR'],
   PERMISSION: ['PERMISSION:LISTAR'],
   FINANCEIRO: ['FINANCEIRO:REGISTRAR_ENTRADA', 'FINANCEIRO:REGISTRAR_SAIDA', 'FINANCEIRO:LER_TUDO', 'FINANCEIRO:EDITAR', 'FINANCEIRO:DELETAR'],
+  CALENDARIO: ['CALENDARIO:LER', 'CALENDARIO:CRIAR', 'CALENDARIO:EDITAR', 'CALENDARIO:DELETAR'],
 }
 
 export const SystemPermissions: ReadonlySet<Permission> = new Set([
@@ -92,4 +106,5 @@ export const SystemPermissions: ReadonlySet<Permission> = new Set([
   'ROLE:EDITAR',
   'ROLE:DELETAR',
   'FINANCEIRO:DELETAR',
+  'CALENDARIO:DELETAR',
 ])

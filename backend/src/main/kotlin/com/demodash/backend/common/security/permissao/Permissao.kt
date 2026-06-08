@@ -35,6 +35,10 @@ enum class Permissao(
     FINANCEIRO_LER_TUDO(Modulo.FINANCEIRO, "LER_TUDO", false, "Visualizar transações"),
     FINANCEIRO_EDITAR(Modulo.FINANCEIRO, "EDITAR", false, "Editar transações"),
     FINANCEIRO_DELETAR(Modulo.FINANCEIRO, "DELETAR", true, "Excluir transações"),
+    CALENDARIO_LER(Modulo.CALENDARIO, "LER", false, "Visualizar eventos"),
+    CALENDARIO_CRIAR(Modulo.CALENDARIO, "CRIAR", false, "Criar eventos"),
+    CALENDARIO_EDITAR(Modulo.CALENDARIO, "EDITAR", false, "Editar eventos"),
+    CALENDARIO_DELETAR(Modulo.CALENDARIO, "DELETAR", true, "Excluir eventos"),
     ;
 
     /** Código da permissão (ex.: `"USUARIO:CRIAR"`). Deriva do [modulo] e da [acao]. */
