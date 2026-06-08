@@ -37,10 +37,10 @@ const schema = z
     dataElevacao: z.string().nullable(),
     roleIds: z.array(z.string()).min(1, 'Selecione ao menos um perfil.'),
   })
-  .refine(
-    data => new Date(data.dataIniciacao) > new Date(data.dataNascimento),
-    { message: 'A data de iniciação deve ser posterior à data de nascimento.', path: ['dataIniciacao'] }
-  )
+  .refine(data => new Date(data.dataIniciacao) > new Date(data.dataNascimento), {
+    message: 'A data de iniciação deve ser posterior à data de nascimento.',
+    path: ['dataIniciacao'],
+  })
   .refine(
     data => {
       if (!data.dataElevacao) return true
