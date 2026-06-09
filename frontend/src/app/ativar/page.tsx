@@ -7,7 +7,7 @@ import { AtivarForm } from './_components/ativar-form'
 
 type Props = { searchParams: Promise<{ token?: string }> }
 
-export default async function AtivarContaPage({ searchParams }: Props) {
+export default async function AtivarContaPage({ searchParams }: Readonly<Props>) {
   const { token } = await searchParams
   const tokenValido = typeof token === 'string' && token.length > 0
 
@@ -44,7 +44,7 @@ export default async function AtivarContaPage({ searchParams }: Props) {
             </p>
             <Link
               href="/login"
-              className="mt-4 inline-block text-sm text-brand-primary hover:underline"
+              className="mt-4 inline-block text-sm text-action-primary hover:underline"
             >
               Voltar ao login
             </Link>

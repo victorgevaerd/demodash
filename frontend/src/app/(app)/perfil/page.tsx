@@ -23,7 +23,7 @@ export default async function PerfilPage() {
           </div>
           <Link
             href="/perfil/editar"
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-primary px-4 py-2 text-sm font-medium text-white hover:bg-brand-primary/90"
+            className="inline-flex items-center gap-2 rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white hover:bg-action-primary/90"
           >
             <EditOutlined fontSize="small" />
             Editar perfil

@@ -1,9 +1,7 @@
-import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
 import { buscarUsuario } from '@/app/(app)/configuracoes/usuarios/_actions'
-import { Breadcrumbs } from '@/components/app/breadcrumbs'
+import { PageHeader } from '@/components/app/page-header'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
@@ -12,7 +10,7 @@ import { EditarUsuarioForm } from './_components/editar-usuario-form'
 
 type Props = { params: Promise<{ username: string }> }
 
-export default async function EditarUsuarioPage({ params }: Props) {
+export default async function EditarUsuarioPage({ params }: Readonly<Props>) {
   const me = await requireMe()
 
   const { username } = await params
@@ -32,22 +30,15 @@ export default async function EditarUsuarioPage({ params }: Props) {
   return (
     <main className="p-4 md:p-8">
       <div className="mx-auto max-w-lg">
-        <div className="mb-6">
-          <Breadcrumbs
-            items={[
-              { label: 'Configurações', href: '/configuracoes' },
-              { label: 'Usuários', href: '/configuracoes/usuarios' },
-              { label: `Editar ${usuario.username}` },
-            ]}
-          />
-          <Link
-            href={`/usuarios/${encodeURIComponent(username)}`}
-            className="mb-4 inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
-          >
-            <ArrowBackOutlined fontSize="small" /> Voltar
-          </Link>
-          <h1 className="text-2xl font-bold text-text-primary">Editar {usuario.username}</h1>
-        </div>
+        <PageHeader
+          breadcrumbs={[
+            { label: 'Configurações', href: '/configuracoes' },
+            { label: 'Usuários', href: '/configuracoes/usuarios' },
+            { label: `Editar ${usuario.username}` },
+          ]}
+          backHref={`/usuarios/${encodeURIComponent(username)}`}
+          title={`Editar ${usuario.username}`}
+        />
         <div className="rounded-xl border border-white/10 bg-surface p-6">
           <EditarUsuarioForm
             currentUsername={usuario.username}

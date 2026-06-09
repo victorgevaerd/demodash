@@ -26,7 +26,7 @@ export default async function ConfiguracoesPage() {
             href="/configuracoes/perfis"
             className="flex items-start gap-4 rounded-xl border border-white/10 bg-surface p-5 transition-colors hover:border-white/20 hover:bg-white/5"
           >
-            <div className="rounded-lg bg-brand-primary/10 p-2 text-brand-primary">
+            <div className="rounded-lg bg-action-primary/10 p-2 text-action-primary">
               <SecurityOutlined />
             </div>
             <div>
@@ -43,7 +43,7 @@ export default async function ConfiguracoesPage() {
             href="/configuracoes/usuarios"
             className="flex items-start gap-4 rounded-xl border border-white/10 bg-surface p-5 transition-colors hover:border-white/20 hover:bg-white/5"
           >
-            <div className="rounded-lg bg-brand-primary/10 p-2 text-brand-primary">
+            <div className="rounded-lg bg-action-primary/10 p-2 text-action-primary">
               <PeopleOutlined />
             </div>
             <div>

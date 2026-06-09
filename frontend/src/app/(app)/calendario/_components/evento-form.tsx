@@ -10,10 +10,12 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import type { z } from 'zod'
 
+import { FormAlert } from '@/components/ui/alert'
 import { FormInput } from '@/components/ui/form-input'
 import { FormTextarea } from '@/components/ui/form-textarea'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapEventoError } from '@/lib/api/error-mapper'
+import { applyActionResult } from '@/lib/api/form-result'
 
 import { criarEvento, editarEvento } from '../_actions'
 import { TIPO_EVENTO_OPCOES } from '../_types'
@@ -60,7 +62,7 @@ type Props =
 const calendarioTheme = createTheme({
   palette: {
     mode: 'dark',
-    primary: { main: '#A63F65' },
+    primary: { main: '#3FA697' },
     background: { paper: '#2E3D4D', default: '#263240' },
     text: { primary: '#F2F2F2', secondary: '#B0B8C0' },
   },
@@ -85,7 +87,7 @@ const pickerTextFieldSx = {
     border: 'none',
   },
   '& .MuiOutlinedInput-root.Mui-focused': {
-    boxShadow: 'inset 0 0 0 2px #A63F65',
+    boxShadow: 'inset 0 0 0 2px #3FA697',
   },
   '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
     border: 'none',
@@ -153,7 +155,7 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
     return touched[field] && clientError ? primeiroErro(clientError, field) : undefined
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const inicioFinal = diaInteiro && dataInicio ? inicioDodia(dataInicio) : dataInicio
@@ -192,13 +194,14 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
 
     setPending(false)
 
-    if (result.success) {
-      router.push('/calendario')
-    } else {
-      const { fieldErrors, globalError: gErr } = mapEventoError(result.error)
-      setServerErrors(fieldErrors)
-      setGlobalError(gErr)
-    }
+    applyActionResult(result, {
+      mapper: mapEventoError,
+      onSuccess: () => {
+        router.push('/calendario')
+      },
+      setServerErrors,
+      setGlobalError,
+    })
   }
 
   const erroInicio = serverErrors.dataInicio ?? clientErrorFor('dataInicio')
@@ -211,14 +214,7 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
       }}
       className="space-y-6"
     >
-      {globalError && (
-        <div
-          role="alert"
-          className="rounded-lg bg-error/10 p-3 text-sm text-error"
-        >
-          {globalError}
-        </div>
-      )}
+      {globalError && <FormAlert>{globalError}</FormAlert>}
 
       <FormInput
         label="Título"
@@ -261,7 +257,7 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
           onChange={e => {
             setTipo(e.target.value)
           }}
-          className="rounded-lg border border-white/10 bg-background px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+          className="rounded-lg border border-white/10 bg-background px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
         >
           {TIPO_EVENTO_OPCOES.map(op => (
             <option

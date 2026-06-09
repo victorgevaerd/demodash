@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { z } from 'zod'
 
 import { atualizarPerfil } from '@/app/(app)/perfil/_actions'
+import { FormAlert } from '@/components/ui/alert'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
@@ -57,7 +58,7 @@ export function PerfilForm({
     }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const parsed = schema.safeParse(values)
@@ -89,14 +90,7 @@ export function PerfilForm({
       }}
       className="space-y-5"
     >
-      {globalError && (
-        <div
-          role="alert"
-          className="rounded-lg bg-error/10 p-3 text-sm text-error"
-        >
-          {globalError}
-        </div>
-      )}
+      {globalError && <FormAlert>{globalError}</FormAlert>}
 
       <FormInput
         label="Nome de usuário"

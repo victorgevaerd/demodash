@@ -109,7 +109,7 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                 return (
                   <div
                     key={eventoId}
-                    className={`absolute z-10 flex h-5 items-center overflow-hidden text-xs text-white ${roundedL} ${roundedR} bg-brand-primary/80`}
+                    className={`absolute z-10 flex h-5 items-center overflow-hidden text-xs text-white ${roundedL} ${roundedR} bg-action-primary/80`}
                     style={{
                       left: `${String(leftPct)}%`,
                       width: `${String(widthPct)}%`,
@@ -167,12 +167,12 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                 return (
                   <div
                     key={chave}
-                    className={`min-h-[80px] bg-surface p-1 md:min-h-[100px] ${eHoje ? 'ring-1 ring-inset ring-brand-primary/50' : ''}`}
+                    className={`min-h-[80px] bg-surface p-1 md:min-h-[100px] ${eHoje ? 'ring-1 ring-inset ring-action-primary/50' : ''}`}
                     style={{ paddingTop: paddingTopCelulas + 4 }}
                   >
                     <span
                       className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${
-                        eHoje ? 'bg-brand-primary text-white' : 'text-text-secondary'
+                        eHoje ? 'bg-action-primary text-white' : 'text-text-secondary'
                       }`}
                     >
                       {dia}
@@ -189,7 +189,7 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                               className={`min-w-0 flex-1 truncate rounded px-1 py-0.5 text-xs hover:opacity-80 ${
                                 evento.dia_inteiro
                                   ? 'bg-action-primary/30 font-medium text-action-primary'
-                                  : 'text-brand-primary hover:bg-brand-primary/10'
+                                  : 'text-action-primary hover:bg-action-primary/10'
                               }`}
                               title={`${TIPO_EVENTO_LABELS[evento.tipo]} — ${evento.titulo}${evento.descricao ? ' · ' + evento.descricao : ''}`}
                             >

@@ -6,6 +6,7 @@ import NavigateBeforeOutlined from '@mui/icons-material/NavigateBeforeOutlined'
 import NavigateNextOutlined from '@mui/icons-material/NavigateNextOutlined'
 import { useState } from 'react'
 
+import { ListError } from '@/components/ui/list-error'
 import { SkeletonList } from '@/components/ui/skeleton'
 import type { MeData } from '@/utils/auth'
 
@@ -106,20 +107,12 @@ export function CalendarioClient({ me }: Readonly<Props>) {
       {isLoading ? (
         <SkeletonList />
       ) : error ? (
-        <div
-          role="alert"
-          className="py-8 text-center text-sm text-error"
-        >
-          Não foi possível carregar os eventos.{' '}
-          <button
-            onClick={() => {
-              void mutate()
-            }}
-            className="underline"
-          >
-            Tentar novamente
-          </button>
-        </div>
+        <ListError
+          message="Não foi possível carregar os eventos."
+          onRetry={() => {
+            void mutate()
+          }}
+        />
       ) : visao === 'grade' ? (
         <CalendarioGrade
           ano={ano}

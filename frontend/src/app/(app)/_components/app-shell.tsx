@@ -14,7 +14,7 @@ export function AppShell({ me, children }: Readonly<Props>) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex h-dvh flex-col bg-background">
       <Header
         me={me}
         isMobileMenuOpen={isMobileMenuOpen}

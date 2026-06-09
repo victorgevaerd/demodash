@@ -43,12 +43,12 @@ export async function authenticate(
     }
 
     if (isApiErrorResponse(responseBody)) {
-      const fieldErrors = responseBody.details?.reduce(
+      const fieldErrors = responseBody.details?.reduce<Record<string, string>>(
         (acc, { field, message }) => {
           acc[field] = message
           return acc
         },
-        {} as Record<string, string>
+        {}
       )
       return new ApiError(
         responseBody.error_code,

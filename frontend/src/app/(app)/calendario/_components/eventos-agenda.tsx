@@ -5,6 +5,7 @@ import EditOutlined from '@mui/icons-material/EditOutlined'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { Badge } from '@/components/ui/badge'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
@@ -64,9 +65,10 @@ export function EventosAgenda({ eventos, me, onMutate }: Readonly<Props>) {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="rounded bg-brand-primary/20 px-1.5 py-0.5 text-xs text-brand-primary">
-                          {TIPO_EVENTO_LABELS[evento.tipo]}
-                        </span>
+                        <Badge
+                          label={TIPO_EVENTO_LABELS[evento.tipo]}
+                          className="rounded bg-action-primary/20 text-action-primary"
+                        />
                         {evento.dia_inteiro && (
                           <span className="rounded bg-action-primary/20 px-1.5 py-0.5 text-xs text-action-primary">
                             Dia todo

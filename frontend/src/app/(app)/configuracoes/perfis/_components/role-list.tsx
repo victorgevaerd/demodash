@@ -5,6 +5,7 @@ import EditOutlined from '@mui/icons-material/EditOutlined'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { SistemaBadge } from '@/components/ui/badge'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
@@ -47,7 +48,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 text-left text-text-secondary">
-              <th className="pb-3 pr-4 font-medium">Nome</th>
+              <th className="px-4 pb-3 font-medium">Nome</th>
               <th className="pb-3 pr-4 font-medium">Descrição</th>
               <th className="pb-3 pr-4 font-medium">Permissões</th>
               {(canEdit || canDelete) && <th className="pb-3 font-medium">Ações</th>}
@@ -59,21 +60,14 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
                 key={role.id}
                 className="border-b border-white/5 hover:bg-white/5"
               >
-                <td className="py-3 pr-4 font-medium text-text-primary">
+                <td className="px-4 py-3 font-medium text-text-primary">
                   <Link
                     href={`/configuracoes/perfis/${role.id}`}
                     className="hover:underline"
                   >
                     {role.nome}
                   </Link>
-                  {role.sistema && (
-                    <span
-                      className="ml-2 rounded bg-yellow-500/20 px-1.5 py-0.5 text-xs text-yellow-400"
-                      aria-label="Perfil de sistema"
-                    >
-                      Sistema
-                    </span>
-                  )}
+                  {role.sistema && <SistemaBadge className="ml-2" />}
                 </td>
                 <td className="py-3 pr-4 text-text-secondary">{role.descricao ?? '—'}</td>
                 <td className="py-3 pr-4 text-text-secondary">{role.permissions?.length ?? '—'}</td>
@@ -123,11 +117,7 @@ export function RoleList({ roles, me, onMutate }: Readonly<Props>) {
               >
                 {role.nome}
               </Link>
-              {role.sistema && (
-                <span className="rounded bg-yellow-500/20 px-1.5 py-0.5 text-xs text-yellow-400">
-                  Sistema
-                </span>
-              )}
+              {role.sistema && <SistemaBadge />}
             </div>
             {role.descricao && <p className="mb-2 text-sm text-text-secondary">{role.descricao}</p>}
             <p className="text-xs text-text-secondary">

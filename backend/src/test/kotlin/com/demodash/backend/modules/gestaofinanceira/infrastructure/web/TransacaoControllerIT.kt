@@ -39,6 +39,7 @@ class TransacaoControllerIT : BaseIntegrationTest() {
     private lateinit var editorHeaders: HttpHeaders
     private lateinit var deletorHeaders: HttpHeaders
     private lateinit var semPermHeaders: HttpHeaders
+    private lateinit var superuserHeaders: HttpHeaders
 
     private lateinit var leitorId: UUID
     private lateinit var editorId: UUID
@@ -84,6 +85,13 @@ class TransacaoControllerIT : BaseIntegrationTest() {
             it.password.set("semPermSenha123")
         }
         semPermHeaders = loginAs("semperm@test.com", "semPermSenha123")
+
+        usuarioFactory.create {
+            it.email.set("super@test.com")
+            it.password.set("superSenha123")
+            it.superuser.set(true)
+        }
+        superuserHeaders = loginAs("super@test.com", "superSenha123")
     }
 
     private fun registrarRequest(
@@ -124,6 +132,21 @@ class TransacaoControllerIT : BaseIntegrationTest() {
                     BASE_URL,
                     HttpMethod.POST,
                     HttpEntity(registrarRequest(TipoTransacao.SAIDA), saidaHeaders),
+                    TransacaoResponse::class.java,
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
+            assertThat(response.body!!.tipo).isEqualTo(TipoTransacao.SAIDA)
+        }
+
+        @Test
+        @DisplayName("Deve registrar transação com 201 quando caller é superuser sem permissão financeira específica")
+        fun `deve registrar transacao com sucesso quando caller e superuser`() {
+            val response =
+                restTemplate.exchange(
+                    BASE_URL,
+                    HttpMethod.POST,
+                    HttpEntity(registrarRequest(TipoTransacao.SAIDA), superuserHeaders),
                     TransacaoResponse::class.java,
                 )
 

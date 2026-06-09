@@ -13,7 +13,7 @@ export default function NotFound() {
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center p-4 text-center">
-        <h1 className="text-6xl font-bold text-brand-primary">404</h1>
+        <h1 className="text-6xl font-bold text-action-primary">404</h1>
         <h2 className="mt-4 text-3xl font-semibold text-text-primary">Página Não Encontrada</h2>
         <p className="mt-2 text-lg text-text-secondary">
           Desculpe, a página que você está procurando não existe ou foi movida.

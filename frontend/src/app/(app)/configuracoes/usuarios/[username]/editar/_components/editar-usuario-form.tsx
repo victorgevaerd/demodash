@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import type { z } from 'zod'
 
+import { FormAlert } from '@/components/ui/alert'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
+import { applyActionResult } from '@/lib/api/form-result'
 
 import { editarUsuario } from '../_actions'
 import { editarUsuarioSchema } from './editar-usuario-form.schema'
@@ -68,7 +70,7 @@ export function EditarUsuarioForm({
     }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const payload = {
@@ -94,13 +96,14 @@ export function EditarUsuarioForm({
 
     setPending(false)
 
-    if (result.success) {
-      router.push('/configuracoes/usuarios')
-    } else {
-      const { fieldErrors, globalError: gErr } = mapUsuarioError(result.error)
-      setServerErrors(fieldErrors)
-      setGlobalError(gErr)
-    }
+    applyActionResult(result, {
+      mapper: mapUsuarioError,
+      onSuccess: () => {
+        router.push('/configuracoes/usuarios')
+      },
+      setServerErrors,
+      setGlobalError,
+    })
   }
 
   return (
@@ -110,14 +113,7 @@ export function EditarUsuarioForm({
       }}
       className="space-y-5"
     >
-      {globalError && (
-        <div
-          role="alert"
-          className="rounded-lg bg-error/10 p-3 text-sm text-error"
-        >
-          {globalError}
-        </div>
-      )}
+      {globalError && <FormAlert>{globalError}</FormAlert>}
 
       <div className="grid gap-5 md:grid-cols-2">
         <FormInput

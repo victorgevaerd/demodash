@@ -63,6 +63,7 @@ class TransacaoController(
                 gestaoId = request.gestaoId,
                 registradoPorId = principal.usuarioId,
                 callerAuthorities = principal.authorityNames,
+                callerSuperuser = principal.superuser,
             )
         val transacao = registrarTransacaoUseCase.execute(command)
         return ResponseEntity.status(HttpStatus.CREATED).body(webMapper.toResponse(transacao))

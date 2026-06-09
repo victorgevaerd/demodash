@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { z } from 'zod'
 
+import { FormAlert } from '@/components/ui/alert'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
+import { applyActionResult } from '@/lib/api/form-result'
 import { SystemPermissions } from '@/lib/auth/permissions.generated'
 
 import type { RoleItem } from '../../perfis/_types'
@@ -35,12 +37,16 @@ const schema = z
     dataElevacao: z.string().nullable(),
     roleIds: z.array(z.string()).min(1, 'Selecione ao menos um perfil.'),
   })
+  .refine(data => new Date(data.dataIniciacao) > new Date(data.dataNascimento), {
+    message: 'A data de iniciação deve ser posterior à data de nascimento.',
+    path: ['dataIniciacao'],
+  })
   .refine(
     data => {
       if (!data.dataElevacao) return true
-      return new Date(data.dataElevacao) >= new Date(data.dataIniciacao)
+      return new Date(data.dataElevacao) > new Date(data.dataIniciacao)
     },
-    { message: 'A data de elevação não pode ser anterior à iniciação.', path: ['dataElevacao'] }
+    { message: 'A data de elevação deve ser posterior à iniciação.', path: ['dataElevacao'] }
   )
 
 function primeiroErro(error: z.ZodError, campo: string): string | undefined {
@@ -109,7 +115,7 @@ export function UsuarioForm({ roles, isSuperuser, callerPodeAtribuirRole }: Read
     setTouched(prev => ({ ...prev, roleIds: true }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const payload: UsuarioPayload = {
@@ -141,13 +147,14 @@ export function UsuarioForm({ roles, isSuperuser, callerPodeAtribuirRole }: Read
 
     setPending(false)
 
-    if (result.success) {
-      router.push('/configuracoes/usuarios')
-    } else {
-      const { fieldErrors, globalError: gErr } = mapUsuarioError(result.error)
-      setServerErrors(fieldErrors)
-      setGlobalError(gErr)
-    }
+    applyActionResult(result, {
+      mapper: mapUsuarioError,
+      onSuccess: () => {
+        router.push('/configuracoes/usuarios')
+      },
+      setServerErrors,
+      setGlobalError,
+    })
   }
 
   const rolesError =
@@ -164,14 +171,7 @@ export function UsuarioForm({ roles, isSuperuser, callerPodeAtribuirRole }: Read
       }}
       className="space-y-5"
     >
-      {globalError && (
-        <div
-          role="alert"
-          className="rounded-lg bg-error/10 p-3 text-sm text-error"
-        >
-          {globalError}
-        </div>
-      )}
+      {globalError && <FormAlert>{globalError}</FormAlert>}
 
       <div className="grid gap-5 md:grid-cols-2">
         <FormInput
@@ -265,7 +265,7 @@ export function UsuarioForm({ roles, isSuperuser, callerPodeAtribuirRole }: Read
             Nenhum perfil disponível.{' '}
             <Link
               href="/configuracoes/perfis/novo"
-              className="text-brand-primary hover:underline"
+              className="text-action-primary hover:underline"
             >
               Criar perfil
             </Link>

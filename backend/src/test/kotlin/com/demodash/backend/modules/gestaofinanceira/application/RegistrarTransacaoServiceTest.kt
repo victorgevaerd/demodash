@@ -46,6 +46,7 @@ class RegistrarTransacaoServiceTest {
         tipo: TipoTransacao,
         authorities: Collection<String>,
         valor: BigDecimal = BigDecimal("100.00"),
+        superuser: Boolean = false,
     ) = RegistrarTransacaoUseCase.RegistrarTransacaoCommand(
         tipo = tipo,
         categoria = CategoriaTransacao.MENSALIDADE,
@@ -56,6 +57,7 @@ class RegistrarTransacaoServiceTest {
         gestaoId = null,
         registradoPorId = registradoPorId,
         callerAuthorities = authorities,
+        callerSuperuser = superuser,
     )
 
     @Nested
@@ -114,6 +116,34 @@ class RegistrarTransacaoServiceTest {
             val result = service.execute(command)
 
             assertThat(result.tipo).isEqualTo(TipoTransacao.SAIDA)
+        }
+
+        @Test
+        @DisplayName("Deve registrar transação para superuser mesmo sem a permissão financeira específica")
+        fun `deve registrar transacao quando caller e superuser sem permissao especifica`() {
+            val command =
+                buildCommand(
+                    tipo = TipoTransacao.ENTRADA,
+                    authorities = emptyList(),
+                    superuser = true,
+                )
+            val transacaoSalva =
+                Transacao.create(
+                    tipo = command.tipo,
+                    categoria = command.categoria,
+                    valor = command.valor,
+                    descricao = command.descricao,
+                    data = command.data,
+                    comprovanteUrl = null,
+                    gestaoId = null,
+                    registradoPorId = registradoPorId,
+                    clock = fixedClock,
+                )
+            whenever(transacaoRepository.salvar(any())).thenReturn(transacaoSalva)
+
+            val result = service.execute(command)
+
+            assertThat(result.tipo).isEqualTo(TipoTransacao.ENTRADA)
         }
     }
 

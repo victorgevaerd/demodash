@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { z } from 'zod'
 
+import { FormAlert } from '@/components/ui/alert'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapFinanceiroError } from '@/lib/api/error-mapper'
+import { applyActionResult } from '@/lib/api/form-result'
 
 import { editarTransacao, registrarTransacao } from '../_actions'
 import type { CategoriaTransacao, TipoTransacao, TransacaoItem } from '../_types'
@@ -81,7 +83,7 @@ export function TransacaoForm({
     }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const parsed = schema.safeParse(values)
@@ -114,14 +116,14 @@ export function TransacaoForm({
 
     setPending(false)
 
-    if (!result.success) {
-      const { fieldErrors, globalError: gErr } = mapFinanceiroError(result.error)
-      setServerErrors(fieldErrors)
-      setGlobalError(gErr)
-      return
-    }
-
-    router.push('/financeiro')
+    applyActionResult(result, {
+      mapper: mapFinanceiroError,
+      onSuccess: () => {
+        router.push('/financeiro')
+      },
+      setServerErrors,
+      setGlobalError,
+    })
   }
 
   const tiposPermitidos = TIPOS.filter(
@@ -135,14 +137,7 @@ export function TransacaoForm({
       }}
       className="space-y-5"
     >
-      {globalError && (
-        <div
-          role="alert"
-          className="rounded-lg bg-error/10 p-3 text-sm text-error"
-        >
-          {globalError}
-        </div>
-      )}
+      {globalError && <FormAlert>{globalError}</FormAlert>}
 
       <div className="w-full">
         <label

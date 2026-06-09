@@ -1,8 +1,6 @@
-import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
 import BlockOutlined from '@mui/icons-material/BlockOutlined'
 import InfoOutlined from '@mui/icons-material/InfoOutlined'
 import PersonOutlineOutlined from '@mui/icons-material/PersonOutlineOutlined'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
 import { listarRoles } from '@/app/(app)/configuracoes/perfis/_actions'
@@ -10,6 +8,7 @@ import { buscarUsuario, listarRolesDoUsuario } from '@/app/(app)/configuracoes/u
 import { SituacaoBadge } from '@/app/(app)/configuracoes/usuarios/_components/situacao-badge'
 import { StatusMembroBadge } from '@/app/(app)/configuracoes/usuarios/_components/status-membro-badge'
 import { UsuarioRolesEditor } from '@/app/(app)/configuracoes/usuarios/_components/usuario-roles-editor'
+import { BackLink } from '@/components/app/back-link'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
@@ -19,7 +18,7 @@ import { UsuarioActionsMenu } from './_components/usuario-actions-menu'
 
 type Props = { params: Promise<{ username: string }> }
 
-export default async function UsuarioDetailPage({ params }: Props) {
+export default async function UsuarioDetailPage({ params }: Readonly<Props>) {
   const me = await requireMe()
 
   const { username } = await params
@@ -46,12 +45,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
     <main className="p-4 md:p-8">
       <div className="mx-auto max-w-2xl">
         <div className="mb-6">
-          <Link
-            href="/configuracoes/usuarios"
-            className="mb-4 inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
-          >
-            <ArrowBackOutlined fontSize="small" /> Voltar
-          </Link>
+          <BackLink href="/configuracoes/usuarios" />
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold text-text-primary">{usuario.username}</h1>
@@ -70,7 +64,7 @@ export default async function UsuarioDetailPage({ params }: Props) {
         </div>
 
         {isSelf && (
-          <div className="mb-4 flex items-center gap-2 rounded-lg border border-brand-primary/30 bg-brand-primary/10 px-4 py-3 text-sm text-brand-primary">
+          <div className="mb-4 flex items-center gap-2 rounded-lg border border-action-primary/30 bg-action-primary/10 px-4 py-3 text-sm text-action-primary">
             <PersonOutlineOutlined fontSize="small" />
             Este é o seu perfil
           </div>
@@ -154,31 +148,34 @@ export default async function UsuarioDetailPage({ params }: Props) {
           )}
 
           <div className="rounded-xl border border-white/10 bg-surface p-6">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-text-secondary">
-              Perfis
-            </h2>
             {canEditRoles ? (
               <UsuarioRolesEditor
+                titulo="Perfis"
                 username={usuario.username}
                 rolesAtuais={rolesAtribuidas.success ? rolesAtribuidas.data : []}
                 rolesDisponiveis={rolesDisponiveis.success ? rolesDisponiveis.data.content : []}
                 isSuperuser={me.superuser}
               />
             ) : (
-              <div className="flex flex-wrap gap-2">
-                {rolesAtribuidas.success && rolesAtribuidas.data.length > 0 ? (
-                  rolesAtribuidas.data.map(role => (
-                    <span
-                      key={role.id}
-                      className="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-medium text-brand-primary"
-                    >
-                      {role.nome}
-                    </span>
-                  ))
-                ) : (
-                  <p className="text-sm text-text-secondary">Nenhum perfil atribuído.</p>
-                )}
-              </div>
+              <>
+                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-text-secondary">
+                  Perfis
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {rolesAtribuidas.success && rolesAtribuidas.data.length > 0 ? (
+                    rolesAtribuidas.data.map(role => (
+                      <span
+                        key={role.id}
+                        className="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-medium text-brand-primary"
+                      >
+                        {role.nome}
+                      </span>
+                    ))
+                  ) : (
+                    <p className="text-sm text-text-secondary">Nenhum perfil atribuído.</p>
+                  )}
+                </div>
+              </>
             )}
           </div>
         </div>

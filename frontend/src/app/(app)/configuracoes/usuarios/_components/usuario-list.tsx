@@ -4,6 +4,8 @@ import PersonAddOutlined from '@mui/icons-material/PersonAddOutlined'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { ListError } from '@/components/ui/list-error'
+import { Pagination } from '@/components/ui/pagination'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
@@ -17,7 +19,10 @@ import { StatusMembroBadge } from './status-membro-badge'
 
 type Props = { me: MeData }
 
-function UsuarioRow({ usuario, canReenviar }: { usuario: UsuarioItem; canReenviar: boolean }) {
+type UsuarioRowProps = { usuario: UsuarioItem; canReenviar: boolean }
+type UsuarioCardProps = { usuario: UsuarioItem; canReenviar: boolean }
+
+function UsuarioRow({ usuario, canReenviar }: Readonly<UsuarioRowProps>) {
   return (
     <tr className="border-b border-white/5 transition-colors hover:bg-white/[0.02]">
       <td className="px-4 py-3">
@@ -47,7 +52,7 @@ function UsuarioRow({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvia
   )
 }
 
-function UsuarioCard({ usuario, canReenviar }: { usuario: UsuarioItem; canReenviar: boolean }) {
+function UsuarioCard({ usuario, canReenviar }: Readonly<UsuarioCardProps>) {
   return (
     <div className="rounded-xl border border-white/10 bg-surface p-4">
       <div className="flex items-start justify-between">
@@ -78,12 +83,15 @@ function UsuarioCard({ usuario, canReenviar }: { usuario: UsuarioItem; canReenvi
 export function UsuarioListClient({ me }: Readonly<Props>) {
   const [page, setPage] = useState(0)
   const [incluirInativos, setIncluirInativos] = useState(false)
-  const { usuarios, totalPages, isLoading, error } = useUsuarios(page, 20, incluirInativos)
+  const { usuarios, totalPages, isLoading, error, mutate } = useUsuarios(page, 20, incluirInativos)
   const canReenviar = hasAuthority(me, Permissions.USUARIO_CRIAR)
 
   if (error) {
     return (
-      <p className="text-sm text-error">Erro ao carregar usuários. Tente recarregar a página.</p>
+      <ListError
+        message="Não foi possível carregar os usuários."
+        onRetry={() => void mutate()}
+      />
     )
   }
 
@@ -146,33 +154,16 @@ export function UsuarioListClient({ me }: Readonly<Props>) {
         </>
       )}
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <button
-            type="button"
-            onClick={() => {
-              setPage(p => p - 1)
-            }}
-            disabled={page === 0}
-            className="rounded px-3 py-1 text-sm text-text-secondary hover:text-text-primary disabled:opacity-40"
-          >
-            Anterior
-          </button>
-          <span className="text-sm text-text-secondary">
-            {page + 1} / {totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setPage(p => p + 1)
-            }}
-            disabled={page + 1 >= totalPages}
-            className="rounded px-3 py-1 text-sm text-text-secondary hover:text-text-primary disabled:opacity-40"
-          >
-            Próxima
-          </button>
-        </div>
-      )}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPrev={() => {
+          setPage(p => p - 1)
+        }}
+        onNext={() => {
+          setPage(p => p + 1)
+        }}
+      />
     </div>
   )
 }

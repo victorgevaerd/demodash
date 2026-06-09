@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
 
-import { NAV_LINKS_RECORD } from './nav-links'
+import { isRouteActive, NAV_LINKS_RECORD } from './nav-links'
 
 type Props = { me: MeData }
 
@@ -30,7 +30,7 @@ export function BottomNav({ me }: Readonly<Props>) {
         }}
       >
         {links.map(link => {
-          const isActive = pathname.startsWith(link.href) // Usando startsWith para sub-rotas
+          const isActive = isRouteActive(pathname, link.href)
           const Icon = link.Icon
           return (
             <Link

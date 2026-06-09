@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { z } from 'zod'
 
+import { FormAlert } from '@/components/ui/alert'
 import { FormInput } from '@/components/ui/form-input'
 import { PasswordStrengthIndicator } from '@/components/ui/password-strength-indicator'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -58,7 +59,7 @@ export function AtivarForm({ token }: Readonly<Props>) {
     }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const parsed = schema.safeParse(values)
@@ -112,15 +113,7 @@ export function AtivarForm({ token }: Readonly<Props>) {
       className="space-y-4"
       noValidate
     >
-      {globalError && (
-        <div
-          role="alert"
-          aria-live="assertive"
-          className="rounded-lg bg-error/10 p-3 text-sm text-error"
-        >
-          {globalError}
-        </div>
-      )}
+      {globalError && <FormAlert>{globalError}</FormAlert>}
 
       <div>
         <FormInput
@@ -198,7 +191,7 @@ export function AtivarForm({ token }: Readonly<Props>) {
         Não esperava este email?{' '}
         <Link
           href="/login"
-          className="text-brand-primary hover:underline"
+          className="text-action-primary hover:underline"
         >
           Voltar ao login
         </Link>

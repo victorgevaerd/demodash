@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { z } from 'zod'
 
+import { FormAlert } from '@/components/ui/alert'
 import { FormInput } from '@/components/ui/form-input'
 import { FormTextarea } from '@/components/ui/form-textarea'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapRoleError } from '@/lib/api/error-mapper'
+import { applyActionResult } from '@/lib/api/form-result'
 
 import { criarRole, editarRole } from '../_actions'
 import type { PermissionItem, RolePayload } from '../_types'
@@ -104,7 +106,7 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
     })
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     const payload: RolePayload = {
@@ -131,13 +133,14 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
 
     setPending(false)
 
-    if (result.success) {
-      router.push('/configuracoes/perfis')
-    } else {
-      const { fieldErrors, globalError: gErr } = mapRoleError(result.error)
-      setServerErrors(fieldErrors)
-      setGlobalError(gErr)
-    }
+    applyActionResult(result, {
+      mapper: mapRoleError,
+      onSuccess: () => {
+        router.push('/configuracoes/perfis')
+      },
+      setServerErrors,
+      setGlobalError,
+    })
   }
 
   return (
@@ -147,14 +150,7 @@ export function RoleForm({ mode, roleId, initialData, permissions, isSuperuser }
       }}
       className="space-y-6"
     >
-      {globalError && (
-        <div
-          role="alert"
-          className="rounded-lg bg-error/10 p-3 text-sm text-error"
-        >
-          {globalError}
-        </div>
-      )}
+      {globalError && <FormAlert>{globalError}</FormAlert>}
 
       <FormInput
         label="Nome"

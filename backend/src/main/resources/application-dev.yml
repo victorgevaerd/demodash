@@ -29,10 +29,10 @@ spring:
     username: ${POSTGRES_USER:local_user}
     password: ${POSTGRES_PASSWORD:local_password}
   jpa:
-    show-sql: true
+    # show-sql: true  # ativa via logging.level.org.hibernate.SQL: DEBUG se precisar ver queries
     properties:
       hibernate:
-        format_sql: true
+        # format_sql: true  # só tem efeito quando show-sql estiver ativo
     hibernate:
       ddl-auto: validate
   liquibase:
@@ -44,6 +44,16 @@ server:
         secure: false
 logging:
   level:
+    com:
+      demodash: DEBUG
     org:
       springframework:
-        security: DEBUG
+        security: WARN
+        web: INFO
+        # Descomentar para depurar SQL via SLF4J (prefira a logging.level ao show-sql):
+        # hibernate:
+        #   SQL: DEBUG
+        #   type:
+        #     descriptor:
+        #       sql:
+        #         BasicBinder: TRACE

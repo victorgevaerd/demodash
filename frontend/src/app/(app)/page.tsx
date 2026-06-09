@@ -16,9 +16,9 @@ export default function HomePage() {
       <p className="mt-1 text-sm text-text-secondary">(Ou talvez só comendo os fios)</p>
 
       <div className="mt-10 flex space-x-2">
-        <div className="h-3 w-3 animate-bounce rounded-full bg-brand-primary [animation-delay:-0.3s]"></div>
-        <div className="h-3 w-3 animate-bounce rounded-full bg-brand-primary [animation-delay:-0.15s]"></div>
-        <div className="h-3 w-3 animate-bounce rounded-full bg-brand-primary"></div>
+        <div className="h-3 w-3 animate-bounce rounded-full bg-action-primary [animation-delay:-0.3s]"></div>
+        <div className="h-3 w-3 animate-bounce rounded-full bg-action-primary [animation-delay:-0.15s]"></div>
+        <div className="h-3 w-3 animate-bounce rounded-full bg-action-primary"></div>
       </div>
     </div>
   )

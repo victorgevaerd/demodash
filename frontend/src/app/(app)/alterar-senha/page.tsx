@@ -63,7 +63,7 @@ export default async function AlterarSenhaPage({ searchParams }: Readonly<Props>
             className="rounded-full"
             priority
           />
-          <LockResetOutlined className="mt-4 h-8 w-8 text-brand-primary" />
+          <LockResetOutlined className="mt-4 h-8 w-8 text-action-primary" />
           <h1 className="mt-2 text-2xl font-bold text-text-primary">Alterar Senha</h1>
           <p className="mt-1 text-center text-sm text-text-secondary">
             Defina uma nova senha para continuar acessando o sistema.
