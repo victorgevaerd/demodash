@@ -21,5 +21,4 @@ interface RegistroPresencaRepository {
      * Apenas membros com ao menos um registro aparecem na lista.
      */
     fun listarResumoPorMembro(pageable: Pageable): Page<ResumoFrequenciaMembro>
-
 }
