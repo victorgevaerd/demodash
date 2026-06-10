@@ -27,9 +27,11 @@ class RegistroPresencaRepositoryImpl(
     override fun buscarPorMembro(membroId: UUID): List<RegistroPresenca> =
         jpaRepository.findByMembroId(membroId).map(mapper::toDomain)
 
-    override fun listarResumoPorMembro(pageable: Pageable): Page<ResumoFrequenciaMembro> =
-        jpaRepository.agregarFrequenciaPorMembro(pageable).map { agregado ->
-            val membro = membroRepository.findById(agregado.membroId)
+    override fun listarResumoPorMembro(pageable: Pageable): Page<ResumoFrequenciaMembro> {
+        val page = jpaRepository.agregarFrequenciaPorMembro(pageable)
+        val membrosPorId = membroRepository.findAllByIds(page.content.map { it.membroId }).associateBy { it.id }
+        return page.map { agregado ->
+            val membro = membrosPorId[agregado.membroId]
             ResumoFrequenciaMembro(
                 membroId = agregado.membroId,
                 membroNome = membro?.nome ?: "Membro não encontrado",
@@ -42,8 +44,6 @@ class RegistroPresencaRepositoryImpl(
                     ),
             )
         }
+    }
 
-    override fun contarPresencasPorMembro(membroId: UUID): Long = jpaRepository.countByMembroIdAndPresenteTrue(membroId)
-
-    override fun contarRegistrosPorMembro(membroId: UUID): Long = jpaRepository.countByMembroId(membroId)
 }

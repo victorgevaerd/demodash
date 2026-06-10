@@ -14,6 +14,8 @@ interface MembroRepository {
 
     fun listarTodos(): List<Membro>
 
+    fun findAllByIds(ids: Collection<UUID>): List<Membro>
+
     fun existsByEmail(email: String): Boolean
 
     fun existsByIdDeMolay(idDeMolay: String): Boolean

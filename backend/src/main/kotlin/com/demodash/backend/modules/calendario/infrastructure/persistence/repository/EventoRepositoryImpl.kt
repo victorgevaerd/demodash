@@ -23,6 +23,9 @@ class EventoRepositoryImpl(
 
     override fun buscarPorId(id: UUID): Evento? = jpaRepository.findById(id).map(mapper::toDomain).orElse(null)
 
+    override fun buscarPorIds(ids: Collection<UUID>): List<Evento> =
+        jpaRepository.findAllById(ids).map(mapper::toDomain)
+
     override fun listar(
         filtros: EventoFiltros,
         pageable: Pageable,

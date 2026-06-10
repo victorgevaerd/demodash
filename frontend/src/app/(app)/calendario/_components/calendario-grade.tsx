@@ -137,7 +137,7 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                     {canEdit && (
                       <Link
                         href={`/calendario/${evento.id}/editar`}
-                        className={`${canRegistrarPresenca ? '' : 'ml-auto'}shrink-0 p-0.5 opacity-70 hover:opacity-100`}
+                        className={`${canRegistrarPresenca ? '' : 'ml-auto '}shrink-0 p-0.5 opacity-70 hover:opacity-100`}
                         title="Editar"
                         onClick={e => {
                           e.stopPropagation()

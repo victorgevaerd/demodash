@@ -14,15 +14,6 @@ interface RegistroPresencaJpaRepository : JpaRepository<RegistroPresencaEntity, 
 
     fun findByMembroId(membroId: UUID): List<RegistroPresencaEntity>
 
-    fun findByEventoIdAndMembroId(
-        eventoId: UUID,
-        membroId: UUID,
-    ): RegistroPresencaEntity?
-
-    fun countByMembroIdAndPresenteTrue(membroId: UUID): Long
-
-    fun countByMembroId(membroId: UUID): Long
-
     /**
      * Agrega contagens de presença por membro.
      *
@@ -30,13 +21,14 @@ interface RegistroPresencaJpaRepository : JpaRepository<RegistroPresencaEntity, 
      * - membroId, totalRegistros, totalPresencas
      */
     @Query(
-        """
+        value = """
         SELECT r.membroId as membroId,
                COUNT(r) as totalRegistros,
                SUM(CASE WHEN r.presente = true THEN 1 ELSE 0 END) as totalPresencas
         FROM RegistroPresencaEntity r
         GROUP BY r.membroId
         """,
+        countQuery = "SELECT COUNT(DISTINCT r.membroId) FROM RegistroPresencaEntity r",
     )
     fun agregarFrequenciaPorMembro(pageable: Pageable): Page<MembroFrequenciaAgregado>
 }

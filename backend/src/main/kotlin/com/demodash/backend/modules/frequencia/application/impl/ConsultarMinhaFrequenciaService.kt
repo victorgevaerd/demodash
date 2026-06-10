@@ -2,6 +2,7 @@ package com.demodash.backend.modules.frequencia.application.impl
 
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.modules.calendario.domain.port.EventoRepository
+import com.demodash.backend.modules.frequencia.application.port.ConsultarFrequenciaMembroUseCase
 import com.demodash.backend.modules.frequencia.application.port.ConsultarMinhaFrequenciaUseCase
 import com.demodash.backend.modules.frequencia.domain.model.HistoricoFrequenciaMembro
 import com.demodash.backend.modules.frequencia.domain.model.ItemHistoricoFrequencia
@@ -18,7 +19,8 @@ class ConsultarMinhaFrequenciaService(
     private val registroPresencaRepository: RegistroPresencaRepository,
     private val membroRepository: MembroRepository,
     private val eventoRepository: EventoRepository,
-) : ConsultarMinhaFrequenciaUseCase {
+) : ConsultarMinhaFrequenciaUseCase,
+    ConsultarFrequenciaMembroUseCase {
     override fun execute(membroId: UUID): HistoricoFrequenciaMembro {
         val membro =
             membroRepository.findById(membroId)
@@ -29,10 +31,13 @@ class ConsultarMinhaFrequenciaService(
         val totalPresencas = registros.count { it.presente }.toLong()
         val percentual = ResumoFrequenciaMembro.calcularPercentual(totalPresencas, totalRegistros)
 
+        val eventoIds = registros.map { it.eventoId }
+        val eventosPorId = eventoRepository.buscarPorIds(eventoIds).associateBy { it.id }
+
         val historico =
             registros
                 .mapNotNull { registro ->
-                    val evento = eventoRepository.buscarPorId(registro.eventoId) ?: return@mapNotNull null
+                    val evento = eventosPorId[registro.eventoId] ?: return@mapNotNull null
                     ItemHistoricoFrequencia(
                         eventoId = evento.id,
                         eventoTitulo = evento.titulo,

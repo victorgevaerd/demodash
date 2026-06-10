@@ -22,9 +22,4 @@ interface RegistroPresencaRepository {
      */
     fun listarResumoPorMembro(pageable: Pageable): Page<ResumoFrequenciaMembro>
 
-    /** Conta quantos registros de um membro tiveram [presente] = true. */
-    fun contarPresencasPorMembro(membroId: UUID): Long
-
-    /** Conta quantos registros existem para um membro (total de eventos com chamada feita). */
-    fun contarRegistrosPorMembro(membroId: UUID): Long
 }

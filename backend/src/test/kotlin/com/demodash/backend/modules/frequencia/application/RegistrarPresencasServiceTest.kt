@@ -8,6 +8,8 @@ import com.demodash.backend.modules.frequencia.application.impl.RegistrarPresenc
 import com.demodash.backend.modules.frequencia.application.port.RegistrarPresencasUseCase
 import com.demodash.backend.modules.frequencia.domain.model.RegistroPresenca
 import com.demodash.backend.modules.frequencia.domain.port.RegistroPresencaRepository
+import com.demodash.backend.modules.membro.domain.model.Membro
+import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
@@ -23,6 +25,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
@@ -33,13 +36,28 @@ class RegistrarPresencasServiceTest {
 
     @Mock private lateinit var eventoRepository: EventoRepository
 
+    @Mock private lateinit var membroRepository: MembroRepository
+
     private val fixedClock = Clock.fixed(Instant.parse("2026-06-05T12:00:00Z"), ZoneId.of("UTC"))
     private lateinit var service: RegistrarPresencasUseCase
 
     @BeforeEach
     fun setup() {
-        service = RegistrarPresencasService(registroPresencaRepository, eventoRepository, fixedClock)
+        service = RegistrarPresencasService(registroPresencaRepository, eventoRepository, membroRepository, fixedClock)
     }
+
+    private fun membroFake(id: UUID) =
+        Membro(
+            id = id,
+            email = "membro@test.com",
+            nome = "Membro Teste",
+            idDeMolay = "12345",
+            dataNascimento = LocalDate.of(2000, 1, 1),
+            dataIniciacao = LocalDate.of(2014, 1, 1),
+            dataElevacao = null,
+            createdAt = Instant.parse("2026-01-01T00:00:00Z"),
+            updatedAt = Instant.parse("2026-01-01T00:00:00Z"),
+        )
 
     private val eventoId = UUID.randomUUID()
     private val registradoPorId = UUID.randomUUID()
@@ -69,6 +87,7 @@ class RegistrarPresencasServiceTest {
             whenever(registroPresencaRepository.salvarTodos(any())).thenAnswer { it.arguments[0] }
 
             val membroId = UUID.randomUUID()
+            whenever(membroRepository.findById(membroId)).thenReturn(membroFake(membroId))
             val command =
                 RegistrarPresencasUseCase.RegistrarPresencasCommand(
                     eventoId = eventoId,
@@ -133,6 +152,24 @@ class RegistrarPresencasServiceTest {
                     eventoId = eventoId,
                     registradoPorId = registradoPorId,
                     presencas = listOf(RegistrarPresencasUseCase.ItemPresenca(UUID.randomUUID(), true)),
+                )
+
+            assertThrows<ResourceNotFoundException> { service.execute(command) }
+        }
+
+        @Test
+        @DisplayName("Deve lançar ResourceNotFoundException quando membroId não existe na base")
+        fun `deve lancar ResourceNotFoundException quando membroId nao existe`() {
+            val membroIdInvalido = UUID.randomUUID()
+            whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoFake())
+            whenever(registroPresencaRepository.buscarPorEvento(eventoId)).thenReturn(emptyList())
+            whenever(membroRepository.findById(membroIdInvalido)).thenReturn(null)
+
+            val command =
+                RegistrarPresencasUseCase.RegistrarPresencasCommand(
+                    eventoId = eventoId,
+                    registradoPorId = registradoPorId,
+                    presencas = listOf(RegistrarPresencasUseCase.ItemPresenca(membroIdInvalido, true)),
                 )
 
             assertThrows<ResourceNotFoundException> { service.execute(command) }
