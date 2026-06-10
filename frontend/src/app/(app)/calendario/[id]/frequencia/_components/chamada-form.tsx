@@ -111,7 +111,7 @@ export function ChamadaForm({ eventoId, chamadaInicial }: Readonly<Props>) {
     setSalvo(false)
   }
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
     setGlobalError(null)
     setSalvo(false)

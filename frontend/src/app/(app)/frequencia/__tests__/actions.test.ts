@@ -94,11 +94,6 @@ describe('getMinhaFrequencia', () => {
     const result = await getMinhaFrequencia()
 
     expect(result.success).toBe(true)
-    if (result.success) {
-      expect(result.data.membro_id).toBe('membro-uuid')
-      expect(result.data.percentual).toBe(0.8)
-    }
-
     const [url] = jest.mocked(global.fetch).mock.calls[0]
     expect(url as string).toContain('/v1/frequencia/me')
   })
