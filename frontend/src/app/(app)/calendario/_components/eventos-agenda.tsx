@@ -1,5 +1,6 @@
 'use client'
 
+import ChecklistOutlined from '@mui/icons-material/ChecklistOutlined'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import EditOutlined from '@mui/icons-material/EditOutlined'
 import Link from 'next/link'
@@ -27,6 +28,7 @@ export function EventosAgenda({ eventos, me, onMutate }: Readonly<Props>) {
 
   const canEdit = hasAuthority(me, Permissions.CALENDARIO_EDITAR)
   const canDelete = hasAuthority(me, Permissions.CALENDARIO_DELETAR)
+  const canRegistrarPresenca = hasAuthority(me, Permissions.FREQUENCIA_REGISTRAR)
 
   if (eventos.length === 0) {
     return (
@@ -94,6 +96,15 @@ export function EventosAgenda({ eventos, me, onMutate }: Readonly<Props>) {
                       )}
                     </div>
                     <div className="flex shrink-0 gap-1">
+                      {canRegistrarPresenca && (
+                        <Link
+                          href={`/calendario/${evento.id}/frequencia`}
+                          className="rounded p-1.5 text-text-secondary transition-colors hover:bg-white/10 hover:text-text-primary"
+                          title="Registrar presença"
+                        >
+                          <ChecklistOutlined fontSize="small" />
+                        </Link>
+                      )}
                       {canEdit && (
                         <Link
                           href={`/calendario/${evento.id}/editar`}
