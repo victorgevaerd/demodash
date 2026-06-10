@@ -14,6 +14,7 @@ class UsuarioPrincipalTest {
         usuarioId = UUID.randomUUID(),
         usuarioUsername = "test",
         usuarioEmail = "test@demodash.com",
+        membroId = null,
         superuser = false,
         bloqueado = bloqueado,
         pendenteAtivacao = pendenteAtivacao,

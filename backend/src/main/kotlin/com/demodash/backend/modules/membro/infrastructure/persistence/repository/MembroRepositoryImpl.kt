@@ -25,6 +25,8 @@ class MembroRepositoryImpl(
     override fun findByIdDeMolay(idDeMolay: String): Membro? =
         jpaRepository.findByIdDeMolay(idDeMolay)?.let { mapper.toDomain(it) }
 
+    override fun listarTodos(): List<Membro> = jpaRepository.findAll().map(mapper::toDomain)
+
     override fun existsByEmail(email: String): Boolean = jpaRepository.existsByEmailIgnoreCase(email)
 
     override fun existsByIdDeMolay(idDeMolay: String): Boolean = jpaRepository.existsByIdDeMolay(idDeMolay)

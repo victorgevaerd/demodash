@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-index-tb_frequencias-evento_id
+      author: Desenvolvimento
+      changes:
+        - createIndex:
+            tableName: TB_FREQUENCIAS
+            indexName: IDX_FREQUENCIAS_EVENTO_ID
+            columns:
+              - column:
+                  name: EVENTO_ID

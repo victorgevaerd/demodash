@@ -45,6 +45,7 @@ class ForcarAlteracaoSenhaFilterTest {
             usuarioId = UUID.randomUUID(),
             usuarioUsername = "usuario",
             usuarioEmail = "usuario@test.com",
+            membroId = null,
             superuser = false,
             bloqueado = false,
             pendenteAtivacao = false,

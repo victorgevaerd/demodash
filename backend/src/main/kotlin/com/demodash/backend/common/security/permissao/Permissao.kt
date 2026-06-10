@@ -39,6 +39,8 @@ enum class Permissao(
     CALENDARIO_CRIAR(Modulo.CALENDARIO, "CRIAR", false, "Criar eventos"),
     CALENDARIO_EDITAR(Modulo.CALENDARIO, "EDITAR", false, "Editar eventos"),
     CALENDARIO_DELETAR(Modulo.CALENDARIO, "DELETAR", true, "Excluir eventos"),
+    FREQUENCIA_REGISTRAR(Modulo.FREQUENCIA, "REGISTRAR", false, "Registrar presença em eventos"),
+    FREQUENCIA_LER_TODOS(Modulo.FREQUENCIA, "LER_TODOS", false, "Ver frequência de todos os membros"),
     ;
 
     /** Código da permissão (ex.: `"USUARIO:CRIAR"`). Deriva do [modulo] e da [acao]. */
