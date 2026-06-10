@@ -77,7 +77,8 @@ describe('MinhaFrequenciaPage', () => {
   })
 
   it('chama /v1/frequencia/me quando caller é membro (não superuser)', async () => {
-    jest.spyOn(global, 'fetch')
+    jest
+      .spyOn(global, 'fetch')
       .mockResolvedValueOnce({
         ok: true,
         status: 200,

@@ -44,9 +44,7 @@ const ME_SEM_PERMISSAO = {
   authorities: [],
 }
 
-const CHAMADA_MOCK = [
-  { membro_id: 'membro-1', membro_nome: 'João', presente: null },
-]
+const CHAMADA_MOCK = [{ membro_id: 'membro-1', membro_nome: 'João', presente: null }]
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -77,7 +75,8 @@ describe('RegistrarPresencaPage', () => {
   })
 
   it('redireciona para /calendario quando evento não existe (404)', async () => {
-    jest.spyOn(global, 'fetch')
+    jest
+      .spyOn(global, 'fetch')
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
@@ -103,7 +102,8 @@ describe('RegistrarPresencaPage', () => {
   })
 
   it('renderiza sem redirect quando caller tem FREQUENCIA:REGISTRAR e evento existe', async () => {
-    jest.spyOn(global, 'fetch')
+    jest
+      .spyOn(global, 'fetch')
       .mockResolvedValueOnce({
         ok: true,
         status: 200,

@@ -47,7 +47,9 @@ describe('salvarChamada', () => {
     expect(url as string).toContain('/v1/calendario/eventos/evento-uuid/frequencia')
     expect(opts?.method).toBe('PUT')
 
-    const body = JSON.parse(opts?.body as string) as { presencas: { membro_id: string; presente: boolean }[] }
+    const body = JSON.parse(opts?.body as string) as {
+      presencas: { membro_id: string; presente: boolean }[]
+    }
     expect(body.presencas).toHaveLength(2)
     expect(body.presencas[0]).toEqual({ membro_id: 'membro-1', presente: true })
   })
