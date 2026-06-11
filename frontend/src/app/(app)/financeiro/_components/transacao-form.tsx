@@ -10,6 +10,7 @@ import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapFinanceiroError } from '@/lib/api/error-mapper'
 import { applyActionResult } from '@/lib/api/form-result'
+import { formatarDataLocal } from '@/utils/formatters'
 
 import { editarTransacao, registrarTransacao } from '../_actions'
 import type { CategoriaTransacao, TipoTransacao, TransacaoItem } from '../_types'
@@ -60,7 +61,7 @@ export function TransacaoForm({
     categoria: transacao?.categoria ?? 'MENSALIDADE',
     valor: transacao ? String(transacao.valor) : '',
     descricao: transacao?.descricao ?? '',
-    data: transacao?.data ?? new Date().toISOString().split('T')[0],
+    data: transacao?.data ?? formatarDataLocal(new Date()),
     comprovante_url: transacao?.comprovante_url ?? '',
   })
   const [touched, setTouched] = useState<Record<string, boolean>>({})

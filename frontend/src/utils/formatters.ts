@@ -1,4 +1,18 @@
 /**
+ * Formata um Date como string "YYYY-MM-DD" usando a data **local** do cliente
+ * (getFullYear/getMonth/getDate), sem conversão de fuso.
+ *
+ * Use em vez de `new Date().toISOString().split('T')[0]`, que retorna a data UTC
+ * e pode produzir "amanhã" para usuários em fusos adiantados em relação a UTC.
+ */
+export function formatarDataLocal(date: Date): string {
+  const yyyy = String(date.getFullYear())
+  const mm = String(date.getMonth() + 1).padStart(2, '0')
+  const dd = String(date.getDate()).padStart(2, '0')
+  return `${yyyy}-${mm}-${dd}`
+}
+
+/**
  * Formata uma string de data no formato "YYYY-MM-DD" para "DD/MM/YYYY".
  * Retorna "—" para valores nulos/undefined/vazios.
  *
