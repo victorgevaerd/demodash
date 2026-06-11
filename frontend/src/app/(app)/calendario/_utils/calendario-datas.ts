@@ -3,13 +3,11 @@
  * Usadas pela grade mensal e testadas unitariamente.
  */
 
-/** Formata um Date como "YYYY-MM-DD" (local, sem conversão de fuso) */
-export function formatarDataLocal(date: Date): string {
-  const yyyy = String(date.getFullYear())
-  const mm = String(date.getMonth() + 1).padStart(2, '0')
-  const dd = String(date.getDate()).padStart(2, '0')
-  return `${yyyy}-${mm}-${dd}`
-}
+// Importado de @/utils/formatters (fonte única compartilhada) e re-exportado
+// para manter retrocompatibilidade com imports existentes (testes, componentes).
+import { formatarDataLocal } from '@/utils/formatters'
+
+export { formatarDataLocal }
 
 /** Retorna "YYYY-MM-DD" do primeiro dia do mês */
 export function primeiroDiaDoMes(ano: number, mes: number): string {
