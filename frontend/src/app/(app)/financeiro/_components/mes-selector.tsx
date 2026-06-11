@@ -20,7 +20,7 @@ export function MesSelector({ mes }: Readonly<Props>) {
   }
 
   return (
-    <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-surface p-1 focus-within:border-brand-primary">
+    <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-surface p-1 focus-within:border-primary">
       <button
         type="button"
         aria-label="Mês anterior"
