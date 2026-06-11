@@ -29,7 +29,6 @@ class TransacaoFactory(
             descricao = spec.descricao.get(),
             data = spec.data.get(),
             comprovanteUrl = spec.comprovanteUrl.get(),
-            gestaoId = spec.gestaoId.get(),
             registradoPorId = spec.registradoPorId.get(),
             clock = clock,
         )
@@ -42,7 +41,6 @@ class TransacaoFactory(
         spec.descricao.setDefault { "Transação ${faker.lorem().characters(8)}" }
         spec.data.setDefault { LocalDate.now() }
         spec.comprovanteUrl.setDefault { null }
-        spec.gestaoId.setDefault { null }
         spec.registradoPorId.setDefault { UUID.randomUUID() }
         return spec
     }
@@ -59,7 +57,6 @@ class TransacaoFactory(
         val descricao = SpecValue<String>()
         val data = SpecValue<LocalDate>()
         val comprovanteUrl = SpecValue<String?>()
-        val gestaoId = SpecValue<UUID?>()
         val registradoPorId = SpecValue<UUID>()
     }
 }

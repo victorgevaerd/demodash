@@ -60,7 +60,6 @@ class TransacaoController(
                 descricao = request.descricao,
                 data = request.data,
                 comprovanteUrl = request.comprovanteUrl,
-                gestaoId = request.gestaoId,
                 registradoPorId = principal.usuarioId,
                 callerAuthorities = principal.authorityNames,
                 callerSuperuser = principal.superuser,

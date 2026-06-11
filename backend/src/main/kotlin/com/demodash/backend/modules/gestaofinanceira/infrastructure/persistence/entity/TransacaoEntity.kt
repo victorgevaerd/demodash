@@ -33,8 +33,6 @@ data class TransacaoEntity(
     val data: LocalDate,
     @Column(name = "COMPROVANTE_URL", length = 500)
     val comprovanteUrl: String?,
-    @Column(name = "GESTAO_ID")
-    val gestaoId: UUID?,
     @Column(name = "REGISTRADO_POR", nullable = false)
     val registradoPorId: UUID,
     @Column(name = "CREATED_AT", nullable = false, updatable = false)

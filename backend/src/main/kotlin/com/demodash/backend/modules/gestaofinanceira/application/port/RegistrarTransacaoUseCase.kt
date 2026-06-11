@@ -17,7 +17,6 @@ fun interface RegistrarTransacaoUseCase {
         val descricao: String,
         val data: LocalDate,
         val comprovanteUrl: String?,
-        val gestaoId: UUID?,
         val registradoPorId: UUID,
         val callerAuthorities: Collection<String>,
         val callerSuperuser: Boolean,
