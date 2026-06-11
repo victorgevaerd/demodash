@@ -49,12 +49,19 @@ export function intervaloDoMes(mes: string): { inicio: string; fim: string } {
   return { inicio, fim }
 }
 
-/** Formata "YYYY-MM" como rótulo pt-BR (ex.: "Junho de 2026") */
+/**
+ * Formata "YYYY-MM" como rótulo pt-BR.
+ * Ano atual: nome do mês capitalizado ("Junho").
+ * Outros anos: mês abreviado + ano ("jun. 2025").
+ */
 export function formatarMesLabel(mes: string): string {
   const [ano, mesNumero] = mes.split('-').map(Number)
   const data = new Date(ano, mesNumero - 1, 1)
-  const label = data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
-  return label.charAt(0).toUpperCase() + label.slice(1)
+  if (ano === new Date().getFullYear()) {
+    const nome = data.toLocaleDateString('pt-BR', { month: 'long' })
+    return nome.charAt(0).toUpperCase() + nome.slice(1)
+  }
+  return `${data.toLocaleDateString('pt-BR', { month: 'short' })} ${String(ano)}`
 }
 
 /** Avança um mês a partir de "YYYY-MM" */

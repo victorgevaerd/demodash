@@ -63,8 +63,14 @@ describe('intervaloDoMes', () => {
 })
 
 describe('formatarMesLabel', () => {
-  it('formata "YYYY-MM" como rótulo pt-BR capitalizado', () => {
-    expect(formatarMesLabel('2026-06')).toBe('Junho de 2026')
+  it('mostra apenas o nome do mês capitalizado para o ano atual', () => {
+    const anoAtual = new Date().getFullYear()
+    expect(formatarMesLabel(`${String(anoAtual)}-06`)).toBe('Junho')
+  })
+
+  it('mostra o mês abreviado e o ano para anos diferentes do atual', () => {
+    const anoAnterior = new Date().getFullYear() - 1
+    expect(formatarMesLabel(`${String(anoAnterior)}-06`)).toBe(`jun. ${String(anoAnterior)}`)
   })
 })
 
