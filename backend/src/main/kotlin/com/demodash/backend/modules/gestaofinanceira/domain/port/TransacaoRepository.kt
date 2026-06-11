@@ -1,10 +1,14 @@
 package com.demodash.backend.modules.gestaofinanceira.domain.port
 
 import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
+import com.demodash.backend.modules.gestaofinanceira.domain.model.PontoMensalBruto
+import com.demodash.backend.modules.gestaofinanceira.domain.model.PontoSerie
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
+import com.demodash.backend.modules.gestaofinanceira.domain.model.TotalPorCategoria
 import com.demodash.backend.modules.gestaofinanceira.domain.model.Transacao
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 
@@ -28,4 +32,28 @@ interface TransacaoRepository {
     fun atualizar(transacao: Transacao): Transacao
 
     fun deletar(id: UUID)
+
+    fun somar(
+        tipo: TipoTransacao,
+        inicio: LocalDate?,
+        fim: LocalDate?,
+    ): BigDecimal
+
+    fun somarPorCategoria(
+        tipo: TipoTransacao,
+        inicio: LocalDate?,
+        fim: LocalDate?,
+    ): List<TotalPorCategoria>
+
+    fun somarPorDia(
+        tipo: TipoTransacao,
+        inicio: LocalDate,
+        fim: LocalDate,
+    ): List<PontoSerie>
+
+    fun somarPorMes(
+        tipo: TipoTransacao,
+        inicio: LocalDate,
+        fim: LocalDate,
+    ): List<PontoMensalBruto>
 }
