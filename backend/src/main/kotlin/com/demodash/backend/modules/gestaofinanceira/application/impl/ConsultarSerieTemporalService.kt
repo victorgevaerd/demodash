@@ -1,5 +1,6 @@
 package com.demodash.backend.modules.gestaofinanceira.application.impl
 
+import com.demodash.backend.common.exception.domain.ValidacaoException
 import com.demodash.backend.modules.gestaofinanceira.application.port.ConsultarSerieTemporalUseCase
 import com.demodash.backend.modules.gestaofinanceira.domain.model.Granularidade
 import com.demodash.backend.modules.gestaofinanceira.domain.model.PontoSerie
@@ -8,17 +9,47 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 
 @Service
 @Transactional(readOnly = true)
 class ConsultarSerieTemporalService(
     private val transacaoRepository: TransacaoRepository,
 ) : ConsultarSerieTemporalUseCase {
-    override fun execute(command: ConsultarSerieTemporalUseCase.ConsultarSerieTemporalCommand): List<PontoSerie> =
-        when (command.granularidade) {
+    override fun execute(command: ConsultarSerieTemporalUseCase.ConsultarSerieTemporalCommand): List<PontoSerie> {
+        validarIntervalo(command)
+        return when (command.granularidade) {
             Granularidade.DIA -> serieDiaria(command)
             Granularidade.MES -> serieMensal(command)
         }
+    }
+
+    private fun validarIntervalo(command: ConsultarSerieTemporalUseCase.ConsultarSerieTemporalCommand) {
+        if (command.inicio.isAfter(command.fim)) {
+            throw ValidacaoException("O início do intervalo não pode ser posterior ao fim.")
+        }
+
+        when (command.granularidade) {
+            Granularidade.DIA -> {
+                val dias = ChronoUnit.DAYS.between(command.inicio, command.fim) + 1
+                if (dias > MAX_DIAS) {
+                    throw ValidacaoException(
+                        "O intervalo não pode ultrapassar $MAX_DIAS dias para granularidade DIA.",
+                    )
+                }
+            }
+            Granularidade.MES -> {
+                val inicioMes = YearMonth.from(command.inicio)
+                val fimMes = YearMonth.from(command.fim)
+                val meses = ChronoUnit.MONTHS.between(inicioMes, fimMes) + 1
+                if (meses > MAX_MESES) {
+                    throw ValidacaoException(
+                        "O intervalo não pode ultrapassar $MAX_MESES meses para granularidade MES.",
+                    )
+                }
+            }
+        }
+    }
 
     private fun serieDiaria(command: ConsultarSerieTemporalUseCase.ConsultarSerieTemporalCommand): List<PontoSerie> {
         val totaisPorDia =
@@ -33,17 +64,22 @@ class ConsultarSerieTemporalService(
     }
 
     private fun serieMensal(command: ConsultarSerieTemporalUseCase.ConsultarSerieTemporalCommand): List<PontoSerie> {
-        val totaisPorMes =
-            transacaoRepository
-                .somarPorMes(command.tipo, command.inicio, command.fim)
-                .associateBy { YearMonth.of(it.ano, it.mes) }
-
         val inicioMes = YearMonth.from(command.inicio)
         val fimMes = YearMonth.from(command.fim)
+
+        val totaisPorMes =
+            transacaoRepository
+                .somarPorMes(command.tipo, inicioMes.atDay(1), fimMes.atEndOfMonth())
+                .associateBy { YearMonth.of(it.ano, it.mes) }
 
         return generateSequence(inicioMes) { it.plusMonths(1) }
             .takeWhile { !it.isAfter(fimMes) }
             .map { mes -> PontoSerie(periodo = mes.atDay(1), total = totaisPorMes[mes]?.total ?: BigDecimal.ZERO) }
             .toList()
+    }
+
+    companion object {
+        private const val MAX_DIAS = 366L
+        private const val MAX_MESES = 120L
     }
 }

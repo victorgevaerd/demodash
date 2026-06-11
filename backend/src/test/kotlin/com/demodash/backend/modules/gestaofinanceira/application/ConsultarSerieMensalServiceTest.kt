@@ -1,11 +1,13 @@
 package com.demodash.backend.modules.gestaofinanceira.application
 
+import com.demodash.backend.common.exception.domain.ValidacaoException
 import com.demodash.backend.modules.gestaofinanceira.application.impl.ConsultarSerieMensalService
 import com.demodash.backend.modules.gestaofinanceira.application.port.ConsultarSerieMensalUseCase
 import com.demodash.backend.modules.gestaofinanceira.domain.model.PontoMensalBruto
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.port.TransacaoRepository
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -71,5 +73,31 @@ class ConsultarSerieMensalServiceTest {
             BigDecimal("300.00"),
             BigDecimal.ZERO,
         )
+    }
+
+    @Test
+    @DisplayName("Lança ValidacaoException quando início é posterior ao fim")
+    fun `deve lancar excecao quando inicio posterior ao fim`() {
+        assertThatThrownBy {
+            service.execute(
+                ConsultarSerieMensalUseCase.ConsultarSerieMensalCommand(
+                    inicio = YearMonth.of(2025, 6),
+                    fim = YearMonth.of(2025, 1),
+                ),
+            )
+        }.isInstanceOf(ValidacaoException::class.java)
+    }
+
+    @Test
+    @DisplayName("Lança ValidacaoException quando o intervalo em meses excede o máximo permitido")
+    fun `deve lancar excecao quando intervalo em meses excede o maximo`() {
+        assertThatThrownBy {
+            service.execute(
+                ConsultarSerieMensalUseCase.ConsultarSerieMensalCommand(
+                    inicio = YearMonth.of(2010, 1),
+                    fim = YearMonth.of(2025, 12),
+                ),
+            )
+        }.isInstanceOf(ValidacaoException::class.java)
     }
 }
