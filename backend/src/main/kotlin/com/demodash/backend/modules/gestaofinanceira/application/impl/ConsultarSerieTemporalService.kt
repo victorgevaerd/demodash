@@ -31,6 +31,7 @@ class ConsultarSerieTemporalService(
 
         when (command.granularidade) {
             Granularidade.DIA -> {
+                // +1 porque ChronoUnit.DAYS.between é exclusivo no fim, mas o intervalo inclui o dia final
                 val dias = ChronoUnit.DAYS.between(command.inicio, command.fim) + 1
                 if (dias > MAX_DIAS) {
                     throw ValidacaoException(
@@ -41,6 +42,7 @@ class ConsultarSerieTemporalService(
             Granularidade.MES -> {
                 val inicioMes = YearMonth.from(command.inicio)
                 val fimMes = YearMonth.from(command.fim)
+                // +1 porque ChronoUnit.MONTHS.between é exclusivo no fim, mas o intervalo inclui o mês final
                 val meses = ChronoUnit.MONTHS.between(inicioMes, fimMes) + 1
                 if (meses > MAX_MESES) {
                     throw ValidacaoException(

@@ -20,6 +20,7 @@ class ConsultarSerieMensalService(
         if (command.inicio.isAfter(command.fim)) {
             throw ValidacaoException("O início do intervalo não pode ser posterior ao fim.")
         }
+        // +1 porque ChronoUnit.MONTHS.between é exclusivo no fim, mas o intervalo inclui o mês final
         val meses = ChronoUnit.MONTHS.between(command.inicio, command.fim) + 1
         if (meses > MAX_MESES) {
             throw ValidacaoException("O intervalo não pode ultrapassar $MAX_MESES meses.")
