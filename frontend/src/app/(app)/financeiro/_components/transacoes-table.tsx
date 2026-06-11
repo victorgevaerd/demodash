@@ -7,24 +7,8 @@ import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
 
 import type { TransacaoItem } from '../_types'
+import { CATEGORIA_LABELS, formatarData, formatarValor } from '../_utils'
 import { ExcluirTransacaoDialog } from './excluir-transacao-dialog'
-
-const CATEGORIA_LABELS: Record<string, string> = {
-  MENSALIDADE: 'Mensalidade',
-  DOACAO: 'Doação',
-  EVENTO: 'Evento',
-  MATERIAL: 'Material',
-  TAXA: 'Taxa',
-  OUTROS: 'Outros',
-}
-
-function formatarValor(valor: number) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
-}
-
-function formatarData(data: string) {
-  return new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR')
-}
 
 type RowProps = {
   t: TransacaoItem
@@ -42,9 +26,7 @@ function TransacaoRow({ t, canEdit, canDelete }: Readonly<RowProps>) {
           className={`rounded-full ${t.tipo === 'ENTRADA' ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`}
         />
       </td>
-      <td className="py-3 pr-4 text-text-secondary">
-        {CATEGORIA_LABELS[t.categoria] ?? t.categoria}
-      </td>
+      <td className="py-3 pr-4 text-text-secondary">{CATEGORIA_LABELS[t.categoria]}</td>
       <td
         className={`py-3 pr-4 font-medium tabular-nums ${t.tipo === 'ENTRADA' ? 'text-success' : 'text-error'}`}
       >
@@ -100,9 +82,7 @@ function TransacaoCard({ t, canEdit, canDelete }: Readonly<RowProps>) {
             label={t.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'}
             className={`rounded-full ${t.tipo === 'ENTRADA' ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`}
           />
-          <span className="text-xs text-text-secondary">
-            {CATEGORIA_LABELS[t.categoria] ?? t.categoria}
-          </span>
+          <span className="text-xs text-text-secondary">{CATEGORIA_LABELS[t.categoria]}</span>
         </div>
         <span
           className={`shrink-0 font-medium tabular-nums ${t.tipo === 'ENTRADA' ? 'text-success' : 'text-error'}`}

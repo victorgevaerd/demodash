@@ -1,0 +1,72 @@
+/**
+ * Utilitários do módulo financeiro — funções puras, sem efeitos colaterais.
+ * Usadas pelo dashboard e pela tabela de transações, e testadas unitariamente.
+ */
+
+import type { CategoriaTransacao } from './_types'
+
+export const CATEGORIA_LABELS: Record<CategoriaTransacao, string> = {
+  MENSALIDADE: 'Mensalidade',
+  DOACAO: 'Doação',
+  EVENTO: 'Evento',
+  MATERIAL: 'Material',
+  TAXA: 'Taxa',
+  OUTROS: 'Outros',
+}
+
+/** Formata um valor numérico como moeda BRL (ex.: "R$ 1.234,56") */
+export function formatarValor(valor: number): string {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
+}
+
+/** Formata "YYYY-MM-DD" como data pt-BR (ex.: "10/06/2026") */
+export function formatarData(data: string): string {
+  return new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR')
+}
+
+const REGEX_MES = /^\d{4}-(0[1-9]|1[0-2])$/
+
+/** Mês atual no formato "YYYY-MM" (fuso local) */
+export function mesAtual(): string {
+  const hoje = new Date()
+  const ano = String(hoje.getFullYear())
+  const mes = String(hoje.getMonth() + 1).padStart(2, '0')
+  return `${ano}-${mes}`
+}
+
+/** Valida "YYYY-MM"; retorna o mês atual se inválido ou ausente */
+export function mesValidoOuAtual(mes: string | undefined): string {
+  if (mes && REGEX_MES.test(mes)) return mes
+  return mesAtual()
+}
+
+/** Converte "YYYY-MM" no intervalo {inicio, fim} ("YYYY-MM-DD") do mês */
+export function intervaloDoMes(mes: string): { inicio: string; fim: string } {
+  const [ano, mesNumero] = mes.split('-').map(Number)
+  const inicio = `${mes}-01`
+  const ultimoDia = new Date(ano, mesNumero, 0).getDate()
+  const fim = `${mes}-${String(ultimoDia).padStart(2, '0')}`
+  return { inicio, fim }
+}
+
+/** Formata "YYYY-MM" como rótulo pt-BR (ex.: "Junho de 2026") */
+export function formatarMesLabel(mes: string): string {
+  const [ano, mesNumero] = mes.split('-').map(Number)
+  const data = new Date(ano, mesNumero - 1, 1)
+  const label = data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+/** Avança um mês a partir de "YYYY-MM" */
+export function proximoMes(mes: string): string {
+  const [ano, mesNumero] = mes.split('-').map(Number)
+  if (mesNumero === 12) return `${String(ano + 1)}-01`
+  return `${String(ano)}-${String(mesNumero + 1).padStart(2, '0')}`
+}
+
+/** Recua um mês a partir de "YYYY-MM" */
+export function mesAnterior(mes: string): string {
+  const [ano, mesNumero] = mes.split('-').map(Number)
+  if (mesNumero === 1) return `${String(ano - 1)}-12`
+  return `${String(ano)}-${String(mesNumero - 1).padStart(2, '0')}`
+}

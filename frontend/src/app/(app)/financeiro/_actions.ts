@@ -8,6 +8,9 @@ import type {
   EditarTransacaoPayload,
   PageResponse,
   RegistrarTransacaoPayload,
+  ResumoFinanceiroItem,
+  TipoTransacao,
+  TotalPorCategoriaItem,
   TransacaoItem,
 } from './_types'
 
@@ -73,6 +76,20 @@ export async function editarTransacao(id: string, payload: EditarTransacaoPayloa
   })
   if (result.success) revalidatePath('/financeiro')
   return result
+}
+
+export async function consultarResumo(mes: string) {
+  return serverFetch<ResumoFinanceiroItem>({
+    method: 'GET',
+    path: `/v1/financeiro/resumo?mes=${mes}`,
+  })
+}
+
+export async function listarTotaisPorCategoria(tipo: TipoTransacao, mes: string) {
+  return serverFetch<TotalPorCategoriaItem[]>({
+    method: 'GET',
+    path: `/v1/financeiro/por-categoria?tipo=${tipo}&mes=${mes}`,
+  })
 }
 
 export async function excluirTransacao(id: string) {

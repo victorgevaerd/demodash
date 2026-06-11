@@ -7,15 +7,16 @@ import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
 
-import { listarTransacoes } from './_actions'
-import { TransacoesTable } from './_components/transacoes-table'
+import { consultarResumo, listarTotaisPorCategoria, listarTransacoes } from './_actions'
+import { BalancoMensalCard } from './_components/balanco-mensal-card'
+import { DespesasPorCategoriaCard } from './_components/despesas-por-categoria-card'
+import { MesSelector } from './_components/mes-selector'
+import { ResumoCard } from './_components/resumo-card'
+import { UltimasTransacoesCard } from './_components/ultimas-transacoes-card'
+import { intervaloDoMes, mesValidoOuAtual } from './_utils'
 
 type SearchParams = Promise<{
-  tipo?: string
-  categoria?: string
-  dataInicio?: string
-  dataFim?: string
-  page?: string
+  mes?: string
 }>
 
 export default async function FinanceiroPage({ searchParams }: { searchParams: SearchParams }) {
@@ -23,53 +24,79 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: S
   if (!hasAuthority(me, Permissions.FINANCEIRO_LER_TUDO)) redirect('/')
 
   const params = await searchParams
-  const result = await listarTransacoes({
-    tipo: params.tipo,
-    categoria: params.categoria,
-    dataInicio: params.dataInicio,
-    dataFim: params.dataFim,
-    page: params.page ? parseInt(params.page) : 0,
-  })
+  const mes = mesValidoOuAtual(params.mes)
+  const { inicio, fim } = intervaloDoMes(mes)
+
+  const [resumoResult, despesasResult, transacoesResult] = await Promise.all([
+    consultarResumo(mes),
+    listarTotaisPorCategoria('SAIDA', mes),
+    listarTransacoes({ dataInicio: inicio, dataFim: fim, size: 5 }),
+  ])
 
   const canRegisterEntrada = hasAuthority(me, Permissions.FINANCEIRO_REGISTRAR_ENTRADA)
   const canRegisterSaida = hasAuthority(me, Permissions.FINANCEIRO_REGISTRAR_SAIDA)
   const canRegister = canRegisterEntrada || canRegisterSaida
 
-  const transacoes = result.success ? result.data.content : []
+  const erro = !resumoResult.success
+    ? resumoResult.error
+    : !despesasResult.success
+      ? despesasResult.error
+      : !transacoesResult.success
+        ? transacoesResult.error
+        : null
 
   return (
     <main className="p-4 md:p-8">
       <Breadcrumbs items={[{ label: 'Gestão Financeira' }]} />
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">Gestão Financeira</h1>
-          <p className="mt-1 text-sm text-text-secondary">Registro e controle de transações</p>
+          <p className="mt-1 text-sm text-text-secondary">Resumo financeiro do mês</p>
         </div>
-        {canRegister && (
-          <Link
-            href="/financeiro/nova"
-            className="hidden items-center gap-2 rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-action-primary/90 md:flex"
-          >
-            <AddOutlined fontSize="small" />
-            Nova transação
-          </Link>
-        )}
+        <div className="flex items-center gap-3">
+          <MesSelector mes={mes} />
+          {canRegister && (
+            <Link
+              href="/financeiro/nova"
+              className="hidden items-center gap-2 rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-action-primary/90 md:flex"
+            >
+              <AddOutlined fontSize="small" />
+              Nova transação
+            </Link>
+          )}
+        </div>
       </div>
 
-      {!result.success && (
+      {erro && (
         <div
           role="alert"
           className="mb-4 rounded-lg bg-error/10 p-3 text-sm text-error"
         >
-          {result.error.message}
+          {erro.message}
         </div>
       )}
 
-      <div className="rounded-xl border border-white/10 bg-surface p-4 md:p-6">
-        <TransacoesTable
-          transacoes={transacoes}
-          me={me}
-        />
+      <div className="space-y-4 md:space-y-6">
+        {resumoResult.success && <ResumoCard resumo={resumoResult.data} />}
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+          {despesasResult.success && (
+            <DespesasPorCategoriaCard
+              totais={despesasResult.data}
+              mes={mes}
+            />
+          )}
+          {resumoResult.success && (
+            <BalancoMensalCard
+              resumo={resumoResult.data}
+              mes={mes}
+            />
+          )}
+        </div>
+
+        {transacoesResult.success && (
+          <UltimasTransacoesCard transacoes={transacoesResult.data.content} />
+        )}
       </div>
 
       {canRegister && (

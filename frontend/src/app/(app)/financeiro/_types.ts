@@ -44,3 +44,27 @@ export type PageResponse<T> = {
   number: number
   size: number
 }
+
+export type Granularidade = 'DIA' | 'MES'
+
+export type ResumoFinanceiroItem = {
+  saldo_acumulado: number
+  total_receitas: number
+  total_despesas: number
+}
+
+export type TotalPorCategoriaItem = {
+  categoria: CategoriaTransacao
+  total: number
+}
+
+export type PontoSerieItem = {
+  periodo: string
+  total: number
+}
+
+export type TotalMensalItem = {
+  mes: string
+  total_receitas: number
+  total_despesas: number
+}
