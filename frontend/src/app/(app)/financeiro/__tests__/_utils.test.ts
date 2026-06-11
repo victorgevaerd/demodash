@@ -1,4 +1,8 @@
+import type { TotalPorCategoriaItem } from '../_types'
 import {
+  agruparDespesasParaGrafico,
+  CHART_CORES,
+  COR_OUTRAS,
   formatarData,
   formatarMesLabel,
   formatarValor,
@@ -91,5 +95,58 @@ describe('mesAnterior', () => {
 
   it('recua de janeiro para dezembro do ano anterior', () => {
     expect(mesAnterior('2025-01')).toBe('2024-12')
+  })
+})
+
+describe('agruparDespesasParaGrafico', () => {
+  it('retorna todas as categorias com total > 0 ordenadas e coloridas quando há até 5', () => {
+    const totais: TotalPorCategoriaItem[] = [
+      { categoria: 'MENSALIDADE', total: 100 },
+      { categoria: 'EVENTO', total: 0 },
+      { categoria: 'DOACAO', total: 300 },
+      { categoria: 'MATERIAL', total: 200 },
+    ]
+
+    expect(agruparDespesasParaGrafico(totais)).toEqual([
+      { id: 'DOACAO', label: 'Doação', total: 300, cor: CHART_CORES[0] },
+      { id: 'MATERIAL', label: 'Material', total: 200, cor: CHART_CORES[1] },
+      { id: 'MENSALIDADE', label: 'Mensalidade', total: 100, cor: CHART_CORES[2] },
+    ])
+  })
+
+  it('agrupa categorias além da 5ª em "Outras categorias"', () => {
+    const totais: TotalPorCategoriaItem[] = [
+      { categoria: 'MENSALIDADE', total: 600 },
+      { categoria: 'DOACAO', total: 500 },
+      { categoria: 'EVENTO', total: 400 },
+      { categoria: 'MATERIAL', total: 300 },
+      { categoria: 'TAXA', total: 200 },
+      { categoria: 'OUTROS', total: 100 },
+    ]
+
+    const segmentos = agruparDespesasParaGrafico(totais)
+
+    expect(segmentos).toHaveLength(5)
+    expect(segmentos.slice(0, 4)).toEqual([
+      { id: 'MENSALIDADE', label: 'Mensalidade', total: 600, cor: CHART_CORES[0] },
+      { id: 'DOACAO', label: 'Doação', total: 500, cor: CHART_CORES[1] },
+      { id: 'EVENTO', label: 'Evento', total: 400, cor: CHART_CORES[2] },
+      { id: 'MATERIAL', label: 'Material', total: 300, cor: CHART_CORES[3] },
+    ])
+    expect(segmentos[4]).toEqual({
+      id: 'OUTRAS',
+      label: 'Outras categorias',
+      total: 300,
+      cor: COR_OUTRAS,
+    })
+  })
+
+  it('retorna lista vazia quando não há despesas', () => {
+    const totais: TotalPorCategoriaItem[] = [
+      { categoria: 'MENSALIDADE', total: 0 },
+      { categoria: 'DOACAO', total: 0 },
+    ]
+
+    expect(agruparDespesasParaGrafico(totais)).toEqual([])
   })
 })

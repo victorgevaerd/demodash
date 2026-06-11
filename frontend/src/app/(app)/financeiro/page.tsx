@@ -10,7 +10,6 @@ import { requireMe } from '@/utils/auth-server'
 import { consultarResumo, listarTotaisPorCategoria, listarTransacoes } from './_actions'
 import { BalancoMensalCard } from './_components/balanco-mensal-card'
 import { DespesasPorCategoriaCard } from './_components/despesas-por-categoria-card'
-import { MesSelector } from './_components/mes-selector'
 import { ResumoCard } from './_components/resumo-card'
 import { UltimasTransacoesCard } from './_components/ultimas-transacoes-card'
 import { intervaloDoMes, mesValidoOuAtual } from './_utils'
@@ -53,18 +52,15 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: S
           <h1 className="text-2xl font-bold text-text-primary">Gestão Financeira</h1>
           <p className="mt-1 text-sm text-text-secondary">Resumo financeiro do mês</p>
         </div>
-        <div className="flex items-center gap-3">
-          <MesSelector mes={mes} />
-          {canRegister && (
-            <Link
-              href="/financeiro/nova"
-              className="hidden items-center gap-2 rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-action-primary/90 md:flex"
-            >
-              <AddOutlined fontSize="small" />
-              Nova transação
-            </Link>
-          )}
-        </div>
+        {canRegister && (
+          <Link
+            href="/financeiro/nova"
+            className="hidden items-center gap-2 rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-action-primary/90 md:flex"
+          >
+            <AddOutlined fontSize="small" />
+            Nova transação
+          </Link>
+        )}
       </div>
 
       {erro && (
@@ -77,7 +73,10 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: S
       )}
 
       <div className="space-y-4 md:space-y-6">
-        {resumoResult.success && <ResumoCard resumo={resumoResult.data} />}
+        <ResumoCard
+          resumo={resumoResult.success ? resumoResult.data : null}
+          mes={mes}
+        />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
           {despesasResult.success && (

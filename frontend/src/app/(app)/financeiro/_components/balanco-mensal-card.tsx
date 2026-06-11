@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import type { ResumoFinanceiroItem } from '../_types'
 import { formatarValor } from '../_utils'
+import { BalancoBarras } from './balanco-barras'
 
 type Props = {
   resumo: ResumoFinanceiroItem
@@ -10,7 +11,6 @@ type Props = {
 
 export function BalancoMensalCard({ resumo, mes }: Readonly<Props>) {
   const { total_receitas: receitas, total_despesas: despesas } = resumo
-  const maior = Math.max(receitas, despesas, 1)
   const resultado = receitas - despesas
 
   return (
@@ -20,39 +20,43 @@ export function BalancoMensalCard({ resumo, mes }: Readonly<Props>) {
     >
       <h2 className="text-base font-semibold text-text-primary">Balanço do mês</h2>
 
-      <div className="mt-4 space-y-3">
-        <div>
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-text-secondary">Receitas</span>
-            <span className="text-success font-medium tabular-nums">{formatarValor(receitas)}</span>
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <div className="shrink-0">
+          <div className="md:hidden">
+            <BalancoBarras
+              receitas={receitas}
+              despesas={despesas}
+              size={120}
+            />
           </div>
-          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-background">
-            <div
-              className="bg-success h-full rounded-full"
-              style={{ width: `${String((receitas / maior) * 100)}%` }}
+          <div className="hidden md:block">
+            <BalancoBarras
+              receitas={receitas}
+              despesas={despesas}
+              size={140}
             />
           </div>
         </div>
-        <div>
+
+        <div className="min-w-0 flex-1 space-y-3">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-text-secondary">Despesas</span>
+            <span className="truncate text-text-secondary">Receitas</span>
+            <span className="font-medium tabular-nums text-success">{formatarValor(receitas)}</span>
+          </div>
+          <div className="flex items-center justify-between text-sm">
+            <span className="truncate text-text-secondary">Despesas</span>
             <span className="font-medium tabular-nums text-error">{formatarValor(despesas)}</span>
           </div>
-          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-background">
-            <div
-              className="h-full rounded-full bg-error"
-              style={{ width: `${String((despesas / maior) * 100)}%` }}
-            />
+          <div className="flex items-center justify-between border-t border-white/10 pt-3 text-sm">
+            <span className="truncate text-text-secondary">Saldo</span>
+            <span
+              className={`whitespace-nowrap font-medium tabular-nums ${resultado < 0 ? 'text-error' : 'text-success'}`}
+            >
+              {formatarValor(resultado)}
+            </span>
           </div>
         </div>
       </div>
-
-      <p className="mt-4 text-sm text-text-secondary">
-        Resultado do mês:{' '}
-        <span className={`font-medium ${resultado < 0 ? 'text-error' : 'text-success'}`}>
-          {formatarValor(resultado)}
-        </span>
-      </p>
     </Link>
   )
 }
