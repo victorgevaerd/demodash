@@ -5,14 +5,14 @@ import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
 
-import { buscarTransacao } from '../../_actions'
-import { TransacaoForm } from '../../_components/transacao-form'
+import { buscarTransacao } from '../../../_actions'
+import { TransacaoForm } from '../../../_components/transacao-form'
 
 type Params = Promise<{ id: string }>
 
 export default async function EditarTransacaoPage({ params }: { params: Params }) {
   const me = await requireMe()
-  if (!hasAuthority(me, Permissions.FINANCEIRO_EDITAR)) redirect('/financeiro')
+  if (!hasAuthority(me, Permissions.FINANCEIRO_EDITAR)) redirect('/financeiro/transacoes')
 
   const { id } = await params
   const result = await buscarTransacao(id)
@@ -23,7 +23,11 @@ export default async function EditarTransacaoPage({ params }: { params: Params }
   return (
     <main className="p-4 md:p-8">
       <Breadcrumbs
-        items={[{ label: 'Gestão Financeira', href: '/financeiro' }, { label: 'Editar transação' }]}
+        items={[
+          { label: 'Gestão Financeira', href: '/financeiro' },
+          { label: 'Transações', href: '/financeiro/transacoes' },
+          { label: 'Editar transação' },
+        ]}
       />
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-text-primary">Editar transação</h1>

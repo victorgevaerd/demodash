@@ -54,7 +54,7 @@ function TransacaoRow({ t, canEdit, canDelete }: Readonly<RowProps>) {
           <div className="flex gap-3">
             {canEdit && (
               <Link
-                href={`/financeiro/${t.id}/editar`}
+                href={`/financeiro/transacoes/${t.id}/editar`}
                 className="text-sm text-brand-primary hover:underline"
               >
                 Editar
@@ -111,7 +111,7 @@ function TransacaoCard({ t, canEdit, canDelete }: Readonly<RowProps>) {
           )}
           {canEdit && (
             <Link
-              href={`/financeiro/${t.id}/editar`}
+              href={`/financeiro/transacoes/${t.id}/editar`}
               className="ml-auto text-sm text-brand-primary hover:underline"
             >
               Editar

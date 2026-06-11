@@ -36,6 +36,12 @@ export async function listarTransacoes(params: {
   })
 }
 
+/** Revalida o dashboard e a listagem, ambos exibem dados de transações */
+function revalidarFinanceiro() {
+  revalidatePath('/financeiro')
+  revalidatePath('/financeiro/transacoes')
+}
+
 export async function buscarTransacao(id: string) {
   return serverFetch<TransacaoItem>({
     method: 'GET',
@@ -56,7 +62,7 @@ export async function registrarTransacao(payload: RegistrarTransacaoPayload) {
       comprovante_url: payload.comprovante_url ?? null,
     },
   })
-  if (result.success) revalidatePath('/financeiro')
+  if (result.success) revalidarFinanceiro()
   return result
 }
 
@@ -73,7 +79,7 @@ export async function editarTransacao(id: string, payload: EditarTransacaoPayloa
     path: `/v1/financeiro/transacoes/${id}`,
     body,
   })
-  if (result.success) revalidatePath('/financeiro')
+  if (result.success) revalidarFinanceiro()
   return result
 }
 
@@ -96,6 +102,6 @@ export async function excluirTransacao(id: string) {
     method: 'DELETE',
     path: `/v1/financeiro/transacoes/${id}`,
   })
-  if (result.success) revalidatePath('/financeiro')
+  if (result.success) revalidarFinanceiro()
   return result
 }
