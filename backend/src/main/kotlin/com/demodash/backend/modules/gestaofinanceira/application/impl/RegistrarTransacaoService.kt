@@ -36,7 +36,6 @@ class RegistrarTransacaoService(
                 descricao = command.descricao,
                 data = command.data,
                 comprovanteUrl = command.comprovanteUrl,
-                gestaoId = command.gestaoId,
                 registradoPorId = command.registradoPorId,
                 clock = clock,
             )

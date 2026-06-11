@@ -54,7 +54,6 @@ class RegistrarTransacaoServiceTest {
         descricao = "Mensalidade de junho",
         data = LocalDate.of(2025, 6, 1),
         comprovanteUrl = null,
-        gestaoId = null,
         registradoPorId = registradoPorId,
         callerAuthorities = authorities,
         callerSuperuser = superuser,
@@ -79,7 +78,6 @@ class RegistrarTransacaoServiceTest {
                     descricao = command.descricao,
                     data = command.data,
                     comprovanteUrl = null,
-                    gestaoId = null,
                     registradoPorId = registradoPorId,
                     clock = fixedClock,
                 )
@@ -107,7 +105,6 @@ class RegistrarTransacaoServiceTest {
                     descricao = command.descricao,
                     data = command.data,
                     comprovanteUrl = null,
-                    gestaoId = null,
                     registradoPorId = registradoPorId,
                     clock = fixedClock,
                 )
@@ -135,7 +132,6 @@ class RegistrarTransacaoServiceTest {
                     descricao = command.descricao,
                     data = command.data,
                     comprovanteUrl = null,
-                    gestaoId = null,
                     registradoPorId = registradoPorId,
                     clock = fixedClock,
                 )

@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: remove-gestao_id-tb_transacoes_financeiras
+      author: Desenvolvimento
+      changes:
+        - dropColumn:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columnName: GESTAO_ID

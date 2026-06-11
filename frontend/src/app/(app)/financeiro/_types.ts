@@ -15,7 +15,6 @@ export type TransacaoItem = {
   descricao: string
   data: string
   comprovante_url: string | null
-  gestao_id: string | null
   registrado_por_id: string
   created_at: string
   updated_at: string

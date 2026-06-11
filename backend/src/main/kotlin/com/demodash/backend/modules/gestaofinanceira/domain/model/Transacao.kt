@@ -14,7 +14,6 @@ data class Transacao(
     val descricao: String,
     val data: LocalDate,
     val comprovanteUrl: String?,
-    val gestaoId: UUID?,
     val registradoPorId: UUID,
     val createdAt: Instant,
     val updatedAt: Instant,
@@ -27,7 +26,6 @@ data class Transacao(
             descricao: String,
             data: LocalDate,
             comprovanteUrl: String?,
-            gestaoId: UUID?,
             registradoPorId: UUID,
             clock: Clock,
         ): Transacao {
@@ -40,7 +38,6 @@ data class Transacao(
                 descricao = descricao,
                 data = data,
                 comprovanteUrl = comprovanteUrl,
-                gestaoId = gestaoId,
                 registradoPorId = registradoPorId,
                 createdAt = now,
                 updatedAt = now,

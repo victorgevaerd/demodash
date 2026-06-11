@@ -10,7 +10,6 @@ import jakarta.validation.constraints.PastOrPresent
 import jakarta.validation.constraints.Size
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.util.UUID
 
 data class RegistrarTransacaoRequest(
     @field:NotNull
@@ -29,5 +28,4 @@ data class RegistrarTransacaoRequest(
     val data: LocalDate,
     @field:Size(max = 500)
     val comprovanteUrl: String? = null,
-    val gestaoId: UUID? = null,
 )

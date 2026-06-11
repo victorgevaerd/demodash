@@ -15,7 +15,6 @@ data class TransacaoResponse(
     val descricao: String,
     val data: LocalDate,
     val comprovanteUrl: String?,
-    val gestaoId: UUID?,
     val registradoPorId: UUID,
     val createdAt: Instant,
     val updatedAt: Instant,
