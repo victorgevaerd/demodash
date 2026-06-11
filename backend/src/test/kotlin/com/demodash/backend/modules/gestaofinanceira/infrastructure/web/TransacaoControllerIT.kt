@@ -232,6 +232,31 @@ class TransacaoControllerIT : BaseIntegrationTest() {
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
         }
+
+        @Test
+        @DisplayName("Deve listar transações com 200 ao filtrar por dataInicio e dataFim")
+        fun `deve listar transacoes filtrando por intervalo de datas`() {
+            transacaoFactory.create {
+                it.registradoPorId.set(leitorId)
+                it.data.set(LocalDate.of(2025, 6, 15))
+            }
+            transacaoFactory.create {
+                it.registradoPorId.set(leitorId)
+                it.data.set(LocalDate.of(2025, 7, 15))
+            }
+
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL?dataInicio=2025-06-01&dataFim=2025-06-30",
+                    HttpMethod.GET,
+                    HttpEntity<Void>(leitorHeaders),
+                    object : ParameterizedTypeReference<Map<String, Any>>() {},
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            @Suppress("UNCHECKED_CAST")
+            assertThat(response.body!!["content"] as List<*>).hasSize(1)
+        }
     }
 
     @Nested

@@ -21,8 +21,8 @@ interface TransacaoJpaRepository : JpaRepository<TransacaoEntity, UUID> {
         SELECT t FROM TransacaoEntity t WHERE
         (:tipo IS NULL OR t.tipo = :tipo) AND
         (:categoria IS NULL OR t.categoria = :categoria) AND
-        (:dataInicio IS NULL OR t.data >= :dataInicio) AND
-        (:dataFim IS NULL OR t.data <= :dataFim)
+        (CAST(:dataInicio AS LocalDate) IS NULL OR t.data >= :dataInicio) AND
+        (CAST(:dataFim AS LocalDate) IS NULL OR t.data <= :dataFim)
         """,
     )
     fun findAllWithFilters(
