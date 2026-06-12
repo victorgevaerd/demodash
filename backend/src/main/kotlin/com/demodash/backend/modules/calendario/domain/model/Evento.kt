@@ -16,6 +16,7 @@ data class Evento(
     val local: String?,
     val gestaoId: UUID?,
     val criadoPorId: UUID,
+    val participantesIds: Set<UUID>,
     val createdAt: Instant,
     val updatedAt: Instant,
 ) {
@@ -34,9 +35,13 @@ data class Evento(
             local: String?,
             gestaoId: UUID?,
             criadoPorId: UUID,
+            participantesIds: Set<UUID>,
+            criadoPorMembroId: UUID?,
             clock: Clock,
         ): Evento {
             val now = clock.instant()
+            // O criador é sempre participante — garante a invariante no domínio.
+            val participantesFinal = participantesIds + setOfNotNull(criadoPorMembroId)
             return Evento(
                 id = UUID.randomUUID(),
                 titulo = titulo,
@@ -48,6 +53,7 @@ data class Evento(
                 local = local,
                 gestaoId = gestaoId,
                 criadoPorId = criadoPorId,
+                participantesIds = participantesFinal,
                 createdAt = now,
                 updatedAt = now,
             )

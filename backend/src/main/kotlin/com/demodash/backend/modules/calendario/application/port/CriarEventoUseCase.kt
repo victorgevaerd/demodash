@@ -18,5 +18,9 @@ fun interface CriarEventoUseCase {
         val local: String?,
         val gestaoId: UUID?,
         val criadoPorId: UUID,
+        /** IDs dos membros selecionados. O criador é incluído automaticamente no domínio. */
+        val participantesIds: Set<UUID> = emptySet(),
+        /** membroId do usuário autenticado — null para superusers sem vínculo com membro. */
+        val criadoPorMembroId: UUID? = null,
     )
 }

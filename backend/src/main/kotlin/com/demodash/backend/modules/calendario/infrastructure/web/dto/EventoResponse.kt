@@ -15,6 +15,7 @@ data class EventoResponse(
     val local: String?,
     val gestaoId: UUID?,
     val criadoPorId: UUID,
+    val participantesIds: List<UUID>,
     val createdAt: Instant,
     val updatedAt: Instant,
 )

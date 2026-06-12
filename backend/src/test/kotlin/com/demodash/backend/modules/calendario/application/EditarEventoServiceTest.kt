@@ -7,6 +7,10 @@ import com.demodash.backend.modules.calendario.application.port.EditarEventoUseC
 import com.demodash.backend.modules.calendario.domain.model.Evento
 import com.demodash.backend.modules.calendario.domain.model.TipoEvento
 import com.demodash.backend.modules.calendario.domain.port.EventoRepository
+import com.demodash.backend.modules.membro.domain.model.Membro
+import com.demodash.backend.modules.membro.domain.port.MembroRepository
+import com.demodash.backend.modules.usuario.domain.model.Usuario
+import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
@@ -21,6 +25,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
@@ -29,12 +34,19 @@ import java.util.UUID
 class EditarEventoServiceTest {
     @Mock private lateinit var eventoRepository: EventoRepository
 
+    @Mock private lateinit var membroRepository: MembroRepository
+
+    @Mock private lateinit var usuarioRepository: UsuarioRepository
+
     private val fixedClock = Clock.fixed(Instant.parse("2026-06-05T12:00:00Z"), ZoneId.of("UTC"))
     private lateinit var service: EditarEventoUseCase
 
     private val dataInicio = Instant.parse("2026-06-20T19:00:00Z")
     private val eventoId = UUID.randomUUID()
     private val criadorId = UUID.randomUUID()
+    private val criadorMembroId = UUID.randomUUID()
+
+    private val criadorUsuario = buildUsuario(criadorId, criadorMembroId)
 
     private val eventoExistente =
         Evento
@@ -48,13 +60,18 @@ class EditarEventoServiceTest {
                 local = "Salão do Capítulo",
                 gestaoId = null,
                 criadoPorId = criadorId,
+                participantesIds = emptySet(),
+                criadoPorMembroId = criadorMembroId,
                 clock = fixedClock,
             ).copy(id = eventoId)
 
     @BeforeEach
     fun setup() {
-        service = EditarEventoService(eventoRepository, fixedClock)
+        service = EditarEventoService(eventoRepository, membroRepository, usuarioRepository, fixedClock)
     }
+
+    /** Configura o stub do usuário criador — usado pelos testes que chegam até essa chamada. */
+    private fun stubCriador() = whenever(usuarioRepository.findOneById(criadorId)).thenReturn(criadorUsuario)
 
     private fun baseCommand(
         titulo: String = eventoExistente.titulo,
@@ -64,7 +81,8 @@ class EditarEventoServiceTest {
         dataFim: Instant? = eventoExistente.dataFim,
         diaInteiro: Boolean = eventoExistente.diaInteiro,
         local: String? = eventoExistente.local,
-        gestaoId: java.util.UUID? = eventoExistente.gestaoId,
+        gestaoId: UUID? = eventoExistente.gestaoId,
+        participantesIds: Set<UUID> = emptySet(),
     ) = EditarEventoUseCase.EditarEventoCommand(
         id = eventoId,
         titulo = titulo,
@@ -75,6 +93,7 @@ class EditarEventoServiceTest {
         diaInteiro = diaInteiro,
         local = local,
         gestaoId = gestaoId,
+        participantesIds = participantesIds,
     )
 
     @Nested
@@ -83,6 +102,7 @@ class EditarEventoServiceTest {
         @Test
         @DisplayName("Deve editar apenas o título, preservando os demais campos")
         fun `deve editar apenas o titulo preservando os demais campos`() {
+            stubCriador()
             whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
             whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
 
@@ -98,6 +118,7 @@ class EditarEventoServiceTest {
         @Test
         @DisplayName("Deve limpar descrição quando enviada como null (PUT substitui completamente)")
         fun `deve limpar descricao quando enviada como null`() {
+            stubCriador()
             whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
             whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
 
@@ -109,6 +130,7 @@ class EditarEventoServiceTest {
         @Test
         @DisplayName("Deve limpar local quando enviado como null")
         fun `deve limpar local quando enviado como null`() {
+            stubCriador()
             whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
             whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
 
@@ -120,6 +142,7 @@ class EditarEventoServiceTest {
         @Test
         @DisplayName("Deve atualizar data de início e término com valores válidos")
         fun `deve atualizar datas com valores validos`() {
+            stubCriador()
             whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
             whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
 
@@ -130,6 +153,33 @@ class EditarEventoServiceTest {
 
             assertThat(result.dataInicio).isEqualTo(novaDataInicio)
             assertThat(result.dataFim).isEqualTo(novaDataFim)
+        }
+
+        @Test
+        @DisplayName("Deve sempre re-incluir o criador como participante na edição")
+        fun `deve re-incluir criador como participante na edicao`() {
+            stubCriador()
+            whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
+            whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
+
+            // Passa lista vazia — o criador deve ser adicionado pelo serviço
+            val result = service.execute(baseCommand(participantesIds = emptySet()))
+
+            assertThat(result.participantesIds).contains(criadorMembroId)
+        }
+
+        @Test
+        @DisplayName("Deve validar e aceitar participantes existentes")
+        fun `deve aceitar participantes existentes`() {
+            stubCriador()
+            val membroId = UUID.randomUUID()
+            whenever(membroRepository.findAllByIds(setOf(membroId))).thenReturn(listOf(buildMembro(membroId)))
+            whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
+            whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
+
+            val result = service.execute(baseCommand(participantesIds = setOf(membroId)))
+
+            assertThat(result.participantesIds).contains(membroId)
         }
     }
 
@@ -150,6 +200,7 @@ class EditarEventoServiceTest {
         @Test
         @DisplayName("Deve lançar ValidacaoException quando dataFim é anterior à dataInicio")
         fun `deve lancar ValidacaoException quando dataFim e anterior a dataInicio`() {
+            stubCriador()
             whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
 
             val dataFimInvalida = dataInicio.minusSeconds(3600)
@@ -158,5 +209,49 @@ class EditarEventoServiceTest {
                 service.execute(baseCommand(dataFim = dataFimInvalida))
             }
         }
+
+        @Test
+        @DisplayName("Deve lançar ValidacaoException quando participante não existe")
+        fun `deve lancar ValidacaoException quando participante nao existe`() {
+            val idInexistente = UUID.randomUUID()
+            whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
+            whenever(membroRepository.findAllByIds(setOf(idInexistente))).thenReturn(emptyList())
+
+            assertThrows<ValidacaoException> {
+                service.execute(baseCommand(participantesIds = setOf(idInexistente)))
+            }
+        }
     }
+
+    private fun buildMembro(id: UUID = UUID.randomUUID()): Membro =
+        Membro(
+            id = id,
+            email = "membro@test.com",
+            nome = "Membro Teste",
+            idDeMolay = "12345",
+            dataNascimento = LocalDate.of(2000, 1, 1),
+            dataIniciacao = LocalDate.of(2015, 1, 1),
+            dataElevacao = null,
+            createdAt = Instant.parse("2026-01-01T00:00:00Z"),
+            updatedAt = Instant.parse("2026-01-01T00:00:00Z"),
+        )
+
+    private fun buildUsuario(
+        id: UUID,
+        membroId: UUID?,
+    ): Usuario =
+        Usuario(
+            id = id,
+            username = "criador",
+            email = "criador@test.com",
+            passwordHash = "hash",
+            superuser = false,
+            bloqueado = false,
+            pendenteAtivacao = false,
+            deveAlterarSenha = false,
+            membroId = membroId,
+            roleIds = emptySet(),
+            createdAt = Instant.parse("2026-01-01T00:00:00Z"),
+            updatedAt = Instant.parse("2026-01-01T00:00:00Z"),
+        )
 }

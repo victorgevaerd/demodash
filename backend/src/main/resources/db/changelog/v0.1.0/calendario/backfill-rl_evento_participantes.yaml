@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: backfill-rl_evento_participantes
+      author: Desenvolvimento
+      comment: >
+        Preserva o comportamento anterior ("todos os membros participam de todos os eventos"):
+        insere um registro de participante para cada par (evento, membro) existente.
+        Eventos criados após esta migração passam a ter participantes explicitamente selecionados.
+      changes:
+        - sql:
+            sql: >
+              INSERT INTO demodash.RL_EVENTO_PARTICIPANTES (EVENTO_ID, MEMBRO_ID)
+              SELECT e.ID, m.ID
+              FROM demodash.TB_EVENTOS e
+              CROSS JOIN demodash.TB_MEMBROS m
+              ON CONFLICT DO NOTHING

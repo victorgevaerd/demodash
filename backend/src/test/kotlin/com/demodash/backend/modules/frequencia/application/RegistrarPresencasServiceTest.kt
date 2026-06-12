@@ -73,6 +73,8 @@ class RegistrarPresencasServiceTest {
             local = null,
             gestaoId = null,
             criadoPorId = registradoPorId,
+            participantesIds = emptySet(),
+            criadoPorMembroId = null,
             clock = fixedClock,
         )
 
