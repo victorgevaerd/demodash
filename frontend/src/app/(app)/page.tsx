@@ -1,25 +1,64 @@
-import Image from 'next/image'
+import { Permissions } from '@/lib/auth/permissions.generated'
+import { hasAuthority, isSuperuser } from '@/utils/auth'
+import { requireMe } from '@/utils/auth-server'
+import { formatarDataLocal } from '@/utils/formatters'
 
-export default function HomePage() {
+import { MinhaFrequenciaCard } from './_components/minha-frequencia-card'
+import { MiniCalendario } from './_components/mini-calendario'
+import { ProximosEventosCard } from './_components/proximos-eventos-card'
+import { listarEventos } from './calendario/_actions'
+import {
+  chaveDiaLocal,
+  primeiroDiaDoMes,
+  ultimoDiaDoMes,
+} from './calendario/_utils/calendario-datas'
+import { getMinhaFrequencia } from './frequencia/_actions'
+
+export default async function HomePage() {
+  const me = await requireMe()
+  const agora = new Date()
+  const ano = agora.getFullYear()
+  const mes = agora.getMonth()
+  const hoje = formatarDataLocal(agora)
+
+  const podeVerCalendario = hasAuthority(me, Permissions.CALENDARIO_LER)
+  const eSuperuser = isSuperuser(me)
+
+  const [eventosResult, frequenciaResult] = await Promise.all([
+    podeVerCalendario
+      ? listarEventos(primeiroDiaDoMes(ano, mes), ultimoDiaDoMes(ano, mes), undefined, 0, 50)
+      : Promise.resolve(null),
+    !eSuperuser ? getMinhaFrequencia() : Promise.resolve(null),
+  ])
+
+  const eventosDoMes = eventosResult?.success ? eventosResult.data.content : []
+  const proximosEventos = eventosDoMes.filter(e => chaveDiaLocal(e.data_inicio) >= hoje).slice(0, 5)
+
+  const frequencia = frequenciaResult?.success ? frequenciaResult.data : null
+  const frequenciaErro =
+    frequenciaResult && !frequenciaResult.success ? frequenciaResult.error.message : undefined
+
   return (
-    <div className="flex h-full flex-col items-center justify-center rounded-lg bg-surface p-4 text-center shadow-lg">
-      <Image
-        width={128}
-        height={128}
-        alt="Bode Construtor"
-        className="h-auto w-32"
-        priority
-        src={'/bode.svg'}
-      />
-      <h1 className="mt-8 text-3xl font-bold text-text-primary">Página em Construção</h1>
-      <p className="mt-2 text-lg text-text-secondary">Nosso Bode está trabalhando duro nisso...</p>
-      <p className="mt-1 text-sm text-text-secondary">(Ou talvez só comendo os fios)</p>
-
-      <div className="mt-10 flex space-x-2">
-        <div className="h-3 w-3 animate-bounce rounded-full bg-action-primary [animation-delay:-0.3s]"></div>
-        <div className="h-3 w-3 animate-bounce rounded-full bg-action-primary [animation-delay:-0.15s]"></div>
-        <div className="h-3 w-3 animate-bounce rounded-full bg-action-primary"></div>
+    <main className="p-4 md:p-8">
+      <h1 className="mb-6 text-2xl font-bold text-text-primary">Início</h1>
+      <div className="space-y-6">
+        {podeVerCalendario && (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <MiniCalendario
+              eventos={eventosDoMes}
+              ano={ano}
+              mes={mes}
+              hoje={hoje}
+            />
+            <ProximosEventosCard eventos={proximosEventos} />
+          </div>
+        )}
+        <MinhaFrequenciaCard
+          isSuperuser={eSuperuser}
+          frequencia={frequencia}
+          erro={frequenciaErro}
+        />
       </div>
-    </div>
+    </main>
   )
 }
