@@ -14,7 +14,7 @@ export function DespesasPorCategoriaCard({ totais, mes }: Readonly<Props>) {
 
   return (
     <Link
-      href={`/financeiro/graficos?tab=rosca&dataset=despesas&mes=${mes}`}
+      href={`/financeiro/graficos?tab=rosca&roscaDataset=despesas&roscaMes=${mes}`}
       className="block rounded-xl border border-white/10 bg-surface p-4 transition-colors hover:bg-background md:p-6"
     >
       <h2 className="text-base font-semibold text-text-primary">Despesas por categoria</h2>

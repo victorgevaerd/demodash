@@ -3,7 +3,7 @@
 import { BarChart } from '@mui/x-charts/BarChart'
 
 import type { TotalMensalItem } from '../_types'
-import { formatarMesCurto, formatarValor } from '../_utils'
+import { COR_DESPESAS, COR_RECEITAS, formatarMesCurto, formatarValor } from '../_utils'
 import { ChartThemeProvider } from './chart-theme'
 
 type Props = {
@@ -30,8 +30,8 @@ export function BalancoMensalChart({ totais }: Readonly<Props>) {
       <BarChart
         xAxis={[{ data: meses, scaleType: 'band', id: 'meses' }]}
         series={[
-          { label: 'Receitas', data: receitas, color: '#3FA697', valueFormatter },
-          { label: 'Despesas', data: despesas, color: '#BF3F3F', valueFormatter },
+          { label: 'Receitas', data: receitas, color: COR_RECEITAS, valueFormatter },
+          { label: 'Despesas', data: despesas, color: COR_DESPESAS, valueFormatter },
         ]}
         height={300}
       />

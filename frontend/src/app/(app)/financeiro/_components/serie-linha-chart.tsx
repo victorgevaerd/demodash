@@ -3,7 +3,7 @@
 import { LineChart } from '@mui/x-charts/LineChart'
 
 import type { Granularidade, PontoSerieItem } from '../_types'
-import { formatarPontoSerie, formatarValor } from '../_utils'
+import { COR_RECEITAS, formatarPontoSerie, formatarValor } from '../_utils'
 import { ChartThemeProvider } from './chart-theme'
 
 type Props = {
@@ -33,7 +33,7 @@ export function SerieLinhaChart({ pontos, granularidade }: Readonly<Props>) {
           {
             label: 'Despesas',
             data: valores,
-            color: '#3FA697',
+            color: COR_RECEITAS,
             area: true,
             valueFormatter,
           },

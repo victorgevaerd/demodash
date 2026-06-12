@@ -1,16 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-
 import { ListError } from '@/components/ui/list-error'
 import { SkeletonChart } from '@/components/ui/skeleton'
 
 import { useTotaisCategoria } from '../_hooks/use-totais-categoria'
 import type { TipoTransacao } from '../_types'
-import type { DatasetRosca } from '../_utils'
+import type { DatasetRosca, GraficosParams } from '../_utils'
 import { formatarMesLabel, mesAnterior, proximoMes } from '../_utils'
 import { CategoriaDonutChart } from './categoria-donut-chart'
 import { GraficoChips } from './grafico-chips'
+import type { AtualizarParams } from './graficos-tabs'
 import { PeriodoStepper } from './periodo-stepper'
 
 const OPCOES_DATASET: { value: DatasetRosca; label: string }[] = [
@@ -23,13 +22,12 @@ function tipoDoDataset(dataset: DatasetRosca): TipoTransacao {
 }
 
 type Props = {
-  datasetInicial: DatasetRosca
-  mesInicial: string
+  params: GraficosParams
+  atualizar: AtualizarParams
 }
 
-export function TabRosca({ datasetInicial, mesInicial }: Readonly<Props>) {
-  const [dataset, setDataset] = useState<DatasetRosca>(datasetInicial)
-  const [mes, setMes] = useState(mesInicial)
+export function TabRosca({ params, atualizar }: Readonly<Props>) {
+  const { roscaDataset: dataset, roscaMes: mes } = params
 
   const tipo = tipoDoDataset(dataset)
   const { totais, isLoading, error, mutate } = useTotaisCategoria(tipo, mes)
@@ -40,22 +38,26 @@ export function TabRosca({ datasetInicial, mesInicial }: Readonly<Props>) {
         <GraficoChips
           opcoes={OPCOES_DATASET}
           valor={dataset}
-          onChange={setDataset}
+          onChange={valor => {
+            atualizar({ roscaDataset: valor })
+          }}
           ariaLabel="Dataset do gráfico de rosca"
         />
         <div className="flex w-full justify-center md:w-auto md:justify-start">
           <PeriodoStepper
             rotulo={formatarMesLabel(mes)}
             onAnterior={() => {
-              setMes(mesAnterior(mes))
+              atualizar({ roscaMes: mesAnterior(mes) })
             }}
             onProximo={() => {
-              setMes(proximoMes(mes))
+              atualizar({ roscaMes: proximoMes(mes) })
             }}
             ariaLabelAnterior="Mês anterior"
             ariaLabelProximo="Próximo mês"
             mes={mes}
-            onSelecionarMes={setMes}
+            onSelecionarMes={valor => {
+              atualizar({ roscaMes: valor })
+            }}
           />
         </div>
       </div>

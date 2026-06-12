@@ -103,9 +103,10 @@ export async function listarTotaisPorCategoria(tipo: TipoTransacao, mes: string)
 }
 
 export async function consultarSerieMensal(inicio: string, fim: string) {
+  const params = new URLSearchParams({ inicio, fim })
   return serverFetch<TotalMensalItem[]>({
     method: 'GET',
-    path: `/v1/financeiro/serie-mensal?inicio=${inicio}&fim=${fim}`,
+    path: `/v1/financeiro/serie-mensal?${params.toString()}`,
   })
 }
 
@@ -115,9 +116,10 @@ export async function consultarSerieTemporal(
   inicio: string,
   fim: string
 ) {
+  const params = new URLSearchParams({ tipo, granularidade, inicio, fim })
   return serverFetch<PontoSerieItem[]>({
     method: 'GET',
-    path: `/v1/financeiro/serie-temporal?tipo=${tipo}&granularidade=${granularidade}&inicio=${inicio}&fim=${fim}`,
+    path: `/v1/financeiro/serie-temporal?${params.toString()}`,
   })
 }
 

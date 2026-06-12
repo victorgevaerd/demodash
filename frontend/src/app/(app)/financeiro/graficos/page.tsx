@@ -6,19 +6,16 @@ import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
 
 import { GraficosTabs } from '../_components/graficos-tabs'
-import { abaValidaOuPadrao, datasetRoscaValidoOuPadrao, mesValidoOuAtual } from '../_utils'
+import type { GraficosSearchParams } from '../_utils'
+import { resolverGraficosParams } from '../_utils'
 
-type SearchParams = Promise<{
-  tab?: string
-  dataset?: string
-  mes?: string
-}>
+type SearchParams = Promise<GraficosSearchParams>
 
 export default async function GraficosPage({ searchParams }: { searchParams: SearchParams }) {
   const me = await requireMe()
   if (!hasAuthority(me, Permissions.FINANCEIRO_LER_TUDO)) redirect('/')
 
-  const params = await searchParams
+  const params = resolverGraficosParams(await searchParams)
 
   return (
     <main className="p-4 md:p-8">
@@ -30,11 +27,7 @@ export default async function GraficosPage({ searchParams }: { searchParams: Sea
         <p className="mt-1 text-sm text-text-secondary">Visão gráfica das finanças</p>
       </div>
 
-      <GraficosTabs
-        abaInicial={abaValidaOuPadrao(params.tab)}
-        datasetRoscaInicial={datasetRoscaValidoOuPadrao(params.dataset)}
-        mes={mesValidoOuAtual(params.mes)}
-      />
+      <GraficosTabs params={params} />
     </main>
   )
 }

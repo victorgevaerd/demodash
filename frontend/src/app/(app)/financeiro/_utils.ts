@@ -32,6 +32,14 @@ export const CATEGORIA_CORES: Record<CategoriaTransacao, string> = {
   OUTROS: '#9AA5B1',
 }
 
+/**
+ * Cores das séries de receitas/despesas/saldo nos gráficos de coluna e linha da página de
+ * gráficos. Centralizadas para que gráfico e legenda nunca divirjam.
+ */
+export const COR_RECEITAS = '#3FA697'
+export const COR_DESPESAS = '#BF3F3F'
+export const COR_SALDO = '#E0B050'
+
 export type SegmentoDespesa = { id: string; label: string; total: number; cor: string }
 
 /**
@@ -238,7 +246,131 @@ export function abaValidaOuPadrao(valor: string | undefined): Aba {
 
 export type DatasetRosca = 'despesas' | 'receitas'
 
-/** Valida o parâmetro `dataset` da URL; retorna "despesas" se ausente ou inválido */
+/** Valida o parâmetro `roscaDataset` da URL; retorna "despesas" se ausente ou inválido */
 export function datasetRoscaValidoOuPadrao(valor: string | undefined): DatasetRosca {
   return valor === 'despesas' || valor === 'receitas' ? valor : 'despesas'
+}
+
+export type DatasetLinha = 'semana' | 'mes' | 'ano'
+
+/** Valida o parâmetro `linhaDataset` da URL; retorna "semana" se ausente ou inválido */
+export function datasetLinhaValidoOuPadrao(valor: string | undefined): DatasetLinha {
+  return valor === 'semana' || valor === 'mes' || valor === 'ano' ? valor : 'semana'
+}
+
+export type DatasetColuna = 'balanco' | 'fluxo'
+
+/** Valida o parâmetro `colunaDataset` da URL; retorna "balanco" se ausente ou inválido */
+export function datasetColunaValidoOuPadrao(valor: string | undefined): DatasetColuna {
+  return valor === 'balanco' || valor === 'fluxo' ? valor : 'balanco'
+}
+
+const REGEX_DATA = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+
+/** Valida "YYYY-MM-DD"; retorna hoje (`hojeISO`) se ausente ou inválido */
+export function dataValidaOuHoje(valor: string | undefined): string {
+  if (valor && REGEX_DATA.test(valor)) return valor
+  return hojeISO()
+}
+
+const REGEX_ANO = /^\d{4}$/
+
+/** Valida "YYYY"; retorna o ano atual (`anoAtual`) se ausente ou inválido */
+export function anoValidoOuAtual(valor: string | undefined): string {
+  if (valor && REGEX_ANO.test(valor)) return valor
+  return anoAtual()
+}
+
+/**
+ * Estado completo da página de gráficos, resolvido a partir dos `searchParams`. Resolver no
+ * servidor (página) garante que `mesAtual`/`hojeISO`/`anoAtual` sejam avaliados uma única vez,
+ * evitando divergência de hidratação entre servidor e cliente em viradas de período.
+ */
+export type GraficosParams = {
+  tab: Aba
+  roscaDataset: DatasetRosca
+  roscaMes: string
+  linhaDataset: DatasetLinha
+  linhaSemana: string
+  linhaMes: string
+  linhaAno: string
+  colunaDataset: DatasetColuna
+  colunaMesInicio: string
+  colunaMesFim: string
+  colunaMesFluxo: string
+}
+
+export type GraficosSearchParams = { [K in keyof GraficosParams]?: string }
+
+/** Resolve os `searchParams` da página de gráficos, aplicando os defaults de cada campo. */
+export function resolverGraficosParams(raw: GraficosSearchParams): GraficosParams {
+  return {
+    tab: abaValidaOuPadrao(raw.tab),
+    roscaDataset: datasetRoscaValidoOuPadrao(raw.roscaDataset),
+    roscaMes: mesValidoOuAtual(raw.roscaMes),
+    linhaDataset: datasetLinhaValidoOuPadrao(raw.linhaDataset),
+    linhaSemana: dataValidaOuHoje(raw.linhaSemana),
+    linhaMes: mesValidoOuAtual(raw.linhaMes),
+    linhaAno: anoValidoOuAtual(raw.linhaAno),
+    colunaDataset: datasetColunaValidoOuPadrao(raw.colunaDataset),
+    colunaMesInicio: mesValidoOuAtual(raw.colunaMesInicio),
+    colunaMesFim: mesValidoOuAtual(raw.colunaMesFim),
+    colunaMesFluxo: mesValidoOuAtual(raw.colunaMesFluxo),
+  }
+}
+
+export type ParametrosLinha = {
+  inicio: string
+  fim: string
+  granularidade: Granularidade
+  rotulo: string
+}
+
+/** Deriva o intervalo/granularidade/rótulo da aba Linha a partir do dataset e das âncoras. */
+export function resolverParametrosLinha(
+  dataset: DatasetLinha,
+  ancoras: { semana: string; mes: string; ano: string }
+): ParametrosLinha {
+  switch (dataset) {
+    case 'semana': {
+      const intervalo = intervaloDaSemana(ancoras.semana)
+      return {
+        ...intervalo,
+        granularidade: 'DIA',
+        rotulo: formatarIntervaloSemana(intervalo.inicio, intervalo.fim),
+      }
+    }
+    case 'mes': {
+      const intervalo = intervaloDoMes(ancoras.mes)
+      return { ...intervalo, granularidade: 'DIA', rotulo: formatarMesLabel(ancoras.mes) }
+    }
+    case 'ano': {
+      const intervalo = intervaloDoAno(ancoras.ano)
+      return { ...intervalo, granularidade: 'MES', rotulo: ancoras.ano }
+    }
+  }
+}
+
+export type IntervaloColuna = {
+  intervalo: { inicio: string; fim: string }
+  invalido: boolean
+}
+
+/**
+ * Deriva o intervalo de busca da aba Coluna. No dataset "fluxo" são sempre os últimos 6 meses
+ * a partir de `mesFluxo`. No "balanco", valida que `mesInicio <= mesFim`; se inválido, marca
+ * `invalido: true` e usa `mesFim` como início (intervalo degenerado, mas válido para a busca).
+ */
+export function resolverIntervaloColuna(
+  dataset: DatasetColuna,
+  meses: { mesInicio: string; mesFim: string; mesFluxo: string }
+): IntervaloColuna {
+  if (dataset === 'fluxo') {
+    return { intervalo: ultimosMeses(meses.mesFluxo, 6), invalido: false }
+  }
+  const invalido = meses.mesInicio > meses.mesFim
+  return {
+    intervalo: { inicio: invalido ? meses.mesFim : meses.mesInicio, fim: meses.mesFim },
+    invalido,
+  }
 }

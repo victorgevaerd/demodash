@@ -1,33 +1,23 @@
 'use client'
 
-import { useState } from 'react'
-
 import { ListError } from '@/components/ui/list-error'
 import { SkeletonChart } from '@/components/ui/skeleton'
 
 import { useSerieTemporal } from '../_hooks/use-serie-temporal'
-import type { Granularidade } from '../_types'
+import type { DatasetLinha, GraficosParams } from '../_utils'
 import {
   anoAnterior,
-  anoAtual,
-  formatarIntervaloSemana,
-  formatarMesLabel,
-  hojeISO,
-  intervaloDaSemana,
-  intervaloDoAno,
-  intervaloDoMes,
   mesAnterior,
-  mesAtual,
   proximaSemana,
   proximoAno,
   proximoMes,
+  resolverParametrosLinha,
   semanaAnterior,
 } from '../_utils'
 import { GraficoChips } from './grafico-chips'
+import type { AtualizarParams } from './graficos-tabs'
 import { PeriodoStepper } from './periodo-stepper'
 import { SerieLinhaChart } from './serie-linha-chart'
-
-type DatasetLinha = 'semana' | 'mes' | 'ano'
 
 const OPCOES_DATASET: { value: DatasetLinha; label: string }[] = [
   { value: 'semana', label: 'Despesas da semana' },
@@ -35,66 +25,54 @@ const OPCOES_DATASET: { value: DatasetLinha; label: string }[] = [
   { value: 'ano', label: 'Despesas do ano' },
 ]
 
-export function TabLinha() {
-  const [dataset, setDataset] = useState<DatasetLinha>('semana')
-  const [semanaAncora, setSemanaAncora] = useState(hojeISO())
-  const [mes, setMes] = useState(mesAtual())
-  const [ano, setAno] = useState(anoAtual())
+type Props = {
+  params: GraficosParams
+  atualizar: AtualizarParams
+}
 
-  let inicio: string
-  let fim: string
-  let granularidade: Granularidade
-  let rotulo: string
+export function TabLinha({ params, atualizar }: Readonly<Props>) {
+  const { linhaDataset: dataset, linhaSemana: semana, linhaMes: mes, linhaAno: ano } = params
+
+  const { inicio, fim, granularidade, rotulo } = resolverParametrosLinha(dataset, {
+    semana,
+    mes,
+    ano,
+  })
+
   let onAnterior: () => void
   let onProximo: () => void
   let mesSelecionavel: string | undefined
   let onSelecionarMes: ((mes: string) => void) | undefined
 
   switch (dataset) {
-    case 'semana': {
-      const intervalo = intervaloDaSemana(semanaAncora)
-      inicio = intervalo.inicio
-      fim = intervalo.fim
-      granularidade = 'DIA'
-      rotulo = formatarIntervaloSemana(intervalo.inicio, intervalo.fim)
+    case 'semana':
       onAnterior = () => {
-        setSemanaAncora(semanaAnterior(semanaAncora))
+        atualizar({ linhaSemana: semanaAnterior(semana) })
       }
       onProximo = () => {
-        setSemanaAncora(proximaSemana(semanaAncora))
+        atualizar({ linhaSemana: proximaSemana(semana) })
       }
       break
-    }
-    case 'mes': {
-      const intervalo = intervaloDoMes(mes)
-      inicio = intervalo.inicio
-      fim = intervalo.fim
-      granularidade = 'DIA'
-      rotulo = formatarMesLabel(mes)
+    case 'mes':
       onAnterior = () => {
-        setMes(mesAnterior(mes))
+        atualizar({ linhaMes: mesAnterior(mes) })
       }
       onProximo = () => {
-        setMes(proximoMes(mes))
+        atualizar({ linhaMes: proximoMes(mes) })
       }
       mesSelecionavel = mes
-      onSelecionarMes = setMes
+      onSelecionarMes = valor => {
+        atualizar({ linhaMes: valor })
+      }
       break
-    }
-    case 'ano': {
-      const intervalo = intervaloDoAno(ano)
-      inicio = intervalo.inicio
-      fim = intervalo.fim
-      granularidade = 'MES'
-      rotulo = ano
+    case 'ano':
       onAnterior = () => {
-        setAno(anoAnterior(ano))
+        atualizar({ linhaAno: anoAnterior(ano) })
       }
       onProximo = () => {
-        setAno(proximoAno(ano))
+        atualizar({ linhaAno: proximoAno(ano) })
       }
       break
-    }
   }
 
   const { pontos, isLoading, error, mutate } = useSerieTemporal('SAIDA', granularidade, inicio, fim)
@@ -105,7 +83,9 @@ export function TabLinha() {
         <GraficoChips
           opcoes={OPCOES_DATASET}
           valor={dataset}
-          onChange={setDataset}
+          onChange={valor => {
+            atualizar({ linhaDataset: valor })
+          }}
           ariaLabel="Dataset do gráfico de linha"
         />
         <div className="flex w-full justify-center md:w-auto md:justify-start">
