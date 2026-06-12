@@ -16,7 +16,7 @@ import type {
 
 export async function listarTransacoes(params: {
   tipo?: string
-  categoria?: string
+  categoria?: string[]
   dataInicio?: string
   dataFim?: string
   page?: number
@@ -24,7 +24,9 @@ export async function listarTransacoes(params: {
 }) {
   const query = new URLSearchParams()
   if (params.tipo) query.set('tipo', params.tipo)
-  if (params.categoria) query.set('categoria', params.categoria)
+  params.categoria?.forEach(c => {
+    query.append('categoria', c)
+  })
   if (params.dataInicio) query.set('dataInicio', params.dataInicio)
   if (params.dataFim) query.set('dataFim', params.dataFim)
   query.set('page', String(params.page ?? 0))

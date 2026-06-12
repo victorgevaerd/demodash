@@ -14,7 +14,7 @@ import { TransacoesPagination } from '../_components/transacoes-pagination'
 
 type SearchParams = Promise<{
   tipo?: string
-  categoria?: string
+  categoria?: string | string[]
   dataInicio?: string
   dataFim?: string
   page?: string
@@ -26,9 +26,14 @@ export default async function TransacoesPage({ searchParams }: { searchParams: S
 
   const params = await searchParams
   const page = params.page ? parseInt(params.page) : 0
+  const categorias = Array.isArray(params.categoria)
+    ? params.categoria
+    : params.categoria
+      ? [params.categoria]
+      : []
   const result = await listarTransacoes({
     tipo: params.tipo,
-    categoria: params.categoria,
+    categoria: categorias,
     dataInicio: params.dataInicio,
     dataFim: params.dataFim,
     page,
@@ -54,7 +59,7 @@ export default async function TransacoesPage({ searchParams }: { searchParams: S
         <div className="flex items-center gap-3">
           <FiltrosTransacoes
             tipo={params.tipo}
-            categoria={params.categoria}
+            categoria={categorias}
             dataInicio={params.dataInicio}
             dataFim={params.dataFim}
           />

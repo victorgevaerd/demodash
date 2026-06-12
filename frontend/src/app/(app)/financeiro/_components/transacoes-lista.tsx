@@ -6,7 +6,12 @@ import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import Link from 'next/link'
 import { useState } from 'react'
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import { Badge } from '@/components/ui/badge'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
@@ -37,7 +42,9 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
 
   return (
     <>
-      <div className={`hidden gap-4 px-4 pb-2 text-xs font-medium text-text-secondary md:grid ${GRID_COLUNAS}`}>
+      <div
+        className={`hidden gap-4 px-4 pb-2 text-xs font-medium text-text-secondary md:grid ${GRID_COLUNAS}`}
+      >
         <span>Data</span>
         <span>Tipo</span>
         <span>Categoria</span>
@@ -56,7 +63,9 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
           >
             <div className="flex items-stretch">
               <AccordionTrigger>
-                <div className={`flex w-full flex-col gap-1 md:grid md:items-center md:gap-4 ${GRID_COLUNAS}`}>
+                <div
+                  className={`flex w-full flex-col gap-1 md:grid md:items-center md:gap-4 ${GRID_COLUNAS}`}
+                >
                   <div className="flex items-center justify-between gap-2 md:contents">
                     <span className="text-xs text-text-secondary md:text-sm">
                       {formatarData(t.data)}
