@@ -7,7 +7,11 @@ import { MinhaFrequenciaCard } from './_components/minha-frequencia-card'
 import { MiniCalendario } from './_components/mini-calendario'
 import { ProximosEventosCard } from './_components/proximos-eventos-card'
 import { listarEventos } from './calendario/_actions'
-import { chaveDiaLocal, primeiroDiaDoMes, ultimoDiaDoMes } from './calendario/_utils/calendario-datas'
+import {
+  chaveDiaLocal,
+  primeiroDiaDoMes,
+  ultimoDiaDoMes,
+} from './calendario/_utils/calendario-datas'
 import { getMinhaFrequencia } from './frequencia/_actions'
 
 export default async function HomePage() {
@@ -28,9 +32,7 @@ export default async function HomePage() {
   ])
 
   const eventosDoMes = eventosResult?.success ? eventosResult.data.content : []
-  const proximosEventos = eventosDoMes
-    .filter(e => chaveDiaLocal(e.data_inicio) >= hoje)
-    .slice(0, 5)
+  const proximosEventos = eventosDoMes.filter(e => chaveDiaLocal(e.data_inicio) >= hoje).slice(0, 5)
 
   const frequencia = frequenciaResult?.success ? frequenciaResult.data : null
   const frequenciaErro =
