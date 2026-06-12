@@ -125,7 +125,7 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                     {canRegistrarPresenca && (
                       <Link
                         href={`/calendario/${evento.id}/frequencia`}
-                        className="ml-auto shrink-0 p-0.5 opacity-70 hover:opacity-100"
+                        className="ml-auto hidden shrink-0 p-0.5 opacity-70 hover:opacity-100 md:flex"
                         title="Registrar presença"
                         onClick={e => {
                           e.stopPropagation()
@@ -137,7 +137,7 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                     {canEdit && (
                       <Link
                         href={`/calendario/${evento.id}/editar`}
-                        className={`${canRegistrarPresenca ? '' : 'ml-auto'} shrink-0 p-0.5 opacity-70 hover:opacity-100`}
+                        className={`${canRegistrarPresenca ? '' : 'ml-auto'} hidden shrink-0 p-0.5 opacity-70 hover:opacity-100 md:flex`}
                         title="Editar"
                         onClick={e => {
                           e.stopPropagation()
@@ -152,7 +152,7 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                           e.stopPropagation()
                           setExcluindo(evento)
                         }}
-                        className="shrink-0 p-0.5 opacity-70 hover:opacity-100"
+                        className="hidden shrink-0 p-0.5 opacity-70 hover:opacity-100 md:flex"
                         title="Excluir"
                       >
                         <DeleteOutlined sx={{ fontSize: 12 }} />
@@ -224,7 +224,7 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                           {canRegistrarPresenca && (
                             <Link
                               href={`/calendario/${evento.id}/frequencia`}
-                              className="shrink-0 rounded p-1 text-text-secondary opacity-60 transition-opacity hover:text-text-primary hover:opacity-100"
+                              className="hidden shrink-0 rounded p-1 text-text-secondary opacity-60 transition-opacity hover:text-text-primary hover:opacity-100 md:inline-flex"
                               title="Registrar presença"
                             >
                               <ChecklistOutlined sx={{ fontSize: 14 }} />
@@ -233,7 +233,7 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                           {canEdit && (
                             <Link
                               href={`/calendario/${evento.id}/editar`}
-                              className="shrink-0 rounded p-1 text-text-secondary opacity-60 transition-opacity hover:text-text-primary hover:opacity-100"
+                              className="hidden shrink-0 rounded p-1 text-text-secondary opacity-60 transition-opacity hover:text-text-primary hover:opacity-100 md:inline-flex"
                               title="Editar"
                             >
                               <EditOutlined sx={{ fontSize: 14 }} />
@@ -244,7 +244,7 @@ export function CalendarioGrade({ ano, mes, eventos, me, onMutate }: Readonly<Pr
                               onClick={() => {
                                 setExcluindo(evento)
                               }}
-                              className="shrink-0 rounded p-1 text-error opacity-60 transition-opacity hover:bg-error/10 hover:opacity-100"
+                              className="hidden shrink-0 rounded p-1 text-error opacity-60 transition-opacity hover:bg-error/10 hover:opacity-100 md:inline-flex"
                               title="Excluir"
                             >
                               <DeleteOutlined sx={{ fontSize: 14 }} />

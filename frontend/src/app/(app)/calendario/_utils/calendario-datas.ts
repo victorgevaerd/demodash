@@ -145,6 +145,53 @@ export function calcularBarrasSemana<
   return resultado
 }
 
+// ─── Helpers para visão por dia ──────────────────────────────────────────────
+
+/**
+ * Soma `n` dias a uma chave "YYYY-MM-DD" e retorna a nova chave.
+ * Funciona corretamente em viradas de mês/ano (delega ao construtor do Date).
+ */
+export function adicionarDias(chave: string, n: number): string {
+  const [a, m, d] = chave.split('-').map(Number)
+  return formatarDataLocal(new Date(a, m - 1, d + n))
+}
+
+/**
+ * Extrai ano e mês (0-11) de uma chave "YYYY-MM-DD".
+ */
+export function mesDaChave(chave: string): { ano: number; mes: number } {
+  const [a, m] = chave.split('-').map(Number)
+  return { ano: a, mes: m - 1 }
+}
+
+/**
+ * Rótulo longo de um dia em pt-BR: ex. "sexta-feira, 12 de junho".
+ */
+export function rotuloDiaCompleto(chave: string): string {
+  const [a, m, d] = chave.split('-').map(Number)
+  return new Date(a, m - 1, d).toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+}
+
+/**
+ * Filtra eventos cujo intervalo calendário [chaveDiaLocal(data_inicio) ..
+ * chaveDiaFim(data_fim ?? data_inicio)] contém a chave `dia`.
+ * Cobre tanto eventos de dia único quanto multi-dia.
+ */
+export function eventosNoDia<T extends { data_inicio: string; data_fim: string | null }>(
+  eventos: T[],
+  dia: string
+): T[] {
+  return eventos.filter(evento => {
+    const inicio = chaveDiaLocal(evento.data_inicio)
+    const fim = evento.data_fim ? chaveDiaFim(evento.data_fim) : inicio
+    return inicio <= dia && dia <= fim
+  })
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Avança um mês (retorna novo {ano, mes}) */
