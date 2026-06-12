@@ -24,7 +24,7 @@ export function AccordionTrigger({
   ...props
 }: Readonly<ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>>) {
   return (
-    <AccordionPrimitive.Header className="flex flex-1">
+    <AccordionPrimitive.Header className="flex min-w-0 flex-1">
       <AccordionPrimitive.Trigger
         className={`group flex flex-1 items-center justify-between gap-3 rounded-xl p-4 text-left text-text-primary outline-none transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-primary ${className}`}
         {...props}

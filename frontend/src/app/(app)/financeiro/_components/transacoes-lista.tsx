@@ -62,9 +62,9 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
             value={t.id}
           >
             <div className="flex items-stretch">
-              <AccordionTrigger>
+              <AccordionTrigger className="min-w-0">
                 <div
-                  className={`flex w-full flex-col gap-1 md:grid md:items-center md:gap-4 ${GRID_COLUNAS}`}
+                  className={`flex w-full min-w-0 flex-col gap-1 md:grid md:items-center md:gap-4 ${GRID_COLUNAS}`}
                 >
                   <div className="flex items-center justify-between gap-2 md:contents">
                     <span className="text-xs text-text-secondary md:text-sm">
