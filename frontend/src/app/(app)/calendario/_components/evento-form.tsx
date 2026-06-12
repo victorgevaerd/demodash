@@ -139,12 +139,12 @@ export function EventoForm({ mode, eventoId, initialData, membros, creatorMembro
   const [local, setLocal] = useState(initialData?.local ?? '')
 
   // Participantes: inicia com o criador pré-selecionado + quaisquer participantes do initialData.
-  const defaultParticipantes = membros.filter(m => {
+  const [participantes, setParticipantes] = useState<MembroResumo[]>(() => {
     const fromInitial = initialData?.participantesIds ?? []
     const fromCreator = creatorMembroId ? [creatorMembroId] : []
-    return [...fromInitial, ...fromCreator].includes(m.id)
+    const ids = new Set([...fromInitial, ...fromCreator])
+    return membros.filter(m => ids.has(m.id))
   })
-  const [participantes, setParticipantes] = useState<MembroResumo[]>(defaultParticipantes)
 
   const [touched, setTouched] = useState<
     Partial<Record<'titulo' | 'descricao' | 'dataInicio' | 'dataFim' | 'local', boolean>>

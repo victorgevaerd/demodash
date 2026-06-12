@@ -11,6 +11,7 @@ import jakarta.persistence.FetchType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.Table
+import org.hibernate.annotations.BatchSize
 import java.time.Instant
 import java.util.UUID
 
@@ -44,9 +45,10 @@ data class EventoEntity(
     @Column(name = "UPDATED_AT", nullable = false)
     val updatedAt: Instant,
 ) {
-    @ElementCollection(fetch = FetchType.EAGER)
+    @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "RL_EVENTO_PARTICIPANTES", joinColumns = [JoinColumn(name = "EVENTO_ID")])
     @Column(name = "MEMBRO_ID")
+    @BatchSize(size = 50)
     var participantesIds: MutableSet<UUID> = mutableSetOf()
 
     override fun equals(other: Any?): Boolean = this === other || (other is EventoEntity && id == other.id)

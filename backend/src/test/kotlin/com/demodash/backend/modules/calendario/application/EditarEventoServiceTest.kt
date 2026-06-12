@@ -3,12 +3,11 @@ package com.demodash.backend.modules.calendario.application
 import com.demodash.backend.common.exception.domain.ResourceNotFoundException
 import com.demodash.backend.common.exception.domain.ValidacaoException
 import com.demodash.backend.modules.calendario.application.impl.EditarEventoService
+import com.demodash.backend.modules.calendario.application.impl.ValidarParticipantesService
 import com.demodash.backend.modules.calendario.application.port.EditarEventoUseCase
 import com.demodash.backend.modules.calendario.domain.model.Evento
 import com.demodash.backend.modules.calendario.domain.model.TipoEvento
 import com.demodash.backend.modules.calendario.domain.port.EventoRepository
-import com.demodash.backend.modules.membro.domain.model.Membro
-import com.demodash.backend.modules.membro.domain.port.MembroRepository
 import com.demodash.backend.modules.usuario.domain.model.Usuario
 import com.demodash.backend.modules.usuario.domain.port.UsuarioRepository
 import org.assertj.core.api.Assertions.assertThat
@@ -21,11 +20,11 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
@@ -34,7 +33,7 @@ import java.util.UUID
 class EditarEventoServiceTest {
     @Mock private lateinit var eventoRepository: EventoRepository
 
-    @Mock private lateinit var membroRepository: MembroRepository
+    @Mock private lateinit var validarParticipantes: ValidarParticipantesService
 
     @Mock private lateinit var usuarioRepository: UsuarioRepository
 
@@ -67,11 +66,11 @@ class EditarEventoServiceTest {
 
     @BeforeEach
     fun setup() {
-        service = EditarEventoService(eventoRepository, membroRepository, usuarioRepository, fixedClock)
+        service = EditarEventoService(eventoRepository, validarParticipantes, usuarioRepository, fixedClock)
     }
 
-    /** Configura o stub do usuário criador — usado pelos testes que chegam até essa chamada. */
-    private fun stubCriador() = whenever(usuarioRepository.findOneById(criadorId)).thenReturn(criadorUsuario)
+    /** Configura o stub do criador — usado pelos testes que chegam até a re-inclusão do criador. */
+    private fun stubCriador() = whenever(usuarioRepository.findById(criadorId)).thenReturn(criadorUsuario)
 
     private fun baseCommand(
         titulo: String = eventoExistente.titulo,
@@ -169,17 +168,29 @@ class EditarEventoServiceTest {
         }
 
         @Test
-        @DisplayName("Deve validar e aceitar participantes existentes")
+        @DisplayName("Deve aceitar participantes quando validação passa")
         fun `deve aceitar participantes existentes`() {
             stubCriador()
             val membroId = UUID.randomUUID()
-            whenever(membroRepository.findAllByIds(setOf(membroId))).thenReturn(listOf(buildMembro(membroId)))
             whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
             whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
 
             val result = service.execute(baseCommand(participantesIds = setOf(membroId)))
 
             assertThat(result.participantesIds).contains(membroId)
+            verify(validarParticipantes).validar(setOf(membroId))
+        }
+
+        @Test
+        @DisplayName("Deve permitir edição mesmo quando o criador do evento foi deletado")
+        fun `deve permitir edicao quando criador foi deletado`() {
+            whenever(usuarioRepository.findById(criadorId)).thenReturn(null)
+            whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
+            whenever(eventoRepository.atualizar(any())).thenAnswer { it.getArgument(0) as Evento }
+
+            val result = service.execute(baseCommand(titulo = "Título Atualizado"))
+
+            assertThat(result.titulo).isEqualTo("Título Atualizado")
         }
     }
 
@@ -215,26 +226,14 @@ class EditarEventoServiceTest {
         fun `deve lancar ValidacaoException quando participante nao existe`() {
             val idInexistente = UUID.randomUUID()
             whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
-            whenever(membroRepository.findAllByIds(setOf(idInexistente))).thenReturn(emptyList())
+            doThrow(ValidacaoException("Participante não encontrado.", "Verifique os membros."))
+                .whenever(validarParticipantes).validar(setOf(idInexistente))
 
             assertThrows<ValidacaoException> {
                 service.execute(baseCommand(participantesIds = setOf(idInexistente)))
             }
         }
     }
-
-    private fun buildMembro(id: UUID = UUID.randomUUID()): Membro =
-        Membro(
-            id = id,
-            email = "membro@test.com",
-            nome = "Membro Teste",
-            idDeMolay = "12345",
-            dataNascimento = LocalDate.of(2000, 1, 1),
-            dataIniciacao = LocalDate.of(2015, 1, 1),
-            dataElevacao = null,
-            createdAt = Instant.parse("2026-01-01T00:00:00Z"),
-            updatedAt = Instant.parse("2026-01-01T00:00:00Z"),
-        )
 
     private fun buildUsuario(
         id: UUID,
