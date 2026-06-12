@@ -3,10 +3,17 @@
 import { useState } from 'react'
 
 import { ListError } from '@/components/ui/list-error'
-import { SkeletonList } from '@/components/ui/skeleton'
+import { SkeletonChart } from '@/components/ui/skeleton'
 
 import { useSerieMensal } from '../_hooks/use-serie-mensal'
-import { formatarMesLabel, mesAnterior, mesAtual, proximoMes, ultimosMeses } from '../_utils'
+import {
+  formatarIntervaloMeses,
+  formatarMesLabel,
+  mesAnterior,
+  mesAtual,
+  proximoMes,
+  ultimosMeses,
+} from '../_utils'
 import { BalancoMensalChart } from './balanco-mensal-chart'
 import { FluxoCaixaChart } from './fluxo-caixa-chart'
 import { GraficoChips } from './grafico-chips'
@@ -26,10 +33,11 @@ export function TabColuna() {
   const [mesFluxo, setMesFluxo] = useState(mesAtual())
 
   const intervaloInvalido = dataset === 'balanco' && mesInicio > mesFim
+  const intervaloFluxo = ultimosMeses(mesFluxo, 6)
   const intervalo =
     dataset === 'balanco'
       ? { inicio: intervaloInvalido ? mesFim : mesInicio, fim: mesFim }
-      : ultimosMeses(mesFluxo, 6)
+      : intervaloFluxo
 
   const { totais, isLoading, error, mutate } = useSerieMensal(intervalo.inicio, intervalo.fim)
 
@@ -42,45 +50,53 @@ export function TabColuna() {
           onChange={setDataset}
           ariaLabel="Dataset do gráfico de coluna"
         />
-        {dataset === 'balanco' ? (
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full justify-center md:w-auto md:justify-start">
+          {dataset === 'balanco' ? (
+            <div className="flex flex-nowrap items-center justify-center gap-1 md:gap-2">
+              <PeriodoStepper
+                rotulo={formatarMesLabel(mesInicio)}
+                onAnterior={() => {
+                  setMesInicio(mesAnterior(mesInicio))
+                }}
+                onProximo={() => {
+                  setMesInicio(proximoMes(mesInicio))
+                }}
+                ariaLabelAnterior="Mês inicial anterior"
+                ariaLabelProximo="Próximo mês inicial"
+                mes={mesInicio}
+                onSelecionarMes={setMesInicio}
+              />
+              <span className="text-sm text-text-secondary">até</span>
+              <PeriodoStepper
+                rotulo={formatarMesLabel(mesFim)}
+                onAnterior={() => {
+                  setMesFim(mesAnterior(mesFim))
+                }}
+                onProximo={() => {
+                  setMesFim(proximoMes(mesFim))
+                }}
+                ariaLabelAnterior="Mês final anterior"
+                ariaLabelProximo="Próximo mês final"
+                mes={mesFim}
+                onSelecionarMes={setMesFim}
+              />
+            </div>
+          ) : (
             <PeriodoStepper
-              rotulo={formatarMesLabel(mesInicio)}
+              rotulo={formatarIntervaloMeses(intervaloFluxo.inicio, intervaloFluxo.fim)}
               onAnterior={() => {
-                setMesInicio(mesAnterior(mesInicio))
+                setMesFluxo(mesAnterior(mesFluxo))
               }}
               onProximo={() => {
-                setMesInicio(proximoMes(mesInicio))
+                setMesFluxo(proximoMes(mesFluxo))
               }}
-              ariaLabelAnterior="Mês inicial anterior"
-              ariaLabelProximo="Próximo mês inicial"
+              ariaLabelAnterior="Mês anterior"
+              ariaLabelProximo="Próximo mês"
+              mes={mesFluxo}
+              onSelecionarMes={setMesFluxo}
             />
-            <span className="text-sm text-text-secondary">até</span>
-            <PeriodoStepper
-              rotulo={formatarMesLabel(mesFim)}
-              onAnterior={() => {
-                setMesFim(mesAnterior(mesFim))
-              }}
-              onProximo={() => {
-                setMesFim(proximoMes(mesFim))
-              }}
-              ariaLabelAnterior="Mês final anterior"
-              ariaLabelProximo="Próximo mês final"
-            />
-          </div>
-        ) : (
-          <PeriodoStepper
-            rotulo={formatarMesLabel(mesFluxo)}
-            onAnterior={() => {
-              setMesFluxo(mesAnterior(mesFluxo))
-            }}
-            onProximo={() => {
-              setMesFluxo(proximoMes(mesFluxo))
-            }}
-            ariaLabelAnterior="Mês anterior"
-            ariaLabelProximo="Próximo mês"
-          />
-        )}
+          )}
+        </div>
       </div>
 
       {intervaloInvalido ? (
@@ -88,7 +104,7 @@ export function TabColuna() {
           O mês inicial deve ser anterior ou igual ao mês final.
         </p>
       ) : isLoading ? (
-        <SkeletonList count={3} />
+        <SkeletonChart />
       ) : error ? (
         <ListError
           message="Não foi possível carregar os dados."

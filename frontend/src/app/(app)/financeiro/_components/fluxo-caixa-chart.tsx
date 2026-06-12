@@ -4,7 +4,6 @@ import { BarPlot } from '@mui/x-charts/BarChart'
 import { ChartsAxisHighlight } from '@mui/x-charts/ChartsAxisHighlight'
 import { ChartsContainer } from '@mui/x-charts/ChartsContainer'
 import { ChartsGrid } from '@mui/x-charts/ChartsGrid'
-import { ChartsLegend } from '@mui/x-charts/ChartsLegend'
 import { ChartsTooltip } from '@mui/x-charts/ChartsTooltip'
 import { ChartsXAxis } from '@mui/x-charts/ChartsXAxis'
 import { ChartsYAxis } from '@mui/x-charts/ChartsYAxis'
@@ -12,10 +11,17 @@ import { LinePlot } from '@mui/x-charts/LineChart'
 
 import type { TotalMensalItem } from '../_types'
 import { formatarMesCurto, formatarValor } from '../_utils'
+import { ChartThemeProvider } from './chart-theme'
 
 type Props = {
   totais: TotalMensalItem[]
 }
+
+const LEGENDA = [
+  { label: 'Receitas', cor: '#3FA697' },
+  { label: 'Despesas', cor: '#BF3F3F' },
+  { label: 'Saldo líquido', cor: '#E0B050' },
+]
 
 /**
  * Combo de fluxo de caixa: barras empilhadas de receitas e despesas por mês,
@@ -38,44 +44,61 @@ export function FluxoCaixaChart({ totais }: Readonly<Props>) {
   const valueFormatter = (valor: number | null) => (valor === null ? '' : formatarValor(valor))
 
   return (
-    <ChartsContainer
-      xAxis={[{ data: meses, scaleType: 'band', id: 'meses' }]}
-      yAxis={[{ id: 'valores' }]}
-      series={[
-        {
-          type: 'bar',
-          label: 'Receitas',
-          data: receitas,
-          color: '#3FA697',
-          stack: 'fluxo',
-          valueFormatter,
-        },
-        {
-          type: 'bar',
-          label: 'Despesas',
-          data: despesas,
-          color: '#BF3F3F',
-          stack: 'fluxo',
-          valueFormatter,
-        },
-        {
-          type: 'line',
-          label: 'Saldo líquido',
-          data: saldos,
-          color: '#E0B050',
-          valueFormatter,
-        },
-      ]}
-      height={300}
-    >
-      <ChartsGrid horizontal />
-      <BarPlot />
-      <LinePlot />
-      <ChartsXAxis axisId="meses" />
-      <ChartsYAxis axisId="valores" />
-      <ChartsAxisHighlight x="band" />
-      <ChartsTooltip />
-      <ChartsLegend />
-    </ChartsContainer>
+    <ChartThemeProvider>
+      <div className="space-y-2">
+        <ChartsContainer
+          xAxis={[{ data: meses, scaleType: 'band', id: 'meses' }]}
+          yAxis={[{ id: 'valores' }]}
+          series={[
+            {
+              type: 'bar',
+              label: 'Receitas',
+              data: receitas,
+              color: '#3FA697',
+              stack: 'fluxo',
+              valueFormatter,
+            },
+            {
+              type: 'bar',
+              label: 'Despesas',
+              data: despesas,
+              color: '#BF3F3F',
+              stack: 'fluxo',
+              valueFormatter,
+            },
+            {
+              type: 'line',
+              label: 'Saldo líquido',
+              data: saldos,
+              color: '#E0B050',
+              valueFormatter,
+            },
+          ]}
+          height={300}
+        >
+          <ChartsGrid horizontal />
+          <BarPlot />
+          <LinePlot />
+          <ChartsXAxis axisId="meses" />
+          <ChartsYAxis axisId="valores" />
+          <ChartsAxisHighlight x="band" />
+          <ChartsTooltip />
+        </ChartsContainer>
+        <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+          {LEGENDA.map(item => (
+            <li
+              key={item.label}
+              className="flex items-center gap-2 text-sm"
+            >
+              <span
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: item.cor }}
+              />
+              <span className="text-text-primary">{item.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </ChartThemeProvider>
   )
 }

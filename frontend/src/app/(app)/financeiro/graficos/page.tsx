@@ -5,9 +5,8 @@ import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
 
-import { abaValidaOuPadrao, GraficosTabs } from '../_components/graficos-tabs'
-import { datasetRoscaValidoOuPadrao } from '../_components/tab-rosca'
-import { mesValidoOuAtual } from '../_utils'
+import { GraficosTabs } from '../_components/graficos-tabs'
+import { abaValidaOuPadrao, datasetRoscaValidoOuPadrao, mesValidoOuAtual } from '../_utils'
 
 type SearchParams = Promise<{
   tab?: string

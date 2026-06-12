@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 import { ListError } from '@/components/ui/list-error'
-import { SkeletonList } from '@/components/ui/skeleton'
+import { SkeletonChart } from '@/components/ui/skeleton'
 
 import { useSerieTemporal } from '../_hooks/use-serie-temporal'
 import type { Granularidade } from '../_types'
@@ -47,6 +47,8 @@ export function TabLinha() {
   let rotulo: string
   let onAnterior: () => void
   let onProximo: () => void
+  let mesSelecionavel: string | undefined
+  let onSelecionarMes: ((mes: string) => void) | undefined
 
   switch (dataset) {
     case 'semana': {
@@ -75,6 +77,8 @@ export function TabLinha() {
       onProximo = () => {
         setMes(proximoMes(mes))
       }
+      mesSelecionavel = mes
+      onSelecionarMes = setMes
       break
     }
     case 'ano': {
@@ -104,15 +108,19 @@ export function TabLinha() {
           onChange={setDataset}
           ariaLabel="Dataset do gráfico de linha"
         />
-        <PeriodoStepper
-          rotulo={rotulo}
-          onAnterior={onAnterior}
-          onProximo={onProximo}
-        />
+        <div className="flex w-full justify-center md:w-auto md:justify-start">
+          <PeriodoStepper
+            rotulo={rotulo}
+            onAnterior={onAnterior}
+            onProximo={onProximo}
+            mes={mesSelecionavel}
+            onSelecionarMes={onSelecionarMes}
+          />
+        </div>
       </div>
 
       {isLoading ? (
-        <SkeletonList count={3} />
+        <SkeletonChart />
       ) : error ? (
         <ListError
           message="Não foi possível carregar os dados."

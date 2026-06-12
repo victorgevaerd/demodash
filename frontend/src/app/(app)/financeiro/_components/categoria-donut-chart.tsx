@@ -2,11 +2,12 @@
 
 import { PieChart } from '@mui/x-charts/PieChart'
 
-import type { TotalPorCategoriaItem } from '../_types'
+import type { TipoTransacao, TotalPorCategoriaItem } from '../_types'
 import { CATEGORIA_CORES, CATEGORIA_LABELS, formatarValor } from '../_utils'
 
 type Props = {
   totais: TotalPorCategoriaItem[]
+  tipo: TipoTransacao
 }
 
 /**
@@ -15,7 +16,7 @@ type Props = {
  * individualmente (sem agrupar as menores em "Outras categorias"), cada
  * uma com cor própria e estável (`CATEGORIA_CORES`).
  */
-export function CategoriaDonutChart({ totais }: Readonly<Props>) {
+export function CategoriaDonutChart({ totais, tipo }: Readonly<Props>) {
   const dados = totais
     .filter(item => item.total > 0)
     .sort((a, b) => b.total - a.total)
@@ -52,18 +53,24 @@ export function CategoriaDonutChart({ totais }: Readonly<Props>) {
         hideLegend
         sx={{ '& .MuiPieChart-arc': { stroke: 'none' } }}
       />
-      <ul className="flex w-full max-w-md flex-wrap gap-x-4 gap-y-2 md:w-auto">
+      <ul className="flex w-full max-w-md flex-col gap-2">
         {dados.map(item => (
           <li
             key={item.id}
-            className="flex items-center gap-2 text-sm"
+            className="flex items-center justify-between gap-2 text-sm"
           >
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: item.color }}
+              />
+              <span className="truncate text-text-primary">{item.label}</span>
+            </span>
             <span
-              className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: item.color }}
-            />
-            <span className="text-text-primary">{item.label}</span>
-            <span className="font-medium tabular-nums text-text-secondary">
+              className={`shrink-0 font-medium tabular-nums ${
+                tipo === 'ENTRADA' ? 'text-success' : 'text-error'
+              }`}
+            >
               {formatarValor(item.value)}
             </span>
           </li>

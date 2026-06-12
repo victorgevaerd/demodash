@@ -5,17 +5,10 @@ import DonutLargeOutlined from '@mui/icons-material/DonutLargeOutlined'
 import ShowChartOutlined from '@mui/icons-material/ShowChartOutlined'
 import { useState } from 'react'
 
+import type { Aba, DatasetRosca } from '../_utils'
 import { TabColuna } from './tab-coluna'
 import { TabLinha } from './tab-linha'
-import type { DatasetRosca } from './tab-rosca'
 import { TabRosca } from './tab-rosca'
-
-export type Aba = 'rosca' | 'linha' | 'coluna'
-
-/** Valida o parâmetro `tab` da URL; retorna "rosca" se ausente ou inválido */
-export function abaValidaOuPadrao(valor: string | undefined): Aba {
-  return valor === 'rosca' || valor === 'linha' || valor === 'coluna' ? valor : 'rosca'
-}
 
 const ABAS: { value: Aba; label: string; Icon: typeof DonutLargeOutlined }[] = [
   { value: 'rosca', label: 'Rosca', Icon: DonutLargeOutlined },
@@ -36,7 +29,7 @@ export function GraficosTabs({ abaInicial, datasetRoscaInicial, mes }: Readonly<
     <div className="rounded-xl border border-white/10 bg-surface p-4 md:p-6">
       <div
         role="tablist"
-        className="mb-6 flex flex-wrap gap-1 border-b border-white/10"
+        className="mb-6 flex gap-1 border-b border-white/10"
       >
         {ABAS.map(item => (
           <button
@@ -47,14 +40,14 @@ export function GraficosTabs({ abaInicial, datasetRoscaInicial, mes }: Readonly<
             onClick={() => {
               setAba(item.value)
             }}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
+            className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium transition-colors sm:px-4 ${
               aba === item.value
                 ? 'border-action-primary text-text-primary'
                 : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <item.Icon fontSize="small" />
-            {item.label}
+            <span className="hidden sm:inline">{item.label}</span>
           </button>
         ))}
       </div>

@@ -223,3 +223,22 @@ export function formatarPontoSerie(periodo: string, granularidade: Granularidade
   if (granularidade === 'MES') return formatarMesCurto(periodo.slice(0, 7))
   return formatarDiaCurto(periodo)
 }
+
+/** Formata o intervalo {inicio, fim} (ambos "YYYY-MM") como "mmm/aa – mmm/aa" */
+export function formatarIntervaloMeses(inicio: string, fim: string): string {
+  return `${formatarMesCurto(inicio)} – ${formatarMesCurto(fim)}`
+}
+
+export type Aba = 'rosca' | 'linha' | 'coluna'
+
+/** Valida o parâmetro `tab` da URL; retorna "rosca" se ausente ou inválido */
+export function abaValidaOuPadrao(valor: string | undefined): Aba {
+  return valor === 'rosca' || valor === 'linha' || valor === 'coluna' ? valor : 'rosca'
+}
+
+export type DatasetRosca = 'despesas' | 'receitas'
+
+/** Valida o parâmetro `dataset` da URL; retorna "despesas" se ausente ou inválido */
+export function datasetRoscaValidoOuPadrao(valor: string | undefined): DatasetRosca {
+  return valor === 'despesas' || valor === 'receitas' ? valor : 'despesas'
+}

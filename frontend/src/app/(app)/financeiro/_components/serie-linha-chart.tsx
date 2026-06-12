@@ -4,6 +4,7 @@ import { LineChart } from '@mui/x-charts/LineChart'
 
 import type { Granularidade, PontoSerieItem } from '../_types'
 import { formatarPontoSerie, formatarValor } from '../_utils'
+import { ChartThemeProvider } from './chart-theme'
 
 type Props = {
   pontos: PontoSerieItem[]
@@ -25,18 +26,20 @@ export function SerieLinhaChart({ pontos, granularidade }: Readonly<Props>) {
   const valueFormatter = (valor: number | null) => (valor === null ? '' : formatarValor(valor))
 
   return (
-    <LineChart
-      xAxis={[{ data: rotulos, scaleType: 'point', id: 'periodo' }]}
-      series={[
-        {
-          label: 'Despesas',
-          data: valores,
-          color: '#3FA697',
-          area: true,
-          valueFormatter,
-        },
-      ]}
-      height={300}
-    />
+    <ChartThemeProvider>
+      <LineChart
+        xAxis={[{ data: rotulos, scaleType: 'point', id: 'periodo' }]}
+        series={[
+          {
+            label: 'Despesas',
+            data: valores,
+            color: '#3FA697',
+            area: true,
+            valueFormatter,
+          },
+        ]}
+        height={300}
+      />
+    </ChartThemeProvider>
   )
 }

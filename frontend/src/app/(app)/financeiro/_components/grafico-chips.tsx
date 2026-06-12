@@ -11,8 +11,8 @@ type Props<T extends string> = {
 
 /**
  * Grupo de chips para selecionar o dataset exibido em uma aba de gráfico
- * (ex.: "Despesas por categoria" / "Receitas por categoria"). Responsivo:
- * quebra para a linha de baixo quando não há espaço.
+ * (ex.: "Despesas por categoria" / "Receitas por categoria"). Em telas
+ * estreitas, mantém os chips em uma única linha com rolagem horizontal.
  */
 export function GraficoChips<T extends string>({
   opcoes,
@@ -24,7 +24,7 @@ export function GraficoChips<T extends string>({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className="flex flex-wrap gap-2"
+      className="flex flex-nowrap gap-2 overflow-x-auto [scrollbar-width:none] hover:[scrollbar-width:thin] [&::-webkit-scrollbar]:h-0 hover:[&::-webkit-scrollbar]:h-1.5"
     >
       {opcoes.map(opcao => (
         <button
@@ -35,7 +35,7 @@ export function GraficoChips<T extends string>({
           onClick={() => {
             onChange(opcao.value)
           }}
-          className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+          className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
             valor === opcao.value
               ? 'bg-action-primary text-white'
               : 'bg-white/5 text-text-secondary hover:bg-white/10 hover:text-text-primary'
