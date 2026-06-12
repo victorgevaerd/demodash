@@ -2,8 +2,13 @@ import type { TotalPorCategoriaItem } from '../_types'
 import {
   agruparDespesasParaGrafico,
   anoAnterior,
+  anoAtual,
+  anoValidoOuAtual,
   CHART_CORES,
   COR_OUTRAS,
+  datasetColunaValidoOuPadrao,
+  datasetLinhaValidoOuPadrao,
+  dataValidaOuHoje,
   formatarData,
   formatarDataHora,
   formatarDiaCurto,
@@ -12,6 +17,7 @@ import {
   formatarMesLabel,
   formatarPontoSerie,
   formatarValor,
+  hojeISO,
   intervaloDaSemana,
   intervaloDoAno,
   intervaloDoMes,
@@ -21,6 +27,9 @@ import {
   proximaSemana,
   proximoAno,
   proximoMes,
+  resolverGraficosParams,
+  resolverIntervaloColuna,
+  resolverParametrosLinha,
   semanaAnterior,
   ultimosMeses,
 } from '../_utils'
@@ -252,5 +261,165 @@ describe('formatarPontoSerie', () => {
 
   it('formata um ponto mensal como mês/ano abreviados', () => {
     expect(formatarPontoSerie('2026-06-01', 'MES')).toBe('jun/26')
+  })
+})
+
+describe('datasetLinhaValidoOuPadrao', () => {
+  it('aceita "semana", "mes" e "ano"', () => {
+    expect(datasetLinhaValidoOuPadrao('semana')).toBe('semana')
+    expect(datasetLinhaValidoOuPadrao('mes')).toBe('mes')
+    expect(datasetLinhaValidoOuPadrao('ano')).toBe('ano')
+  })
+
+  it('retorna "semana" quando ausente ou inválido', () => {
+    expect(datasetLinhaValidoOuPadrao(undefined)).toBe('semana')
+    expect(datasetLinhaValidoOuPadrao('invalido')).toBe('semana')
+  })
+})
+
+describe('datasetColunaValidoOuPadrao', () => {
+  it('aceita "balanco" e "fluxo"', () => {
+    expect(datasetColunaValidoOuPadrao('balanco')).toBe('balanco')
+    expect(datasetColunaValidoOuPadrao('fluxo')).toBe('fluxo')
+  })
+
+  it('retorna "balanco" quando ausente ou inválido', () => {
+    expect(datasetColunaValidoOuPadrao(undefined)).toBe('balanco')
+    expect(datasetColunaValidoOuPadrao('invalido')).toBe('balanco')
+  })
+})
+
+describe('dataValidaOuHoje', () => {
+  it('retorna a data informada quando válida', () => {
+    expect(dataValidaOuHoje('2026-06-15')).toBe('2026-06-15')
+  })
+
+  it('retorna hoje quando ausente ou em formato inválido', () => {
+    expect(dataValidaOuHoje(undefined)).toBe(hojeISO())
+    expect(dataValidaOuHoje('2026-13-01')).toBe(hojeISO())
+    expect(dataValidaOuHoje('data-invalida')).toBe(hojeISO())
+  })
+})
+
+describe('anoValidoOuAtual', () => {
+  it('retorna o ano informado quando válido', () => {
+    expect(anoValidoOuAtual('2025')).toBe('2025')
+  })
+
+  it('retorna o ano atual quando ausente ou em formato inválido', () => {
+    expect(anoValidoOuAtual(undefined)).toBe(anoAtual())
+    expect(anoValidoOuAtual('25')).toBe(anoAtual())
+    expect(anoValidoOuAtual('ano-invalido')).toBe(anoAtual())
+  })
+})
+
+describe('resolverGraficosParams', () => {
+  it('aplica os defaults quando nenhum param é informado', () => {
+    expect(resolverGraficosParams({})).toEqual({
+      tab: 'rosca',
+      roscaDataset: 'despesas',
+      roscaMes: mesAtual(),
+      linhaDataset: 'semana',
+      linhaSemana: hojeISO(),
+      linhaMes: mesAtual(),
+      linhaAno: anoAtual(),
+      colunaDataset: 'balanco',
+      colunaMesInicio: mesAtual(),
+      colunaMesFim: mesAtual(),
+      colunaMesFluxo: mesAtual(),
+    })
+  })
+
+  it('preserva valores válidos informados', () => {
+    expect(
+      resolverGraficosParams({
+        tab: 'coluna',
+        roscaDataset: 'receitas',
+        roscaMes: '2025-06',
+        linhaDataset: 'ano',
+        linhaSemana: '2026-06-15',
+        linhaMes: '2025-12',
+        linhaAno: '2024',
+        colunaDataset: 'fluxo',
+        colunaMesInicio: '2025-01',
+        colunaMesFim: '2025-06',
+        colunaMesFluxo: '2025-12',
+      })
+    ).toEqual({
+      tab: 'coluna',
+      roscaDataset: 'receitas',
+      roscaMes: '2025-06',
+      linhaDataset: 'ano',
+      linhaSemana: '2026-06-15',
+      linhaMes: '2025-12',
+      linhaAno: '2024',
+      colunaDataset: 'fluxo',
+      colunaMesInicio: '2025-01',
+      colunaMesFim: '2025-06',
+      colunaMesFluxo: '2025-12',
+    })
+  })
+})
+
+describe('resolverParametrosLinha', () => {
+  it('dataset "semana": retorna granularidade DIA e rótulo do intervalo', () => {
+    expect(resolverParametrosLinha('semana', { semana: '2026-06-15', mes: '', ano: '' })).toEqual({
+      inicio: '2026-06-09',
+      fim: '2026-06-15',
+      granularidade: 'DIA',
+      rotulo: '09/06 – 15/06',
+    })
+  })
+
+  it('dataset "mes": retorna granularidade DIA e rótulo do mês', () => {
+    expect(
+      resolverParametrosLinha('mes', { semana: '', mes: `${anoAtual()}-06`, ano: '' })
+    ).toEqual({
+      inicio: `${anoAtual()}-06-01`,
+      fim: `${anoAtual()}-06-30`,
+      granularidade: 'DIA',
+      rotulo: 'Junho',
+    })
+  })
+
+  it('dataset "ano": retorna granularidade MES e rótulo do ano', () => {
+    expect(resolverParametrosLinha('ano', { semana: '', mes: '', ano: '2026' })).toEqual({
+      inicio: '2026-01-01',
+      fim: '2026-12-31',
+      granularidade: 'MES',
+      rotulo: '2026',
+    })
+  })
+})
+
+describe('resolverIntervaloColuna', () => {
+  it('dataset "balanco" com intervalo válido', () => {
+    expect(
+      resolverIntervaloColuna('balanco', {
+        mesInicio: '2025-01',
+        mesFim: '2025-06',
+        mesFluxo: '2025-06',
+      })
+    ).toEqual({ intervalo: { inicio: '2025-01', fim: '2025-06' }, invalido: false })
+  })
+
+  it('dataset "balanco" com início > fim marca inválido e usa o fim como início', () => {
+    expect(
+      resolverIntervaloColuna('balanco', {
+        mesInicio: '2025-06',
+        mesFim: '2025-01',
+        mesFluxo: '2025-06',
+      })
+    ).toEqual({ intervalo: { inicio: '2025-01', fim: '2025-01' }, invalido: true })
+  })
+
+  it('dataset "fluxo" retorna os últimos 6 meses a partir de mesFluxo', () => {
+    expect(
+      resolverIntervaloColuna('fluxo', {
+        mesInicio: '2025-01',
+        mesFim: '2025-06',
+        mesFluxo: '2026-06',
+      })
+    ).toEqual({ intervalo: { inicio: '2026-01', fim: '2026-06' }, invalido: false })
   })
 })

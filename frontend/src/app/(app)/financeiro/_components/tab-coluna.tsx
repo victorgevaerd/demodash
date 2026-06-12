@@ -1,43 +1,46 @@
 'use client'
 
-import { useState } from 'react'
-
 import { ListError } from '@/components/ui/list-error'
 import { SkeletonChart } from '@/components/ui/skeleton'
 
 import { useSerieMensal } from '../_hooks/use-serie-mensal'
+import type { DatasetColuna, GraficosParams } from '../_utils'
 import {
   formatarIntervaloMeses,
   formatarMesLabel,
   mesAnterior,
-  mesAtual,
   proximoMes,
-  ultimosMeses,
+  resolverIntervaloColuna,
 } from '../_utils'
 import { BalancoMensalChart } from './balanco-mensal-chart'
 import { FluxoCaixaChart } from './fluxo-caixa-chart'
 import { GraficoChips } from './grafico-chips'
+import type { AtualizarParams } from './graficos-tabs'
 import { PeriodoStepper } from './periodo-stepper'
-
-type DatasetColuna = 'balanco' | 'fluxo'
 
 const OPCOES_DATASET: { value: DatasetColuna; label: string }[] = [
   { value: 'balanco', label: 'Balanço mensal' },
   { value: 'fluxo', label: 'Fluxo de caixa semestral' },
 ]
 
-export function TabColuna() {
-  const [dataset, setDataset] = useState<DatasetColuna>('balanco')
-  const [mesInicio, setMesInicio] = useState(mesAtual())
-  const [mesFim, setMesFim] = useState(mesAtual())
-  const [mesFluxo, setMesFluxo] = useState(mesAtual())
+type Props = {
+  params: GraficosParams
+  atualizar: AtualizarParams
+}
 
-  const intervaloInvalido = dataset === 'balanco' && mesInicio > mesFim
-  const intervaloFluxo = ultimosMeses(mesFluxo, 6)
-  const intervalo =
-    dataset === 'balanco'
-      ? { inicio: intervaloInvalido ? mesFim : mesInicio, fim: mesFim }
-      : intervaloFluxo
+export function TabColuna({ params, atualizar }: Readonly<Props>) {
+  const {
+    colunaDataset: dataset,
+    colunaMesInicio: mesInicio,
+    colunaMesFim: mesFim,
+    colunaMesFluxo: mesFluxo,
+  } = params
+
+  const { intervalo, invalido: intervaloInvalido } = resolverIntervaloColuna(dataset, {
+    mesInicio,
+    mesFim,
+    mesFluxo,
+  })
 
   const { totais, isLoading, error, mutate } = useSerieMensal(intervalo.inicio, intervalo.fim)
 
@@ -47,7 +50,9 @@ export function TabColuna() {
         <GraficoChips
           opcoes={OPCOES_DATASET}
           valor={dataset}
-          onChange={setDataset}
+          onChange={valor => {
+            atualizar({ colunaDataset: valor })
+          }}
           ariaLabel="Dataset do gráfico de coluna"
         />
         <div className="flex w-full justify-center md:w-auto md:justify-start">
@@ -56,44 +61,50 @@ export function TabColuna() {
               <PeriodoStepper
                 rotulo={formatarMesLabel(mesInicio)}
                 onAnterior={() => {
-                  setMesInicio(mesAnterior(mesInicio))
+                  atualizar({ colunaMesInicio: mesAnterior(mesInicio) })
                 }}
                 onProximo={() => {
-                  setMesInicio(proximoMes(mesInicio))
+                  atualizar({ colunaMesInicio: proximoMes(mesInicio) })
                 }}
                 ariaLabelAnterior="Mês inicial anterior"
                 ariaLabelProximo="Próximo mês inicial"
                 mes={mesInicio}
-                onSelecionarMes={setMesInicio}
+                onSelecionarMes={valor => {
+                  atualizar({ colunaMesInicio: valor })
+                }}
               />
               <span className="text-sm text-text-secondary">até</span>
               <PeriodoStepper
                 rotulo={formatarMesLabel(mesFim)}
                 onAnterior={() => {
-                  setMesFim(mesAnterior(mesFim))
+                  atualizar({ colunaMesFim: mesAnterior(mesFim) })
                 }}
                 onProximo={() => {
-                  setMesFim(proximoMes(mesFim))
+                  atualizar({ colunaMesFim: proximoMes(mesFim) })
                 }}
                 ariaLabelAnterior="Mês final anterior"
                 ariaLabelProximo="Próximo mês final"
                 mes={mesFim}
-                onSelecionarMes={setMesFim}
+                onSelecionarMes={valor => {
+                  atualizar({ colunaMesFim: valor })
+                }}
               />
             </div>
           ) : (
             <PeriodoStepper
-              rotulo={formatarIntervaloMeses(intervaloFluxo.inicio, intervaloFluxo.fim)}
+              rotulo={formatarIntervaloMeses(intervalo.inicio, intervalo.fim)}
               onAnterior={() => {
-                setMesFluxo(mesAnterior(mesFluxo))
+                atualizar({ colunaMesFluxo: mesAnterior(mesFluxo) })
               }}
               onProximo={() => {
-                setMesFluxo(proximoMes(mesFluxo))
+                atualizar({ colunaMesFluxo: proximoMes(mesFluxo) })
               }}
               ariaLabelAnterior="Mês anterior"
               ariaLabelProximo="Próximo mês"
               mes={mesFluxo}
-              onSelecionarMes={setMesFluxo}
+              onSelecionarMes={valor => {
+                atualizar({ colunaMesFluxo: valor })
+              }}
             />
           )}
         </div>

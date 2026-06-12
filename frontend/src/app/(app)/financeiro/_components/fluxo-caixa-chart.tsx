@@ -10,7 +10,7 @@ import { ChartsYAxis } from '@mui/x-charts/ChartsYAxis'
 import { LinePlot } from '@mui/x-charts/LineChart'
 
 import type { TotalMensalItem } from '../_types'
-import { formatarMesCurto, formatarValor } from '../_utils'
+import { COR_DESPESAS, COR_RECEITAS, COR_SALDO, formatarMesCurto, formatarValor } from '../_utils'
 import { ChartThemeProvider } from './chart-theme'
 
 type Props = {
@@ -18,9 +18,9 @@ type Props = {
 }
 
 const LEGENDA = [
-  { label: 'Receitas', cor: '#3FA697' },
-  { label: 'Despesas', cor: '#BF3F3F' },
-  { label: 'Saldo líquido', cor: '#E0B050' },
+  { label: 'Receitas', cor: COR_RECEITAS },
+  { label: 'Despesas', cor: COR_DESPESAS },
+  { label: 'Saldo líquido', cor: COR_SALDO },
 ]
 
 /**
@@ -54,7 +54,7 @@ export function FluxoCaixaChart({ totais }: Readonly<Props>) {
               type: 'bar',
               label: 'Receitas',
               data: receitas,
-              color: '#3FA697',
+              color: COR_RECEITAS,
               stack: 'fluxo',
               valueFormatter,
             },
@@ -62,7 +62,7 @@ export function FluxoCaixaChart({ totais }: Readonly<Props>) {
               type: 'bar',
               label: 'Despesas',
               data: despesas,
-              color: '#BF3F3F',
+              color: COR_DESPESAS,
               stack: 'fluxo',
               valueFormatter,
             },
@@ -70,7 +70,7 @@ export function FluxoCaixaChart({ totais }: Readonly<Props>) {
               type: 'line',
               label: 'Saldo líquido',
               data: saldos,
-              color: '#E0B050',
+              color: COR_SALDO,
               valueFormatter,
             },
           ]}
