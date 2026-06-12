@@ -60,6 +60,11 @@ export function formatarData(data: string): string {
   return new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR')
 }
 
+/** Formata um timestamp ISO como data e hora pt-BR (ex.: "10/06/2026, 14:32") */
+export function formatarDataHora(iso: string): string {
+  return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+}
+
 const REGEX_MES = /^\d{4}-(0[1-9]|1[0-2])$/
 
 /** Mês atual no formato "YYYY-MM" (fuso local) */

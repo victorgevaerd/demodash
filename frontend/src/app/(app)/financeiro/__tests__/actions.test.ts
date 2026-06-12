@@ -70,6 +70,7 @@ describe('registrarTransacao', () => {
     })
 
     expect(revalidatePath).toHaveBeenCalledWith('/financeiro')
+    expect(revalidatePath).toHaveBeenCalledWith('/financeiro/transacoes')
   })
 
   it('não chama revalidatePath em caso de erro', async () => {
@@ -133,6 +134,7 @@ describe('excluirTransacao', () => {
 
     expect(result.success).toBe(true)
     expect(revalidatePath).toHaveBeenCalledWith('/financeiro')
+    expect(revalidatePath).toHaveBeenCalledWith('/financeiro/transacoes')
     const [url, opts] = jest.mocked(global.fetch).mock.calls[0]
     expect(url as string).toContain('/v1/financeiro/transacoes/uuid-1')
     expect(opts?.method).toBe('DELETE')

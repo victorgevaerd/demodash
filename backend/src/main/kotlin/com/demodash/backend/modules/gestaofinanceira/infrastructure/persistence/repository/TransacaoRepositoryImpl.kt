@@ -32,7 +32,7 @@ class TransacaoRepositoryImpl(
         jpaRepository
             .findAllWithFilters(
                 tipo = filtros.tipo,
-                categoria = filtros.categoria,
+                categorias = filtros.categorias,
                 dataInicio = filtros.dataInicio,
                 dataFim = filtros.dataFim,
                 pageable = pageable,

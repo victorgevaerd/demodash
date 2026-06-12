@@ -54,7 +54,7 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: S
         </div>
         {canRegister && (
           <Link
-            href="/financeiro/nova"
+            href="/financeiro/transacoes/nova"
             className="hidden items-center gap-2 rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-action-primary/90 md:flex"
           >
             <AddOutlined fontSize="small" />
@@ -100,7 +100,7 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: S
 
       {canRegister && (
         <Link
-          href="/financeiro/nova"
+          href="/financeiro/transacoes/nova"
           className="fixed bottom-20 right-4 flex h-14 w-14 items-center justify-center rounded-full bg-action-primary text-white shadow-lg md:hidden"
           aria-label="Nova transação"
         >

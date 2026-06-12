@@ -120,7 +120,7 @@ export function TransacaoForm({
     applyActionResult(result, {
       mapper: mapFinanceiroError,
       onSuccess: () => {
-        router.push('/financeiro')
+        router.push('/financeiro/transacoes')
       },
       setServerErrors,
       setGlobalError,
@@ -243,7 +243,7 @@ export function TransacaoForm({
 
       <div className="flex gap-3 pt-2">
         <Link
-          href="/financeiro"
+          href="/financeiro/transacoes"
           className="rounded-lg border border-white/10 px-4 py-2 text-sm text-text-secondary transition-colors hover:bg-surface"
         >
           Cancelar

@@ -72,7 +72,7 @@ class TransacaoController(
     @PreAuthorize("hasAuthority('FINANCEIRO:LER_TUDO')")
     fun listar(
         @RequestParam(required = false) tipo: TipoTransacao?,
-        @RequestParam(required = false) categoria: CategoriaTransacao?,
+        @RequestParam(required = false) categoria: List<CategoriaTransacao>?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) dataInicio: LocalDate?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) dataFim: LocalDate?,
         @PageableDefault(size = 20, sort = ["data", "createdAt"], direction = Sort.Direction.DESC) pageable: Pageable,
@@ -82,7 +82,7 @@ class TransacaoController(
                 filtros =
                     TransacaoFiltros(
                         tipo = tipo,
-                        categoria = categoria,
+                        categorias = categoria?.takeIf { it.isNotEmpty() },
                         dataInicio = dataInicio,
                         dataFim = dataFim,
                     ),

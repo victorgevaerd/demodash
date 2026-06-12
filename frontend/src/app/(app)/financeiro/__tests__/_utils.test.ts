@@ -4,6 +4,7 @@ import {
   CHART_CORES,
   COR_OUTRAS,
   formatarData,
+  formatarDataHora,
   formatarMesLabel,
   formatarValor,
   intervaloDoMes,
@@ -26,6 +27,17 @@ describe('formatarValor', () => {
 describe('formatarData', () => {
   it('formata "YYYY-MM-DD" como data pt-BR', () => {
     expect(formatarData('2026-06-10')).toBe('10/06/2026')
+  })
+})
+
+describe('formatarDataHora', () => {
+  it('formata um timestamp ISO como data e hora pt-BR', () => {
+    expect(formatarDataHora('2026-06-10T14:32:00Z')).toBe(
+      new Date('2026-06-10T14:32:00Z').toLocaleString('pt-BR', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      })
+    )
   })
 })
 

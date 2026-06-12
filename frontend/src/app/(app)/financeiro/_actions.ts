@@ -16,7 +16,7 @@ import type {
 
 export async function listarTransacoes(params: {
   tipo?: string
-  categoria?: string
+  categoria?: string[]
   dataInicio?: string
   dataFim?: string
   page?: number
@@ -24,7 +24,9 @@ export async function listarTransacoes(params: {
 }) {
   const query = new URLSearchParams()
   if (params.tipo) query.set('tipo', params.tipo)
-  if (params.categoria) query.set('categoria', params.categoria)
+  params.categoria?.forEach(c => {
+    query.append('categoria', c)
+  })
   if (params.dataInicio) query.set('dataInicio', params.dataInicio)
   if (params.dataFim) query.set('dataFim', params.dataFim)
   query.set('page', String(params.page ?? 0))
@@ -34,6 +36,12 @@ export async function listarTransacoes(params: {
     method: 'GET',
     path: `/v1/financeiro/transacoes?${query.toString()}`,
   })
+}
+
+/** Revalida o dashboard e a listagem, ambos exibem dados de transações */
+function revalidarFinanceiro() {
+  revalidatePath('/financeiro')
+  revalidatePath('/financeiro/transacoes')
 }
 
 export async function buscarTransacao(id: string) {
@@ -56,7 +64,7 @@ export async function registrarTransacao(payload: RegistrarTransacaoPayload) {
       comprovante_url: payload.comprovante_url ?? null,
     },
   })
-  if (result.success) revalidatePath('/financeiro')
+  if (result.success) revalidarFinanceiro()
   return result
 }
 
@@ -73,7 +81,7 @@ export async function editarTransacao(id: string, payload: EditarTransacaoPayloa
     path: `/v1/financeiro/transacoes/${id}`,
     body,
   })
-  if (result.success) revalidatePath('/financeiro')
+  if (result.success) revalidarFinanceiro()
   return result
 }
 
@@ -96,6 +104,6 @@ export async function excluirTransacao(id: string) {
     method: 'DELETE',
     path: `/v1/financeiro/transacoes/${id}`,
   })
-  if (result.success) revalidatePath('/financeiro')
+  if (result.success) revalidarFinanceiro()
   return result
 }
