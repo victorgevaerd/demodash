@@ -29,7 +29,6 @@ export async function listarTransacoes(params: {
   if (params.dataFim) query.set('dataFim', params.dataFim)
   query.set('page', String(params.page ?? 0))
   query.set('size', String(params.size ?? 20))
-  query.set('sort', 'data,desc')
 
   return serverFetch<PageResponse<TransacaoItem>>({
     method: 'GET',
