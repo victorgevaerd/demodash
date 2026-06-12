@@ -56,8 +56,20 @@ type InitialData = {
 }
 
 type Props =
-  | { mode: 'criar'; eventoId?: never; initialData?: InitialData; membros: MembroResumo[]; creatorMembroId: string | null }
-  | { mode: 'editar'; eventoId: string; initialData: InitialData; membros: MembroResumo[]; creatorMembroId: string | null }
+  | {
+      mode: 'criar'
+      eventoId?: never
+      initialData?: InitialData
+      membros: MembroResumo[]
+      creatorMembroId: string | null
+    }
+  | {
+      mode: 'editar'
+      eventoId: string
+      initialData: InitialData
+      membros: MembroResumo[]
+      creatorMembroId: string | null
+    }
 
 /**
  * Tema escuro local do MUI — aplicado nos campos de data/hora e no seletor de participantes.
@@ -123,7 +135,13 @@ const autocompleteTextFieldSx = {
   },
 }
 
-export function EventoForm({ mode, eventoId, initialData, membros, creatorMembroId }: Readonly<Props>) {
+export function EventoForm({
+  mode,
+  eventoId,
+  initialData,
+  membros,
+  creatorMembroId,
+}: Readonly<Props>) {
   const router = useRouter()
 
   const [titulo, setTitulo] = useState(initialData?.titulo ?? '')
@@ -371,7 +389,9 @@ export function EventoForm({ mode, eventoId, initialData, membros, creatorMembro
             <label className="block text-sm font-medium text-text-secondary">
               Participantes{' '}
               {creatorMembroId && (
-                <span className="text-xs font-normal text-text-primary/50">(você é adicionado automaticamente)</span>
+                <span className="text-xs font-normal text-text-primary/50">
+                  (você é adicionado automaticamente)
+                </span>
               )}
             </label>
             <Autocomplete
