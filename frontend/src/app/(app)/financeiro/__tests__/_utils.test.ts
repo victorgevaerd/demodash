@@ -1,28 +1,17 @@
 import type { TotalPorCategoriaItem } from '../_types'
 import {
   agruparDespesasParaGrafico,
-  anoAnterior,
   CHART_CORES,
   COR_OUTRAS,
   formatarData,
   formatarDataHora,
-  formatarDiaCurto,
-  formatarIntervaloSemana,
-  formatarMesCurto,
   formatarMesLabel,
-  formatarPontoSerie,
   formatarValor,
-  intervaloDaSemana,
-  intervaloDoAno,
   intervaloDoMes,
   mesAnterior,
   mesAtual,
   mesValidoOuAtual,
-  proximaSemana,
-  proximoAno,
   proximoMes,
-  semanaAnterior,
-  ultimosMeses,
 } from '../_utils'
 
 describe('formatarValor', () => {
@@ -171,86 +160,5 @@ describe('agruparDespesasParaGrafico', () => {
     ]
 
     expect(agruparDespesasParaGrafico(totais)).toEqual([])
-  })
-})
-
-describe('formatarMesCurto', () => {
-  it('formata "YYYY-MM" como mês abreviado pt-BR sem ponto', () => {
-    expect(formatarMesCurto('2026-06')).toBe('jun/26')
-  })
-
-  it('formata janeiro corretamente', () => {
-    expect(formatarMesCurto('2025-01')).toBe('jan/25')
-  })
-})
-
-describe('ultimosMeses', () => {
-  it('retorna o intervalo dos últimos N meses, incluindo o mês informado', () => {
-    expect(ultimosMeses('2026-06', 6)).toEqual({ inicio: '2026-01', fim: '2026-06' })
-  })
-
-  it('atravessa a virada de ano', () => {
-    expect(ultimosMeses('2026-02', 6)).toEqual({ inicio: '2025-09', fim: '2026-02' })
-  })
-
-  it('com quantidade 1 retorna o próprio mês como início e fim', () => {
-    expect(ultimosMeses('2026-06', 1)).toEqual({ inicio: '2026-06', fim: '2026-06' })
-  })
-})
-
-describe('intervaloDaSemana', () => {
-  it('retorna os 7 dias terminando na âncora, inclusive', () => {
-    expect(intervaloDaSemana('2026-06-15')).toEqual({ inicio: '2026-06-09', fim: '2026-06-15' })
-  })
-
-  it('atravessa a virada de mês', () => {
-    expect(intervaloDaSemana('2026-07-02')).toEqual({ inicio: '2026-06-26', fim: '2026-07-02' })
-  })
-})
-
-describe('semanaAnterior e proximaSemana', () => {
-  it('recua e avança 7 dias', () => {
-    expect(semanaAnterior('2026-06-15')).toBe('2026-06-08')
-    expect(proximaSemana('2026-06-15')).toBe('2026-06-22')
-  })
-
-  it('atravessam virada de ano', () => {
-    expect(semanaAnterior('2026-01-03')).toBe('2025-12-27')
-    expect(proximaSemana('2025-12-27')).toBe('2026-01-03')
-  })
-})
-
-describe('intervaloDoAno', () => {
-  it('retorna o primeiro e o último dia do ano informado', () => {
-    expect(intervaloDoAno('2026')).toEqual({ inicio: '2026-01-01', fim: '2026-12-31' })
-  })
-})
-
-describe('anoAnterior e proximoAno', () => {
-  it('recua e avança um ano', () => {
-    expect(anoAnterior('2026')).toBe('2025')
-    expect(proximoAno('2026')).toBe('2027')
-  })
-})
-
-describe('formatarDiaCurto', () => {
-  it('formata "YYYY-MM-DD" como "dd/MM"', () => {
-    expect(formatarDiaCurto('2026-06-15')).toBe('15/06')
-  })
-})
-
-describe('formatarIntervaloSemana', () => {
-  it('formata o intervalo como "dd/MM – dd/MM"', () => {
-    expect(formatarIntervaloSemana('2026-06-09', '2026-06-15')).toBe('09/06 – 15/06')
-  })
-})
-
-describe('formatarPontoSerie', () => {
-  it('formata um ponto diário como "dd/MM"', () => {
-    expect(formatarPontoSerie('2026-06-15', 'DIA')).toBe('15/06')
-  })
-
-  it('formata um ponto mensal como mês/ano abreviados', () => {
-    expect(formatarPontoSerie('2026-06-01', 'MES')).toBe('jun/26')
   })
 })

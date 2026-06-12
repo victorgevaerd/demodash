@@ -6,13 +6,10 @@ import { serverFetch } from '@/lib/api/server-fetch'
 
 import type {
   EditarTransacaoPayload,
-  Granularidade,
   PageResponse,
-  PontoSerieItem,
   RegistrarTransacaoPayload,
   ResumoFinanceiroItem,
   TipoTransacao,
-  TotalMensalItem,
   TotalPorCategoriaItem,
   TransacaoItem,
 } from './_types'
@@ -99,25 +96,6 @@ export async function listarTotaisPorCategoria(tipo: TipoTransacao, mes: string)
   return serverFetch<TotalPorCategoriaItem[]>({
     method: 'GET',
     path: `/v1/financeiro/por-categoria?tipo=${tipo}&mes=${mes}`,
-  })
-}
-
-export async function consultarSerieMensal(inicio: string, fim: string) {
-  return serverFetch<TotalMensalItem[]>({
-    method: 'GET',
-    path: `/v1/financeiro/serie-mensal?inicio=${inicio}&fim=${fim}`,
-  })
-}
-
-export async function consultarSerieTemporal(
-  tipo: TipoTransacao,
-  granularidade: Granularidade,
-  inicio: string,
-  fim: string
-) {
-  return serverFetch<PontoSerieItem[]>({
-    method: 'GET',
-    path: `/v1/financeiro/serie-temporal?tipo=${tipo}&granularidade=${granularidade}&inicio=${inicio}&fim=${fim}`,
   })
 }
 
