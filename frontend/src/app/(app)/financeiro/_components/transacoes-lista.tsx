@@ -72,7 +72,7 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
                     </span>
                     <Badge
                       label={t.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'}
-                      className={`rounded-full ${t.tipo === 'ENTRADA' ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`}
+                      className={`rounded-full md:justify-self-start ${t.tipo === 'ENTRADA' ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`}
                     />
                   </div>
                   <div className="flex items-center justify-between gap-2 md:contents">
@@ -86,12 +86,12 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
                       {formatarValor(t.valor)}
                     </span>
                   </div>
-                  <span className="truncate text-sm text-text-primary">{t.descricao}</span>
+                  <span className="min-w-0 truncate text-sm text-text-primary">{t.descricao}</span>
                 </div>
               </AccordionTrigger>
 
               {(canEdit || canDelete) && (
-                <div className="flex items-center gap-1 pr-4">
+                <div className="hidden items-center gap-1 pr-4 md:flex">
                   {canEdit && (
                     <Link
                       href={`/financeiro/transacoes/${t.id}/editar`}
@@ -116,9 +116,32 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
               )}
             </div>
 
+            {(canEdit || canDelete) && (
+              <div className="flex gap-2 border-t border-white/10 px-4 py-3 md:hidden">
+                {canEdit && (
+                  <Link
+                    href={`/financeiro/transacoes/${t.id}/editar`}
+                    className="flex-1 rounded border border-white/10 py-1.5 text-center text-xs text-text-secondary hover:bg-white/5"
+                  >
+                    Editar
+                  </Link>
+                )}
+                {canDelete && (
+                  <button
+                    onClick={() => {
+                      setDeletingTransacao(t)
+                    }}
+                    className="flex-1 rounded border border-error/30 py-1.5 text-xs text-error hover:bg-error/5"
+                  >
+                    Excluir
+                  </button>
+                )}
+              </div>
+            )}
+
             <AccordionContent>
               <p className="mb-3 text-text-primary">{t.descricao}</p>
-              <dl className="grid gap-2 sm:grid-cols-2">
+              <dl className="space-y-3">
                 <div>
                   <dt className="text-xs">Comprovante</dt>
                   <dd className="mt-0.5">
@@ -137,13 +160,15 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
                     )}
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-xs">Criado em</dt>
-                  <dd className="mt-0.5 text-text-primary">{formatarDataHora(t.created_at)}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs">Última edição em</dt>
-                  <dd className="mt-0.5 text-text-primary">{formatarDataHora(t.updated_at)}</dd>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <dt className="text-xs">Criado em</dt>
+                    <dd className="mt-0.5 text-text-primary">{formatarDataHora(t.created_at)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs">Última edição em</dt>
+                    <dd className="mt-0.5 text-text-primary">{formatarDataHora(t.updated_at)}</dd>
+                  </div>
                 </div>
               </dl>
             </AccordionContent>

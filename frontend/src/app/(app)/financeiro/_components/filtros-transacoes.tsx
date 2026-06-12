@@ -123,7 +123,7 @@ export function FiltrosTransacoes({
                   onChange={c => {
                     setValues(v => ({ ...v, categoria: c }))
                   }}
-                  placeholder="Buscar categoria..."
+                  placeholder="Todas"
                 />
               </div>
             </div>
