@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import type { ResumoFinanceiroItem } from '../_types'
-import { formatarValor } from '../_utils'
+import { formatarValor, intervaloDoMes } from '../_utils'
 import { MesSelector } from './mes-selector'
 
 type Props = {
@@ -10,6 +10,8 @@ type Props = {
 }
 
 export function ResumoCard({ resumo, mes }: Readonly<Props>) {
+  const { inicio, fim } = intervaloDoMes(mes)
+
   return (
     <div className="rounded-xl border border-white/10 bg-surface p-4 md:p-6">
       <div className="flex justify-center">
@@ -17,7 +19,7 @@ export function ResumoCard({ resumo, mes }: Readonly<Props>) {
       </div>
 
       <Link
-        href={`/financeiro/transacoes?mes=${mes}`}
+        href={`/financeiro/transacoes?dataInicio=${inicio}&dataFim=${fim}`}
         className="mt-4 block rounded-lg p-2 text-center transition-colors hover:bg-background"
       >
         <p className="text-sm text-text-secondary">Saldo acumulado</p>
@@ -30,7 +32,7 @@ export function ResumoCard({ resumo, mes }: Readonly<Props>) {
 
       <div className="mt-4 grid grid-cols-2 gap-4">
         <Link
-          href={`/financeiro/transacoes?tipo=ENTRADA&mes=${mes}`}
+          href={`/financeiro/transacoes?tipo=ENTRADA&dataInicio=${inicio}&dataFim=${fim}`}
           className="block rounded-lg p-2 text-center transition-colors hover:bg-background"
         >
           <p className="text-sm text-text-secondary">Receitas no mês</p>
@@ -39,7 +41,7 @@ export function ResumoCard({ resumo, mes }: Readonly<Props>) {
           </p>
         </Link>
         <Link
-          href={`/financeiro/transacoes?tipo=SAIDA&mes=${mes}`}
+          href={`/financeiro/transacoes?tipo=SAIDA&dataInicio=${inicio}&dataFim=${fim}`}
           className="block rounded-lg p-2 text-center transition-colors hover:bg-background"
         >
           <p className="text-sm text-text-secondary">Despesas no mês</p>
