@@ -23,6 +23,7 @@ const config: Config = {
 
         primary: '#3FA697',
         secondary: '#6B72A6',
+        success: '#4CAF50',
         error: '#BF3F3F',
         'action-primary': '#3FA697',
         inactive: '#FACC15',

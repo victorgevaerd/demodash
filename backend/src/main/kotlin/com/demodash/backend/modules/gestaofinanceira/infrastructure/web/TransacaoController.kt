@@ -75,7 +75,7 @@ class TransacaoController(
         @RequestParam(required = false) categoria: CategoriaTransacao?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) dataInicio: LocalDate?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) dataFim: LocalDate?,
-        @PageableDefault(size = 20, sort = ["data"], direction = Sort.Direction.DESC) pageable: Pageable,
+        @PageableDefault(size = 20, sort = ["data", "createdAt"], direction = Sort.Direction.DESC) pageable: Pageable,
     ): Page<TransacaoResponse> {
         val command =
             ListarTransacoesUseCase.ListarTransacoesCommand(

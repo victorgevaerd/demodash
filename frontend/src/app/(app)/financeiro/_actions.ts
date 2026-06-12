@@ -8,6 +8,9 @@ import type {
   EditarTransacaoPayload,
   PageResponse,
   RegistrarTransacaoPayload,
+  ResumoFinanceiroItem,
+  TipoTransacao,
+  TotalPorCategoriaItem,
   TransacaoItem,
 } from './_types'
 
@@ -26,7 +29,6 @@ export async function listarTransacoes(params: {
   if (params.dataFim) query.set('dataFim', params.dataFim)
   query.set('page', String(params.page ?? 0))
   query.set('size', String(params.size ?? 20))
-  query.set('sort', 'data,desc')
 
   return serverFetch<PageResponse<TransacaoItem>>({
     method: 'GET',
@@ -73,6 +75,20 @@ export async function editarTransacao(id: string, payload: EditarTransacaoPayloa
   })
   if (result.success) revalidatePath('/financeiro')
   return result
+}
+
+export async function consultarResumo(mes: string) {
+  return serverFetch<ResumoFinanceiroItem>({
+    method: 'GET',
+    path: `/v1/financeiro/resumo?mes=${mes}`,
+  })
+}
+
+export async function listarTotaisPorCategoria(tipo: TipoTransacao, mes: string) {
+  return serverFetch<TotalPorCategoriaItem[]>({
+    method: 'GET',
+    path: `/v1/financeiro/por-categoria?tipo=${tipo}&mes=${mes}`,
+  })
 }
 
 export async function excluirTransacao(id: string) {
