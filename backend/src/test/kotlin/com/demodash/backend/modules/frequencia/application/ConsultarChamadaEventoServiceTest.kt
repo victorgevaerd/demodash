@@ -48,33 +48,36 @@ class ConsultarChamadaEventoServiceTest {
     }
 
     private fun eventoFake(participantesIds: Set<UUID> = setOf(participanteId)) =
-        Evento.create(
-            titulo = "Sessão",
-            descricao = null,
-            tipo = TipoEvento.SESSAO,
-            dataInicio = Instant.parse("2026-06-20T19:00:00Z"),
-            dataFim = null,
-            diaInteiro = false,
-            local = null,
-            gestaoId = null,
-            criadoPorId = UUID.randomUUID(),
-            participantesIds = participantesIds,
-            criadoPorMembroId = null,
-            clock = fixedClock,
-        ).copy(id = eventoId)
+        Evento
+            .create(
+                titulo = "Sessão",
+                descricao = null,
+                tipo = TipoEvento.SESSAO,
+                dataInicio = Instant.parse("2026-06-20T19:00:00Z"),
+                dataFim = null,
+                diaInteiro = false,
+                local = null,
+                gestaoId = null,
+                criadoPorId = UUID.randomUUID(),
+                participantesIds = participantesIds,
+                criadoPorMembroId = null,
+                clock = fixedClock,
+            ).copy(id = eventoId)
 
-    private fun membroFake(id: UUID, nome: String = "Membro $id") =
-        Membro(
-            id = id,
-            email = "$id@test.com",
-            nome = nome,
-            idDeMolay = id.toString().take(5),
-            dataNascimento = LocalDate.of(2000, 1, 1),
-            dataIniciacao = LocalDate.of(2015, 1, 1),
-            dataElevacao = null,
-            createdAt = Instant.parse("2026-01-01T00:00:00Z"),
-            updatedAt = Instant.parse("2026-01-01T00:00:00Z"),
-        )
+    private fun membroFake(
+        id: UUID,
+        nome: String = "Membro $id",
+    ) = Membro(
+        id = id,
+        email = "$id@test.com",
+        nome = nome,
+        idDeMolay = id.toString().take(5),
+        dataNascimento = LocalDate.of(2000, 1, 1),
+        dataIniciacao = LocalDate.of(2015, 1, 1),
+        dataElevacao = null,
+        createdAt = Instant.parse("2026-01-01T00:00:00Z"),
+        updatedAt = Instant.parse("2026-01-01T00:00:00Z"),
+    )
 
     @Nested
     @DisplayName("Sucesso")

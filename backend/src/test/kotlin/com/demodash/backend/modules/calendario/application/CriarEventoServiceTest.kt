@@ -145,7 +145,8 @@ class CriarEventoServiceTest {
         fun `deve lancar ValidacaoException quando participante nao existe`() {
             val idInexistente = UUID.randomUUID()
             doThrow(ValidacaoException("Participante não encontrado.", "Verifique os membros."))
-                .whenever(validarParticipantes).validar(setOf(idInexistente))
+                .whenever(validarParticipantes)
+                .validar(setOf(idInexistente))
 
             assertThrows<ValidacaoException> {
                 service.execute(command(participantesIds = setOf(idInexistente)))
