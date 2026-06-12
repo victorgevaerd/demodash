@@ -2,6 +2,7 @@
 
 import { AccountBalanceOutlined } from '@mui/icons-material'
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined'
+import ChecklistOutlined from '@mui/icons-material/ChecklistOutlined'
 import HomeOutlined from '@mui/icons-material/HomeOutlined'
 import PersonOutlineOutlined from '@mui/icons-material/PersonOutlineOutlined'
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
@@ -41,7 +42,7 @@ export type NavLinkItem = {
 }
 
 export const NAV_LINKS_RECORD: Record<
-  'home' | 'calendario' | 'financeiro' | 'perfil' | 'config',
+  'home' | 'calendario' | 'financeiro' | 'frequencia' | 'perfil' | 'config',
   NavLinkItem
 > = {
   home: {
@@ -58,6 +59,13 @@ export const NAV_LINKS_RECORD: Record<
     showSideNav: true,
     showBottomNav: true,
     requiredAnyOf: [Permissions.CALENDARIO_LER],
+  },
+  frequencia: {
+    name: 'Frequência',
+    href: '/frequencia',
+    Icon: ChecklistOutlined,
+    showSideNav: true,
+    showBottomNav: true,
   },
   financeiro: {
     name: 'Financeiro',

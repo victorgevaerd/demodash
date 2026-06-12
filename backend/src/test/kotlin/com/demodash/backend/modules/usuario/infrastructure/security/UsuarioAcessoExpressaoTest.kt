@@ -36,6 +36,7 @@ class UsuarioAcessoExpressaoTest {
             usuarioId = userId,
             usuarioUsername = "test",
             usuarioEmail = "test@test.com",
+            membroId = null,
             passwordHash = "hash",
             superuser = false,
             bloqueado = false,

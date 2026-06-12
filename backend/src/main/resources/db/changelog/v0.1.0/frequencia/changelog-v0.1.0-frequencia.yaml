@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/v0.1.0/frequencia/create-tb_frequencias.yaml
+  - include:
+      file: db/changelog/v0.1.0/frequencia/add-index-tb_frequencias-membro_id.yaml
+  - include:
+      file: db/changelog/v0.1.0/frequencia/add-index-tb_frequencias-evento_id.yaml

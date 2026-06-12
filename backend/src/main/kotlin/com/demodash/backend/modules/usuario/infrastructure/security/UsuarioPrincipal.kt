@@ -9,6 +9,7 @@ class UsuarioPrincipal(
     val usuarioId: UUID,
     val usuarioUsername: String,
     val usuarioEmail: String,
+    val membroId: UUID?,
     val superuser: Boolean,
     val bloqueado: Boolean,
     val pendenteAtivacao: Boolean,
