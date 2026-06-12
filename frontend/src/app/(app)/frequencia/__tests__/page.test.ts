@@ -22,6 +22,15 @@ import { cookies } from 'next/headers'
 
 import MinhaFrequenciaPage from '../page'
 
+function hasHref(node: unknown, href: string): boolean {
+  if (!node || typeof node !== 'object') return false
+  if (Array.isArray(node)) return node.some(child => hasHref(child, href))
+  const el = node as { props?: Record<string, unknown> }
+  if (el.props?.href === href) return true
+  if (el.props?.children !== undefined) return hasHref(el.props.children, href)
+  return false
+}
+
 const mockCookieStore = { get: jest.fn() }
 
 const ME_SUPERUSER = {
@@ -43,6 +52,11 @@ const ME_MEMBRO = {
   username: 'joao',
   superuser: false,
   authorities: [],
+}
+
+const ME_MEMBRO_COM_RELATORIO = {
+  ...ME_MEMBRO,
+  authorities: ['FREQUENCIA:LER_TODOS'],
 }
 
 const HISTORICO_MOCK = {
@@ -95,5 +109,56 @@ describe('MinhaFrequenciaPage', () => {
     expect(jest.mocked(global.fetch).mock.calls).toHaveLength(2)
     const frequenciaUrl = jest.mocked(global.fetch).mock.calls[1][0] as string
     expect(frequenciaUrl).toContain('/v1/frequencia/me')
+  })
+
+  it('exibe link para relatório de membros quando caller é superuser', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(ME_SUPERUSER),
+    } as never)
+
+    const result = await MinhaFrequenciaPage()
+
+    // Superuser sempre tem todas as permissões — link deve aparecer
+    expect(hasHref(result, '/frequencia/membros')).toBe(true)
+  })
+
+  it('exibe link para relatório de membros quando membro tem FREQUENCIA:LER_TODOS', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(ME_MEMBRO_COM_RELATORIO),
+      } as never)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(HISTORICO_MOCK),
+      } as never)
+
+    const result = await MinhaFrequenciaPage()
+
+    expect(hasHref(result, '/frequencia/membros')).toBe(true)
+  })
+
+  it('não exibe link para relatório quando membro não tem FREQUENCIA:LER_TODOS', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(ME_MEMBRO),
+      } as never)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(HISTORICO_MOCK),
+      } as never)
+
+    const result = await MinhaFrequenciaPage()
+
+    expect(hasHref(result, '/frequencia/membros')).toBe(false)
   })
 })
