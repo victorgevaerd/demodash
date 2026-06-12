@@ -257,6 +257,35 @@ class TransacaoControllerIT : BaseIntegrationTest() {
             @Suppress("UNCHECKED_CAST")
             assertThat(response.body!!["content"] as List<*>).hasSize(1)
         }
+
+        @Test
+        @DisplayName("Deve listar transações com 200 ao filtrar por múltiplas categorias")
+        fun `deve listar transacoes filtrando por multiplas categorias`() {
+            transacaoFactory.create {
+                it.registradoPorId.set(leitorId)
+                it.categoria.set(CategoriaTransacao.MENSALIDADE)
+            }
+            transacaoFactory.create {
+                it.registradoPorId.set(leitorId)
+                it.categoria.set(CategoriaTransacao.DOACAO)
+            }
+            transacaoFactory.create {
+                it.registradoPorId.set(leitorId)
+                it.categoria.set(CategoriaTransacao.OUTROS)
+            }
+
+            val response =
+                restTemplate.exchange(
+                    "$BASE_URL?categoria=MENSALIDADE&categoria=DOACAO",
+                    HttpMethod.GET,
+                    HttpEntity<Void>(leitorHeaders),
+                    object : ParameterizedTypeReference<Map<String, Any>>() {},
+                )
+
+            assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+            @Suppress("UNCHECKED_CAST")
+            assertThat(response.body!!["content"] as List<*>).hasSize(2)
+        }
     }
 
     @Nested

@@ -14,7 +14,7 @@ import java.util.UUID
 
 data class TransacaoFiltros(
     val tipo: TipoTransacao? = null,
-    val categoria: CategoriaTransacao? = null,
+    val categorias: List<CategoriaTransacao>? = null,
     val dataInicio: LocalDate? = null,
     val dataFim: LocalDate? = null,
 )
