@@ -9,8 +9,8 @@ import { requireMe } from '@/utils/auth-server'
 
 import { listarTransacoes } from '../_actions'
 import { FiltrosTransacoes } from '../_components/filtros-transacoes'
+import { TransacoesLista } from '../_components/transacoes-lista'
 import { TransacoesPagination } from '../_components/transacoes-pagination'
-import { TransacoesTable } from '../_components/transacoes-table'
 
 type SearchParams = Promise<{
   tipo?: string
@@ -80,7 +80,7 @@ export default async function TransacoesPage({ searchParams }: { searchParams: S
       )}
 
       <div className="rounded-xl border border-white/10 bg-surface p-4 md:p-6">
-        <TransacoesTable
+        <TransacoesLista
           transacoes={transacoes}
           me={me}
         />
