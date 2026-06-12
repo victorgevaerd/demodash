@@ -5,6 +5,7 @@ import DonutLargeOutlined from '@mui/icons-material/DonutLargeOutlined'
 import ShowChartOutlined from '@mui/icons-material/ShowChartOutlined'
 import { useState } from 'react'
 
+import { TabLinha } from './tab-linha'
 import type { DatasetRosca } from './tab-rosca'
 import { TabRosca } from './tab-rosca'
 
@@ -63,9 +64,7 @@ export function GraficosTabs({ abaInicial, datasetRoscaInicial, mes }: Readonly<
           mesInicial={mes}
         />
       )}
-      {aba === 'linha' && (
-        <p className="py-12 text-center text-sm text-text-secondary">Em breve.</p>
-      )}
+      {aba === 'linha' && <TabLinha />}
       {aba === 'coluna' && (
         <p className="py-12 text-center text-sm text-text-secondary">Em breve.</p>
       )}
