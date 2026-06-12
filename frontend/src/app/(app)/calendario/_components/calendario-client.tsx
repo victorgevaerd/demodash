@@ -89,7 +89,7 @@ export function CalendarioClient({ me }: Readonly<Props>) {
             >
               <NavigateBeforeOutlined fontSize="small" />
             </button>
-            <h2 className="min-w-[160px] text-center text-base font-semibold capitalize text-text-primary">
+            <h2 className="text-center text-base font-semibold capitalize text-text-primary sm:min-w-[160px]">
               {nomeMes(ano, mes)} {ano}
             </h2>
             <button
