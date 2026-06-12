@@ -3,7 +3,7 @@
  * Usadas pelo dashboard e pela tabela de transações, e testadas unitariamente.
  */
 
-import type { CategoriaTransacao, TotalPorCategoriaItem } from './_types'
+import type { CategoriaTransacao, Granularidade, TotalPorCategoriaItem } from './_types'
 
 export const CATEGORIA_LABELS: Record<CategoriaTransacao, string> = {
   MENSALIDADE: 'Mensalidade',
@@ -17,6 +17,20 @@ export const CATEGORIA_LABELS: Record<CategoriaTransacao, string> = {
 /** Cores claras e distintas para o gráfico de despesas (evitar tons escuros sobre o surface). */
 export const CHART_CORES = ['#3FA697', '#E0B050', '#6B8FBF', '#D17BA6', '#8FB85B']
 export const COR_OUTRAS = '#9AA5B1'
+
+/**
+ * Cor própria e estável por categoria, para uso na página de gráficos: cada categoria
+ * sempre na mesma cor (em despesas e receitas), sem agrupamento em "Outras categorias"
+ * — diferente do resumo do dashboard, que agrupa categorias menores para caber no card.
+ */
+export const CATEGORIA_CORES: Record<CategoriaTransacao, string> = {
+  MENSALIDADE: '#3FA697',
+  DOACAO: '#D17BA6',
+  EVENTO: '#6B8FBF',
+  MATERIAL: '#E0B050',
+  TAXA: '#8FB85B',
+  OUTROS: '#9AA5B1',
+}
 
 export type SegmentoDespesa = { id: string; label: string; total: number; cor: string }
 
@@ -117,4 +131,114 @@ export function mesAnterior(mes: string): string {
   const [ano, mesNumero] = mes.split('-').map(Number)
   if (mesNumero === 1) return `${String(ano - 1)}-12`
   return `${String(ano)}-${String(mesNumero - 1).padStart(2, '0')}`
+}
+
+/** Formata "YYYY-MM" como rótulo curto pt-BR (ex.: "jun/26") para eixos de gráfico */
+export function formatarMesCurto(mes: string): string {
+  const [ano, mesNumero] = mes.split('-').map(Number)
+  const data = new Date(ano, mesNumero - 1, 1)
+  const mesAbreviado = data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')
+  return `${mesAbreviado}/${String(ano).slice(-2)}`
+}
+
+/** Intervalo {inicio, fim} (ambos "YYYY-MM") com os `quantidade` meses até `mes`, inclusive */
+export function ultimosMeses(mes: string, quantidade: number): { inicio: string; fim: string } {
+  let inicio = mes
+  for (let i = 1; i < quantidade; i++) {
+    inicio = mesAnterior(inicio)
+  }
+  return { inicio, fim: mes }
+}
+
+const UM_DIA_MS = 24 * 60 * 60 * 1000
+
+/** Converte uma data para "YYYY-MM-DD" (fuso local) */
+function paraISO(data: Date): string {
+  const ano = String(data.getFullYear())
+  const mes = String(data.getMonth() + 1).padStart(2, '0')
+  const dia = String(data.getDate()).padStart(2, '0')
+  return `${ano}-${mes}-${dia}`
+}
+
+/** Data de hoje no formato "YYYY-MM-DD" (fuso local) */
+export function hojeISO(): string {
+  return paraISO(new Date())
+}
+
+/** Intervalo {inicio, fim} (ambos "YYYY-MM-DD") dos 7 dias terminando em `ancora`, inclusive */
+export function intervaloDaSemana(ancora: string): { inicio: string; fim: string } {
+  const fim = new Date(`${ancora}T12:00:00`)
+  const inicio = new Date(fim.getTime() - 6 * UM_DIA_MS)
+  return { inicio: paraISO(inicio), fim: ancora }
+}
+
+/** Recua 7 dias a partir de "YYYY-MM-DD" */
+export function semanaAnterior(ancora: string): string {
+  return paraISO(new Date(new Date(`${ancora}T12:00:00`).getTime() - 7 * UM_DIA_MS))
+}
+
+/** Avança 7 dias a partir de "YYYY-MM-DD" */
+export function proximaSemana(ancora: string): string {
+  return paraISO(new Date(new Date(`${ancora}T12:00:00`).getTime() + 7 * UM_DIA_MS))
+}
+
+/** Ano atual como string "YYYY" */
+export function anoAtual(): string {
+  return String(new Date().getFullYear())
+}
+
+/** Intervalo {inicio, fim} (ambos "YYYY-MM-DD") do ano informado ("YYYY") */
+export function intervaloDoAno(ano: string): { inicio: string; fim: string } {
+  return { inicio: `${ano}-01-01`, fim: `${ano}-12-31` }
+}
+
+/** Ano anterior a partir de "YYYY" */
+export function anoAnterior(ano: string): string {
+  return String(Number(ano) - 1)
+}
+
+/** Próximo ano a partir de "YYYY" */
+export function proximoAno(ano: string): string {
+  return String(Number(ano) + 1)
+}
+
+/** Formata "YYYY-MM-DD" como dia/mês pt-BR (ex.: "15/06") */
+export function formatarDiaCurto(data: string): string {
+  return new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+  })
+}
+
+/** Formata o intervalo {inicio, fim} (ambos "YYYY-MM-DD") como "dd/MM – dd/MM" */
+export function formatarIntervaloSemana(inicio: string, fim: string): string {
+  return `${formatarDiaCurto(inicio)} – ${formatarDiaCurto(fim)}`
+}
+
+/**
+ * Formata o `periodo` ("YYYY-MM-DD") de um ponto de série temporal como rótulo de eixo,
+ * conforme a granularidade: DIA -> "dd/MM"; MES -> mês abreviado/ano (ex.: "jun/26").
+ */
+export function formatarPontoSerie(periodo: string, granularidade: Granularidade): string {
+  if (granularidade === 'MES') return formatarMesCurto(periodo.slice(0, 7))
+  return formatarDiaCurto(periodo)
+}
+
+/** Formata o intervalo {inicio, fim} (ambos "YYYY-MM") como "mmm/aa – mmm/aa" */
+export function formatarIntervaloMeses(inicio: string, fim: string): string {
+  return `${formatarMesCurto(inicio)} – ${formatarMesCurto(fim)}`
+}
+
+export type Aba = 'rosca' | 'linha' | 'coluna'
+
+/** Valida o parâmetro `tab` da URL; retorna "rosca" se ausente ou inválido */
+export function abaValidaOuPadrao(valor: string | undefined): Aba {
+  return valor === 'rosca' || valor === 'linha' || valor === 'coluna' ? valor : 'rosca'
+}
+
+export type DatasetRosca = 'despesas' | 'receitas'
+
+/** Valida o parâmetro `dataset` da URL; retorna "despesas" se ausente ou inválido */
+export function datasetRoscaValidoOuPadrao(valor: string | undefined): DatasetRosca {
+  return valor === 'despesas' || valor === 'receitas' ? valor : 'despesas'
 }
