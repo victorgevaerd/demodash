@@ -227,7 +227,8 @@ class EditarEventoServiceTest {
             val idInexistente = UUID.randomUUID()
             whenever(eventoRepository.buscarPorId(eventoId)).thenReturn(eventoExistente)
             doThrow(ValidacaoException("Participante não encontrado.", "Verifique os membros."))
-                .whenever(validarParticipantes).validar(setOf(idInexistente))
+                .whenever(validarParticipantes)
+                .validar(setOf(idInexistente))
 
             assertThrows<ValidacaoException> {
                 service.execute(baseCommand(participantesIds = setOf(idInexistente)))
