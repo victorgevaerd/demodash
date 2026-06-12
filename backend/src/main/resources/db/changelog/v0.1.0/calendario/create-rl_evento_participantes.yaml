@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-rl_evento_participantes
+      author: Desenvolvimento
+      changes:
+        - createTable:
+            tableName: RL_EVENTO_PARTICIPANTES
+            remarks: Participantes de um evento — membros convocados/selecionados na criação ou edição do evento.
+            columns:
+              - column:
+                  name: EVENTO_ID
+                  type: uuid
+                  remarks: Referência ao evento. FK para TB_EVENTOS — cascade delete.
+                  constraints:
+                    nullable: false
+                    foreignKeyName: FK_EVENTO_PARTICIPANTE_EVENTO
+                    references: TB_EVENTOS(ID)
+                    deleteCascade: true
+              - column:
+                  name: MEMBRO_ID
+                  type: uuid
+                  remarks: Referência ao membro participante. FK para TB_MEMBROS — cascade delete.
+                  constraints:
+                    nullable: false
+                    foreignKeyName: FK_EVENTO_PARTICIPANTE_MEMBRO
+                    references: TB_MEMBROS(ID)
+                    deleteCascade: true
+        - addUniqueConstraint:
+            tableName: RL_EVENTO_PARTICIPANTES
+            columnNames: EVENTO_ID, MEMBRO_ID
+            constraintName: UK_EVENTO_PARTICIPANTE

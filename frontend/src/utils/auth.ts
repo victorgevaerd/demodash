@@ -8,6 +8,7 @@ export type MeData = {
   superuser: boolean
   ativo: boolean
   deveAlterarSenha: boolean
+  membroId: string | null
   authorities: string[]
   createdAt: string
   updatedAt: string

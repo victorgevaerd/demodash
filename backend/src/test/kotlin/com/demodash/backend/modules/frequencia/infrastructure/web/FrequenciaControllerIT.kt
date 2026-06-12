@@ -174,7 +174,11 @@ class FrequenciaControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("Deve atualizar registro existente (upsert idempotente)")
         fun `deve atualizar registro existente upsert idempotente`() {
-            val evento = eventoFactory.create { it.criadoPorId.set(registradorUsuarioId) }
+            val evento =
+                eventoFactory.create {
+                    it.criadoPorId.set(registradorUsuarioId)
+                    it.criadoPorMembroId.set(registradorMembroId)
+                }
             val request = RegistrarPresencasRequest(presencas = listOf(ItemPresencaRequest(registradorMembroId, true)))
 
             // Primeira chamada — cria

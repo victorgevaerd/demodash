@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 
 import { serverFetch } from '@/lib/api/server-fetch'
 
-import type { EventoItem, EventoPayload, PageResponse, TipoEvento } from './_types'
+import type { EventoItem, EventoPayload, MembroResumo, PageResponse, TipoEvento } from './_types'
 
 // Backend usa Jackson com PropertyNamingStrategies.SNAKE_CASE —
 // campos camelCase do payload precisam virar snake_case na wire.
@@ -18,7 +18,15 @@ function toEventoApiPayload(payload: EventoPayload) {
     dia_inteiro: payload.diaInteiro,
     local: payload.local,
     gestao_id: payload.gestaoId,
+    participantes_ids: payload.participantesIds,
   }
+}
+
+export async function listarMembros() {
+  return serverFetch<MembroResumo[]>({
+    method: 'GET',
+    path: '/v1/membros',
+  })
 }
 
 function buildQueryString(params: Record<string, string | number | undefined | null>) {

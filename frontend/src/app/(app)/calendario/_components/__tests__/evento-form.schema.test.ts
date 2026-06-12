@@ -8,6 +8,7 @@ const BASE = {
   dataFim: null,
   diaInteiro: false,
   local: null,
+  participantesIds: [] as string[],
 }
 
 describe('eventoSchema', () => {

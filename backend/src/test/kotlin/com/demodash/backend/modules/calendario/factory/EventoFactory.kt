@@ -30,6 +30,8 @@ class EventoFactory(
             local = spec.local.get(),
             gestaoId = spec.gestaoId.get(),
             criadoPorId = spec.criadoPorId.get(),
+            participantesIds = spec.participantesIds.get(),
+            criadoPorMembroId = spec.criadoPorMembroId.get(),
             clock = clock,
         )
 
@@ -44,6 +46,8 @@ class EventoFactory(
         spec.local.setDefault { null }
         spec.gestaoId.setDefault { null }
         spec.criadoPorId.setDefault { UUID.randomUUID() }
+        spec.participantesIds.setDefault { emptySet() }
+        spec.criadoPorMembroId.setDefault { null }
         return spec
     }
 
@@ -62,5 +66,7 @@ class EventoFactory(
         val local = SpecValue<String?>()
         val gestaoId = SpecValue<UUID?>()
         val criadoPorId = SpecValue<UUID>()
+        val participantesIds = SpecValue<Set<UUID>>()
+        val criadoPorMembroId = SpecValue<UUID?>()
     }
 }

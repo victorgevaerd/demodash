@@ -14,6 +14,7 @@ export const eventoSchema = z
     dataFim: z.string().nullable(),
     diaInteiro: z.boolean(),
     local: z.string().max(255, 'O local deve ter no máximo 255 caracteres.').nullable(),
+    participantesIds: z.array(z.string()),
   })
   .refine(
     data => {

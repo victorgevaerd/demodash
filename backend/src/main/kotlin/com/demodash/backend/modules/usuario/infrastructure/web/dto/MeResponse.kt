@@ -18,6 +18,7 @@ data class MeResponse(
     val bloqueado: Boolean,
     val pendenteAtivacao: Boolean,
     val deveAlterarSenha: Boolean,
+    val membroId: UUID?,
     val authorities: List<String>,
     val createdAt: Instant,
     val updatedAt: Instant,
