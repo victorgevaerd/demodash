@@ -28,13 +28,26 @@ export function FiltrosTransacoes({
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState({ tipo, categoria, dataInicio, dataFim })
-  const [categoriaOpcoes, setCategoriaOpcoes] = useState<{ value: string; label: string }[]>([])
+  const [categoriaOpcoes, setCategoriaOpcoes] = useState<
+    { value: string; label: string; group: string }[]
+  >([])
 
   useEffect(() => {
     void listarCategorias().then(result => {
-      if (result.success) {
-        setCategoriaOpcoes(result.data.map(c => ({ value: c.id, label: c.nome })))
-      }
+      if (!result.success) return
+
+      const ordenadas = [...result.data].sort((a, b) => {
+        if (a.tipo !== b.tipo) return a.tipo === 'ENTRADA' ? -1 : 1
+        return a.nome.localeCompare(b.nome, 'pt-BR')
+      })
+
+      setCategoriaOpcoes(
+        ordenadas.map(c => ({
+          value: c.id,
+          label: c.nome,
+          group: c.tipo === 'ENTRADA' ? 'Receitas' : 'Despesas',
+        }))
+      )
     })
   }, [])
 
