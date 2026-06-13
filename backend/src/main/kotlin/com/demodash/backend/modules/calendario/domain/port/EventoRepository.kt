@@ -18,6 +18,8 @@ interface EventoRepository {
 
     fun buscarPorId(id: UUID): Evento?
 
+    fun buscarPorIds(ids: Collection<UUID>): List<Evento>
+
     fun listar(
         filtros: EventoFiltros,
         pageable: Pageable,

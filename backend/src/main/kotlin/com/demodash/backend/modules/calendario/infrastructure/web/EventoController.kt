@@ -62,6 +62,8 @@ class EventoController(
                 local = request.local,
                 gestaoId = request.gestaoId,
                 criadoPorId = principal.usuarioId,
+                participantesIds = request.participantesIds,
+                criadoPorMembroId = principal.membroId,
             )
         val evento = criarEventoUseCase.execute(command)
         return ResponseEntity.status(HttpStatus.CREATED).body(webMapper.toResponse(evento))
@@ -111,6 +113,7 @@ class EventoController(
                 diaInteiro = request.diaInteiro,
                 local = request.local,
                 gestaoId = request.gestaoId,
+                participantesIds = request.participantesIds,
             )
         return webMapper.toResponse(editarEventoUseCase.execute(command))
     }

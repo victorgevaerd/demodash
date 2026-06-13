@@ -2,6 +2,7 @@ package com.demodash.backend.modules.calendario.application
 
 import com.demodash.backend.common.exception.domain.ValidacaoException
 import com.demodash.backend.modules.calendario.application.impl.CriarEventoService
+import com.demodash.backend.modules.calendario.application.impl.ValidarParticipantesService
 import com.demodash.backend.modules.calendario.application.port.CriarEventoUseCase
 import com.demodash.backend.modules.calendario.domain.model.Evento
 import com.demodash.backend.modules.calendario.domain.model.TipoEvento
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.Clock
@@ -28,17 +30,21 @@ import java.util.UUID
 class CriarEventoServiceTest {
     @Mock private lateinit var eventoRepository: EventoRepository
 
+    @Mock private lateinit var validarParticipantes: ValidarParticipantesService
+
     private val fixedClock = Clock.fixed(Instant.parse("2026-06-05T12:00:00Z"), ZoneId.of("UTC"))
     private lateinit var service: CriarEventoUseCase
 
     @BeforeEach
     fun setup() {
-        service = CriarEventoService(eventoRepository, fixedClock)
+        service = CriarEventoService(eventoRepository, validarParticipantes, fixedClock)
     }
 
     private fun command(
         dataInicio: Instant = Instant.parse("2026-06-20T19:00:00Z"),
         dataFim: Instant? = null,
+        participantesIds: Set<UUID> = emptySet(),
+        criadoPorMembroId: UUID? = null,
     ) = CriarEventoUseCase.CriarEventoCommand(
         titulo = "Sessão Ordinária",
         descricao = null,
@@ -49,6 +55,8 @@ class CriarEventoServiceTest {
         local = "Salão do Capítulo",
         gestaoId = null,
         criadoPorId = UUID.randomUUID(),
+        participantesIds = participantesIds,
+        criadoPorMembroId = criadoPorMembroId,
     )
 
     @Nested
@@ -91,6 +99,31 @@ class CriarEventoServiceTest {
 
             assertThat(result.dataFim).isEqualTo(dataFim)
         }
+
+        @Test
+        @DisplayName("Deve incluir o criador como participante mesmo se não enviado no payload")
+        fun `deve incluir o criador como participante`() {
+            val membroId = UUID.randomUUID()
+            val evento = buildEvento(participantesIds = setOf(membroId))
+            whenever(eventoRepository.salvar(any())).thenReturn(evento)
+
+            val result = service.execute(command(criadoPorMembroId = membroId))
+
+            assertThat(result.participantesIds).contains(membroId)
+        }
+
+        @Test
+        @DisplayName("Deve aceitar participantes quando validação passa")
+        fun `deve aceitar participantes existentes`() {
+            val membroId = UUID.randomUUID()
+            val evento = buildEvento(participantesIds = setOf(membroId))
+            whenever(eventoRepository.salvar(any())).thenReturn(evento)
+
+            val result = service.execute(command(participantesIds = setOf(membroId)))
+
+            assertThat(result.participantesIds).contains(membroId)
+            verify(validarParticipantes).validar(setOf(membroId))
+        }
     }
 
     @Nested
@@ -106,9 +139,25 @@ class CriarEventoServiceTest {
                 service.execute(command(dataInicio = dataInicio, dataFim = dataFim))
             }
         }
+
+        @Test
+        @DisplayName("Deve lançar ValidacaoException quando participante não existe")
+        fun `deve lancar ValidacaoException quando participante nao existe`() {
+            val idInexistente = UUID.randomUUID()
+            doThrow(ValidacaoException("Participante não encontrado.", "Verifique os membros."))
+                .whenever(validarParticipantes)
+                .validar(setOf(idInexistente))
+
+            assertThrows<ValidacaoException> {
+                service.execute(command(participantesIds = setOf(idInexistente)))
+            }
+        }
     }
 
-    private fun buildEvento(dataFim: Instant? = null): Evento =
+    private fun buildEvento(
+        dataFim: Instant? = null,
+        participantesIds: Set<UUID> = emptySet(),
+    ): Evento =
         Evento.create(
             titulo = "Sessão Ordinária",
             descricao = null,
@@ -119,6 +168,8 @@ class CriarEventoServiceTest {
             local = "Salão do Capítulo",
             gestaoId = null,
             criadoPorId = UUID.randomUUID(),
+            participantesIds = participantesIds,
+            criadoPorMembroId = null,
             clock = fixedClock,
         )
 }

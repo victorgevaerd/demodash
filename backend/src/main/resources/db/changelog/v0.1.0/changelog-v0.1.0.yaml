@@ -19,3 +19,5 @@ databaseChangeLog:
       file: db/changelog/v0.1.0/gestaofinanceira/changelog-v0.1.0-gestaofinanceira.yaml
   - include:
       file: db/changelog/v0.1.0/calendario/changelog-v0.1.0-calendario.yaml
+  - include:
+      file: db/changelog/v0.1.0/frequencia/changelog-v0.1.0-frequencia.yaml

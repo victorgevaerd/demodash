@@ -48,6 +48,7 @@ abstract class UsuarioWebMapper {
     @Mapping(target = "authorities", source = "authorities")
     @Mapping(target = "createdAt", source = "usuario.createdAt")
     @Mapping(target = "updatedAt", source = "usuario.updatedAt")
+    @Mapping(target = "membroId", source = "membro.id")
     @Mapping(target = "idDeMolay", source = "membro.idDeMolay")
     @Mapping(target = "dataNascimento", source = "membro.dataNascimento")
     @Mapping(target = "dataIniciacao", source = "membro.dataIniciacao")

@@ -71,13 +71,10 @@ class UsuarioRepositoryImpl(
         return entity.let { mapper.toDomain(it) }
     }
 
-    override fun findOneById(id: UUID): Usuario {
-        val entity =
-            jpaRepository.findById(id).orElseThrow {
-                ResourceNotFoundException(resourceName = "Usuário", resourceId = id.toString())
-            }
-        return mapper.toDomain(entity)
-    }
+    override fun findById(id: UUID): Usuario? = jpaRepository.findById(id).map(mapper::toDomain).orElse(null)
+
+    override fun findOneById(id: UUID): Usuario =
+        findById(id) ?: throw ResourceNotFoundException(resourceName = "Usuário", resourceId = id.toString())
 
     override fun existsBySuperuserTrue(): Boolean = jpaRepository.existsBySuperuserTrue()
 

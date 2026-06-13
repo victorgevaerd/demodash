@@ -14,4 +14,5 @@ enum class Modulo(
     PERMISSION("Permissões"),
     FINANCEIRO("Gestão Financeira"),
     CALENDARIO("Calendário"),
+    FREQUENCIA("Frequência"),
 }

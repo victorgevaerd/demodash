@@ -5,7 +5,7 @@ import { Permissions } from '@/lib/auth/permissions.generated'
 import { hasAuthority } from '@/utils/auth'
 import { requireMe } from '@/utils/auth-server'
 
-import { buscarEvento } from '../../_actions'
+import { buscarEvento, listarMembros } from '../../_actions'
 import { EventoForm } from '../../_components/evento-form'
 
 export default async function EditarEventoPage({
@@ -15,10 +15,11 @@ export default async function EditarEventoPage({
   const me = await requireMe()
   if (!hasAuthority(me, Permissions.CALENDARIO_EDITAR)) redirect('/calendario')
 
-  const result = await buscarEvento(id)
+  const [result, membrosResult] = await Promise.all([buscarEvento(id), listarMembros()])
   if (!result.success) notFound()
 
   const evento = result.data
+  const membros = membrosResult.success ? membrosResult.data : []
 
   return (
     <main className="p-4 md:p-8">
@@ -32,6 +33,8 @@ export default async function EditarEventoPage({
           <EventoForm
             mode="editar"
             eventoId={id}
+            membros={membros}
+            creatorMembroId={me.membroId}
             initialData={{
               titulo: evento.titulo,
               descricao: evento.descricao,
@@ -40,6 +43,7 @@ export default async function EditarEventoPage({
               dataFim: evento.data_fim,
               diaInteiro: evento.dia_inteiro,
               local: evento.local,
+              participantesIds: evento.participantes_ids,
             }}
           />
         </div>

@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-index-tb_frequencias-membro_id
+      author: Desenvolvimento
+      changes:
+        - createIndex:
+            tableName: TB_FREQUENCIAS
+            indexName: IDX_FREQUENCIAS_MEMBRO_ID
+            columns:
+              - column:
+                  name: MEMBRO_ID

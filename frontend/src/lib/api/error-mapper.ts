@@ -118,8 +118,14 @@ const CATEGORIA_ERROR_MAP: Record<string, Mapping | undefined> = {
   },
 }
 
+// Vazio intencionalmente: erros de frequência não possuem mapeamentos específicos
+// de campo além do fallback genérico. Adicionar entradas quando o domínio
+// introduzir error_codes específicos.
+const FREQUENCIA_ERROR_MAP: Record<string, Mapping | undefined> = {}
+
 export const mapRoleError = createErrorMapper(ROLE_ERROR_MAP)
 export const mapUsuarioError = createErrorMapper(USUARIO_ERROR_MAP)
 export const mapFinanceiroError = createErrorMapper(FINANCEIRO_ERROR_MAP)
 export const mapEventoError = createErrorMapper(EVENTO_ERROR_MAP)
 export const mapCategoriaError = createErrorMapper(CATEGORIA_ERROR_MAP)
+export const mapFrequenciaError = createErrorMapper(FREQUENCIA_ERROR_MAP)

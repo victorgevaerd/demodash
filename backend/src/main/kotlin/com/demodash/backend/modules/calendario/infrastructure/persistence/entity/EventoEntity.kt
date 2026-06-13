@@ -1,12 +1,17 @@
 package com.demodash.backend.modules.calendario.infrastructure.persistence.entity
 
 import com.demodash.backend.modules.calendario.domain.model.TipoEvento
+import jakarta.persistence.CollectionTable
 import jakarta.persistence.Column
+import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
+import jakarta.persistence.FetchType
 import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
 import jakarta.persistence.Table
+import org.hibernate.annotations.BatchSize
 import java.time.Instant
 import java.util.UUID
 
@@ -40,6 +45,12 @@ data class EventoEntity(
     @Column(name = "UPDATED_AT", nullable = false)
     val updatedAt: Instant,
 ) {
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "RL_EVENTO_PARTICIPANTES", joinColumns = [JoinColumn(name = "EVENTO_ID")])
+    @Column(name = "MEMBRO_ID")
+    @BatchSize(size = 50)
+    var participantesIds: MutableSet<UUID> = mutableSetOf()
+
     override fun equals(other: Any?): Boolean = this === other || (other is EventoEntity && id == other.id)
 
     override fun hashCode(): Int = id.hashCode()

@@ -22,4 +22,5 @@ data class EditarEventoRequest(
     @field:Size(max = 255)
     val local: String? = null,
     val gestaoId: UUID? = null,
+    val participantesIds: Set<UUID> = emptySet(),
 )

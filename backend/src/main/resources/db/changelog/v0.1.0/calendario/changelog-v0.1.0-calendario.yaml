@@ -3,3 +3,7 @@ databaseChangeLog:
       file: db/changelog/v0.1.0/calendario/create-tb_eventos.yaml
   - include:
       file: db/changelog/v0.1.0/calendario/add-index-tb_eventos-data_inicio.yaml
+  - include:
+      file: db/changelog/v0.1.0/calendario/create-rl_evento_participantes.yaml
+  - include:
+      file: db/changelog/v0.1.0/calendario/backfill-rl_evento_participantes.yaml

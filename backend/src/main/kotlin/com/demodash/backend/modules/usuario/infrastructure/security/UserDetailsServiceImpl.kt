@@ -24,6 +24,7 @@ class UserDetailsServiceImpl(
             usuarioId = user.id,
             usuarioUsername = user.username,
             usuarioEmail = user.email,
+            membroId = user.membroId,
             superuser = user.superuser,
             bloqueado = user.bloqueado,
             pendenteAtivacao = user.pendenteAtivacao,

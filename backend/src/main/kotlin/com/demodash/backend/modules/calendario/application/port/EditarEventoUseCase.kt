@@ -18,5 +18,7 @@ fun interface EditarEventoUseCase {
         val diaInteiro: Boolean,
         val local: String?,
         val gestaoId: UUID?,
+        /** IDs dos membros participantes. O criador original é sempre reincluído no serviço. */
+        val participantesIds: Set<UUID> = emptySet(),
     )
 }

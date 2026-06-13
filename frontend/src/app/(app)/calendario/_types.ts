@@ -16,6 +16,12 @@ export const TIPO_EVENTO_OPCOES: { value: TipoEvento; label: string }[] = [
   { value: 'OUTRO', label: 'Outro' },
 ]
 
+/** Resumo de membro para seletor de participantes */
+export type MembroResumo = {
+  id: string
+  nome: string
+}
+
 /** Tipo wire — campos snake_case conforme Jackson SNAKE_CASE global */
 export type EventoItem = {
   id: string
@@ -28,6 +34,7 @@ export type EventoItem = {
   local: string | null
   gestao_id: string | null
   criado_por_id: string
+  participantes_ids: string[]
   created_at: string
   updated_at: string
 }
@@ -42,6 +49,7 @@ export type EventoPayload = {
   diaInteiro: boolean
   local: string | null
   gestaoId: string | null
+  participantesIds: string[]
 }
 
 export type PageResponse<T> = {

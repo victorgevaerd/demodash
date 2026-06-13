@@ -11,9 +11,12 @@ import java.time.Clock
 @Transactional
 class CriarEventoService(
     private val eventoRepository: EventoRepository,
+    private val validarParticipantes: ValidarParticipantesService,
     private val clock: Clock,
 ) : CriarEventoUseCase {
     override fun execute(command: CriarEventoUseCase.CriarEventoCommand): Evento {
+        validarParticipantes.validar(command.participantesIds)
+
         val evento =
             Evento.create(
                 titulo = command.titulo,
@@ -25,6 +28,8 @@ class CriarEventoService(
                 local = command.local,
                 gestaoId = command.gestaoId,
                 criadoPorId = command.criadoPorId,
+                participantesIds = command.participantesIds,
+                criadoPorMembroId = command.criadoPorMembroId,
                 clock = clock,
             )
 

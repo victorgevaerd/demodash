@@ -1,7 +1,10 @@
 'use client'
 
 import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
+import Autocomplete from '@mui/material/Autocomplete'
+import Chip from '@mui/material/Chip'
 import { createTheme, ThemeProvider } from '@mui/material/styles'
+import TextField from '@mui/material/TextField'
 import { DatePicker, DateTimePicker, LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { ptBR } from 'date-fns/locale'
@@ -18,6 +21,7 @@ import { mapEventoError } from '@/lib/api/error-mapper'
 import { applyActionResult } from '@/lib/api/form-result'
 
 import { criarEvento, editarEvento } from '../_actions'
+import type { MembroResumo } from '../_types'
 import { TIPO_EVENTO_OPCOES } from '../_types'
 import { eventoSchema } from './evento-form.schema'
 
@@ -48,16 +52,28 @@ type InitialData = {
   dataFim: string | null
   diaInteiro: boolean
   local: string | null
+  participantesIds: string[]
 }
 
 type Props =
-  | { mode: 'criar'; eventoId?: never; initialData?: InitialData }
-  | { mode: 'editar'; eventoId: string; initialData: InitialData }
+  | {
+      mode: 'criar'
+      eventoId?: never
+      initialData?: InitialData
+      membros: MembroResumo[]
+      creatorMembroId: string | null
+    }
+  | {
+      mode: 'editar'
+      eventoId: string
+      initialData: InitialData
+      membros: MembroResumo[]
+      creatorMembroId: string | null
+    }
 
 /**
- * Tema escuro local do MUI — aplicado apenas nos campos de data/hora
- * do formulário. Deixa o popup do calendário/relógio coerente com o
- * app escuro e a paleta da marca.
+ * Tema escuro local do MUI — aplicado nos campos de data/hora e no seletor de participantes.
+ * Deixa os popups coerentes com o app escuro e a paleta da marca.
  */
 const calendarioTheme = createTheme({
   palette: {
@@ -68,10 +84,7 @@ const calendarioTheme = createTheme({
   },
 })
 
-/** Estilos dos pickers para igualar ao FormInput:
- *  fundo escuro preenchido, sem borda, cantos rounded-md,
- *  anel de foco rosa no inset (= focus:ring-2 focus:ring-inset focus:ring-primary).
- */
+/** Estilos dos pickers para igualar ao FormInput. */
 const pickerTextFieldSx = {
   width: '100%',
   '& .MuiOutlinedInput-root': {
@@ -101,7 +114,7 @@ const pickerTextFieldSx = {
   },
 }
 
-/** Variante com anel vermelho de erro — mesclado ao base quando há erro no campo */
+/** Variante com anel vermelho de erro. */
 const pickerTextFieldSxError = {
   ...pickerTextFieldSx,
   '& .MuiOutlinedInput-root': {
@@ -113,7 +126,22 @@ const pickerTextFieldSxError = {
   },
 }
 
-export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
+/** Estilos do Autocomplete de participantes — seguem o mesmo padrão dos pickers. */
+const autocompleteTextFieldSx = {
+  ...pickerTextFieldSx,
+  '& .MuiInputBase-input': {
+    padding: '0.375rem 0.5rem',
+    color: '#F2F2F2',
+  },
+}
+
+export function EventoForm({
+  mode,
+  eventoId,
+  initialData,
+  membros,
+  creatorMembroId,
+}: Readonly<Props>) {
   const router = useRouter()
 
   const [titulo, setTitulo] = useState(initialData?.titulo ?? '')
@@ -127,6 +155,14 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
   )
   const [diaInteiro, setDiaInteiro] = useState(initialData?.diaInteiro ?? false)
   const [local, setLocal] = useState(initialData?.local ?? '')
+
+  // Participantes: inicia com o criador pré-selecionado + quaisquer participantes do initialData.
+  const [participantes, setParticipantes] = useState<MembroResumo[]>(() => {
+    const fromInitial = initialData?.participantesIds ?? []
+    const fromCreator = creatorMembroId ? [creatorMembroId] : []
+    const ids = new Set([...fromInitial, ...fromCreator])
+    return membros.filter(m => ids.has(m.id))
+  })
 
   const [touched, setTouched] = useState<
     Partial<Record<'titulo' | 'descricao' | 'dataInicio' | 'dataFim' | 'local', boolean>>
@@ -146,6 +182,7 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
     dataFim: diaInteiro ? null : dataFimStr || null,
     diaInteiro,
     local: local.trim() || null,
+    participantesIds: participantes.map(p => p.id),
   })
   const clientError = !parsed.success ? parsed.error : null
 
@@ -169,6 +206,7 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
       dataFim: fimFinal ? dateParaLocal(fimFinal) : null,
       diaInteiro,
       local: local.trim() || null,
+      participantesIds: participantes.map(p => p.id),
     }
 
     const validation = eventoSchema.safeParse(values)
@@ -283,7 +321,7 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
         Evento de dia inteiro
       </label>
 
-      {/* Campos de data/hora — tema escuro MUI isolado a este bloco */}
+      {/* Campos de data/hora + seletor de participantes — tema escuro MUI isolado a este bloco */}
       <ThemeProvider theme={calendarioTheme}>
         <LocalizationProvider
           dateAdapter={AdapterDateFns}
@@ -343,6 +381,69 @@ export function EventoForm({ mode, eventoId, initialData }: Readonly<Props>) {
                 />
                 {erroFim && <p className="text-xs text-error">{erroFim}</p>}
               </div>
+            )}
+          </div>
+
+          {/* Seletor de participantes */}
+          <div className="flex flex-col gap-1.5">
+            <label className="block text-sm font-medium text-text-secondary">
+              Participantes{' '}
+              {creatorMembroId && (
+                <span className="text-xs font-normal text-text-primary/50">
+                  (você é adicionado automaticamente)
+                </span>
+              )}
+            </label>
+            <Autocomplete
+              multiple
+              disableCloseOnSelect
+              options={membros}
+              value={participantes}
+              getOptionLabel={option => option.nome}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={(_event, newValue) => {
+                // Garante que o criador nunca seja removido da seleção.
+                const comCriador =
+                  creatorMembroId && !newValue.some(m => m.id === creatorMembroId)
+                    ? [...newValue, ...membros.filter(m => m.id === creatorMembroId)]
+                    : newValue
+                setParticipantes(comCriador)
+              }}
+              renderValue={(tagValue, getTagProps) =>
+                tagValue.map((option, index) => {
+                  const { key, ...tagProps } = getTagProps({ index })
+                  const isCriador = option.id === creatorMembroId
+                  return (
+                    <Chip
+                      key={key}
+                      label={option.nome}
+                      {...tagProps}
+                      // Criador não pode ser removido — remove o onDelete para esconder o ×
+                      onDelete={isCriador ? undefined : tagProps.onDelete}
+                      size="small"
+                      sx={{
+                        backgroundColor: isCriador ? 'rgba(63,166,151,0.25)' : undefined,
+                        color: '#F2F2F2',
+                        '& .MuiChip-deleteIcon': { color: '#B0B8C0' },
+                      }}
+                    />
+                  )
+                })
+              }
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  placeholder={participantes.length === 0 ? 'Selecione os participantes...' : ''}
+                  sx={autocompleteTextFieldSx}
+                />
+              )}
+              noOptionsText="Nenhum membro encontrado"
+              sx={{
+                '& .MuiAutocomplete-tag': { margin: '2px' },
+              }}
+            />
+            {serverErrors.participantesIds && (
+              <p className="text-xs text-error">{serverErrors.participantesIds}</p>
             )}
           </div>
         </LocalizationProvider>
