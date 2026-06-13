@@ -1,3 +1,4 @@
+import AccountBalanceOutlined from '@mui/icons-material/AccountBalanceOutlined'
 import PeopleOutlined from '@mui/icons-material/PeopleOutlined'
 import SecurityOutlined from '@mui/icons-material/SecurityOutlined'
 import Link from 'next/link'
@@ -12,8 +13,9 @@ export default async function ConfiguracoesPage() {
 
   const podeVerPerfis = hasAuthority(me, Permissions.ROLE_LISTAR)
   const podeVerUsuarios = hasAuthority(me, Permissions.USUARIO_LISTAR)
+  const podeVerCategorias = hasAuthority(me, Permissions.FINANCEIRO_LER_TUDO)
 
-  if (!podeVerPerfis && !podeVerUsuarios) redirect('/')
+  if (!podeVerPerfis && !podeVerUsuarios && !podeVerCategorias) redirect('/')
 
   return (
     <main className="p-4 md:p-8">
@@ -50,6 +52,23 @@ export default async function ConfiguracoesPage() {
               <h2 className="font-semibold text-text-primary">Usuários</h2>
               <p className="mt-1 text-sm text-text-secondary">
                 Gerenciar contas de acesso ao sistema
+              </p>
+            </div>
+          </Link>
+        )}
+
+        {podeVerCategorias && (
+          <Link
+            href="/configuracoes/categorias"
+            className="flex items-start gap-4 rounded-xl border border-white/10 bg-surface p-5 transition-colors hover:border-white/20 hover:bg-white/5"
+          >
+            <div className="rounded-lg bg-action-primary/10 p-2 text-action-primary">
+              <AccountBalanceOutlined />
+            </div>
+            <div>
+              <h2 className="font-semibold text-text-primary">Categorias financeiras</h2>
+              <p className="mt-1 text-sm text-text-secondary">
+                Gerenciar categorias de receitas e despesas
               </p>
             </div>
           </Link>

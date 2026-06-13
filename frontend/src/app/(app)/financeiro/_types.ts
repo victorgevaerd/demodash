@@ -1,16 +1,17 @@
 export type TipoTransacao = 'ENTRADA' | 'SAIDA'
-export type CategoriaTransacao =
-  | 'MENSALIDADE'
-  | 'DOACAO'
-  | 'EVENTO'
-  | 'MATERIAL'
-  | 'TAXA'
-  | 'OUTROS'
+
+export type CategoriaFinanceira = {
+  id: string
+  nome: string
+  tipo: TipoTransacao
+  descricao?: string | null
+}
 
 export type TransacaoItem = {
   id: string
   tipo: TipoTransacao
-  categoria: CategoriaTransacao
+  categoria_id: string
+  categoria_nome: string
   valor: number
   descricao: string
   data: string
@@ -22,7 +23,7 @@ export type TransacaoItem = {
 
 export type RegistrarTransacaoPayload = {
   tipo: TipoTransacao
-  categoria: CategoriaTransacao
+  categoria_id: string
   valor: string
   descricao: string
   data: string
@@ -30,7 +31,7 @@ export type RegistrarTransacaoPayload = {
 }
 
 export type EditarTransacaoPayload = {
-  categoria?: CategoriaTransacao
+  categoria_id?: string
   valor?: string
   descricao?: string
   data?: string
@@ -54,7 +55,8 @@ export type ResumoFinanceiroItem = {
 }
 
 export type TotalPorCategoriaItem = {
-  categoria: CategoriaTransacao
+  categoria_id: string
+  categoria_nome: string
   total: number
 }
 

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import type { TipoTransacao, TotalPorCategoriaItem } from '../_types'
-import { CATEGORIA_LABELS, formatarValor, intervaloDoMes } from '../_utils'
+import { formatarValor, intervaloDoMes } from '../_utils'
 
 const CORES = {
   success: { texto: 'text-success', barra: 'bg-success' },
@@ -36,13 +36,13 @@ export function BalancoCategoriaCard({ titulo, tipo, totais, mes, cor }: Readonl
           {ordenados.map(item => {
             const percentual = total > 0 ? (item.total / total) * 100 : 0
             return (
-              <li key={item.categoria}>
+              <li key={item.categoria_id}>
                 <Link
-                  href={`/financeiro/transacoes?tipo=${tipo}&categoria=${item.categoria}&dataInicio=${inicio}&dataFim=${fim}`}
+                  href={`/financeiro/transacoes?tipo=${tipo}&categoria=${item.categoria_id}&dataInicio=${inicio}&dataFim=${fim}`}
                   className="block rounded-lg transition-colors hover:bg-background"
                 >
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-text-primary">{CATEGORIA_LABELS[item.categoria]}</span>
+                    <span className="text-text-primary">{item.categoria_nome}</span>
                     <span className="font-medium tabular-nums text-text-primary">
                       {formatarValor(item.total)}
                     </span>

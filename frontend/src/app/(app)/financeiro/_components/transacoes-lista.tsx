@@ -18,7 +18,7 @@ import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
 
 import type { TransacaoItem } from '../_types'
-import { CATEGORIA_LABELS, formatarData, formatarDataHora, formatarValor } from '../_utils'
+import { formatarData, formatarDataHora, formatarValor } from '../_utils'
 import { DeleteTransacaoModal } from './delete-transacao-modal'
 
 const GRID_COLUNAS = 'md:grid-cols-[100px_90px_130px_120px_1fr]'
@@ -77,7 +77,7 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
                   </div>
                   <div className="flex items-center justify-between gap-2 md:contents">
                     <span className="text-xs text-text-secondary md:text-sm">
-                      {CATEGORIA_LABELS[t.categoria]}
+                      {t.categoria_nome}
                     </span>
                     <span
                       className={`font-medium tabular-nums ${t.tipo === 'ENTRADA' ? 'text-success' : 'text-error'}`}

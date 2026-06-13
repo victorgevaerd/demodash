@@ -4,7 +4,7 @@ import ExpandMoreOutlined from '@mui/icons-material/ExpandMoreOutlined'
 import * as Popover from '@radix-ui/react-popover'
 import { useState } from 'react'
 
-type Option = { value: string; label: string }
+type Option = { value: string; label: string; group?: string }
 
 type Props = {
   options: Option[]
@@ -18,6 +18,16 @@ export function MultiCombobox({ options, selected, onChange, placeholder }: Read
   const [busca, setBusca] = useState('')
 
   const filtradas = options.filter(o => o.label.toLowerCase().includes(busca.toLowerCase()))
+
+  const grupos = filtradas.reduce<{ group?: string; itens: Option[] }[]>((acc, opcao) => {
+    const grupoAtual = acc.at(-1)
+    if (grupoAtual && grupoAtual.group === opcao.group) {
+      grupoAtual.itens.push(opcao)
+    } else {
+      acc.push({ group: opcao.group, itens: [opcao] })
+    }
+    return acc
+  }, [])
 
   const alternar = (value: string) => {
     if (selected.includes(value)) {
@@ -72,21 +82,30 @@ export function MultiCombobox({ options, selected, onChange, placeholder }: Read
             {filtradas.length === 0 && (
               <p className="px-2 py-1.5 text-xs text-text-secondary">Nenhuma opção encontrada</p>
             )}
-            {filtradas.map(opcao => (
-              <label
-                key={opcao.value}
-                className="flex items-center gap-2 rounded px-2 py-1.5 text-sm text-text-primary transition-colors hover:bg-background"
-              >
-                <input
-                  type="checkbox"
-                  checked={selected.includes(opcao.value)}
-                  onChange={() => {
-                    alternar(opcao.value)
-                  }}
-                  className="rounded border-white/20 bg-background/70 text-action-primary focus:ring-primary"
-                />
-                {opcao.label}
-              </label>
+            {grupos.map((grupo, index) => (
+              <div key={grupo.group ?? index}>
+                {grupo.group && (
+                  <p className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                    {grupo.group}
+                  </p>
+                )}
+                {grupo.itens.map(opcao => (
+                  <label
+                    key={opcao.value}
+                    className="flex items-center gap-2 rounded px-2 py-1.5 text-sm text-text-primary transition-colors hover:bg-background"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(opcao.value)}
+                      onChange={() => {
+                        alternar(opcao.value)
+                      }}
+                      className="rounded border-white/20 bg-background/70 text-action-primary focus:ring-primary"
+                    />
+                    {opcao.label}
+                  </label>
+                ))}
+              </div>
             ))}
           </div>
         </Popover.Content>

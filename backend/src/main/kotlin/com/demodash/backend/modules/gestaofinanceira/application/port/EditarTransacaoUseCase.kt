@@ -1,6 +1,5 @@
 package com.demodash.backend.modules.gestaofinanceira.application.port
 
-import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.model.Transacao
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -11,7 +10,7 @@ fun interface EditarTransacaoUseCase {
 
     data class EditarTransacaoCommand(
         val id: UUID,
-        val categoria: CategoriaTransacao?,
+        val categoriaId: UUID?,
         val valor: BigDecimal?,
         val descricao: String?,
         val data: LocalDate?,

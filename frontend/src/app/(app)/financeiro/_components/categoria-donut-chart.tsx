@@ -3,7 +3,7 @@
 import { PieChart } from '@mui/x-charts/PieChart'
 
 import type { TipoTransacao, TotalPorCategoriaItem } from '../_types'
-import { CATEGORIA_CORES, CATEGORIA_LABELS, formatarValor } from '../_utils'
+import { corPorCategoriaId, formatarValor } from '../_utils'
 
 type Props = {
   totais: TotalPorCategoriaItem[]
@@ -14,17 +14,17 @@ type Props = {
  * Gráfico de rosca com o total de cada categoria. Diferente do card do
  * dashboard, aqui **todas** as categorias com total > 0 são exibidas
  * individualmente (sem agrupar as menores em "Outras categorias"), cada
- * uma com cor própria e estável (`CATEGORIA_CORES`).
+ * uma com cor própria e estável (`corPorCategoriaId`).
  */
 export function CategoriaDonutChart({ totais, tipo }: Readonly<Props>) {
   const dados = totais
     .filter(item => item.total > 0)
     .sort((a, b) => b.total - a.total)
     .map(item => ({
-      id: item.categoria,
-      label: CATEGORIA_LABELS[item.categoria],
+      id: item.categoria_id,
+      label: item.categoria_nome,
       value: item.total,
-      color: CATEGORIA_CORES[item.categoria],
+      color: corPorCategoriaId(item.categoria_id),
     }))
 
   if (dados.length === 0) {

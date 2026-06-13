@@ -4,7 +4,7 @@ import com.demodash.backend.common.factory.DataFactory
 import com.demodash.backend.common.factory.DataFactoryCreationStrategy
 import com.demodash.backend.common.factory.DataFactoryInMemoryCreationStrategy
 import com.demodash.backend.common.factory.SpecValue
-import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
+import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaFinanceira
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.model.Transacao
 import com.demodash.backend.modules.gestaofinanceira.domain.port.TransacaoRepository
@@ -19,6 +19,7 @@ import java.util.function.Consumer
 class TransacaoFactory(
     creationStrategy: DataFactoryCreationStrategy = DataFactoryInMemoryCreationStrategy(),
     private val transacaoRepository: TransacaoRepository,
+    private val categoriaFinanceiraFactory: CategoriaFinanceiraFactory,
     private val clock: Clock,
 ) : DataFactory<Transacao, TransacaoFactory.Spec>(creationStrategy, transacaoRepository::salvar) {
     override fun build(spec: Spec): Transacao =
@@ -36,7 +37,7 @@ class TransacaoFactory(
     override fun defaultSpec(): Spec {
         val spec = Spec()
         spec.tipo.setDefault { TipoTransacao.ENTRADA }
-        spec.categoria.setDefault { CategoriaTransacao.MENSALIDADE }
+        spec.categoria.setDefault { categoriaFinanceiraFactory.create { it.tipo.set(spec.tipo.get()) } }
         spec.valor.setDefault { BigDecimal("100.00") }
         spec.descricao.setDefault { "Transação ${faker.lorem().characters(8)}" }
         spec.data.setDefault { LocalDate.now() }
@@ -52,7 +53,7 @@ class TransacaoFactory(
 
     class Spec {
         val tipo = SpecValue<TipoTransacao>()
-        val categoria = SpecValue<CategoriaTransacao>()
+        val categoria = SpecValue<CategoriaFinanceira>()
         val valor = SpecValue<BigDecimal>()
         val descricao = SpecValue<String>()
         val data = SpecValue<LocalDate>()

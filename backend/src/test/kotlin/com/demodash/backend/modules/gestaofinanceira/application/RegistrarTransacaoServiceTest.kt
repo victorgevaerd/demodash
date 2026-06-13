@@ -1,12 +1,15 @@
 package com.demodash.backend.modules.gestaofinanceira.application
 
+import com.demodash.backend.common.exception.domain.ResourceNotFoundException
+import com.demodash.backend.common.exception.domain.ValidacaoException
 import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.modules.gestaofinanceira.application.impl.RegistrarTransacaoService
 import com.demodash.backend.modules.gestaofinanceira.application.impl.TipoTransacaoNaoAutorizadoException
 import com.demodash.backend.modules.gestaofinanceira.application.port.RegistrarTransacaoUseCase
-import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
+import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaFinanceira
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.model.Transacao
+import com.demodash.backend.modules.gestaofinanceira.domain.port.CategoriaFinanceiraRepository
 import com.demodash.backend.modules.gestaofinanceira.domain.port.TransacaoRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -32,14 +35,39 @@ class RegistrarTransacaoServiceTest {
     @Mock
     private lateinit var transacaoRepository: TransacaoRepository
 
+    @Mock
+    private lateinit var categoriaFinanceiraRepository: CategoriaFinanceiraRepository
+
     private val fixedClock = Clock.fixed(Instant.parse("2025-06-01T10:00:00Z"), ZoneOffset.UTC)
     private lateinit var service: RegistrarTransacaoService
 
     private val registradoPorId = UUID.randomUUID()
+    private val categoriaEntradaId = UUID.randomUUID()
+    private val categoriaSaidaId = UUID.randomUUID()
+
+    private val categoriaEntrada =
+        CategoriaFinanceira(
+            id = categoriaEntradaId,
+            nome = "Mensalidade",
+            tipo = TipoTransacao.ENTRADA,
+            descricao = null,
+            createdAt = Instant.now(fixedClock),
+            updatedAt = Instant.now(fixedClock),
+        )
+
+    private val categoriaSaida =
+        CategoriaFinanceira(
+            id = categoriaSaidaId,
+            nome = "Material",
+            tipo = TipoTransacao.SAIDA,
+            descricao = null,
+            createdAt = Instant.now(fixedClock),
+            updatedAt = Instant.now(fixedClock),
+        )
 
     @BeforeEach
     fun setup() {
-        service = RegistrarTransacaoService(transacaoRepository, fixedClock)
+        service = RegistrarTransacaoService(transacaoRepository, categoriaFinanceiraRepository, fixedClock)
     }
 
     private fun buildCommand(
@@ -47,9 +75,10 @@ class RegistrarTransacaoServiceTest {
         authorities: Collection<String>,
         valor: BigDecimal = BigDecimal("100.00"),
         superuser: Boolean = false,
+        categoriaId: UUID = if (tipo == TipoTransacao.ENTRADA) categoriaEntradaId else categoriaSaidaId,
     ) = RegistrarTransacaoUseCase.RegistrarTransacaoCommand(
         tipo = tipo,
-        categoria = CategoriaTransacao.MENSALIDADE,
+        categoriaId = categoriaId,
         valor = valor,
         descricao = "Mensalidade de junho",
         data = LocalDate.of(2025, 6, 1),
@@ -70,10 +99,11 @@ class RegistrarTransacaoServiceTest {
                     tipo = TipoTransacao.ENTRADA,
                     authorities = listOf(Permissao.FINANCEIRO_REGISTRAR_ENTRADA.codigo),
                 )
+            whenever(categoriaFinanceiraRepository.findById(categoriaEntradaId)).thenReturn(categoriaEntrada)
             val transacaoSalva =
                 Transacao.create(
                     tipo = command.tipo,
-                    categoria = command.categoria,
+                    categoria = categoriaEntrada,
                     valor = command.valor,
                     descricao = command.descricao,
                     data = command.data,
@@ -97,10 +127,11 @@ class RegistrarTransacaoServiceTest {
                     tipo = TipoTransacao.SAIDA,
                     authorities = listOf(Permissao.FINANCEIRO_REGISTRAR_SAIDA.codigo),
                 )
+            whenever(categoriaFinanceiraRepository.findById(categoriaSaidaId)).thenReturn(categoriaSaida)
             val transacaoSalva =
                 Transacao.create(
                     tipo = command.tipo,
-                    categoria = command.categoria,
+                    categoria = categoriaSaida,
                     valor = command.valor,
                     descricao = command.descricao,
                     data = command.data,
@@ -124,10 +155,11 @@ class RegistrarTransacaoServiceTest {
                     authorities = emptyList(),
                     superuser = true,
                 )
+            whenever(categoriaFinanceiraRepository.findById(categoriaEntradaId)).thenReturn(categoriaEntrada)
             val transacaoSalva =
                 Transacao.create(
                     tipo = command.tipo,
-                    categoria = command.categoria,
+                    categoria = categoriaEntrada,
                     valor = command.valor,
                     descricao = command.descricao,
                     data = command.data,
@@ -184,6 +216,35 @@ class RegistrarTransacaoServiceTest {
                 )
 
             assertThrows<TipoTransacaoNaoAutorizadoException> { service.execute(command) }
+        }
+
+        @Test
+        @DisplayName("Deve lançar ResourceNotFoundException quando categoria não existe")
+        fun `deve lancar excecao quando categoria nao existe`() {
+            val command =
+                buildCommand(
+                    tipo = TipoTransacao.ENTRADA,
+                    authorities = listOf(Permissao.FINANCEIRO_REGISTRAR_ENTRADA.codigo),
+                )
+            whenever(categoriaFinanceiraRepository.findById(categoriaEntradaId)).thenReturn(null)
+
+            assertThrows<ResourceNotFoundException> { service.execute(command) }
+        }
+
+        @Test
+        @DisplayName("Deve lançar ValidacaoException quando o tipo da categoria não corresponde ao tipo da transação")
+        fun `deve lancar excecao quando tipo da categoria diverge do tipo da transacao`() {
+            val command =
+                buildCommand(
+                    tipo = TipoTransacao.ENTRADA,
+                    authorities = listOf(Permissao.FINANCEIRO_REGISTRAR_ENTRADA.codigo),
+                    categoriaId = categoriaSaidaId,
+                )
+            whenever(categoriaFinanceiraRepository.findById(categoriaSaidaId)).thenReturn(categoriaSaida)
+
+            val ex = assertThrows<ValidacaoException> { service.execute(command) }
+
+            assertThat(ex.errorCode).isEqualTo("VALIDACAO")
         }
     }
 }

@@ -1,0 +1,101 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-categoria_id-tb_transacoes_financeiras
+      author: Desenvolvimento
+      comment: >-
+        Substitui a coluna CATEGORIA (enum hardcoded) por CATEGORIA_ID (FK para
+        TB_CATEGORIAS_FINANCEIRAS). Backfill determinístico por (CATEGORIA, TIPO);
+        combinações sem correspondência caem em "Outros" do TIPO da própria linha.
+      changes:
+        - addColumn:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+                  type: uuid
+                  remarks: FK para TB_CATEGORIAS_FINANCEIRAS.
+        # Backfill — combinações (CATEGORIA, TIPO) com correspondência direta no seed.
+        - update:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+                  value: c1a00000-0000-0000-0000-000000000001
+            where: "CATEGORIA = 'MENSALIDADE' AND TIPO = 'ENTRADA'"
+        - update:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+                  value: c1a00000-0000-0000-0000-000000000002
+            where: "CATEGORIA = 'DOACAO' AND TIPO = 'ENTRADA'"
+        - update:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+                  value: c1a00000-0000-0000-0000-000000000003
+            where: "CATEGORIA = 'EVENTO' AND TIPO = 'ENTRADA'"
+        - update:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+                  value: c1a00000-0000-0000-0000-000000000007
+            where: "CATEGORIA = 'EVENTO' AND TIPO = 'SAIDA'"
+        - update:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+                  value: c1a00000-0000-0000-0000-000000000004
+            where: "CATEGORIA = 'TAXA' AND TIPO = 'ENTRADA'"
+        - update:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+                  value: c1a00000-0000-0000-0000-000000000008
+            where: "CATEGORIA = 'TAXA' AND TIPO = 'SAIDA'"
+        - update:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+                  value: c1a00000-0000-0000-0000-000000000006
+            where: "CATEGORIA = 'MATERIAL' AND TIPO = 'SAIDA'"
+        # Fallback — combinações sem correspondência (ex.: MENSALIDADE/SAIDA, MATERIAL/ENTRADA, OUTROS/*) → "Outros" do próprio TIPO.
+        - update:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+                  value: c1a00000-0000-0000-0000-000000000005
+            where: "CATEGORIA_ID IS NULL AND TIPO = 'ENTRADA'"
+        - update:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+                  value: c1a00000-0000-0000-0000-000000000009
+            where: "CATEGORIA_ID IS NULL AND TIPO = 'SAIDA'"
+        - addNotNullConstraint:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columnName: CATEGORIA_ID
+            columnDataType: uuid
+        - addForeignKeyConstraint:
+            baseTableName: TB_TRANSACOES_FINANCEIRAS
+            baseColumnNames: CATEGORIA_ID
+            referencedTableName: TB_CATEGORIAS_FINANCEIRAS
+            referencedColumnNames: ID
+            constraintName: FK_TRANSACAO_CATEGORIA
+            onDelete: RESTRICT
+        - createIndex:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            indexName: IDX_TRANSACOES_CATEGORIA_ID
+            columns:
+              - column:
+                  name: CATEGORIA_ID
+        - dropColumn:
+            tableName: TB_TRANSACOES_FINANCEIRAS
+            columnName: CATEGORIA

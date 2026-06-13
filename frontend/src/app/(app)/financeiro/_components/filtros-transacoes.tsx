@@ -3,23 +3,11 @@
 import FilterListOutlined from '@mui/icons-material/FilterListOutlined'
 import * as Popover from '@radix-ui/react-popover'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { MultiCombobox } from '@/components/ui/multi-combobox'
 
-import type { CategoriaTransacao } from '../_types'
-import { CATEGORIA_LABELS } from '../_utils'
-
-const CATEGORIAS: CategoriaTransacao[] = [
-  'MENSALIDADE',
-  'DOACAO',
-  'EVENTO',
-  'MATERIAL',
-  'TAXA',
-  'OUTROS',
-]
-
-const CATEGORIA_OPCOES = CATEGORIAS.map(c => ({ value: c, label: CATEGORIA_LABELS[c] }))
+import { listarCategorias } from '../_actions'
 
 type Props = {
   tipo?: string
@@ -40,6 +28,37 @@ export function FiltrosTransacoes({
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState({ tipo, categoria, dataInicio, dataFim })
+  const [categoriaOpcoes, setCategoriaOpcoes] = useState<
+    { value: string; label: string; group: string }[]
+  >([])
+  const [categoriasError, setCategoriasError] = useState(false)
+
+  const carregarCategorias = useCallback(() => {
+    void listarCategorias().then(result => {
+      if (!result.success) {
+        setCategoriasError(true)
+        return
+      }
+
+      const ordenadas = [...result.data].sort((a, b) => {
+        if (a.tipo !== b.tipo) return a.tipo === 'ENTRADA' ? -1 : 1
+        return a.nome.localeCompare(b.nome, 'pt-BR')
+      })
+
+      setCategoriasError(false)
+      setCategoriaOpcoes(
+        ordenadas.map(c => ({
+          value: c.id,
+          label: c.nome,
+          group: c.tipo === 'ENTRADA' ? 'Receitas' : 'Despesas',
+        }))
+      )
+    })
+  }, [])
+
+  useEffect(() => {
+    carregarCategorias()
+  }, [carregarCategorias])
 
   const filtrosAtivos = [tipo, categoria.length > 0, dataInicio, dataFim].filter(Boolean).length
 
@@ -118,7 +137,7 @@ export function FiltrosTransacoes({
               <span className="block text-sm font-medium text-text-secondary">Categoria</span>
               <div className="mt-1">
                 <MultiCombobox
-                  options={CATEGORIA_OPCOES}
+                  options={categoriaOpcoes}
                   selected={values.categoria}
                   onChange={c => {
                     setValues(v => ({ ...v, categoria: c }))
@@ -126,6 +145,18 @@ export function FiltrosTransacoes({
                   placeholder="Todas"
                 />
               </div>
+              {categoriasError && (
+                <p className="mt-1 text-xs text-error">
+                  Não foi possível carregar as categorias.{' '}
+                  <button
+                    type="button"
+                    onClick={carregarCategorias}
+                    className="underline"
+                  >
+                    Tentar novamente
+                  </button>
+                </p>
+              )}
             </div>
 
             <div>

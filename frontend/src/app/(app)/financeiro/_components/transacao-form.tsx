@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { z } from 'zod'
 
 import { FormAlert } from '@/components/ui/alert'
@@ -12,26 +12,17 @@ import { mapFinanceiroError } from '@/lib/api/error-mapper'
 import { applyActionResult } from '@/lib/api/form-result'
 import { formatarDataLocal } from '@/utils/formatters'
 
-import { editarTransacao, registrarTransacao } from '../_actions'
-import type { CategoriaTransacao, TipoTransacao, TransacaoItem } from '../_types'
+import { editarTransacao, listarCategorias, registrarTransacao } from '../_actions'
+import type { CategoriaFinanceira, TipoTransacao, TransacaoItem } from '../_types'
 
 const TIPOS: { value: TipoTransacao; label: string }[] = [
   { value: 'ENTRADA', label: 'Entrada' },
   { value: 'SAIDA', label: 'Saída' },
 ]
 
-const CATEGORIAS: { value: CategoriaTransacao; label: string }[] = [
-  { value: 'MENSALIDADE', label: 'Mensalidade' },
-  { value: 'DOACAO', label: 'Doação' },
-  { value: 'EVENTO', label: 'Evento' },
-  { value: 'MATERIAL', label: 'Material' },
-  { value: 'TAXA', label: 'Taxa' },
-  { value: 'OUTROS', label: 'Outros' },
-]
-
 const schema = z.object({
   tipo: z.enum(['ENTRADA', 'SAIDA']),
-  categoria: z.enum(['MENSALIDADE', 'DOACAO', 'EVENTO', 'MATERIAL', 'TAXA', 'OUTROS']),
+  categoria: z.string().min(1, 'Obrigatório.'),
   valor: z
     .string()
     .min(1, 'Obrigatório.')
@@ -58,16 +49,40 @@ export function TransacaoForm({
 
   const [values, setValues] = useState({
     tipo: defaultTipo,
-    categoria: transacao?.categoria ?? 'MENSALIDADE',
+    categoria: transacao?.categoria_id ?? '',
     valor: transacao ? String(transacao.valor) : '',
     descricao: transacao?.descricao ?? '',
     data: transacao?.data ?? formatarDataLocal(new Date()),
     comprovante_url: transacao?.comprovante_url ?? '',
   })
+  const [categorias, setCategorias] = useState<CategoriaFinanceira[]>([])
+  const [categoriasError, setCategoriasError] = useState(false)
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({})
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+
+  const carregarCategorias = useCallback(() => {
+    let ativo = true
+    void listarCategorias(values.tipo).then(result => {
+      if (!ativo) return
+      if (!result.success) {
+        setCategoriasError(true)
+        return
+      }
+      setCategoriasError(false)
+      setCategorias(result.data)
+      setValues(prev => {
+        if (prev.categoria && result.data.some(c => c.id === prev.categoria)) return prev
+        return { ...prev, categoria: result.data[0]?.id ?? '' }
+      })
+    })
+    return () => {
+      ativo = false
+    }
+  }, [values.tipo])
+
+  useEffect(() => carregarCategorias(), [carregarCategorias])
 
   const validation = schema.safeParse(values)
   const clientError = !validation.success ? validation.error : null
@@ -100,7 +115,7 @@ export function TransacaoForm({
 
     const result = transacao
       ? await editarTransacao(transacao.id, {
-          categoria: parsed.data.categoria,
+          categoria_id: parsed.data.categoria,
           valor: parsed.data.valor,
           descricao: parsed.data.descricao,
           data: parsed.data.data,
@@ -108,7 +123,7 @@ export function TransacaoForm({
         })
       : await registrarTransacao({
           tipo: parsed.data.tipo,
-          categoria: parsed.data.categoria,
+          categoria_id: parsed.data.categoria,
           valor: parsed.data.valor,
           descricao: parsed.data.descricao,
           data: parsed.data.data,
@@ -183,15 +198,27 @@ export function TransacaoForm({
           onChange={handleField('categoria')}
           className="mt-2 block w-full rounded-md border-0 bg-background/70 py-2.5 pl-3 pr-3 text-text-primary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm"
         >
-          {CATEGORIAS.map(c => (
+          {categorias.map(c => (
             <option
-              key={c.value}
-              value={c.value}
+              key={c.id}
+              value={c.id}
             >
-              {c.label}
+              {c.nome}
             </option>
           ))}
         </select>
+        {categoriasError && (
+          <p className="mt-1 text-xs text-error">
+            Não foi possível carregar as categorias.{' '}
+            <button
+              type="button"
+              onClick={carregarCategorias}
+              className="underline"
+            >
+              Tentar novamente
+            </button>
+          </p>
+        )}
       </div>
 
       <FormInput

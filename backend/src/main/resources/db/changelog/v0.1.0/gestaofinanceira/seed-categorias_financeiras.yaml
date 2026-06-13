@@ -1,0 +1,116 @@
+databaseChangeLog:
+  - changeSet:
+      id: seed-categorias_financeiras
+      author: Desenvolvimento
+      comment: >-
+        Seed curado de categorias financeiras iniciais. UUIDs fixos — também
+        referenciados pelo backfill em add-categoria_id-tb_transacoes_financeiras.yaml.
+      changes:
+        - insert:
+            tableName: TB_CATEGORIAS_FINANCEIRAS
+            columns:
+              - column:
+                  name: ID
+                  value: c1a00000-0000-0000-0000-000000000001
+              - column:
+                  name: NOME
+                  value: Mensalidade
+              - column:
+                  name: TIPO
+                  value: ENTRADA
+        - insert:
+            tableName: TB_CATEGORIAS_FINANCEIRAS
+            columns:
+              - column:
+                  name: ID
+                  value: c1a00000-0000-0000-0000-000000000002
+              - column:
+                  name: NOME
+                  value: Doação
+              - column:
+                  name: TIPO
+                  value: ENTRADA
+        - insert:
+            tableName: TB_CATEGORIAS_FINANCEIRAS
+            columns:
+              - column:
+                  name: ID
+                  value: c1a00000-0000-0000-0000-000000000003
+              - column:
+                  name: NOME
+                  value: Evento
+              - column:
+                  name: TIPO
+                  value: ENTRADA
+        - insert:
+            tableName: TB_CATEGORIAS_FINANCEIRAS
+            columns:
+              - column:
+                  name: ID
+                  value: c1a00000-0000-0000-0000-000000000004
+              - column:
+                  name: NOME
+                  value: Taxa
+              - column:
+                  name: TIPO
+                  value: ENTRADA
+        - insert:
+            tableName: TB_CATEGORIAS_FINANCEIRAS
+            columns:
+              - column:
+                  name: ID
+                  value: c1a00000-0000-0000-0000-000000000005
+              - column:
+                  name: NOME
+                  value: Outros
+              - column:
+                  name: TIPO
+                  value: ENTRADA
+        - insert:
+            tableName: TB_CATEGORIAS_FINANCEIRAS
+            columns:
+              - column:
+                  name: ID
+                  value: c1a00000-0000-0000-0000-000000000006
+              - column:
+                  name: NOME
+                  value: Material
+              - column:
+                  name: TIPO
+                  value: SAIDA
+        - insert:
+            tableName: TB_CATEGORIAS_FINANCEIRAS
+            columns:
+              - column:
+                  name: ID
+                  value: c1a00000-0000-0000-0000-000000000007
+              - column:
+                  name: NOME
+                  value: Evento
+              - column:
+                  name: TIPO
+                  value: SAIDA
+        - insert:
+            tableName: TB_CATEGORIAS_FINANCEIRAS
+            columns:
+              - column:
+                  name: ID
+                  value: c1a00000-0000-0000-0000-000000000008
+              - column:
+                  name: NOME
+                  value: Taxa
+              - column:
+                  name: TIPO
+                  value: SAIDA
+        - insert:
+            tableName: TB_CATEGORIAS_FINANCEIRAS
+            columns:
+              - column:
+                  name: ID
+                  value: c1a00000-0000-0000-0000-000000000009
+              - column:
+                  name: NOME
+                  value: Outros
+              - column:
+                  name: TIPO
+                  value: SAIDA

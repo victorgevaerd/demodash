@@ -9,7 +9,7 @@ import java.util.UUID
 data class Transacao(
     val id: UUID,
     val tipo: TipoTransacao,
-    val categoria: CategoriaTransacao,
+    val categoria: CategoriaFinanceira,
     val valor: BigDecimal,
     val descricao: String,
     val data: LocalDate,
@@ -21,7 +21,7 @@ data class Transacao(
     companion object {
         fun create(
             tipo: TipoTransacao,
-            categoria: CategoriaTransacao,
+            categoria: CategoriaFinanceira,
             valor: BigDecimal,
             descricao: String,
             data: LocalDate,

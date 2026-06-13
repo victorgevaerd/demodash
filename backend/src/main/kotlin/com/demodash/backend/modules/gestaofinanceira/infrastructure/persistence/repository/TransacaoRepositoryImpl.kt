@@ -18,12 +18,17 @@ import java.util.UUID
 @Repository("transacaoRepositoryImpl")
 class TransacaoRepositoryImpl(
     private val jpaRepository: TransacaoJpaRepository,
+    private val categoriaFinanceiraJpaRepository: CategoriaFinanceiraJpaRepository,
     private val mapper: TransacaoPersistenceMapper,
 ) : TransacaoRepository {
-    override fun salvar(transacao: Transacao): Transacao =
-        mapper.toDomain(jpaRepository.save(mapper.toEntity(transacao)))
+    private fun persist(transacao: Transacao): Transacao {
+        val categoriaRef = categoriaFinanceiraJpaRepository.getReferenceById(transacao.categoria.id)
+        return mapper.toDomain(jpaRepository.save(mapper.toEntity(transacao, categoriaRef)))
+    }
 
-    override fun buscarPorId(id: UUID): Transacao? = jpaRepository.findById(id).map(mapper::toDomain).orElse(null)
+    override fun salvar(transacao: Transacao): Transacao = persist(transacao)
+
+    override fun buscarPorId(id: UUID): Transacao? = jpaRepository.findByIdWithCategoria(id)?.let(mapper::toDomain)
 
     override fun listar(
         filtros: TransacaoFiltros,
@@ -38,8 +43,7 @@ class TransacaoRepositoryImpl(
                 pageable = pageable,
             ).map(mapper::toDomain)
 
-    override fun atualizar(transacao: Transacao): Transacao =
-        mapper.toDomain(jpaRepository.save(mapper.toEntity(transacao)))
+    override fun atualizar(transacao: Transacao): Transacao = persist(transacao)
 
     override fun deletar(id: UUID) = jpaRepository.deleteById(id)
 

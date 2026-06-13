@@ -3,8 +3,9 @@ package com.demodash.backend.modules.gestaofinanceira.infrastructure.web
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
+import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaFinanceira
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
+import com.demodash.backend.modules.gestaofinanceira.factory.CategoriaFinanceiraFactory
 import com.demodash.backend.modules.gestaofinanceira.factory.TransacaoFactory
 import com.demodash.backend.modules.gestaofinanceira.infrastructure.web.dto.PontoSerieResponse
 import com.demodash.backend.modules.gestaofinanceira.infrastructure.web.dto.ResumoFinanceiroResponse
@@ -30,9 +31,17 @@ class RelatorioFinanceiroControllerIT : BaseIntegrationTest() {
     @Autowired
     private lateinit var transacaoFactory: TransacaoFactory
 
+    @Autowired
+    private lateinit var categoriaFinanceiraFactory: CategoriaFinanceiraFactory
+
     private lateinit var leitorHeaders: HttpHeaders
     private lateinit var semPermHeaders: HttpHeaders
     private lateinit var leitorId: UUID
+
+    private lateinit var categoriaMensalidade: CategoriaFinanceira
+    private lateinit var categoriaDoacao: CategoriaFinanceira
+    private lateinit var categoriaMaterial: CategoriaFinanceira
+    private lateinit var categoriaTaxa: CategoriaFinanceira
 
     @BeforeEach
     fun setup() {
@@ -54,11 +63,32 @@ class RelatorioFinanceiroControllerIT : BaseIntegrationTest() {
             it.password.set("semPermSenha123")
         }
         semPermHeaders = loginAs("semperm-relatorio@test.com", "semPermSenha123")
+
+        categoriaMensalidade =
+            categoriaFinanceiraFactory.create {
+                it.nome.set("Mensalidade")
+                it.tipo.set(TipoTransacao.ENTRADA)
+            }
+        categoriaDoacao =
+            categoriaFinanceiraFactory.create {
+                it.nome.set("Doação")
+                it.tipo.set(TipoTransacao.ENTRADA)
+            }
+        categoriaMaterial =
+            categoriaFinanceiraFactory.create {
+                it.nome.set("Material")
+                it.tipo.set(TipoTransacao.SAIDA)
+            }
+        categoriaTaxa =
+            categoriaFinanceiraFactory.create {
+                it.nome.set("Taxa")
+                it.tipo.set(TipoTransacao.SAIDA)
+            }
     }
 
     private fun transacao(
         tipo: TipoTransacao,
-        categoria: CategoriaTransacao,
+        categoria: CategoriaFinanceira,
         valor: BigDecimal,
         data: LocalDate,
     ) = transacaoFactory.create {
@@ -75,15 +105,10 @@ class RelatorioFinanceiroControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("Deve retornar saldo acumulado e totais do mês com 200")
         fun `deve retornar resumo com sucesso`() {
-            transacao(
-                TipoTransacao.ENTRADA,
-                CategoriaTransacao.MENSALIDADE,
-                BigDecimal("1000.00"),
-                LocalDate.of(2025, 5, 15),
-            )
-            transacao(TipoTransacao.SAIDA, CategoriaTransacao.MATERIAL, BigDecimal("200.00"), LocalDate.of(2025, 5, 20))
-            transacao(TipoTransacao.ENTRADA, CategoriaTransacao.DOACAO, BigDecimal("300.00"), LocalDate.of(2025, 6, 5))
-            transacao(TipoTransacao.SAIDA, CategoriaTransacao.TAXA, BigDecimal("100.00"), LocalDate.of(2025, 6, 10))
+            transacao(TipoTransacao.ENTRADA, categoriaMensalidade, BigDecimal("1000.00"), LocalDate.of(2025, 5, 15))
+            transacao(TipoTransacao.SAIDA, categoriaMaterial, BigDecimal("200.00"), LocalDate.of(2025, 5, 20))
+            transacao(TipoTransacao.ENTRADA, categoriaDoacao, BigDecimal("300.00"), LocalDate.of(2025, 6, 5))
+            transacao(TipoTransacao.SAIDA, categoriaTaxa, BigDecimal("100.00"), LocalDate.of(2025, 6, 10))
 
             val response =
                 restTemplate.exchange(
@@ -120,15 +145,10 @@ class RelatorioFinanceiroControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("Deve agrupar totais por categoria no mês com 200")
         fun `deve retornar totais por categoria com sucesso`() {
-            transacao(TipoTransacao.SAIDA, CategoriaTransacao.MATERIAL, BigDecimal("100.00"), LocalDate.of(2025, 6, 1))
-            transacao(TipoTransacao.SAIDA, CategoriaTransacao.MATERIAL, BigDecimal("50.00"), LocalDate.of(2025, 6, 2))
-            transacao(TipoTransacao.SAIDA, CategoriaTransacao.TAXA, BigDecimal("30.00"), LocalDate.of(2025, 6, 3))
-            transacao(
-                TipoTransacao.ENTRADA,
-                CategoriaTransacao.MENSALIDADE,
-                BigDecimal("500.00"),
-                LocalDate.of(2025, 6, 4),
-            )
+            transacao(TipoTransacao.SAIDA, categoriaMaterial, BigDecimal("100.00"), LocalDate.of(2025, 6, 1))
+            transacao(TipoTransacao.SAIDA, categoriaMaterial, BigDecimal("50.00"), LocalDate.of(2025, 6, 2))
+            transacao(TipoTransacao.SAIDA, categoriaTaxa, BigDecimal("30.00"), LocalDate.of(2025, 6, 3))
+            transacao(TipoTransacao.ENTRADA, categoriaMensalidade, BigDecimal("500.00"), LocalDate.of(2025, 6, 4))
 
             val response =
                 restTemplate.exchange(
@@ -139,10 +159,10 @@ class RelatorioFinanceiroControllerIT : BaseIntegrationTest() {
                 )
 
             assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-            val porCategoria = response.body!!.associate { it.categoria to it.total }
-            assertThat(porCategoria[CategoriaTransacao.MATERIAL]).isEqualByComparingTo(BigDecimal("150.00"))
-            assertThat(porCategoria[CategoriaTransacao.TAXA]).isEqualByComparingTo(BigDecimal("30.00"))
-            assertThat(porCategoria).doesNotContainKey(CategoriaTransacao.MENSALIDADE)
+            val porCategoria = response.body!!.associate { it.categoriaId to it.total }
+            assertThat(porCategoria[categoriaMaterial.id]).isEqualByComparingTo(BigDecimal("150.00"))
+            assertThat(porCategoria[categoriaTaxa.id]).isEqualByComparingTo(BigDecimal("30.00"))
+            assertThat(porCategoria).doesNotContainKey(categoriaMensalidade.id)
         }
 
         @Test
@@ -166,13 +186,8 @@ class RelatorioFinanceiroControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("Deve retornar série diária densa (zero-fill) com 200")
         fun `deve retornar serie diaria com zero-fill`() {
-            transacao(
-                TipoTransacao.ENTRADA,
-                CategoriaTransacao.MENSALIDADE,
-                BigDecimal("100.00"),
-                LocalDate.of(2025, 6, 1),
-            )
-            transacao(TipoTransacao.ENTRADA, CategoriaTransacao.DOACAO, BigDecimal("50.00"), LocalDate.of(2025, 6, 3))
+            transacao(TipoTransacao.ENTRADA, categoriaMensalidade, BigDecimal("100.00"), LocalDate.of(2025, 6, 1))
+            transacao(TipoTransacao.ENTRADA, categoriaDoacao, BigDecimal("50.00"), LocalDate.of(2025, 6, 3))
 
             val response =
                 restTemplate.exchange(
@@ -217,13 +232,8 @@ class RelatorioFinanceiroControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("Deve retornar série mensal densa (zero-fill) com receitas e despesas com 200")
         fun `deve retornar serie mensal com zero-fill`() {
-            transacao(
-                TipoTransacao.ENTRADA,
-                CategoriaTransacao.MENSALIDADE,
-                BigDecimal("1000.00"),
-                LocalDate.of(2025, 1, 10),
-            )
-            transacao(TipoTransacao.SAIDA, CategoriaTransacao.MATERIAL, BigDecimal("300.00"), LocalDate.of(2025, 3, 10))
+            transacao(TipoTransacao.ENTRADA, categoriaMensalidade, BigDecimal("1000.00"), LocalDate.of(2025, 1, 10))
+            transacao(TipoTransacao.SAIDA, categoriaMaterial, BigDecimal("300.00"), LocalDate.of(2025, 3, 10))
 
             val response =
                 restTemplate.exchange(

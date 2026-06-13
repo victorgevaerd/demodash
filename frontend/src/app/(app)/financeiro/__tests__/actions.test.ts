@@ -39,7 +39,7 @@ describe('registrarTransacao', () => {
 
     await registrarTransacao({
       tipo: 'ENTRADA',
-      categoria: 'MENSALIDADE',
+      categoria_id: 'cat-mensalidade',
       valor: '150.00',
       descricao: 'Mensalidade de junho',
       data: '2025-06-01',
@@ -63,7 +63,7 @@ describe('registrarTransacao', () => {
 
     await registrarTransacao({
       tipo: 'ENTRADA',
-      categoria: 'MENSALIDADE',
+      categoria_id: 'cat-mensalidade',
       valor: '150.00',
       descricao: 'Mensalidade',
       data: '2025-06-01',
@@ -89,7 +89,7 @@ describe('registrarTransacao', () => {
 
     const result = await registrarTransacao({
       tipo: 'SAIDA',
-      categoria: 'TAXA',
+      categoria_id: 'cat-taxa',
       valor: '50.00',
       descricao: 'Taxa',
       data: '2025-06-01',
@@ -117,7 +117,7 @@ describe('editarTransacao', () => {
     >
     expect(body).toHaveProperty('descricao', 'Nova descrição')
     expect(body).not.toHaveProperty('valor')
-    expect(body).not.toHaveProperty('categoria')
+    expect(body).not.toHaveProperty('categoria_id')
   })
 })
 

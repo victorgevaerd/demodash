@@ -105,7 +105,21 @@ const FINANCEIRO_ERROR_MAP: Record<string, Mapping | undefined> = {
 // Calendário introduzir error_codes específicos (ex.: conflito de horário).
 const EVENTO_ERROR_MAP: Record<string, Mapping | undefined> = {}
 
+const CATEGORIA_ERROR_MAP: Record<string, Mapping | undefined> = {
+  CATEGORIA_NOME_DUPLICADO: {
+    scope: 'field',
+    field: 'nome',
+    message: 'Já existe uma categoria com este nome para este tipo.',
+  },
+  RESOURCE_CONFLICT: {
+    scope: 'global',
+    message:
+      'Esta categoria está vinculada a transações e não pode ser excluída. Reatribua as transações antes de excluí-la.',
+  },
+}
+
 export const mapRoleError = createErrorMapper(ROLE_ERROR_MAP)
 export const mapUsuarioError = createErrorMapper(USUARIO_ERROR_MAP)
 export const mapFinanceiroError = createErrorMapper(FINANCEIRO_ERROR_MAP)
 export const mapEventoError = createErrorMapper(EVENTO_ERROR_MAP)
+export const mapCategoriaError = createErrorMapper(CATEGORIA_ERROR_MAP)
