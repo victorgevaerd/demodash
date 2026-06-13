@@ -1,9 +1,9 @@
 import Link from 'next/link'
 
 import { Badge } from '@/components/ui/badge'
+import { formatarMoeda, formatDate } from '@/utils/formatters'
 
 import type { TransacaoItem } from '../_types'
-import { formatarData, formatarValor } from '../_utils'
 
 type Props = {
   transacoes: TransacaoItem[]
@@ -34,7 +34,7 @@ export function UltimasTransacoesCard({ transacoes }: Readonly<Props>) {
               <div className="min-w-0">
                 <p className="truncate text-text-primary">{t.descricao}</p>
                 <p className="text-text-secondary">
-                  {formatarData(t.data)} · {t.categoria_nome}
+                  {formatDate(t.data)} · {t.categoria_nome}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -42,7 +42,7 @@ export function UltimasTransacoesCard({ transacoes }: Readonly<Props>) {
                   className={`font-medium tabular-nums ${t.tipo === 'ENTRADA' ? 'text-success' : 'text-error'}`}
                 >
                   {t.tipo === 'SAIDA' ? '-' : ''}
-                  {formatarValor(t.valor)}
+                  {formatarMoeda(t.valor)}
                 </span>
                 <Badge
                   label={t.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'}

@@ -16,9 +16,11 @@ import { Badge } from '@/components/ui/badge'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
+import { formatarMoeda, formatDate } from '@/utils/formatters'
 
 import type { TransacaoItem } from '../_types'
-import { formatarData, formatarDataHora, formatarValor } from '../_utils'
+import { formatarDataHora } from '../_utils'
+import { ComprovanteLinkDialog } from './comprovante-link-dialog'
 import { DeleteTransacaoModal } from './delete-transacao-modal'
 
 const GRID_COLUNAS = 'md:grid-cols-[100px_90px_130px_120px_1fr]'
@@ -30,6 +32,7 @@ type Props = {
 
 export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
   const [deletingTransacao, setDeletingTransacao] = useState<TransacaoItem | null>(null)
+  const [comprovanteUrl, setComprovanteUrl] = useState<string | null>(null)
 
   const canEdit = hasAuthority(me, Permissions.FINANCEIRO_EDITAR)
   const canDelete = hasAuthority(me, Permissions.FINANCEIRO_DELETAR)
@@ -68,7 +71,7 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
                 >
                   <div className="flex items-center justify-between gap-2 md:contents">
                     <span className="text-xs text-text-secondary md:text-sm">
-                      {formatarData(t.data)}
+                      {formatDate(t.data)}
                     </span>
                     <Badge
                       label={t.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'}
@@ -83,7 +86,7 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
                       className={`font-medium tabular-nums ${t.tipo === 'ENTRADA' ? 'text-success' : 'text-error'}`}
                     >
                       {t.tipo === 'SAIDA' ? '-' : ''}
-                      {formatarValor(t.valor)}
+                      {formatarMoeda(t.valor)}
                     </span>
                   </div>
                   <span className="min-w-0 truncate text-sm text-text-primary">{t.descricao}</span>
@@ -146,15 +149,16 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
                   <dt className="text-xs">Comprovante</dt>
                   <dd className="mt-0.5">
                     {t.comprovante_url ? (
-                      <a
-                        href={t.comprovante_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setComprovanteUrl(t.comprovante_url)
+                        }}
                         className="inline-flex items-center gap-1 text-text-primary hover:underline"
                       >
                         <ReceiptLongOutlined fontSize="small" />
                         Ver comprovante
-                      </a>
+                      </button>
                     ) : (
                       <span className="text-text-primary">—</span>
                     )}
@@ -185,6 +189,15 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
           }}
           onSuccess={() => {
             setDeletingTransacao(null)
+          }}
+        />
+      )}
+
+      {comprovanteUrl && (
+        <ComprovanteLinkDialog
+          url={comprovanteUrl}
+          onClose={() => {
+            setComprovanteUrl(null)
           }}
         />
       )}

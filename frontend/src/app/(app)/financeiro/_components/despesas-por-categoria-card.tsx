@@ -1,7 +1,9 @@
 import Link from 'next/link'
 
+import { formatarMoeda } from '@/utils/formatters'
+
 import type { TotalPorCategoriaItem } from '../_types'
-import { agruparDespesasParaGrafico, formatarValor } from '../_utils'
+import { agruparDespesasParaGrafico } from '../_utils'
 import { DespesasDonut } from './despesas-donut'
 
 type Props = {
@@ -51,7 +53,7 @@ export function DespesasPorCategoriaCard({ totais, mes }: Readonly<Props>) {
                   <span className="truncate">{item.label}</span>
                 </span>
                 <span className="shrink-0 font-medium tabular-nums text-text-primary">
-                  {formatarValor(item.total)}
+                  {formatarMoeda(item.total)}
                 </span>
               </li>
             ))}

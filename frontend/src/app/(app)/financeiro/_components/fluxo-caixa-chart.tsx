@@ -9,8 +9,10 @@ import { ChartsXAxis } from '@mui/x-charts/ChartsXAxis'
 import { ChartsYAxis } from '@mui/x-charts/ChartsYAxis'
 import { LinePlot } from '@mui/x-charts/LineChart'
 
+import { formatarMoeda } from '@/utils/formatters'
+
 import type { TotalMensalItem } from '../_types'
-import { COR_DESPESAS, COR_RECEITAS, COR_SALDO, formatarMesCurto, formatarValor } from '../_utils'
+import { COR_DESPESAS, COR_RECEITAS, COR_SALDO, formatarMesCurto } from '../_utils'
 import { ChartThemeProvider } from './chart-theme'
 
 type Props = {
@@ -41,7 +43,7 @@ export function FluxoCaixaChart({ totais }: Readonly<Props>) {
   const receitas = totais.map(t => t.total_receitas)
   const despesas = totais.map(t => t.total_despesas)
   const saldos = totais.map((t, i) => receitas[i] - despesas[i])
-  const valueFormatter = (valor: number | null) => (valor === null ? '' : formatarValor(valor))
+  const valueFormatter = (valor: number | null) => (valor === null ? '' : formatarMoeda(valor))
 
   return (
     <ChartThemeProvider>

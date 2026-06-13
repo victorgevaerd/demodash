@@ -9,14 +9,12 @@ import {
   datasetColunaValidoOuPadrao,
   datasetLinhaValidoOuPadrao,
   dataValidaOuHoje,
-  formatarData,
   formatarDataHora,
   formatarDiaCurto,
   formatarIntervaloSemana,
   formatarMesCurto,
   formatarMesLabel,
   formatarPontoSerie,
-  formatarValor,
   hojeISO,
   intervaloDaSemana,
   intervaloDoAno,
@@ -33,22 +31,6 @@ import {
   semanaAnterior,
   ultimosMeses,
 } from '../_utils'
-
-describe('formatarValor', () => {
-  it('formata número como moeda BRL', () => {
-    expect(formatarValor(1234.5)).toBe('R$ 1.234,50')
-  })
-
-  it('formata zero corretamente', () => {
-    expect(formatarValor(0)).toBe('R$ 0,00')
-  })
-})
-
-describe('formatarData', () => {
-  it('formata "YYYY-MM-DD" como data pt-BR', () => {
-    expect(formatarData('2026-06-10')).toBe('10/06/2026')
-  })
-})
 
 describe('formatarDataHora', () => {
   it('formata um timestamp ISO como data e hora pt-BR', () => {
