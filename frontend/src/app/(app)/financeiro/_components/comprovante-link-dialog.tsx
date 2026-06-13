@@ -39,7 +39,7 @@ export function ComprovanteLinkDialog({ url, onClose }: Readonly<Props>) {
         </button>
         <button
           onClick={() => {
-            window.open(url, '_blank', 'noopener,noreferrer')
+            if (/^https:\/\//i.test(url)) window.open(url, '_blank', 'noopener,noreferrer')
             onClose()
           }}
           className="flex-1 rounded-lg bg-action-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-action-primary/90"
