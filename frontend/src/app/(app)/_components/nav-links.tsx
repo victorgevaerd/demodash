@@ -81,7 +81,14 @@ export const NAV_LINKS_RECORD: Record<
     showSideNav: true,
     showBottomNav: true,
     utility: true,
-    requiredAnyOf: [Permissions.ROLE_LISTAR, Permissions.USUARIO_LISTAR],
+    requiredAnyOf: [
+      Permissions.ROLE_LISTAR,
+      Permissions.USUARIO_LISTAR,
+      Permissions.FINANCEIRO_LER_TUDO,
+      Permissions.FINANCEIRO_CATEGORIA_CRIAR,
+      Permissions.FINANCEIRO_CATEGORIA_EDITAR,
+      Permissions.FINANCEIRO_CATEGORIA_DELETAR,
+    ],
   },
 }
 
