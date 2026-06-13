@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { z } from 'zod'
 
 import { FormAlert } from '@/components/ui/alert'
+import { CurrencyInput } from '@/components/ui/currency-input'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapFinanceiroError } from '@/lib/api/error-mapper'
@@ -26,7 +27,8 @@ const schema = z.object({
   valor: z
     .string()
     .min(1, 'Obrigatório.')
-    .refine(v => !isNaN(parseFloat(v)) && parseFloat(v) > 0, 'O valor deve ser maior que zero.'),
+    .refine(v => !isNaN(parseFloat(v)) && parseFloat(v) > 0, 'O valor deve ser maior que zero.')
+    .refine(v => parseFloat(v) <= 1_000_000, 'O valor máximo é R$ 1.000.000,00.'),
   descricao: z.string().min(1, 'Obrigatório.').max(255, 'Máximo 255 caracteres.'),
   data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida.'),
   comprovante_url: z.url('URL inválida.').or(z.literal('')).optional(),
@@ -221,16 +223,15 @@ export function TransacaoForm({
         )}
       </div>
 
-      <FormInput
-        label="Valor (R$)"
+      <CurrencyInput
+        label="Valor"
         name="valor"
-        type="number"
-        step="0.01"
-        min="0.01"
         isRequired
-        placeholder="0,00"
         value={values.valor}
-        onChange={handleField('valor')}
+        onChange={value => {
+          setValues(prev => ({ ...prev, valor: value }))
+          setTouched(prev => ({ ...prev, valor: true }))
+        }}
         errorMessage={serverErrors.valor ?? clientErrorFor('valor')}
         aria-invalid={!!(serverErrors.valor ?? clientErrorFor('valor'))}
       />

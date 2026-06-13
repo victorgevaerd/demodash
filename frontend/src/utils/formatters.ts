@@ -31,6 +31,19 @@ export function formatarMoeda(valor: number): string {
 }
 
 /**
+ * Aplica a máscara monetária "preenche da direita" a uma string bruta de input:
+ * extrai apenas os dígitos (ignorando "R$", separadores, etc.) e os interpreta
+ * como centavos, retornando o valor decimal correspondente (ex.: "1234" -> "12.34",
+ * "R$ 1.234,56" -> "1234.56"). Zeros à esquerda sem efeito são descartados.
+ * Retorna "" se não houver nenhum dígito.
+ */
+export function aplicarMascaraMonetaria(raw: string): string {
+  const digitos = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
+  if (digitos === '') return ''
+  return (parseInt(digitos, 10) / 100).toFixed(2)
+}
+
+/**
  * Formata uma string de data ISO ou um objeto Date para o padrão "pt-BR"
  * com data e hora.
  * * @param date A string de data (ISO 8601) ou objeto Date.
