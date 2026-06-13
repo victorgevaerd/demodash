@@ -9,11 +9,19 @@ import type { Granularidade, TotalPorCategoriaItem } from './_types'
 export const CHART_CORES = ['#3FA697', '#E0B050', '#6B8FBF', '#D17BA6', '#8FB85B']
 export const COR_OUTRAS = '#9AA5B1'
 
+/** Ângulo áureo (graus) usado para espaçar matizes geradas a partir de um hash sequencial. */
+const ANGULO_AUREO = 137.508
+
 /**
  * Deriva uma cor própria e estável a partir do `categoriaId` (hash simples sobre o UUID),
  * para uso na página de gráficos: cada categoria sempre na mesma cor (em despesas e
  * receitas), sem agrupamento em "Outras categorias" — diferente do resumo do dashboard,
  * que agrupa categorias menores para caber no card.
+ *
+ * Diferente de `CHART_CORES` (paleta fixa de 5 cores, usada quando há poucas categorias),
+ * aqui o número de categorias é ilimitado: o matiz é distribuído pelo ângulo áureo a partir
+ * do hash do id, o que evita agrupamentos de matizes próximos mesmo para muitas categorias.
+ * Saturação e luminosidade são fixas, calibradas para contraste sobre o `surface` escuro.
  */
 export function corPorCategoriaId(categoriaId: string): string {
   let hash = 0
@@ -21,7 +29,8 @@ export function corPorCategoriaId(categoriaId: string): string {
     hash = (hash << 5) - hash + categoriaId.charCodeAt(i)
     hash |= 0
   }
-  return CHART_CORES[Math.abs(hash) % CHART_CORES.length]
+  const matiz = (((Math.abs(hash) * ANGULO_AUREO) % 360) + 360) % 360
+  return `hsl(${matiz.toFixed(1)}, 55%, 60%)`
 }
 
 /**
