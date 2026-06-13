@@ -4,6 +4,8 @@ import ExpandMoreOutlined from '@mui/icons-material/ExpandMoreOutlined'
 import * as Popover from '@radix-ui/react-popover'
 import { useState } from 'react'
 
+import { normalizarTexto } from '@/utils/texto'
+
 type Option = { value: string; label: string; group?: string }
 
 type Props = {
@@ -17,7 +19,7 @@ export function MultiCombobox({ options, selected, onChange, placeholder }: Read
   const [open, setOpen] = useState(false)
   const [busca, setBusca] = useState('')
 
-  const filtradas = options.filter(o => o.label.toLowerCase().includes(busca.toLowerCase()))
+  const filtradas = options.filter(o => normalizarTexto(o.label).includes(normalizarTexto(busca)))
 
   const grupos = filtradas.reduce<{ group?: string; itens: Option[] }[]>((acc, opcao) => {
     const grupoAtual = acc.at(-1)
