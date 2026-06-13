@@ -18,6 +18,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.springframework.dao.DataIntegrityViolationException
 import java.time.Instant
 import java.util.UUID
 
@@ -76,5 +77,19 @@ class DeletarCategoriaServiceTest {
         assertThrows<ConflictException> { service.execute(categoriaId) }
 
         verify(categoriaFinanceiraRepository, never()).deleteById(any())
+    }
+
+    @Test
+    @DisplayName(
+        "Deve lançar ConflictException quando o delete viola FK por uma transação " +
+            "vinculada após o pré-check (corrida)",
+    )
+    fun `deve lancar excecao quando delete viola fk apos pre-check`() {
+        whenever(categoriaFinanceiraRepository.findById(categoriaId)).thenReturn(categoriaExistente)
+        whenever(categoriaFinanceiraRepository.existsTransacoesVinculadas(categoriaId)).thenReturn(false)
+        whenever(categoriaFinanceiraRepository.deleteById(categoriaId))
+            .thenThrow(DataIntegrityViolationException("FK_TRANSACAO_CATEGORIA"))
+
+        assertThrows<ConflictException> { service.execute(categoriaId) }
     }
 }

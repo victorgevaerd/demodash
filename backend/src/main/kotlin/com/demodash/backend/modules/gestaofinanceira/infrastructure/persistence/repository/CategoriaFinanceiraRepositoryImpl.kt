@@ -42,5 +42,14 @@ class CategoriaFinanceiraRepositoryImpl(
 
     override fun existsTransacoesVinculadas(id: UUID): Boolean = transacaoJpaRepository.countByCategoriaId(id) > 0
 
-    override fun deleteById(id: UUID) = jpaRepository.deleteById(id)
+    /**
+     * `flush()` força o DELETE a executar de forma síncrona, ainda dentro da transação do caso
+     * de uso. Sem ele, o SQL só seria enviado no commit (após o método retornar) e uma eventual
+     * violação de FK (transação vinculada inserida em uma corrida com o pré-check) estouraria
+     * fora do try/catch do DeletarCategoriaService, virando 500 em vez do 409 esperado.
+     */
+    override fun deleteById(id: UUID) {
+        jpaRepository.deleteById(id)
+        jpaRepository.flush()
+    }
 }
