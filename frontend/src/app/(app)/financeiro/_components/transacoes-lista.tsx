@@ -20,6 +20,7 @@ import { formatarMoeda, formatDate } from '@/utils/formatters'
 
 import type { TransacaoItem } from '../_types'
 import { formatarDataHora } from '../_utils'
+import { ComprovanteLinkDialog } from './comprovante-link-dialog'
 import { DeleteTransacaoModal } from './delete-transacao-modal'
 
 const GRID_COLUNAS = 'md:grid-cols-[100px_90px_130px_120px_1fr]'
@@ -31,6 +32,7 @@ type Props = {
 
 export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
   const [deletingTransacao, setDeletingTransacao] = useState<TransacaoItem | null>(null)
+  const [comprovanteUrl, setComprovanteUrl] = useState<string | null>(null)
 
   const canEdit = hasAuthority(me, Permissions.FINANCEIRO_EDITAR)
   const canDelete = hasAuthority(me, Permissions.FINANCEIRO_DELETAR)
@@ -147,15 +149,16 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
                   <dt className="text-xs">Comprovante</dt>
                   <dd className="mt-0.5">
                     {t.comprovante_url ? (
-                      <a
-                        href={t.comprovante_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setComprovanteUrl(t.comprovante_url)
+                        }}
                         className="inline-flex items-center gap-1 text-text-primary hover:underline"
                       >
                         <ReceiptLongOutlined fontSize="small" />
                         Ver comprovante
-                      </a>
+                      </button>
                     ) : (
                       <span className="text-text-primary">—</span>
                     )}
@@ -186,6 +189,15 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
           }}
           onSuccess={() => {
             setDeletingTransacao(null)
+          }}
+        />
+      )}
+
+      {comprovanteUrl && (
+        <ComprovanteLinkDialog
+          url={comprovanteUrl}
+          onClose={() => {
+            setComprovanteUrl(null)
           }}
         />
       )}

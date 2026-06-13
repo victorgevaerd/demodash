@@ -31,7 +31,11 @@ const schema = z.object({
     .refine(v => parseFloat(v) <= 1_000_000, 'O valor máximo é R$ 1.000.000,00.'),
   descricao: z.string().min(1, 'Obrigatório.').max(255, 'Máximo 255 caracteres.'),
   data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida.'),
-  comprovante_url: z.url('URL inválida.').or(z.literal('')).optional(),
+  comprovante_url: z
+    .url('URL inválida.')
+    .refine(v => /^https:\/\//i.test(v), 'A URL deve começar com https://.')
+    .or(z.literal(''))
+    .optional(),
 })
 
 type Props = {
