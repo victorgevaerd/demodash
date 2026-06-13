@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { serverFetch } from '@/lib/api/server-fetch'
 
 import type {
+  CategoriaFinanceira,
   EditarTransacaoPayload,
   Granularidade,
   PageResponse,
@@ -16,6 +17,14 @@ import type {
   TotalPorCategoriaItem,
   TransacaoItem,
 } from './_types'
+
+export async function listarCategorias(tipo?: TipoTransacao) {
+  const query = tipo ? `?tipo=${tipo}` : ''
+  return serverFetch<CategoriaFinanceira[]>({
+    method: 'GET',
+    path: `/v1/financeiro/categorias${query}`,
+  })
+}
 
 export async function listarTransacoes(params: {
   tipo?: string
@@ -60,7 +69,7 @@ export async function registrarTransacao(payload: RegistrarTransacaoPayload) {
     path: '/v1/financeiro/transacoes',
     body: {
       tipo: payload.tipo,
-      categoria: payload.categoria,
+      categoria_id: payload.categoria_id,
       valor: parseFloat(payload.valor),
       descricao: payload.descricao,
       data: payload.data,
@@ -73,7 +82,7 @@ export async function registrarTransacao(payload: RegistrarTransacaoPayload) {
 
 export async function editarTransacao(id: string, payload: EditarTransacaoPayload) {
   const body: Record<string, unknown> = {}
-  if (payload.categoria !== undefined) body.categoria = payload.categoria
+  if (payload.categoria_id !== undefined) body.categoria_id = payload.categoria_id
   if (payload.valor !== undefined) body.valor = parseFloat(payload.valor)
   if (payload.descricao !== undefined) body.descricao = payload.descricao
   if (payload.data !== undefined) body.data = payload.data

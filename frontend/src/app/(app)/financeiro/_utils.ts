@@ -3,33 +3,25 @@
  * Usadas pelo dashboard e pela tabela de transações, e testadas unitariamente.
  */
 
-import type { CategoriaTransacao, Granularidade, TotalPorCategoriaItem } from './_types'
-
-export const CATEGORIA_LABELS: Record<CategoriaTransacao, string> = {
-  MENSALIDADE: 'Mensalidade',
-  DOACAO: 'Doação',
-  EVENTO: 'Evento',
-  MATERIAL: 'Material',
-  TAXA: 'Taxa',
-  OUTROS: 'Outros',
-}
+import type { Granularidade, TotalPorCategoriaItem } from './_types'
 
 /** Cores claras e distintas para o gráfico de despesas (evitar tons escuros sobre o surface). */
 export const CHART_CORES = ['#3FA697', '#E0B050', '#6B8FBF', '#D17BA6', '#8FB85B']
 export const COR_OUTRAS = '#9AA5B1'
 
 /**
- * Cor própria e estável por categoria, para uso na página de gráficos: cada categoria
- * sempre na mesma cor (em despesas e receitas), sem agrupamento em "Outras categorias"
- * — diferente do resumo do dashboard, que agrupa categorias menores para caber no card.
+ * Deriva uma cor própria e estável a partir do `categoriaId` (hash simples sobre o UUID),
+ * para uso na página de gráficos: cada categoria sempre na mesma cor (em despesas e
+ * receitas), sem agrupamento em "Outras categorias" — diferente do resumo do dashboard,
+ * que agrupa categorias menores para caber no card.
  */
-export const CATEGORIA_CORES: Record<CategoriaTransacao, string> = {
-  MENSALIDADE: '#3FA697',
-  DOACAO: '#D17BA6',
-  EVENTO: '#6B8FBF',
-  MATERIAL: '#E0B050',
-  TAXA: '#8FB85B',
-  OUTROS: '#9AA5B1',
+export function corPorCategoriaId(categoriaId: string): string {
+  let hash = 0
+  for (let i = 0; i < categoriaId.length; i++) {
+    hash = (hash << 5) - hash + categoriaId.charCodeAt(i)
+    hash |= 0
+  }
+  return CHART_CORES[Math.abs(hash) % CHART_CORES.length]
 }
 
 /**
@@ -52,16 +44,16 @@ export function agruparDespesasParaGrafico(totais: TotalPorCategoriaItem[]): Seg
 
   if (positivos.length <= 5) {
     return positivos.map((t, i) => ({
-      id: t.categoria,
-      label: CATEGORIA_LABELS[t.categoria],
+      id: t.categoria_id,
+      label: t.categoria_nome,
       total: t.total,
       cor: CHART_CORES[i],
     }))
   }
 
   const principais = positivos.slice(0, 4).map((t, i) => ({
-    id: t.categoria,
-    label: CATEGORIA_LABELS[t.categoria],
+    id: t.categoria_id,
+    label: t.categoria_nome,
     total: t.total,
     cor: CHART_CORES[i],
   }))

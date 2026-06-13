@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
 
 import type { TransacaoItem } from '../_types'
-import { CATEGORIA_LABELS, formatarData, formatarValor } from '../_utils'
+import { formatarData, formatarValor } from '../_utils'
 
 type Props = {
   transacoes: TransacaoItem[]
@@ -34,7 +34,7 @@ export function UltimasTransacoesCard({ transacoes }: Readonly<Props>) {
               <div className="min-w-0">
                 <p className="truncate text-text-primary">{t.descricao}</p>
                 <p className="text-text-secondary">
-                  {formatarData(t.data)} · {CATEGORIA_LABELS[t.categoria]}
+                  {formatarData(t.data)} · {t.categoria_nome}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">

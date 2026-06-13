@@ -3,23 +3,11 @@
 import FilterListOutlined from '@mui/icons-material/FilterListOutlined'
 import * as Popover from '@radix-ui/react-popover'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { MultiCombobox } from '@/components/ui/multi-combobox'
 
-import type { CategoriaTransacao } from '../_types'
-import { CATEGORIA_LABELS } from '../_utils'
-
-const CATEGORIAS: CategoriaTransacao[] = [
-  'MENSALIDADE',
-  'DOACAO',
-  'EVENTO',
-  'MATERIAL',
-  'TAXA',
-  'OUTROS',
-]
-
-const CATEGORIA_OPCOES = CATEGORIAS.map(c => ({ value: c, label: CATEGORIA_LABELS[c] }))
+import { listarCategorias } from '../_actions'
 
 type Props = {
   tipo?: string
@@ -40,6 +28,15 @@ export function FiltrosTransacoes({
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState({ tipo, categoria, dataInicio, dataFim })
+  const [categoriaOpcoes, setCategoriaOpcoes] = useState<{ value: string; label: string }[]>([])
+
+  useEffect(() => {
+    void listarCategorias().then(result => {
+      if (result.success) {
+        setCategoriaOpcoes(result.data.map(c => ({ value: c.id, label: c.nome })))
+      }
+    })
+  }, [])
 
   const filtrosAtivos = [tipo, categoria.length > 0, dataInicio, dataFim].filter(Boolean).length
 
@@ -118,7 +115,7 @@ export function FiltrosTransacoes({
               <span className="block text-sm font-medium text-text-secondary">Categoria</span>
               <div className="mt-1">
                 <MultiCombobox
-                  options={CATEGORIA_OPCOES}
+                  options={categoriaOpcoes}
                   selected={values.categoria}
                   onChange={c => {
                     setValues(v => ({ ...v, categoria: c }))
