@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { z } from 'zod'
 
 import { FormAlert } from '@/components/ui/alert'
@@ -56,15 +56,21 @@ export function TransacaoForm({
     comprovante_url: transacao?.comprovante_url ?? '',
   })
   const [categorias, setCategorias] = useState<CategoriaFinanceira[]>([])
+  const [categoriasError, setCategoriasError] = useState(false)
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({})
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
-  useEffect(() => {
+  const carregarCategorias = useCallback(() => {
     let ativo = true
     void listarCategorias(values.tipo).then(result => {
-      if (!ativo || !result.success) return
+      if (!ativo) return
+      if (!result.success) {
+        setCategoriasError(true)
+        return
+      }
+      setCategoriasError(false)
       setCategorias(result.data)
       setValues(prev => {
         if (prev.categoria && result.data.some(c => c.id === prev.categoria)) return prev
@@ -75,6 +81,8 @@ export function TransacaoForm({
       ativo = false
     }
   }, [values.tipo])
+
+  useEffect(() => carregarCategorias(), [carregarCategorias])
 
   const validation = schema.safeParse(values)
   const clientError = !validation.success ? validation.error : null
@@ -199,6 +207,18 @@ export function TransacaoForm({
             </option>
           ))}
         </select>
+        {categoriasError && (
+          <p className="mt-1 text-xs text-error">
+            Não foi possível carregar as categorias.{' '}
+            <button
+              type="button"
+              onClick={carregarCategorias}
+              className="underline"
+            >
+              Tentar novamente
+            </button>
+          </p>
+        )}
       </div>
 
       <FormInput

@@ -3,7 +3,7 @@
 import FilterListOutlined from '@mui/icons-material/FilterListOutlined'
 import * as Popover from '@radix-ui/react-popover'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { MultiCombobox } from '@/components/ui/multi-combobox'
 
@@ -31,16 +31,21 @@ export function FiltrosTransacoes({
   const [categoriaOpcoes, setCategoriaOpcoes] = useState<
     { value: string; label: string; group: string }[]
   >([])
+  const [categoriasError, setCategoriasError] = useState(false)
 
-  useEffect(() => {
+  const carregarCategorias = useCallback(() => {
     void listarCategorias().then(result => {
-      if (!result.success) return
+      if (!result.success) {
+        setCategoriasError(true)
+        return
+      }
 
       const ordenadas = [...result.data].sort((a, b) => {
         if (a.tipo !== b.tipo) return a.tipo === 'ENTRADA' ? -1 : 1
         return a.nome.localeCompare(b.nome, 'pt-BR')
       })
 
+      setCategoriasError(false)
       setCategoriaOpcoes(
         ordenadas.map(c => ({
           value: c.id,
@@ -50,6 +55,10 @@ export function FiltrosTransacoes({
       )
     })
   }, [])
+
+  useEffect(() => {
+    carregarCategorias()
+  }, [carregarCategorias])
 
   const filtrosAtivos = [tipo, categoria.length > 0, dataInicio, dataFim].filter(Boolean).length
 
@@ -136,6 +145,18 @@ export function FiltrosTransacoes({
                   placeholder="Todas"
                 />
               </div>
+              {categoriasError && (
+                <p className="mt-1 text-xs text-error">
+                  Não foi possível carregar as categorias.{' '}
+                  <button
+                    type="button"
+                    onClick={carregarCategorias}
+                    className="underline"
+                  >
+                    Tentar novamente
+                  </button>
+                </p>
+              )}
             </div>
 
             <div>
