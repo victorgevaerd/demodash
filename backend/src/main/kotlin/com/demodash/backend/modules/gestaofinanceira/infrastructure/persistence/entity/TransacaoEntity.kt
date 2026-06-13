@@ -1,12 +1,14 @@
 package com.demodash.backend.modules.gestaofinanceira.infrastructure.persistence.entity
 
-import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
+import jakarta.persistence.FetchType
 import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import java.math.BigDecimal
 import java.time.Instant
@@ -15,16 +17,16 @@ import java.util.UUID
 
 @Entity
 @Table(name = "TB_TRANSACOES_FINANCEIRAS")
-data class TransacaoEntity(
+class TransacaoEntity(
     @Id
     @Column(name = "ID", unique = true, nullable = false)
     val id: UUID,
     @Enumerated(EnumType.STRING)
     @Column(name = "TIPO", nullable = false, length = 20)
     val tipo: TipoTransacao,
-    @Enumerated(EnumType.STRING)
-    @Column(name = "CATEGORIA", nullable = false, length = 30)
-    val categoria: CategoriaTransacao,
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "CATEGORIA_ID", nullable = false)
+    val categoria: CategoriaFinanceiraEntity,
     @Column(name = "VALOR", nullable = false, precision = 12, scale = 2)
     val valor: BigDecimal,
     @Column(name = "DESCRICAO", nullable = false, length = 255)

@@ -3,8 +3,8 @@ package com.demodash.backend.modules.gestaofinanceira.infrastructure.web
 import com.demodash.backend.common.exception.dto.ApiErrorResponse
 import com.demodash.backend.common.security.permissao.Permissao
 import com.demodash.backend.config.BaseIntegrationTest
-import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
+import com.demodash.backend.modules.gestaofinanceira.factory.CategoriaFinanceiraFactory
 import com.demodash.backend.modules.gestaofinanceira.factory.TransacaoFactory
 import com.demodash.backend.modules.gestaofinanceira.infrastructure.web.dto.EditarTransacaoRequest
 import com.demodash.backend.modules.gestaofinanceira.infrastructure.web.dto.RegistrarTransacaoRequest
@@ -29,9 +29,15 @@ class TransacaoControllerIT : BaseIntegrationTest() {
     @Autowired
     private lateinit var transacaoFactory: TransacaoFactory
 
+    @Autowired
+    private lateinit var categoriaFinanceiraFactory: CategoriaFinanceiraFactory
+
     companion object {
         private const val BASE_URL = "/v1/financeiro/transacoes"
     }
+
+    private lateinit var categoriaEntradaId: UUID
+    private lateinit var categoriaSaidaId: UUID
 
     private lateinit var entradaHeaders: HttpHeaders
     private lateinit var saidaHeaders: HttpHeaders
@@ -92,14 +98,18 @@ class TransacaoControllerIT : BaseIntegrationTest() {
             it.superuser.set(true)
         }
         superuserHeaders = loginAs("super@test.com", "superSenha123")
+
+        categoriaEntradaId = categoriaFinanceiraFactory.create { it.tipo.set(TipoTransacao.ENTRADA) }.id
+        categoriaSaidaId = categoriaFinanceiraFactory.create { it.tipo.set(TipoTransacao.SAIDA) }.id
     }
 
     private fun registrarRequest(
         tipo: TipoTransacao = TipoTransacao.ENTRADA,
         valor: BigDecimal = BigDecimal("150.00"),
+        categoriaId: UUID = if (tipo == TipoTransacao.ENTRADA) categoriaEntradaId else categoriaSaidaId,
     ) = RegistrarTransacaoRequest(
         tipo = tipo,
-        categoria = CategoriaTransacao.MENSALIDADE,
+        categoriaId = categoriaId,
         valor = valor,
         descricao = "Mensalidade do mês",
         data = LocalDate.of(2025, 6, 1),
@@ -261,22 +271,26 @@ class TransacaoControllerIT : BaseIntegrationTest() {
         @Test
         @DisplayName("Deve listar transações com 200 ao filtrar por múltiplas categorias")
         fun `deve listar transacoes filtrando por multiplas categorias`() {
+            val categoriaA = categoriaFinanceiraFactory.create { it.tipo.set(TipoTransacao.ENTRADA) }
+            val categoriaB = categoriaFinanceiraFactory.create { it.tipo.set(TipoTransacao.ENTRADA) }
+            val categoriaC = categoriaFinanceiraFactory.create { it.tipo.set(TipoTransacao.ENTRADA) }
+
             transacaoFactory.create {
                 it.registradoPorId.set(leitorId)
-                it.categoria.set(CategoriaTransacao.MENSALIDADE)
+                it.categoria.set(categoriaA)
             }
             transacaoFactory.create {
                 it.registradoPorId.set(leitorId)
-                it.categoria.set(CategoriaTransacao.DOACAO)
+                it.categoria.set(categoriaB)
             }
             transacaoFactory.create {
                 it.registradoPorId.set(leitorId)
-                it.categoria.set(CategoriaTransacao.OUTROS)
+                it.categoria.set(categoriaC)
             }
 
             val response =
                 restTemplate.exchange(
-                    "$BASE_URL?categoria=MENSALIDADE&categoria=DOACAO",
+                    "$BASE_URL?categoria=${categoriaA.id}&categoria=${categoriaB.id}",
                     HttpMethod.GET,
                     HttpEntity<Void>(leitorHeaders),
                     object : ParameterizedTypeReference<Map<String, Any>>() {},

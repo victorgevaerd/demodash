@@ -1,6 +1,5 @@
 package com.demodash.backend.modules.gestaofinanceira.infrastructure.persistence.repository
 
-import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.model.PontoMensalBruto
 import com.demodash.backend.modules.gestaofinanceira.domain.model.PontoSerie
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
@@ -17,21 +16,33 @@ import java.util.UUID
 
 interface TransacaoJpaRepository : JpaRepository<TransacaoEntity, UUID> {
     @Query(
-        """
-        SELECT t FROM TransacaoEntity t WHERE
+        value = """
+        SELECT t FROM TransacaoEntity t JOIN FETCH t.categoria WHERE
         (:tipo IS NULL OR t.tipo = :tipo) AND
-        (:categorias IS NULL OR t.categoria IN :categorias) AND
+        (:categorias IS NULL OR t.categoria.id IN :categorias) AND
+        (CAST(:dataInicio AS LocalDate) IS NULL OR t.data >= :dataInicio) AND
+        (CAST(:dataFim AS LocalDate) IS NULL OR t.data <= :dataFim)
+        """,
+        countQuery = """
+        SELECT COUNT(t) FROM TransacaoEntity t WHERE
+        (:tipo IS NULL OR t.tipo = :tipo) AND
+        (:categorias IS NULL OR t.categoria.id IN :categorias) AND
         (CAST(:dataInicio AS LocalDate) IS NULL OR t.data >= :dataInicio) AND
         (CAST(:dataFim AS LocalDate) IS NULL OR t.data <= :dataFim)
         """,
     )
     fun findAllWithFilters(
         @Param("tipo") tipo: TipoTransacao?,
-        @Param("categorias") categorias: List<CategoriaTransacao>?,
+        @Param("categorias") categorias: List<UUID>?,
         @Param("dataInicio") dataInicio: LocalDate?,
         @Param("dataFim") dataFim: LocalDate?,
         pageable: Pageable,
     ): Page<TransacaoEntity>
+
+    @Query("SELECT t FROM TransacaoEntity t JOIN FETCH t.categoria WHERE t.id = :id")
+    fun findByIdWithCategoria(
+        @Param("id") id: UUID,
+    ): TransacaoEntity?
 
     @Query(
         """
@@ -50,13 +61,13 @@ interface TransacaoJpaRepository : JpaRepository<TransacaoEntity, UUID> {
     @Query(
         """
         SELECT new com.demodash.backend.modules.gestaofinanceira.domain.model.TotalPorCategoria(
-            t.categoria, SUM(t.valor)
+            c.id, c.nome, SUM(t.valor)
         )
-        FROM TransacaoEntity t WHERE
+        FROM TransacaoEntity t JOIN t.categoria c WHERE
         t.tipo = :tipo AND
         (CAST(:inicio AS LocalDate) IS NULL OR t.data >= :inicio) AND
         (CAST(:fim AS LocalDate) IS NULL OR t.data <= :fim)
-        GROUP BY t.categoria
+        GROUP BY c.id, c.nome
         """,
     )
     fun somarPorCategoria(
@@ -100,4 +111,6 @@ interface TransacaoJpaRepository : JpaRepository<TransacaoEntity, UUID> {
         @Param("inicio") inicio: LocalDate,
         @Param("fim") fim: LocalDate,
     ): List<PontoMensalBruto>
+
+    fun countByCategoriaId(categoriaId: UUID): Long
 }

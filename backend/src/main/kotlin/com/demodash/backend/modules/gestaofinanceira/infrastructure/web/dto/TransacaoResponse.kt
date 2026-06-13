@@ -1,6 +1,5 @@
 package com.demodash.backend.modules.gestaofinanceira.infrastructure.web.dto
 
-import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
 import java.math.BigDecimal
 import java.time.Instant
@@ -10,7 +9,8 @@ import java.util.UUID
 data class TransacaoResponse(
     val id: UUID,
     val tipo: TipoTransacao,
-    val categoria: CategoriaTransacao,
+    val categoriaId: UUID,
+    val categoriaNome: String,
     val valor: BigDecimal,
     val descricao: String,
     val data: LocalDate,

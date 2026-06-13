@@ -3,3 +3,9 @@ databaseChangeLog:
       file: db/changelog/v0.1.0/gestaofinanceira/create-tb_transacoes_financeiras.yaml
   - include:
       file: db/changelog/v0.1.0/gestaofinanceira/remove-gestao_id-tb_transacoes_financeiras.yaml
+  - include:
+      file: db/changelog/v0.1.0/gestaofinanceira/create-tb_categorias_financeiras.yaml
+  - include:
+      file: db/changelog/v0.1.0/gestaofinanceira/seed-categorias_financeiras.yaml
+  - include:
+      file: db/changelog/v0.1.0/gestaofinanceira/add-categoria_id-tb_transacoes_financeiras.yaml

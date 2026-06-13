@@ -1,6 +1,5 @@
 package com.demodash.backend.modules.gestaofinanceira.domain.port
 
-import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.model.PontoMensalBruto
 import com.demodash.backend.modules.gestaofinanceira.domain.model.PontoSerie
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
@@ -14,7 +13,7 @@ import java.util.UUID
 
 data class TransacaoFiltros(
     val tipo: TipoTransacao? = null,
-    val categorias: List<CategoriaTransacao>? = null,
+    val categorias: List<UUID>? = null,
     val dataInicio: LocalDate? = null,
     val dataFim: LocalDate? = null,
 )

@@ -5,7 +5,6 @@ import com.demodash.backend.modules.gestaofinanceira.application.port.EditarTran
 import com.demodash.backend.modules.gestaofinanceira.application.port.ExcluirTransacaoUseCase
 import com.demodash.backend.modules.gestaofinanceira.application.port.ListarTransacoesUseCase
 import com.demodash.backend.modules.gestaofinanceira.application.port.RegistrarTransacaoUseCase
-import com.demodash.backend.modules.gestaofinanceira.domain.model.CategoriaTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.model.TipoTransacao
 import com.demodash.backend.modules.gestaofinanceira.domain.port.TransacaoFiltros
 import com.demodash.backend.modules.gestaofinanceira.infrastructure.web.dto.EditarTransacaoRequest
@@ -55,7 +54,7 @@ class TransacaoController(
         val command =
             RegistrarTransacaoUseCase.RegistrarTransacaoCommand(
                 tipo = request.tipo,
-                categoria = request.categoria,
+                categoriaId = request.categoriaId,
                 valor = request.valor,
                 descricao = request.descricao,
                 data = request.data,
@@ -72,7 +71,7 @@ class TransacaoController(
     @PreAuthorize("hasAuthority('FINANCEIRO:LER_TUDO')")
     fun listar(
         @RequestParam(required = false) tipo: TipoTransacao?,
-        @RequestParam(required = false) categoria: List<CategoriaTransacao>?,
+        @RequestParam(required = false) categoria: List<UUID>?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) dataInicio: LocalDate?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) dataFim: LocalDate?,
         @PageableDefault(size = 20, sort = ["data", "createdAt"], direction = Sort.Direction.DESC) pageable: Pageable,
@@ -106,7 +105,7 @@ class TransacaoController(
         val command =
             EditarTransacaoUseCase.EditarTransacaoCommand(
                 id = id,
-                categoria = request.categoria,
+                categoriaId = request.categoriaId,
                 valor = request.valor,
                 descricao = request.descricao,
                 data = request.data,
