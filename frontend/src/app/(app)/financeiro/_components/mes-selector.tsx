@@ -9,14 +9,15 @@ import { formatarMesLabel, mesAnterior, proximoMes } from '../_utils'
 
 type Props = {
   mes: string
+  basePath?: string
 }
 
-export function MesSelector({ mes }: Readonly<Props>) {
+export function MesSelector({ mes, basePath = '/financeiro' }: Readonly<Props>) {
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
 
   const irPara = (novoMes: string) => {
-    router.push(`/financeiro?mes=${novoMes}`)
+    router.push(`${basePath}?mes=${novoMes}`)
   }
 
   return (
