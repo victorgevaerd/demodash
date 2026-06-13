@@ -1,7 +1,9 @@
 import Link from 'next/link'
 
+import { formatarMoeda } from '@/utils/formatters'
+
 import type { TipoTransacao, TotalPorCategoriaItem } from '../_types'
-import { formatarValor, intervaloDoMes } from '../_utils'
+import { intervaloDoMes } from '../_utils'
 
 const CORES = {
   success: { texto: 'text-success', barra: 'bg-success' },
@@ -26,7 +28,7 @@ export function BalancoCategoriaCard({ titulo, tipo, totais, mes, cor }: Readonl
     <div className="rounded-xl border border-white/10 bg-surface p-4 md:p-6">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold text-text-primary">{titulo}</h2>
-        <span className={`text-sm font-medium tabular-nums ${texto}`}>{formatarValor(total)}</span>
+        <span className={`text-sm font-medium tabular-nums ${texto}`}>{formatarMoeda(total)}</span>
       </div>
 
       {ordenados.length === 0 ? (
@@ -44,7 +46,7 @@ export function BalancoCategoriaCard({ titulo, tipo, totais, mes, cor }: Readonl
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-text-primary">{item.categoria_nome}</span>
                     <span className="font-medium tabular-nums text-text-primary">
-                      {formatarValor(item.total)}
+                      {formatarMoeda(item.total)}
                     </span>
                   </div>
                   <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-background">

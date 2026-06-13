@@ -2,8 +2,10 @@
 
 import { BarChart } from '@mui/x-charts/BarChart'
 
+import { formatarMoeda } from '@/utils/formatters'
+
 import type { TotalMensalItem } from '../_types'
-import { COR_DESPESAS, COR_RECEITAS, formatarMesCurto, formatarValor } from '../_utils'
+import { COR_DESPESAS, COR_RECEITAS, formatarMesCurto } from '../_utils'
 import { ChartThemeProvider } from './chart-theme'
 
 type Props = {
@@ -23,7 +25,7 @@ export function BalancoMensalChart({ totais }: Readonly<Props>) {
   const meses = totais.map(t => formatarMesCurto(t.mes))
   const receitas = totais.map(t => t.total_receitas)
   const despesas = totais.map(t => t.total_despesas)
-  const valueFormatter = (valor: number | null) => (valor === null ? '' : formatarValor(valor))
+  const valueFormatter = (valor: number | null) => (valor === null ? '' : formatarMoeda(valor))
 
   return (
     <ChartThemeProvider>

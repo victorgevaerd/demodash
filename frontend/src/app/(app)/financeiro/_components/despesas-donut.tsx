@@ -2,8 +2,9 @@
 
 import { PieChart } from '@mui/x-charts/PieChart'
 
+import { formatarMoeda } from '@/utils/formatters'
+
 import type { SegmentoDespesa } from '../_utils'
-import { formatarValor } from '../_utils'
 
 type Props = {
   segmentos: SegmentoDespesa[]
@@ -25,7 +26,7 @@ export function DespesasDonut({ segmentos, size = 140 }: Readonly<Props>) {
           innerRadius,
           outerRadius,
           paddingAngle: 2,
-          valueFormatter: item => formatarValor(item.value),
+          valueFormatter: item => formatarMoeda(item.value),
         },
       ]}
       sx={{ '& .MuiPieChart-arc': { stroke: 'none' } }}

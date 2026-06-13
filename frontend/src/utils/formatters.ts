@@ -25,6 +25,11 @@ export function formatDate(iso: string | null | undefined): string {
   return `${day}/${month}/${year}`
 }
 
+/** Formata um valor numérico como moeda BRL (ex.: "R$ 1.234,56") */
+export function formatarMoeda(valor: number): string {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
+}
+
 /**
  * Formata uma string de data ISO ou um objeto Date para o padrão "pt-BR"
  * com data e hora.

@@ -2,7 +2,7 @@
 
 import { BarChart } from '@mui/x-charts/BarChart'
 
-import { formatarValor } from '../_utils'
+import { formatarMoeda } from '@/utils/formatters'
 
 type Props = {
   receitas: number
@@ -32,7 +32,7 @@ export function BalancoBarras({ receitas, despesas, size = 140 }: Readonly<Props
         },
       ]}
       yAxis={[{ min: 0, position: 'none' }]}
-      series={[{ data: [receitas, despesas], valueFormatter: value => formatarValor(value ?? 0) }]}
+      series={[{ data: [receitas, despesas], valueFormatter: value => formatarMoeda(value ?? 0) }]}
     />
   )
 }

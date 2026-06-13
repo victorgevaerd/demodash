@@ -1,7 +1,9 @@
 import Link from 'next/link'
 
+import { formatarMoeda } from '@/utils/formatters'
+
 import type { ResumoFinanceiroItem } from '../_types'
-import { formatarValor, intervaloDoMes } from '../_utils'
+import { intervaloDoMes } from '../_utils'
 import { MesSelector } from './mes-selector'
 
 type Props = {
@@ -39,7 +41,7 @@ export function ResumoCard({ resumo, mes, basePath, variant = 'acumulado' }: Rea
         <p
           className={`mt-1 text-3xl font-bold tabular-nums ${valorPrincipal !== null && valorPrincipal < 0 ? 'text-error' : 'text-text-primary'}`}
         >
-          {valorPrincipal !== null ? formatarValor(valorPrincipal) : '—'}
+          {valorPrincipal !== null ? formatarMoeda(valorPrincipal) : '—'}
         </p>
       </Link>
 
@@ -50,7 +52,7 @@ export function ResumoCard({ resumo, mes, basePath, variant = 'acumulado' }: Rea
         >
           <p className="text-sm text-text-secondary">Receitas no mês</p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-success">
-            {resumo ? formatarValor(resumo.total_receitas) : '—'}
+            {resumo ? formatarMoeda(resumo.total_receitas) : '—'}
           </p>
         </Link>
         <Link
@@ -59,7 +61,7 @@ export function ResumoCard({ resumo, mes, basePath, variant = 'acumulado' }: Rea
         >
           <p className="text-sm text-text-secondary">Despesas no mês</p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-error">
-            {resumo ? formatarValor(resumo.total_despesas) : '—'}
+            {resumo ? formatarMoeda(resumo.total_despesas) : '—'}
           </p>
         </Link>
       </div>

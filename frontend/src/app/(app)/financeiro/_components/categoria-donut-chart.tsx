@@ -2,8 +2,10 @@
 
 import { PieChart } from '@mui/x-charts/PieChart'
 
+import { formatarMoeda } from '@/utils/formatters'
+
 import type { TipoTransacao, TotalPorCategoriaItem } from '../_types'
-import { corPorCategoriaId, formatarValor } from '../_utils'
+import { corPorCategoriaId } from '../_utils'
 
 type Props = {
   totais: TotalPorCategoriaItem[]
@@ -45,7 +47,7 @@ export function CategoriaDonutChart({ totais, tipo }: Readonly<Props>) {
             outerRadius: 110,
             paddingAngle: 2,
             cornerRadius: 4,
-            valueFormatter: item => formatarValor(item.value),
+            valueFormatter: item => formatarMoeda(item.value),
           },
         ]}
         height={260}
@@ -71,7 +73,7 @@ export function CategoriaDonutChart({ totais, tipo }: Readonly<Props>) {
                 tipo === 'ENTRADA' ? 'text-success' : 'text-error'
               }`}
             >
-              {formatarValor(item.value)}
+              {formatarMoeda(item.value)}
             </span>
           </li>
         ))}

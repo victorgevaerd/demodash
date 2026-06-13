@@ -1,7 +1,8 @@
 import Link from 'next/link'
 
+import { formatarMoeda } from '@/utils/formatters'
+
 import type { ResumoFinanceiroItem } from '../_types'
-import { formatarValor } from '../_utils'
 import { BalancoBarras } from './balanco-barras'
 
 type Props = {
@@ -41,18 +42,18 @@ export function BalancoMensalCard({ resumo, mes }: Readonly<Props>) {
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex items-center justify-between text-sm">
             <span className="truncate text-text-secondary">Receitas</span>
-            <span className="font-medium tabular-nums text-success">{formatarValor(receitas)}</span>
+            <span className="font-medium tabular-nums text-success">{formatarMoeda(receitas)}</span>
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="truncate text-text-secondary">Despesas</span>
-            <span className="font-medium tabular-nums text-error">{formatarValor(despesas)}</span>
+            <span className="font-medium tabular-nums text-error">{formatarMoeda(despesas)}</span>
           </div>
           <div className="flex items-center justify-between border-t border-white/10 pt-3 text-sm">
             <span className="truncate text-text-secondary">Saldo</span>
             <span
               className={`whitespace-nowrap font-medium tabular-nums ${resultado < 0 ? 'text-error' : 'text-success'}`}
             >
-              {formatarValor(resultado)}
+              {formatarMoeda(resultado)}
             </span>
           </div>
         </div>

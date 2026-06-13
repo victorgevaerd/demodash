@@ -73,17 +73,13 @@ export function agruparDespesasParaGrafico(totais: TotalPorCategoriaItem[]): Seg
   ]
 }
 
-/** Formata um valor numérico como moeda BRL (ex.: "R$ 1.234,56") */
-export function formatarValor(valor: number): string {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
-}
-
-/** Formata "YYYY-MM-DD" como data pt-BR (ex.: "10/06/2026") */
-export function formatarData(data: string): string {
-  return new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR')
-}
-
-/** Formata um timestamp ISO como data e hora pt-BR (ex.: "10/06/2026, 14:32") */
+/**
+ * Formata um timestamp ISO como data e hora pt-BR (ex.: "10/06/2026, 14:32").
+ *
+ * Não é duplicação de `formatDateTime` (`@/utils/formatters`): aquele produz um formato
+ * verboso ("29 de outubro de 2025 às 14:30:15"), enquanto este é o formato compacto usado
+ * nos metadados de "Criado em" / "Última edição em" da listagem de transações.
+ */
 export function formatarDataHora(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 }

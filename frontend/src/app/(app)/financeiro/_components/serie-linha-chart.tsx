@@ -2,8 +2,10 @@
 
 import { LineChart } from '@mui/x-charts/LineChart'
 
+import { formatarMoeda } from '@/utils/formatters'
+
 import type { Granularidade, PontoSerieItem } from '../_types'
-import { COR_RECEITAS, formatarPontoSerie, formatarValor } from '../_utils'
+import { COR_RECEITAS, formatarPontoSerie } from '../_utils'
 import { ChartThemeProvider } from './chart-theme'
 
 type Props = {
@@ -23,7 +25,7 @@ export function SerieLinhaChart({ pontos, granularidade }: Readonly<Props>) {
 
   const rotulos = pontos.map(p => formatarPontoSerie(p.periodo, granularidade))
   const valores = pontos.map(p => p.total)
-  const valueFormatter = (valor: number | null) => (valor === null ? '' : formatarValor(valor))
+  const valueFormatter = (valor: number | null) => (valor === null ? '' : formatarMoeda(valor))
 
   return (
     <ChartThemeProvider>

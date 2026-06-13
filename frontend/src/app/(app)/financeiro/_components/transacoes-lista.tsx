@@ -16,9 +16,10 @@ import { Badge } from '@/components/ui/badge'
 import { Permissions } from '@/lib/auth/permissions.generated'
 import type { MeData } from '@/utils/auth'
 import { hasAuthority } from '@/utils/auth'
+import { formatarMoeda, formatDate } from '@/utils/formatters'
 
 import type { TransacaoItem } from '../_types'
-import { formatarData, formatarDataHora, formatarValor } from '../_utils'
+import { formatarDataHora } from '../_utils'
 import { DeleteTransacaoModal } from './delete-transacao-modal'
 
 const GRID_COLUNAS = 'md:grid-cols-[100px_90px_130px_120px_1fr]'
@@ -68,7 +69,7 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
                 >
                   <div className="flex items-center justify-between gap-2 md:contents">
                     <span className="text-xs text-text-secondary md:text-sm">
-                      {formatarData(t.data)}
+                      {formatDate(t.data)}
                     </span>
                     <Badge
                       label={t.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'}
@@ -83,7 +84,7 @@ export function TransacoesLista({ transacoes, me }: Readonly<Props>) {
                       className={`font-medium tabular-nums ${t.tipo === 'ENTRADA' ? 'text-success' : 'text-error'}`}
                     >
                       {t.tipo === 'SAIDA' ? '-' : ''}
-                      {formatarValor(t.valor)}
+                      {formatarMoeda(t.valor)}
                     </span>
                   </div>
                   <span className="min-w-0 truncate text-sm text-text-primary">{t.descricao}</span>
