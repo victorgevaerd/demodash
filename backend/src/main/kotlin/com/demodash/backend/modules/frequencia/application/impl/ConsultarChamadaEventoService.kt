@@ -18,7 +18,6 @@ class ConsultarChamadaEventoService(
     private val membroRepository: MembroRepository,
 ) : ConsultarChamadaEventoUseCase {
     override fun execute(eventoId: UUID): List<ItemChamadaEvento> {
-        // Valida que o evento existe e obtém os participantes cadastrados.
         val evento =
             eventoRepository.buscarPorId(eventoId)
                 ?: throw ResourceNotFoundException("Evento", eventoId)

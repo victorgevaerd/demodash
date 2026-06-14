@@ -3,17 +3,20 @@
 import ArrowBackOutlined from '@mui/icons-material/ArrowBackOutlined'
 import Autocomplete from '@mui/material/Autocomplete'
 import Chip from '@mui/material/Chip'
-import { createTheme, ThemeProvider } from '@mui/material/styles'
 import TextField from '@mui/material/TextField'
-import { DatePicker, DateTimePicker, LocalizationProvider } from '@mui/x-date-pickers'
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
-import { ptBR } from 'date-fns/locale'
+import { DatePicker, DateTimePicker } from '@mui/x-date-pickers'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import type { z } from 'zod'
 
 import { FormAlert } from '@/components/ui/alert'
+import {
+  outlinedInputSx,
+  PickerProvider,
+  pickerTextFieldSx,
+  pickerTextFieldSxError,
+} from '@/components/ui/date-picker'
 import { FormInput } from '@/components/ui/form-input'
 import { FormTextarea } from '@/components/ui/form-textarea'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -71,64 +74,9 @@ type Props =
       creatorMembroId: string | null
     }
 
-/**
- * Tema escuro local do MUI — aplicado nos campos de data/hora e no seletor de participantes.
- * Deixa os popups coerentes com o app escuro e a paleta da marca.
- */
-const calendarioTheme = createTheme({
-  palette: {
-    mode: 'dark',
-    primary: { main: '#3FA697' },
-    background: { paper: '#2E3D4D', default: '#263240' },
-    text: { primary: '#F2F2F2', secondary: '#B0B8C0' },
-  },
-})
-
-/** Estilos dos pickers para igualar ao FormInput. */
-const pickerTextFieldSx = {
-  width: '100%',
-  '& .MuiOutlinedInput-root': {
-    backgroundColor: 'rgba(38,50,64,0.7)',
-    borderRadius: '0.375rem',
-    fontSize: '0.875rem',
-    color: '#F2F2F2',
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    border: 'none',
-  },
-  '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': {
-    border: 'none',
-  },
-  '& .MuiOutlinedInput-root.Mui-focused': {
-    boxShadow: 'inset 0 0 0 2px #3FA697',
-  },
-  '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    border: 'none',
-  },
-  '& .MuiInputBase-input': {
-    padding: '0.625rem 0.75rem',
-    color: '#F2F2F2',
-  },
-  '& .MuiIconButton-root': {
-    color: '#B0B8C0',
-  },
-}
-
-/** Variante com anel vermelho de erro. */
-const pickerTextFieldSxError = {
-  ...pickerTextFieldSx,
-  '& .MuiOutlinedInput-root': {
-    ...(pickerTextFieldSx['& .MuiOutlinedInput-root'] as object),
-    boxShadow: 'inset 0 0 0 2px #BF3F3F',
-  },
-  '& .MuiOutlinedInput-root.Mui-focused': {
-    boxShadow: 'inset 0 0 0 2px #BF3F3F',
-  },
-}
-
 /** Estilos do Autocomplete de participantes — seguem o mesmo padrão dos pickers. */
 const autocompleteTextFieldSx = {
-  ...pickerTextFieldSx,
+  ...outlinedInputSx,
   '& .MuiInputBase-input': {
     padding: '0.375rem 0.5rem',
     color: '#F2F2F2',
@@ -322,132 +270,126 @@ export function EventoForm({
       </label>
 
       {/* Campos de data/hora + seletor de participantes — tema escuro MUI isolado a este bloco */}
-      <ThemeProvider theme={calendarioTheme}>
-        <LocalizationProvider
-          dateAdapter={AdapterDateFns}
-          adapterLocale={ptBR}
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <label className="block text-sm font-medium text-text-secondary">
-                {diaInteiro ? 'Data' : 'Data e hora de início'}{' '}
-                <span className="text-error">*</span>
-              </label>
-              {diaInteiro ? (
-                <DatePicker
-                  value={dataInicio}
-                  onChange={val => {
-                    setDataInicio(val)
-                    setTouched(prev => ({ ...prev, dataInicio: true }))
-                  }}
-                  format="dd/MM/yyyy"
-                  slotProps={{
-                    textField: { sx: erroInicio ? pickerTextFieldSxError : pickerTextFieldSx },
-                  }}
-                />
-              ) : (
-                <DateTimePicker
-                  value={dataInicio}
-                  onChange={val => {
-                    setDataInicio(val)
-                    setTouched(prev => ({ ...prev, dataInicio: true }))
-                  }}
-                  ampm={false}
-                  format="dd/MM/yyyy HH:mm"
-                  slotProps={{
-                    textField: { sx: erroInicio ? pickerTextFieldSxError : pickerTextFieldSx },
-                  }}
-                />
-              )}
-              {erroInicio && <p className="text-xs text-error">{erroInicio}</p>}
-            </div>
-
-            {!diaInteiro && (
-              <div className="flex flex-col gap-1.5">
-                <label className="block text-sm font-medium text-text-secondary">
-                  Data e hora de término (opcional)
-                </label>
-                <DateTimePicker
-                  value={dataFim}
-                  onChange={val => {
-                    setDataFim(val)
-                    setTouched(prev => ({ ...prev, dataFim: true }))
-                  }}
-                  ampm={false}
-                  format="dd/MM/yyyy HH:mm"
-                  slotProps={{
-                    textField: { sx: erroFim ? pickerTextFieldSxError : pickerTextFieldSx },
-                  }}
-                />
-                {erroFim && <p className="text-xs text-error">{erroFim}</p>}
-              </div>
-            )}
-          </div>
-
-          {/* Seletor de participantes */}
+      <PickerProvider>
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label className="block text-sm font-medium text-text-secondary">
-              Participantes{' '}
-              {creatorMembroId && (
-                <span className="text-xs font-normal text-text-primary/50">
-                  (você é adicionado automaticamente)
-                </span>
-              )}
+              {diaInteiro ? 'Data' : 'Data e hora de início'} <span className="text-error">*</span>
             </label>
-            <Autocomplete
-              multiple
-              disableCloseOnSelect
-              options={membros}
-              value={participantes}
-              getOptionLabel={option => option.nome}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              onChange={(_event, newValue) => {
-                // Garante que o criador nunca seja removido da seleção.
-                const comCriador =
-                  creatorMembroId && !newValue.some(m => m.id === creatorMembroId)
-                    ? [...newValue, ...membros.filter(m => m.id === creatorMembroId)]
-                    : newValue
-                setParticipantes(comCriador)
-              }}
-              renderValue={(tagValue, getTagProps) =>
-                tagValue.map((option, index) => {
-                  const { key, ...tagProps } = getTagProps({ index })
-                  const isCriador = option.id === creatorMembroId
-                  return (
-                    <Chip
-                      key={key}
-                      label={option.nome}
-                      {...tagProps}
-                      // Criador não pode ser removido — remove o onDelete para esconder o ×
-                      onDelete={isCriador ? undefined : tagProps.onDelete}
-                      size="small"
-                      sx={{
-                        backgroundColor: isCriador ? 'rgba(63,166,151,0.25)' : undefined,
-                        color: '#F2F2F2',
-                        '& .MuiChip-deleteIcon': { color: '#B0B8C0' },
-                      }}
-                    />
-                  )
-                })
-              }
-              renderInput={params => (
-                <TextField
-                  {...params}
-                  placeholder={participantes.length === 0 ? 'Selecione os participantes...' : ''}
-                  sx={autocompleteTextFieldSx}
-                />
-              )}
-              noOptionsText="Nenhum membro encontrado"
-              sx={{
-                '& .MuiAutocomplete-tag': { margin: '2px' },
-              }}
-            />
-            {serverErrors.participantesIds && (
-              <p className="text-xs text-error">{serverErrors.participantesIds}</p>
+            {diaInteiro ? (
+              <DatePicker
+                value={dataInicio}
+                onChange={val => {
+                  setDataInicio(val)
+                  setTouched(prev => ({ ...prev, dataInicio: true }))
+                }}
+                format="dd/MM/yyyy"
+                slotProps={{
+                  textField: { sx: erroInicio ? pickerTextFieldSxError : pickerTextFieldSx },
+                }}
+              />
+            ) : (
+              <DateTimePicker
+                value={dataInicio}
+                onChange={val => {
+                  setDataInicio(val)
+                  setTouched(prev => ({ ...prev, dataInicio: true }))
+                }}
+                ampm={false}
+                format="dd/MM/yyyy HH:mm"
+                slotProps={{
+                  textField: { sx: erroInicio ? pickerTextFieldSxError : pickerTextFieldSx },
+                }}
+              />
             )}
+            {erroInicio && <p className="text-xs text-error">{erroInicio}</p>}
           </div>
-        </LocalizationProvider>
-      </ThemeProvider>
+
+          {!diaInteiro && (
+            <div className="flex flex-col gap-1.5">
+              <label className="block text-sm font-medium text-text-secondary">
+                Data e hora de término (opcional)
+              </label>
+              <DateTimePicker
+                value={dataFim}
+                onChange={val => {
+                  setDataFim(val)
+                  setTouched(prev => ({ ...prev, dataFim: true }))
+                }}
+                ampm={false}
+                format="dd/MM/yyyy HH:mm"
+                slotProps={{
+                  textField: { sx: erroFim ? pickerTextFieldSxError : pickerTextFieldSx },
+                }}
+              />
+              {erroFim && <p className="text-xs text-error">{erroFim}</p>}
+            </div>
+          )}
+        </div>
+
+        {/* Seletor de participantes */}
+        <div className="flex flex-col gap-1.5">
+          <label className="block text-sm font-medium text-text-secondary">
+            Participantes{' '}
+            {creatorMembroId && (
+              <span className="text-xs font-normal text-text-primary/50">
+                (você é adicionado automaticamente)
+              </span>
+            )}
+          </label>
+          <Autocomplete
+            multiple
+            disableCloseOnSelect
+            options={membros}
+            value={participantes}
+            getOptionLabel={option => option.nome}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={(_event, newValue) => {
+              // Garante que o criador nunca seja removido da seleção.
+              const comCriador =
+                creatorMembroId && !newValue.some(m => m.id === creatorMembroId)
+                  ? [...newValue, ...membros.filter(m => m.id === creatorMembroId)]
+                  : newValue
+              setParticipantes(comCriador)
+            }}
+            renderValue={(tagValue, getTagProps) =>
+              tagValue.map((option, index) => {
+                const { key, ...tagProps } = getTagProps({ index })
+                const isCriador = option.id === creatorMembroId
+                return (
+                  <Chip
+                    key={key}
+                    label={option.nome}
+                    {...tagProps}
+                    // Criador não pode ser removido — remove o onDelete para esconder o ×
+                    onDelete={isCriador ? undefined : tagProps.onDelete}
+                    size="small"
+                    sx={{
+                      backgroundColor: isCriador ? 'rgba(63,166,151,0.25)' : undefined,
+                      color: '#F2F2F2',
+                      '& .MuiChip-deleteIcon': { color: '#B0B8C0' },
+                    }}
+                  />
+                )
+              })
+            }
+            renderInput={params => (
+              <TextField
+                {...params}
+                placeholder={participantes.length === 0 ? 'Selecione os participantes...' : ''}
+                sx={autocompleteTextFieldSx}
+              />
+            )}
+            noOptionsText="Nenhum membro encontrado"
+            sx={{
+              '& .MuiAutocomplete-tag': { margin: '2px' },
+            }}
+          />
+          {serverErrors.participantesIds && (
+            <p className="text-xs text-error">{serverErrors.participantesIds}</p>
+          )}
+        </div>
+      </PickerProvider>
 
       <FormInput
         label="Local (opcional)"

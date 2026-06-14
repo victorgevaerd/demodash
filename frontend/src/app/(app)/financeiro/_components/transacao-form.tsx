@@ -7,10 +7,13 @@ import { z } from 'zod'
 
 import { FormAlert } from '@/components/ui/alert'
 import { CurrencyInput } from '@/components/ui/currency-input'
+import { FormDatePicker } from '@/components/ui/date-picker'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapFinanceiroError } from '@/lib/api/error-mapper'
 import { applyActionResult } from '@/lib/api/form-result'
+import { inputBaseClass } from '@/lib/ui-classes'
+import { cn } from '@/lib/utils'
 import { formatarDataLocal } from '@/utils/formatters'
 
 import { editarTransacao, listarCategorias, registrarTransacao } from '../_actions'
@@ -174,7 +177,10 @@ export function TransacaoForm({
           value={values.tipo}
           onChange={handleField('tipo')}
           disabled={!!transacao}
-          className="mt-2 block w-full rounded-md border-0 bg-background/70 py-2.5 pl-3 pr-3 text-text-primary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm"
+          className={cn(
+            inputBaseClass,
+            'mt-2 block w-full py-2.5 pl-3 pr-3 text-text-primary sm:text-sm'
+          )}
         >
           {tiposPermitidos.map(t => (
             <option
@@ -202,7 +208,10 @@ export function TransacaoForm({
           name="categoria"
           value={values.categoria}
           onChange={handleField('categoria')}
-          className="mt-2 block w-full rounded-md border-0 bg-background/70 py-2.5 pl-3 pr-3 text-text-primary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm"
+          className={cn(
+            inputBaseClass,
+            'mt-2 block w-full py-2.5 pl-3 pr-3 text-text-primary sm:text-sm'
+          )}
         >
           {categorias.map(c => (
             <option
@@ -251,15 +260,16 @@ export function TransacaoForm({
         aria-invalid={!!(serverErrors.descricao ?? clientErrorFor('descricao'))}
       />
 
-      <FormInput
+      <FormDatePicker
         label="Data de competência"
         name="data"
-        type="date"
         isRequired
         value={values.data}
-        onChange={handleField('data')}
+        onChange={value => {
+          setValues(prev => ({ ...prev, data: value }))
+          setTouched(prev => ({ ...prev, data: true }))
+        }}
         errorMessage={serverErrors.data ?? clientErrorFor('data')}
-        aria-invalid={!!(serverErrors.data ?? clientErrorFor('data'))}
       />
 
       <FormInput

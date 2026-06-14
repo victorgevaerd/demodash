@@ -69,8 +69,6 @@ export function nomeMes(ano: number, mes: number): string {
 /** Rótulos dos dias da semana (dom–sáb) em pt-BR, iniciais maiúsculas */
 export const CABECALHO_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
-// ─── Helpers para eventos multi-dia ──────────────────────────────────────────
-
 export type EventoMultiDia<T extends { data_inicio: string; data_fim: string | null }> = T & {
   data_fim: string
 }
@@ -145,8 +143,6 @@ export function calcularBarrasSemana<
   return resultado
 }
 
-// ─── Helpers para visão por dia ──────────────────────────────────────────────
-
 /**
  * Soma `n` dias a uma chave "YYYY-MM-DD" e retorna a nova chave.
  * Funciona corretamente em viradas de mês/ano (delega ao construtor do Date).
@@ -191,8 +187,6 @@ export function eventosNoDia<T extends { data_inicio: string; data_fim: string |
     return inicio <= dia && dia <= fim
   })
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** Avança um mês (retorna novo {ano, mes}) */
 export function proximoMes(ano: number, mes: number): { ano: number; mes: number } {

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { buildQueryString } from '@/lib/api/query'
 import { serverFetch } from '@/lib/api/server-fetch'
 
 import type {
@@ -26,9 +27,15 @@ function toUsuarioApiPayload(payload: UsuarioPayload) {
 }
 
 export async function listarUsuarios(page = 0, size = 20, incluirInativos = false) {
+  const qs = buildQueryString({
+    page,
+    size,
+    sort: 'username,asc',
+    incluirInativos,
+  })
   return serverFetch<PageResponse<UsuarioItem>>({
     method: 'GET',
-    path: `/v1/usuarios?page=${String(page)}&size=${String(size)}&sort=username,asc&incluirInativos=${String(incluirInativos)}`,
+    path: `/v1/usuarios${qs}`,
   })
 }
 

@@ -1,13 +1,12 @@
 import { z } from 'zod'
 
+import { comDataNoPassado } from '@/lib/validation/datas'
+
 export const editarUsuarioSchema = z
   .object({
     nome: z.string().min(2, 'Mínimo 2 caracteres.').max(120, 'Máximo 120 caracteres.'),
     idDeMolay: z.string().min(1, 'Obrigatório.').max(20, 'Máximo 20 caracteres.'),
-    dataNascimento: z
-      .string()
-      .min(1, 'Obrigatório.')
-      .refine(v => new Date(v) < new Date(), 'A data de nascimento deve ser no passado.'),
+    dataNascimento: comDataNoPassado(z.string().min(1, 'Obrigatório.')),
     dataIniciacao: z
       .string()
       .min(1, 'Obrigatório.')

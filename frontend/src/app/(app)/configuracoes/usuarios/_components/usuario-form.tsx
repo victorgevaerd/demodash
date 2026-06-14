@@ -6,11 +6,13 @@ import { useState } from 'react'
 import { z } from 'zod'
 
 import { FormAlert } from '@/components/ui/alert'
+import { FormDatePicker } from '@/components/ui/date-picker'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
 import { applyActionResult } from '@/lib/api/form-result'
 import { SystemPermissions } from '@/lib/auth/permissions.generated'
+import { comDataNoPassado } from '@/lib/validation/datas'
 
 import type { RoleItem } from '../../perfis/_types'
 import { criarUsuario } from '../_actions'
@@ -26,10 +28,7 @@ const schema = z
     email: z.email('Email inválido.'),
     nome: z.string().min(2, 'Mínimo 2 caracteres.').max(120, 'Máximo 120 caracteres.'),
     idDeMolay: z.string().min(1, 'Obrigatório.').max(20, 'Máximo 20 caracteres.'),
-    dataNascimento: z
-      .string()
-      .min(1, 'Obrigatório.')
-      .refine(v => new Date(v) < new Date(), 'A data de nascimento deve ser no passado.'),
+    dataNascimento: comDataNoPassado(z.string().min(1, 'Obrigatório.')),
     dataIniciacao: z
       .string()
       .min(1, 'Obrigatório.')
@@ -98,6 +97,13 @@ export function UsuarioForm({ roles, isSuperuser, callerPodeAtribuirRole }: Read
   function handleField(field: string) {
     return (e: React.ChangeEvent<HTMLInputElement>) => {
       setValues(prev => ({ ...prev, [field]: e.target.value }))
+      setTouched(prev => ({ ...prev, [field]: true }))
+    }
+  }
+
+  function handleDateField(field: string) {
+    return (value: string) => {
+      setValues(prev => ({ ...prev, [field]: value }))
       setTouched(prev => ({ ...prev, [field]: true }))
     }
   }
@@ -220,34 +226,28 @@ export function UsuarioForm({ roles, isSuperuser, callerPodeAtribuirRole }: Read
       />
 
       <div className="grid gap-5 md:grid-cols-3">
-        <FormInput
+        <FormDatePicker
           label="Data de nascimento"
           name="dataNascimento"
-          type="date"
           isRequired
           value={values.dataNascimento}
-          onChange={handleField('dataNascimento')}
+          onChange={handleDateField('dataNascimento')}
           errorMessage={serverErrors.dataNascimento ?? clientErrorFor('dataNascimento')}
-          aria-invalid={!!(serverErrors.dataNascimento ?? clientErrorFor('dataNascimento'))}
         />
-        <FormInput
+        <FormDatePicker
           label="Data de iniciação"
           name="dataIniciacao"
-          type="date"
           isRequired
           value={values.dataIniciacao}
-          onChange={handleField('dataIniciacao')}
+          onChange={handleDateField('dataIniciacao')}
           errorMessage={serverErrors.dataIniciacao ?? clientErrorFor('dataIniciacao')}
-          aria-invalid={!!(serverErrors.dataIniciacao ?? clientErrorFor('dataIniciacao'))}
         />
-        <FormInput
+        <FormDatePicker
           label="Data de elevação (opcional)"
           name="dataElevacao"
-          type="date"
           value={values.dataElevacao}
-          onChange={handleField('dataElevacao')}
+          onChange={handleDateField('dataElevacao')}
           errorMessage={serverErrors.dataElevacao ?? clientErrorFor('dataElevacao')}
-          aria-invalid={!!(serverErrors.dataElevacao ?? clientErrorFor('dataElevacao'))}
         />
       </div>
 

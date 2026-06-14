@@ -13,6 +13,20 @@ export function formatarDataLocal(date: Date): string {
 }
 
 /**
+ * Converte uma string "YYYY-MM-DD" para `Date` na data **local** do cliente
+ * (sem conversão de fuso). Inverso de `formatarDataLocal`.
+ *
+ * Use em vez de `new Date('YYYY-MM-DD')`, que o JS interpreta como UTC
+ * meia-noite e pode exibir "ontem" para usuários em fusos atrasados em
+ * relação a UTC. Retorna `null` para valores vazios ou em formato inválido.
+ */
+export function parseDataLocal(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+/**
  * Formata uma string de data no formato "YYYY-MM-DD" para "DD/MM/YYYY".
  * Retorna "—" para valores nulos/undefined/vazios.
  *
@@ -53,7 +67,6 @@ export const formatDateTime = (date: string | Date): string => {
   try {
     const dateObj = typeof date === 'string' ? new Date(date) : date
 
-    // Verifica se a data é válida
     if (Number.isNaN(dateObj.getTime())) {
       throw new TypeError('Data inválida')
     }

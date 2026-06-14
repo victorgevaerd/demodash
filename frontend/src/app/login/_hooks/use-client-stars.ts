@@ -24,11 +24,9 @@ function generateStars(timestamp: number): Star[] {
   }))
 }
 
-// Semente inicial para SSR
 const INITIAL_SEED = 12345
 
 export function useClientStars() {
-  // Gera estrelas iniciais com semente fixa
   const [stars, setStars] = useState(() => generateStars(INITIAL_SEED))
   const [mounted, setMounted] = useState(false)
 
