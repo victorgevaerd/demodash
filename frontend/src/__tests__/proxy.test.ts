@@ -38,6 +38,9 @@ describe('matcher — rotas que o proxy NÃO intercepta', () => {
     '/_next/image',
     '/manifest.webmanifest',
     '/sw.js',
+    '/android-chrome-192x192.png',
+    '/android-chrome-512x512.png',
+    '/apple-touch-icon.png',
   ])('não intercepta %s', path => {
     expect(matchesProxy(path)).toBe(false)
   })
