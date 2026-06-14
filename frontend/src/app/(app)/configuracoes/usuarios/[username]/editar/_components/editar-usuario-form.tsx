@@ -6,6 +6,7 @@ import { useState } from 'react'
 import type { z } from 'zod'
 
 import { FormAlert } from '@/components/ui/alert'
+import { FormDatePicker } from '@/components/ui/date-picker'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
@@ -66,6 +67,13 @@ export function EditarUsuarioForm({
   function handleField(field: string) {
     return (e: React.ChangeEvent<HTMLInputElement>) => {
       setValues(prev => ({ ...prev, [field]: e.target.value }))
+      setTouched(prev => ({ ...prev, [field]: true }))
+    }
+  }
+
+  function handleDateField(field: string) {
+    return (value: string) => {
+      setValues(prev => ({ ...prev, [field]: value }))
       setTouched(prev => ({ ...prev, [field]: true }))
     }
   }
@@ -156,34 +164,28 @@ export function EditarUsuarioForm({
       />
 
       <div className="grid gap-5 md:grid-cols-3">
-        <FormInput
+        <FormDatePicker
           label="Data de nascimento"
           name="dataNascimento"
-          type="date"
           isRequired
           value={values.dataNascimento}
-          onChange={handleField('dataNascimento')}
+          onChange={handleDateField('dataNascimento')}
           errorMessage={serverErrors.dataNascimento ?? clientErrorFor('dataNascimento')}
-          aria-invalid={!!(serverErrors.dataNascimento ?? clientErrorFor('dataNascimento'))}
         />
-        <FormInput
+        <FormDatePicker
           label="Data de iniciação"
           name="dataIniciacao"
-          type="date"
           isRequired
           value={values.dataIniciacao}
-          onChange={handleField('dataIniciacao')}
+          onChange={handleDateField('dataIniciacao')}
           errorMessage={serverErrors.dataIniciacao ?? clientErrorFor('dataIniciacao')}
-          aria-invalid={!!(serverErrors.dataIniciacao ?? clientErrorFor('dataIniciacao'))}
         />
-        <FormInput
+        <FormDatePicker
           label="Data de elevação (opcional)"
           name="dataElevacao"
-          type="date"
           value={values.dataElevacao}
-          onChange={handleField('dataElevacao')}
+          onChange={handleDateField('dataElevacao')}
           errorMessage={serverErrors.dataElevacao ?? clientErrorFor('dataElevacao')}
-          aria-invalid={!!(serverErrors.dataElevacao ?? clientErrorFor('dataElevacao'))}
         />
       </div>
 

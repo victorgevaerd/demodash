@@ -5,7 +5,10 @@ import * as Popover from '@radix-ui/react-popover'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { FormDatePicker } from '@/components/ui/date-picker'
 import { MultiCombobox } from '@/components/ui/multi-combobox'
+import { inputBaseClass } from '@/lib/ui-classes'
+import { cn } from '@/lib/utils'
 
 import { listarCategorias } from '../_actions'
 
@@ -16,8 +19,10 @@ type Props = {
   dataFim?: string
 }
 
-const inputClassName =
-  'mt-1 block w-full rounded-md border-0 bg-background/70 py-2 pl-3 pr-3 text-sm text-text-primary focus:ring-2 focus:ring-inset focus:ring-primary'
+const inputClassName = cn(
+  inputBaseClass,
+  'mt-1 block w-full py-2 pl-3 pr-3 text-sm text-text-primary'
+)
 
 export function FiltrosTransacoes({
   tipo = '',
@@ -159,41 +164,25 @@ export function FiltrosTransacoes({
               )}
             </div>
 
-            <div>
-              <label
-                htmlFor="filtro-data-inicio"
-                className="block text-sm font-medium text-text-secondary"
-              >
-                De
-              </label>
-              <input
-                id="filtro-data-inicio"
-                type="date"
-                value={values.dataInicio}
-                onChange={e => {
-                  setValues(v => ({ ...v, dataInicio: e.target.value }))
-                }}
-                className={`${inputClassName} [color-scheme:dark]`}
-              />
-            </div>
+            <FormDatePicker
+              label="De"
+              name="filtro-data-inicio"
+              value={values.dataInicio}
+              onChange={value => {
+                setValues(v => ({ ...v, dataInicio: value }))
+              }}
+              hideHint
+            />
 
-            <div>
-              <label
-                htmlFor="filtro-data-fim"
-                className="block text-sm font-medium text-text-secondary"
-              >
-                Até
-              </label>
-              <input
-                id="filtro-data-fim"
-                type="date"
-                value={values.dataFim}
-                onChange={e => {
-                  setValues(v => ({ ...v, dataFim: e.target.value }))
-                }}
-                className={`${inputClassName} [color-scheme:dark]`}
-              />
-            </div>
+            <FormDatePicker
+              label="Até"
+              name="filtro-data-fim"
+              value={values.dataFim}
+              onChange={value => {
+                setValues(v => ({ ...v, dataFim: value }))
+              }}
+              hideHint
+            />
 
             <div className="flex gap-2 pt-1">
               <button

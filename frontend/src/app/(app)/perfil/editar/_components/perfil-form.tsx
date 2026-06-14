@@ -6,16 +6,15 @@ import { z } from 'zod'
 
 import { atualizarPerfil } from '@/app/(app)/perfil/_actions'
 import { FormAlert } from '@/components/ui/alert'
+import { FormDatePicker } from '@/components/ui/date-picker'
 import { FormInput } from '@/components/ui/form-input'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { mapUsuarioError } from '@/lib/api/error-mapper'
+import { comDataNoPassado } from '@/lib/validation/datas'
 
 const schema = z.object({
   nome: z.string().min(2, 'Mínimo 2 caracteres.').max(120, 'Máximo 120 caracteres.'),
-  dataNascimento: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida.')
-    .refine(v => new Date(v) < new Date(), 'A data de nascimento deve ser no passado.'),
+  dataNascimento: comDataNoPassado(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida.')),
 })
 
 type Props = {
@@ -117,15 +116,16 @@ export function PerfilForm({
         errorMessage={serverErrors.nome ?? clientErrorFor('nome')}
         aria-invalid={!!(serverErrors.nome ?? clientErrorFor('nome'))}
       />
-      <FormInput
+      <FormDatePicker
         label="Data de nascimento"
         name="dataNascimento"
-        type="date"
         isRequired
         value={values.dataNascimento}
-        onChange={handleField('dataNascimento')}
+        onChange={value => {
+          setValues(prev => ({ ...prev, dataNascimento: value }))
+          setTouched(prev => ({ ...prev, dataNascimento: true }))
+        }}
         errorMessage={serverErrors.dataNascimento ?? clientErrorFor('dataNascimento')}
-        aria-invalid={!!(serverErrors.dataNascimento ?? clientErrorFor('dataNascimento'))}
       />
 
       <div className="flex gap-3 pt-2">
