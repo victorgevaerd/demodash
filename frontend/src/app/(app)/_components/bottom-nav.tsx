@@ -42,7 +42,7 @@ export function BottomNav({ me }: Readonly<Props>) {
               )}
             >
               <Icon className="h-6 w-6" />
-              <span className="mt-1">{link.name}</span>
+              <span className="mt-1 whitespace-nowrap">{link.shortName ?? link.name}</span>
             </Link>
           )
         })}
