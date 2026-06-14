@@ -3,15 +3,11 @@
 import MoreVertOutlined from '@mui/icons-material/MoreVertOutlined'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
-/* ─── Context ─────────────────────────────────────────────────────────── */
-
 type MenuCtx = {
   close: () => void
 }
 
 const MenuContext = createContext<MenuCtx | null>(null)
-
-/* ─── Menu ────────────────────────────────────────────────────────────── */
 
 type MenuProps = {
   /** Texto do aria-label no botão trigger e no elemento role="menu". */
@@ -39,7 +35,6 @@ export function Menu({ ariaLabel, children }: Readonly<MenuProps>) {
   useEffect(() => {
     if (!open) return
 
-    // Foco no primeiro item focalizável ao abrir
     const items = () =>
       Array.from(
         menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? []
@@ -110,8 +105,6 @@ export function Menu({ ariaLabel, children }: Readonly<MenuProps>) {
     </MenuContext.Provider>
   )
 }
-
-/* ─── MenuItem ────────────────────────────────────────────────────────── */
 
 type MenuItemBaseProps = {
   divider?: boolean

@@ -67,7 +67,6 @@ export const formatDateTime = (date: string | Date): string => {
   try {
     const dateObj = typeof date === 'string' ? new Date(date) : date
 
-    // Verifica se a data é válida
     if (Number.isNaN(dateObj.getTime())) {
       throw new TypeError('Data inválida')
     }
