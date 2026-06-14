@@ -5,6 +5,7 @@ import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { ptBR } from 'date-fns/locale'
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 
 import { muiDarkTheme } from '@/lib/mui-theme'
 import { formatarDataLocal, parseDataLocal } from '@/utils/formatters'
@@ -147,6 +148,33 @@ export function FormDatePicker({
     message = <p className="text-text-secondary">Obrigatório</p>
   }
 
+  // Estado interno em `Date | null`, controlado pelo MUI. Evita que edições
+  // parciais (ex.: só o ano preenchido, que o MUI reporta como `null`) sejam
+  // convertidas para `''` -> `value={null}`, o que reseta as seções de
+  // dia/mês já digitadas. O valor "YYYY-MM-DD" só é propagado ao pai quando
+  // a data fica completa/válida ou totalmente vazia.
+  const [internalValue, setInternalValue] = useState<Date | null>(() => parseDataLocal(value))
+
+  // Sincroniza com a prop `value` quando ela muda externamente (ex.: dados
+  // carregados de forma assíncrona no form de edição, ou reset do form).
+  // Padrão "ajustar estado durante a renderização" do React, sem `useEffect`.
+  const [prevValue, setPrevValue] = useState(value)
+  if (value !== prevValue) {
+    setPrevValue(value)
+    setInternalValue(parseDataLocal(value))
+  }
+
+  function emit(date: Date | null) {
+    setInternalValue(date)
+    const next = !date || Number.isNaN(date.getTime()) ? '' : formatarDataLocal(date)
+    // Pré-sincroniza `prevValue` com o valor que estamos emitindo: o "eco" da
+    // própria emissão (prop `value` atualizada pelo pai) não deve disparar o
+    // resync acima, que reconstruiria `internalValue` a partir da string e
+    // resetaria as seções (ex.: ao editar uma data já completa).
+    setPrevValue(next)
+    onChange(next)
+  }
+
   return (
     <div className="w-full">
       <label
@@ -158,10 +186,8 @@ export function FormDatePicker({
       <div className="mt-2">
         <PickerProvider>
           <DatePicker
-            value={parseDataLocal(value)}
-            onChange={date => {
-              onChange(date ? formatarDataLocal(date) : '')
-            }}
+            value={internalValue}
+            onChange={emit}
             format="dd/MM/yyyy"
             slotProps={{
               textField: {

@@ -34,6 +34,8 @@ export function isRouteActive(pathname: string, href: string): boolean {
 export type NavLinkItem = {
   href: string
   name: string
+  /** Rótulo alternativo, mais curto, usado no bottom-nav (mobile). */
+  shortName?: string
   Icon: React.ElementType
   showSideNav: boolean
   showBottomNav: boolean
@@ -84,6 +86,7 @@ export const NAV_LINKS_RECORD: Record<
   },
   config: {
     name: 'Configurações',
+    shortName: 'Config.',
     href: '/configuracoes',
     Icon: SettingsOutlined,
     showSideNav: true,

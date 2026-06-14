@@ -54,19 +54,23 @@ function UsuarioRow({ usuario, canReenviar }: Readonly<UsuarioRowProps>) {
 
 function UsuarioCard({ usuario, canReenviar }: Readonly<UsuarioCardProps>) {
   return (
-    <div className="rounded-xl border border-white/10 bg-surface p-4">
-      <div className="flex items-start justify-between">
+    <div className="min-w-0 rounded-xl border border-white/10 bg-surface p-4">
+      <div className="flex items-start justify-between gap-2">
         <Link
           href={`/usuarios/${usuario.username}`}
-          className="group block"
+          className="group block min-w-0 flex-1"
         >
-          <p className="font-medium text-text-primary group-hover:underline">{usuario.username}</p>
-          {usuario.email && <p className="text-xs text-text-secondary">{usuario.email}</p>}
+          <p className="truncate font-medium text-text-primary group-hover:underline">
+            {usuario.username}
+          </p>
+          {usuario.email && <p className="truncate text-xs text-text-secondary">{usuario.email}</p>}
         </Link>
-        <SituacaoBadge
-          bloqueado={usuario.bloqueado}
-          pendenteAtivacao={usuario.pendente_ativacao}
-        />
+        <div className="shrink-0">
+          <SituacaoBadge
+            bloqueado={usuario.bloqueado}
+            pendenteAtivacao={usuario.pendente_ativacao}
+          />
+        </div>
       </div>
       <div className="mt-2 flex items-center gap-2">
         <StatusMembroBadge status={usuario.status_membro} />
