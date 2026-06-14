@@ -30,8 +30,20 @@ class RoleRepositoryImpl(
 
     override fun findById(id: UUID): Role? = jpaRepository.findByIdWithPermissions(id)?.let { mapper.toDomain(it) }
 
-    override fun findAll(pageable: Pageable): Page<Role> =
-        jpaRepository.findAllWithPermissions(pageable).map { mapper.toDomain(it) }
+    override fun findAll(pageable: Pageable): Page<Role> {
+        // Pagina sem JOIN FETCH de coleção: paginação em SQL (firstResult/maxResults)
+        // funciona normalmente. Se paginássemos junto com `LEFT JOIN FETCH r.permissions`
+        // (uma coleção @ManyToMany), o Hibernate não consegue paginar via SQL e carrega
+        // o resultado inteiro em memória para paginar (HHH90003004) — risco de OOM.
+        val page = jpaRepository.findAll(pageable)
+        val ids = page.content.map { it.id }.toSet()
+        if (ids.isNotEmpty()) {
+            // Dentro da mesma transação/persistence context, popula `permissions` nas
+            // instâncias já carregadas em `page.content` (mesma identity map do Hibernate).
+            jpaRepository.findAllByIdIn(ids)
+        }
+        return page.map { mapper.toDomain(it) }
+    }
 
     override fun findByNomeIgnoreCase(nome: String): Role? =
         jpaRepository.findByNomeIgnoreCaseWithPermissions(nome)?.let { mapper.toDomain(it) }
