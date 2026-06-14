@@ -50,6 +50,6 @@ export const config = {
   // for expandido para exibir dados sensíveis, filtrar o JSON de resposta do backend para
   // usuários anônimos (ex: omitir detalhes de infra, expor apenas health: ok/degraded).
   matcher: [
-    `/((?!status|ativar|resetar-senha|_next/static|_next/image|demodash-logo\\.svg|favicon\\.ico).*)`,
+    `/((?!status|ativar|resetar-senha|_next/static|_next/image|demodash-logo\\.svg|favicon\\.ico|manifest\\.webmanifest|sw\\.js|android-chrome-.*\\.png|apple-touch-icon\\.png).*)`,
   ],
 }
