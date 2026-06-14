@@ -39,5 +39,10 @@ server:
     threads:
       # Limita a concorrência de requisições e, por consequência, o número de hashes
       # Argon2 em voo simultaneamente — bound do pior caso de uso de heap em
-      # instâncias de 512 MB (25 × 19 MiB ≈ 475 MiB no limite teórico de hashes).
-      max: 25
+      # instâncias de 512 MB. Com max=25 o pior caso (25 × 19 MiB ≈ 475 MiB) excede
+      # o heap (~333 MiB com MaxRAMPercentage=65), causando OutOfMemoryError: Java
+      # heap space sob rajadas de login (inclui varredura de bots em /v1/auth/login,
+      # onde a proteção contra timing attack roda um hash completo até para e-mails
+      # inexistentes). Com max=8 o pior caso cai para 8 × 19 MiB ≈ 152 MiB, folgado
+      # dentro do heap. 8 requisições concorrentes são suficientes para a escala da sede.
+      max: 8
