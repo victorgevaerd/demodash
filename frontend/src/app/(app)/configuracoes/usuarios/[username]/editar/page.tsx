@@ -29,7 +29,7 @@ export default async function EditarUsuarioPage({ params }: Readonly<Props>) {
 
   return (
     <main className="p-4 md:p-8">
-      <div className="mx-auto max-w-lg">
+      <div className="mx-auto max-w-2xl">
         <PageHeader
           breadcrumbs={[
             { label: 'Configurações', href: '/configuracoes' },
