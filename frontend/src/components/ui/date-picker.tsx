@@ -21,8 +21,12 @@ export const pickerLocaleText = {
   fieldMinutesPlaceholder: () => 'mm',
 }
 
-/** Estilos dos pickers MUI para igualar ao `FormInput` (fundo, borda, anel de foco). */
-export const pickerTextFieldSx = {
+/**
+ * Estilos para `TextField`/`Autocomplete` padrão do MUI (classes `MuiOutlinedInput-*`)
+ * para igualar ao `FormInput` (fundo, borda, anel de foco). Os date pickers usam classes
+ * próprias (`MuiPickersOutlinedInput-*`) — ver `pickerTextFieldSx`.
+ */
+export const outlinedInputSx = {
   width: '100%',
   '& .MuiOutlinedInput-root': {
     backgroundColor: 'rgba(38,50,64,0.7)',
@@ -42,8 +46,36 @@ export const pickerTextFieldSx = {
   '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
     border: 'none',
   },
-  '& .MuiInputBase-input': {
-    padding: '0.625rem 0.75rem',
+  '& .MuiIconButton-root': {
+    color: '#B0B8C0',
+  },
+}
+
+/** Estilos dos pickers MUI para igualar ao `FormInput` (fundo, borda, anel de foco). */
+export const pickerTextFieldSx = {
+  width: '100%',
+  '& .MuiPickersOutlinedInput-root': {
+    backgroundColor: 'rgba(38,50,64,0.7)',
+    borderRadius: '0.375rem',
+    fontSize: '0.875rem',
+    color: '#F2F2F2',
+    paddingLeft: '0.75rem',
+    paddingRight: '0.75rem',
+  },
+  '& .MuiPickersOutlinedInput-notchedOutline': {
+    border: 'none',
+  },
+  '& .MuiPickersOutlinedInput-root:hover .MuiPickersOutlinedInput-notchedOutline': {
+    border: 'none',
+  },
+  '& .MuiPickersOutlinedInput-root.Mui-focused': {
+    boxShadow: 'inset 0 0 0 2px #3FA697',
+  },
+  '& .MuiPickersOutlinedInput-root.Mui-focused .MuiPickersOutlinedInput-notchedOutline': {
+    border: 'none',
+  },
+  '& .MuiPickersInputBase-sectionsContainer': {
+    padding: '0.625rem 0',
     color: '#F2F2F2',
   },
   '& .MuiIconButton-root': {
@@ -54,11 +86,11 @@ export const pickerTextFieldSx = {
 /** Variante com anel vermelho de erro. */
 export const pickerTextFieldSxError = {
   ...pickerTextFieldSx,
-  '& .MuiOutlinedInput-root': {
-    ...(pickerTextFieldSx['& .MuiOutlinedInput-root'] as object),
+  '& .MuiPickersOutlinedInput-root': {
+    ...(pickerTextFieldSx['& .MuiPickersOutlinedInput-root'] as object),
     boxShadow: 'inset 0 0 0 2px #BF3F3F',
   },
-  '& .MuiOutlinedInput-root.Mui-focused': {
+  '& .MuiPickersOutlinedInput-root.Mui-focused': {
     boxShadow: 'inset 0 0 0 2px #BF3F3F',
   },
 }

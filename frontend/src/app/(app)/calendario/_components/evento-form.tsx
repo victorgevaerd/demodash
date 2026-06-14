@@ -12,6 +12,7 @@ import type { z } from 'zod'
 
 import { FormAlert } from '@/components/ui/alert'
 import {
+  outlinedInputSx,
   PickerProvider,
   pickerTextFieldSx,
   pickerTextFieldSxError,
@@ -75,7 +76,7 @@ type Props =
 
 /** Estilos do Autocomplete de participantes — seguem o mesmo padrão dos pickers. */
 const autocompleteTextFieldSx = {
-  ...pickerTextFieldSx,
+  ...outlinedInputSx,
   '& .MuiInputBase-input': {
     padding: '0.375rem 0.5rem',
     color: '#F2F2F2',
