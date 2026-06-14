@@ -30,12 +30,17 @@ function lastRedirectUrl(): URL {
 beforeEach(() => jest.clearAllMocks())
 
 describe('matcher — rotas que o proxy NÃO intercepta', () => {
-  it.each(['/ativar', '/resetar-senha', '/status', '/_next/static/chunk.js', '/_next/image'])(
-    'não intercepta %s',
-    path => {
-      expect(matchesProxy(path)).toBe(false)
-    }
-  )
+  it.each([
+    '/ativar',
+    '/resetar-senha',
+    '/status',
+    '/_next/static/chunk.js',
+    '/_next/image',
+    '/manifest.webmanifest',
+    '/sw.js',
+  ])('não intercepta %s', path => {
+    expect(matchesProxy(path)).toBe(false)
+  })
 })
 
 describe('matcher — rotas que o proxy SIM intercepta', () => {
