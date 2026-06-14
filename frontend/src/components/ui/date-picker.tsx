@@ -164,6 +164,17 @@ export function FormDatePicker({
     setInternalValue(parseDataLocal(value))
   }
 
+  function emit(date: Date | null) {
+    setInternalValue(date)
+    const next = !date || Number.isNaN(date.getTime()) ? '' : formatarDataLocal(date)
+    // Pré-sincroniza `prevValue` com o valor que estamos emitindo: o "eco" da
+    // própria emissão (prop `value` atualizada pelo pai) não deve disparar o
+    // resync acima, que reconstruiria `internalValue` a partir da string e
+    // resetaria as seções (ex.: ao editar uma data já completa).
+    setPrevValue(next)
+    onChange(next)
+  }
+
   return (
     <div className="w-full">
       <label
@@ -176,14 +187,7 @@ export function FormDatePicker({
         <PickerProvider>
           <DatePicker
             value={internalValue}
-            onChange={date => {
-              setInternalValue(date)
-              if (!date || Number.isNaN(date.getTime())) {
-                onChange('')
-              } else {
-                onChange(formatarDataLocal(date))
-              }
-            }}
+            onChange={emit}
             format="dd/MM/yyyy"
             slotProps={{
               textField: {
