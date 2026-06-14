@@ -54,7 +54,7 @@ function UsuarioRow({ usuario, canReenviar }: Readonly<UsuarioRowProps>) {
 
 function UsuarioCard({ usuario, canReenviar }: Readonly<UsuarioCardProps>) {
   return (
-    <div className="rounded-xl border border-white/10 bg-surface p-4">
+    <div className="min-w-0 rounded-xl border border-white/10 bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
         <Link
           href={`/usuarios/${usuario.username}`}
