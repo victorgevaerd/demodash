@@ -12,9 +12,15 @@ app:
       endpoint: https://api.resend.com/emails
   security:
     hashing:
+      # 64 MiB / 3 iterações estoura o heap em instâncias de 512 MB (ex.: Render
+      # free/starter): o Argon2PasswordEncoder (BouncyCastle) aloca a matriz do
+      # Argon2 no heap da JVM, e a proteção contra timing attack do Spring Security
+      # executa um hash completo até para e-mails inexistentes em /v1/auth/login
+      # (público). Mantém-se o mínimo recomendado pela OWASP (igual ao base
+      # application.yml) — ~3,4x menos pico de memória por hash.
       argon2:
-        memory: 65536  # Memória em KiB (65536 KiB = 64 MiB)
-        iterations: 3
+        memory: 19456  # Memória em KiB (19456 KiB ≈ 19 MiB) — mínimo OWASP
+        iterations: 2
         parallelism: 1
 
 spring:
@@ -28,3 +34,10 @@ spring:
       # Loga WARN quando uma conexão fica aberta por mais de 20 s sem ser devolvida.
       # Útil para diagnosticar connection hogging sem desligar a aplicação.
       leak-detection-threshold: 20000
+server:
+  tomcat:
+    threads:
+      # Limita a concorrência de requisições e, por consequência, o número de hashes
+      # Argon2 em voo simultaneamente — bound do pior caso de uso de heap em
+      # instâncias de 512 MB (25 × 19 MiB ≈ 475 MiB no limite teórico de hashes).
+      max: 25
