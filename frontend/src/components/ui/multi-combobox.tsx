@@ -4,6 +4,8 @@ import ExpandMoreOutlined from '@mui/icons-material/ExpandMoreOutlined'
 import * as Popover from '@radix-ui/react-popover'
 import { useState } from 'react'
 
+import { inputBaseClass } from '@/lib/ui-classes'
+import { cn } from '@/lib/utils'
 import { normalizarTexto } from '@/utils/texto'
 
 type Option = { value: string; label: string; group?: string }
@@ -55,7 +57,11 @@ export function MultiCombobox({ options, selected, onChange, placeholder }: Read
       <Popover.Trigger asChild>
         <button
           type="button"
-          className={`flex w-full items-center justify-between gap-2 rounded-md border-0 bg-background/70 py-2 pl-3 pr-3 text-left text-sm focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary ${selected.length === 0 ? 'text-text-secondary' : 'text-text-primary'}`}
+          className={cn(
+            inputBaseClass,
+            'flex w-full items-center justify-between gap-2 py-2 pl-3 pr-3 text-left text-sm focus:outline-none',
+            selected.length === 0 ? 'text-text-secondary' : 'text-text-primary'
+          )}
         >
           <span className="min-w-0 truncate">{resumo}</span>
           <ExpandMoreOutlined
@@ -78,7 +84,10 @@ export function MultiCombobox({ options, selected, onChange, placeholder }: Read
               setBusca(e.target.value)
             }}
             placeholder="Buscar..."
-            className="mb-2 block w-full rounded-md border-0 bg-background/70 px-3 py-1.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"
+            className={cn(
+              inputBaseClass,
+              'mb-2 block w-full px-3 py-1.5 text-sm text-text-primary focus:outline-none'
+            )}
           />
           <div className="max-h-40 overflow-y-auto">
             {filtradas.length === 0 && (

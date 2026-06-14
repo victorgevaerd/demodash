@@ -2,6 +2,8 @@
 
 import { useRef } from 'react'
 
+import { inputBaseClass } from '@/lib/ui-classes'
+import { cn } from '@/lib/utils'
 import { aplicarMascaraMonetaria, formatarMoeda } from '@/utils/formatters'
 
 type CurrencyInputProps = {
@@ -78,9 +80,11 @@ export function CurrencyInput({
           placeholder="R$ 0,00"
           value={display}
           onChange={handleChange}
-          className={`block w-full rounded-md border-0 bg-background/70 py-2.5 pl-3 pr-3 text-text-primary [color-scheme:dark] placeholder:text-text-secondary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm ${
-            errorMessage ? 'ring-2 ring-inset ring-error focus:ring-error' : ''
-          }`}
+          className={cn(
+            inputBaseClass,
+            'block w-full py-2.5 pl-3 pr-3 text-text-primary [color-scheme:dark] placeholder:text-text-secondary sm:text-sm',
+            errorMessage && 'ring-2 ring-inset ring-error focus:ring-error'
+          )}
           {...props}
         />
       </div>

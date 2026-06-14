@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { buildQueryString } from '@/lib/api/query'
 import { serverFetch } from '@/lib/api/server-fetch'
 
 import type { EventoItem, EventoPayload, MembroResumo, PageResponse, TipoEvento } from './_types'
@@ -27,14 +28,6 @@ export async function listarMembros() {
     method: 'GET',
     path: '/v1/membros',
   })
-}
-
-function buildQueryString(params: Record<string, string | number | undefined | null>) {
-  const entries = Object.entries(params).filter(
-    ([, v]) => v !== undefined && v !== null && v !== ''
-  )
-  if (entries.length === 0) return ''
-  return '?' + entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')
 }
 
 export async function listarEventos(

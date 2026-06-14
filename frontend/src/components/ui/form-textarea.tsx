@@ -1,5 +1,6 @@
 'use client'
 
+import { inputBaseClass } from '@/lib/ui-classes'
 import { cn } from '@/lib/utils'
 
 type FormTextareaProps = {
@@ -39,7 +40,8 @@ export function FormTextarea({
           id={id}
           name={name}
           className={cn(
-            'block w-full rounded-md border-0 bg-background/70 px-3 py-2.5 text-text-primary placeholder:text-text-secondary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm',
+            inputBaseClass,
+            'block w-full px-3 py-2.5 text-text-primary placeholder:text-text-secondary sm:text-sm',
             errorMessage && 'ring-2 ring-inset ring-error focus:ring-error',
             className
           )}
